@@ -23,8 +23,16 @@ describe('commit messages', () => {
   it.each([
     { why: 'no type', message: `Added guide search${body}`, rule: 'type-empty' },
     { why: 'an unknown type', message: `feature: add guide search${body}`, rule: 'type-enum' },
-    { why: 'a capitalised subject', message: `feat: Add guide search${body}`, rule: 'subject-case' },
-    { why: 'a title over 72 characters', message: `feat: ${'a'.repeat(67)}${body}`, rule: 'header-max-length' },
+    {
+      why: 'a capitalised subject',
+      message: `feat: Add guide search${body}`,
+      rule: 'subject-case',
+    },
+    {
+      why: 'a title over 72 characters',
+      message: `feat: ${'a'.repeat(67)}${body}`,
+      rule: 'header-max-length',
+    },
     { why: 'no body', message: 'feat(api): add guide search', rule: 'body-empty' },
   ])('refuse $why', async ({ message, rule }) => {
     expect(await brokenRules(message)).toContain(rule);
