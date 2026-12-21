@@ -1,0 +1,5 @@
+# Hand-written prose and design files keep their own formatting
+**/*.md
+design/
+extra/
+pnpm-lock.yaml
