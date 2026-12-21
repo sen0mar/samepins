@@ -1,0 +1,38 @@
+# Secrets: never in git (history is forever, and this repo is public)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform/
+kubeconfig*
+
+# Private notes: the local build guide stays on the laptop
+extra/
+
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+dist/
+build/
+.react-router/
+coverage/
+.turbo/
+storybook-static/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local tool and OS files
+.claude/settings.local.json
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

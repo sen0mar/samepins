@@ -1,0 +1,41 @@
+# Infra: security
+
+## Security
+
+**Rules:** least privilege everywhere; no long-lived credentials wherever possible.
+
+**People**
+- Root: MFA, no access keys, billing/account settings only.
+- Your IAM user in group `Admins`, whose policy only allows assuming roles **with MFA**: `ReadOnlyRole` (daily) and `AdminRole` (changes, 1 h sessions). Future `Developers` group → `ReadOnlyRole` + limited developer role.
+- CLI/Terraform on the laptop: `aws login` (AWS CLI ≥ 2.32, Nov 2025): 15-min auto-refreshing credentials, no access keys.
+- Not IAM Identity Center: using it to sign in to the account needs an AWS Organization, which would wipe the free credits. Revisit later.
+
+**Machines (roles, never users)**
+
+| Who | Role | Only allowed to |
+|---|---|---|
+| k3s node | `k3s-node` | pull from ECR, SSM sessions |
+| API pod | `api` | presign photo-bucket URLs, read the SQS "photo ready" queue, send via SES, **create CloudFront invalidations** (our distribution only), **delete objects in `photos/*` and `incoming/*`** (erasure, orphan cleanup) |
+| Web (SSR) pod | none | no AWS access; talks only to the API inside the cluster |
+| Map Lambda | `map-tiles` | read the world map file only |
+| Photo Lambda | `photo-processor` | read + delete `incoming/*`, write `photos/*`, send to the SQS queue |
+| Backup job | `backup` | **put** into backups bucket (no read/delete) |
+| External Secrets | `external-secrets` | read SSM `/rti/prod/*` |
+| cert-manager | `cert-manager` | create/delete `_acme-challenge` TXT records in our Route 53 zone only (DNS-01) |
+| GitHub deploy | `gh-deploy` | ~~push ECR, sync site to S3, update the photo Lambda code, invalidate CloudFront; `main` branch of our repo only~~ → (21 Dec 2026, `ci-cd.md`) `build.yml` only: push ECR, upload new files to `assets/*` (no delete), publish new versions of every Lambda (photo, tiles, V1 share image) without moving their alias. CloudFront invalidation moved to an in-cluster Job using the `api` role |
+| GitHub release | `gh-release` | (21 Dec 2026) `release.yml` and the nightly cleanup only: move each Lambda's `live` alias, mark images released in ECR, upload Storybook, delete `assets/*` older than the last ~5 releases |
+| GitHub TF plan | `gh-tf-plan` | read-only, on PRs (~~only~~ → + the nightly drift plan, 21 Dec 2026) |
+| GitHub TF apply | `gh-tf-apply` | apply, only after manual approval (GitHub Environment) |
+
+- **GitHub OIDC trust** (21 Dec 2026): jobs that use a GitHub Environment get the subject `repo:<owner>/<repo>:environment:<name>`, so each GitHub role trusts only its own Environment (`build` → `gh-deploy`, `release` + `nightly` → `gh-release`, `terraform` → `gh-tf-apply`), and those Environments only run from `main`. `gh-tf-plan` trusts PR subjects and the `nightly` Environment. Forks get no OIDC token.
+- Per-pod roles via **self-hosted IRSA on k3s** (service-account issuer keys published to S3, IAM OIDC provider trusts them); pods blocked from the node role.
+
+**Network:** only 443, only from CloudFront (+ secret header); no SSH (SSM); private k8s API; **IMDSv2 required**; Shield Standard (free) on CloudFront and the EIP.
+
+**Data:** account-wide **S3 Block Public Access**; encryption at rest (S3, EBS, SSM, AWS-managed keys) and in transit (HTTPS); **S3 Object Lock on backups (30 days)** against ransomware; Postgres cluster-internal only; Terraform state bucket private, versioned, encrypted.
+
+**Kubernetes:** ~~`prod`/`staging` namespaces~~ → `prod` namespace only (no staging, `ci-cd.md`, 21 Dec 2026), RBAC, NetworkPolicies (web → API, only API → Postgres), Pod Security "restricted" (non-root, read-only FS, limits), k3s `--secrets-encryption`, Trivy in CI + ECR scan on push + Dependabot (CI supply-chain checks: `ci-cd.md` "Supply chain").
+
+**Detection & audit:** CloudTrail to S3; IAM Access Analyzer (free); GuardDuty 30-day trial, keep or drop based on its cost estimate; Budgets alerts double as abuse detection. **CloudFront request alarm** (CloudWatch, free) at 5M and 8M requests a month. **Bot-flood switch:** an off-by-default Terraform variable (`enable_waf`) adds AWS WAF rate limiting to CloudFront (~$5–7/month, only while on).
+
+**App security** (sign-in library, sessions, rate limiting, validation, Stripe webhooks, OWASP): backend thread. Architecture-level sign-in decisions are in the **Sign-in** row of `decisions-app.md`.

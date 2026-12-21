@@ -1,0 +1,42 @@
+# Backend: cross-cutting (rate limits, logging, security, OWASP)
+
+## Cross-cutting
+
+**Validation:** every request is parsed by its contract (params, query, body); Zod errors → 400 problem with field paths. Bodies: JSON only, 100 kB max (`express.json`); webhooks raw. `helmet` defaults; `x-powered-by` off.
+
+**Rate limiting** (key = user id when signed in, else `req.clientIp`):
+
+| Layer | Limit |
+|---|---|
+| Traefik (`/api`, per IP from the last `X-Forwarded-For` entry, which CloudFront appends) | Coarse flood guard, e.g. 20 req/s, burst 50 |
+| Better Auth (DB storage) | Code sending: per email + per IP; sign-in attempts; built-in rules. Passwords (21 Dec 2026, starting values): sign-in 10 / 15 min per email and 30 / 15 min per IP; sign-up and reset requests 5 / hour per email, 20 / hour per IP; codes 60 s apart, 5 / hour per email; `verify-email` and `reset-password` 20 / 15 min per IP (on top of 5 tries per code); `change-password` 5 / 15 min per user. Answers 429, never a lockout. Per-email limits: verify while coding (`open-questions.md`) |
+| express-rate-limit + Postgres store (`rate_limit` schema, `UNLOGGED`) | Checkout 10/min; uploads 100/hour; reports 10/day; DSA 5/day/IP; demo 3/hour/IP; place search 30/min; handle checks 30/min |
+
+**Logging:** pino + pino-http, JSON. Every line has `requestId`, `userId` (if any), route template, status, duration. **Redacted:** `authorization`, `cookie`, `set-cookie`, `stripe-signature`, emails, request and response bodies (so passwords, codes and reset tokens never appear; reset tokens travel in the URL fragment, which never reaches a server, `auth.md` "Passwords"); no raw IPs (an HMAC of the IP when needed). Level `info` in prod. Retention follows Grafana Cloud (14 days, privacy policy).
+
+**Metrics** (prom-client on 9464, scraped by Alloy): HTTP RED (histogram by method + route template + status class), pg pool usage, pg-boss queue depth and failures, SQS messages processed and age, webhook events by type and result, CloudFront paths invalidated this month, business counters (sign-ups, publishes, purchases, revenue cents, refunds, **blocked buy attempts by country** to decide when to add UK / US / Switzerland). Label sets kept small (< 10k series).
+
+**Tracing (step 2):** OpenTelemetry Node SDK (http, express, pg) → Alloy (OTLP) → Tempo, ~20% head sampling; trace id added to logs.
+
+**Sentry:** `@sentry/node` for errors only (`tracesSampleRate: 0`, OpenTelemetry owns tracing), `sendDefaultPii: false`, `beforeSend` strips headers, cookies and bodies; release = image tag.
+
+**Config and secrets:** `shared/config.ts` parses `process.env` with Zod at startup and exits on any error. Secrets from **SSM via External Secrets** → k8s Secret → env: `DATABASE_URL` (`rti_app`), `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `STRIPE_LIVE_SECRET_KEY`, `STRIPE_TEST_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET_LIVE/TEST`, `TURNSTILE_SECRET`, `CLOUDFRONT_KEY_PAIR_ID` + `CLOUDFRONT_PRIVATE_KEY`, `IP_HMAC_KEY`, `SENTRY_DSN`. Non-secret settings in Helm values (bucket, queue URL, distribution id, `VAT_SCHEME`, `ROLES`). AWS access through IRSA (no keys). Rotating a secret = update SSM + `kubectl rollout restart`.
+
+**Health and shutdown:**
+- `live`: the process answers (no dependencies). `ready`: DB ping (cached 5 s) and not shutting down. `startupProbe` for slow starts. Public `/api/health` (uptime checks through CloudFront).
+- **SIGTERM:** readiness → failing; wait ~5 s (endpoints leave Traefik); `server.close()` + close idle keep-alive connections; stop SQS polling (finish in-flight messages); `boss.stop({ graceful: true })`; close the pg pool; exit. `terminationGracePeriodSeconds: 30`. Unfinished jobs are retried by pg-boss; unfinished SQS messages reappear after the visibility timeout.
+
+**OWASP Top 10:2025 checklist:**
+
+| Risk | Controls |
+|---|---|
+| A01 Broken Access Control | Ownership in repository queries (404 for others' ids); role guards; the access rule in one repository function; preview projection + response schemas as allowlists; signed photo URLs; `public_guides` view; demo fence in the DB; API tests per role for every endpoint |
+| A02 Security Misconfiguration | Config parsed at startup; helmet; no stack traces; Scalar UI shows only public contract info; Pod Security "restricted", read-only FS; only CloudFront reaches the node |
+| A03 Software Supply Chain Failures | pnpm lockfile, Dependabot, Trivy + ECR scans, gitleaks, pinned base images, minimal dependencies |
+| A04 Cryptographic Failures | Passwords hashed with Argon2id (`auth.md` "Passwords"); verification codes stored hashed; HTTPS end to end; Better Auth secret from SSM; IPs stored only as HMAC; no secrets in logs or Sentry; Stripe and Turnstile verified server-side |
+| A05 Injection | Drizzle parameterised queries (raw SQL only through tagged templates); Zod on every input; React escapes output; emails rendered by React Email |
+| A06 Insecure Design | Threat-modelled flows (`flows.md`); state machines in the DB; money frozen by grants; rate limits; limits on uploads |
+| A07 Authentication Failures | ~~No passwords; 6-digit codes with 10 min expiry and 5 tries~~ → passwords 12–128 characters checked against leaked passwords, Argon2id, email verified by a 6-digit code (10 min, 5 tries), reset links 1 h single use, no enumeration, sessions revoked on password change and reset (21 Dec 2026, `auth.md` "Passwords"); Turnstile; rate limits per email + IP, no lockout; session revocation on suspension; fresh session for deletion |
+| A08 Software or Data Integrity Failures | Stripe webhook signatures; SQS messages validated by schema; OIDC-only CI deploys; image tags in git (Flux) |
+| A09 Logging & Alerting Failures | Audit log for every moderation, refund and role action; structured logs with request ids; alerts on error rate, webhook failures, DLQ, CronJob failures |
+| A10 Mishandling of Exceptional Conditions | One error handler; transactions roll back on any error; fail closed (missing country header blocks buying, missing consent blocks sign-up); retries with idempotency; graceful shutdown |

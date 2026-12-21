@@ -1,0 +1,166 @@
+# Backend: API
+
+## API
+
+### Conventions
+
+- **Base path:** `/api/v1`. Better Auth: `/api/auth/*`. Stripe: `/api/webhooks/stripe/{live,test}`.
+- **Auth column below:** **P** public · **I** also on the internal port 3001 for SSR · **U** signed-in user (demo allowed unless noted) · **S** owner of the resource · **Sel** has a seller account · **M** moderator · **A** admin · **T** Turnstile token required.
+- **Body:** JSON only (`application/json`, 100 kB max); a request that changes data with another content type → 415.
+- **Dates** ISO 8601 UTC; **money** integer cents + currency; **ids** UUIDv7; guides in URLs by `code`.
+- **Request id:** `X-Amz-Cf-Id` from CloudFront (UUIDv7 if missing), returned as `X-Request-Id` and in every error.
+- **Caching:** API responses send `Cache-Control: no-store` (CloudFront never caches `/api/*` anyway). Internal public reads send nothing; the `web` pod sets the page's `s-maxage`.
+- **Schemas:** names below refer to Zod schemas in `packages/shared` (e.g. `GuidePreview`); the doc lists the main ones, the contracts are the full truth.
+
+### Who calls what
+
+| Caller | Path | Endpoints |
+|---|---|---|
+| SSR `web` pod | `http://api.<ns>.svc:3001/api/v1/public/*` (in cluster, no CloudFront, no rate limit) | Home, countries, results, guide preview, reviews, seller profile, handle redirects, sitemap, legal texts |
+| Browser | `https://samepins.com/api/*` → CloudFront (`CachingDisabled`, adds `CloudFront-Viewer-Country/-Address`) → Traefik (secret header) → port 3000 | Everything, including the same public reads for client-side navigation, and the personal parts of public pages (`/me`, `/guides/:code/viewer`) |
+| Stripe | `samepins.com/api/webhooks/stripe/{live,test}` | Connect webhooks |
+| Google | `samepins.com/api/auth/callback/google` | OAuth callback |
+
+### Endpoints
+
+**Auth (Better Auth, `/api/auth`)**
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/v1/auth/signup-consent` | P | `{ termsTextId, ageConfirmed: true, locale }` → sets the signed consent cookie (1 h) |
+| ~~POST~~ | ~~`/api/auth/email-otp/send-verification-otp`~~ | ~~P, T~~ | ~~Send a 6-digit code (type `sign-in`)~~ → replaced by the password rows below (21 Dec 2026, `auth.md` "Passwords") |
+| ~~POST~~ | ~~`/api/auth/sign-in/email-otp`~~ | ~~P~~ | ~~`{ email, otp }` → session cookie (creates the user if new)~~ |
+| POST | `/api/auth/sign-up/email` | P, T | `{ name, email, password }` → same 200 whether or not the email exists; sends the verification code |
+| POST | `/api/auth/email-otp/send-verification-otp` | P, T | `{ email, type: 'email-verification' }` → resend the code (60 s apart) |
+| POST | `/api/auth/email-otp/verify-email` | P | `{ email, otp }` → email verified + session cookie |
+| POST | `/api/auth/sign-in/email` | P, T | `{ email, password }` → session cookie; 401 one generic error; 403 `EMAIL_NOT_VERIFIED` (a new code is sent) |
+| POST | `/api/auth/request-password-reset` | P, T | `{ email }` → always 200; the server builds the link itself (`auth.md` "Passwords") |
+| POST | `/api/auth/reset-password` | P | `{ token, newPassword }` → 200; every session revoked |
+| POST | `/api/auth/change-password` | U, not demo | `{ currentPassword, newPassword, revokeOtherSessions: true }` → 200 |
+| POST | `/api/auth/sign-in/social` | P | `{ provider: 'google', callbackURL }` → redirect |
+| GET | `/api/auth/callback/google` | P | OAuth callback |
+| GET | `/api/auth/get-session` | P | Current session or null |
+| POST | `/api/auth/sign-out` | U | End session |
+
+**Me and profiles**
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| GET | `/me` | U | → `Me` (profile, role, seller status, demo flags, age confirmed, residence country) |
+| PATCH | `/me` | U | `ProfilePatch` (name, bio, social, locale, residence country, avatar photo) → `Me` |
+| PUT | `/me/handle` | U | `{ handle }` → `Me`; 409 `HANDLE_TAKEN`, 429-like `HANDLE_CHANGE_TOO_SOON` (30 days) |
+| PUT | `/me/birth-date` | U, not demo | `{ birthDate }` → `Me`; **set once** (409 if already set; support changes it) |
+| DELETE | `/me` | U, session < 10 min old | → 202; 403 `REAUTH_REQUIRED` otherwise |
+| GET | `/public/sellers/:handle` | P, I | → `SellerProfile` (+ published guide cards; signed `og.jpg` cover URL for Open Graph tags) or `{ redirectTo }` for an old handle |
+
+**Sellers**
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| POST | `/seller` | U, 18+ | `{ sellerType, businessName?, agreementTextId }` → `{ onboardingUrl }` (creates `seller_accounts` + Stripe account) |
+| POST | `/seller/onboarding-link` | Sel | → `{ onboardingUrl }` (Account Links expire) |
+| GET | `/seller` | Sel | → `SellerStatus` (refreshed from Stripe while not complete) |
+| GET | `/seller/dashboard` | Sel | → per guide: sales, gross, commission, earnings; `earnPerSaleEstimate` |
+| GET | `/seller/yearly-summary?year=` | Sel | → art. 242 bis summary (gross sales, count, commission) |
+
+**Guide editor** (any user can draft; publishing needs a complete seller account)
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| GET | `/me/guides` | U | → `GuideSummary[]` (drafts and live) |
+| POST | `/guides` | U | `{ title? }` → `GuideDraft` (guide + version 1 draft) |
+| GET | `/guides/:id/editor` | S | → `GuideDraft` (the draft if any, else the live version read-only) |
+| POST | `/guides/:id/draft` | S | → `GuideDraft` (copy-on-write from the live version; returns the existing draft if there is one) |
+| DELETE | `/guides/:id/draft` | S | Discard the draft |
+| PATCH | `/guides/:id/draft` | S | `GuideFieldsPatch` (title, summary, tips, countries, month/year, styles, budget, cover) → `GuideDraft` |
+| POST / PATCH / DELETE | `/guides/:id/draft/days[/:dayId]` | S | Day CRUD |
+| PUT | `/guides/:id/draft/days/order` | S | `{ dayIds[] }` |
+| POST / PATCH / DELETE | `/guides/:id/draft/days/:dayId/stops[/:stopId]` | S | Stop CRUD (`StopInput`: name, pin, city, country, category, notes, price, 18+); PATCH can move a stop (`dayId`, `position`) |
+| PUT | `/guides/:id/draft/stops/:stopId/photos` | S | `{ photoIds[] }` (ordered, ≤ 10, own `ready` photos) |
+| PUT | `/guides/:id/draft/preview-stops` | S | `{ stopIds[] }` (1–5, no 18+ stop) |
+| GET | `/guides/:id/draft/requirements` | S | → `PublishChecklist` (missing items) |
+| GET | `/guides/:id/draft/preview` | S | → `GuidePreview` of the draft ("see as a visitor") |
+| POST | `/guides/:id/publish` | S, Sel complete | → `GuideSummary`; 422 `PUBLISH_REQUIREMENTS` / `PHOTO_MATCHES_OTHER_SELLER` |
+| POST | `/guides/:id/unpublish` | S | → `GuideSummary` |
+| PUT | `/guides/:id/price` | S | `{ priceCents }` (500–5000, whole euros) → applies to new buyers |
+| DELETE | `/guides/:id` | S | Hard delete if never sold; 409 `GUIDE_HAS_SALES` → unpublish instead |
+
+Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP.
+
+**Photos and places**
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| POST | `/photos/uploads` | U (rate-limited; demo ≤ 10 total) | `{ purpose, contentType, bytes }` → `{ photoId, url, fields }` (presigned POST, 5 min) |
+| GET | `/photos?ids=` | S | → `PhotoStatus[]` (status, size, signed thumb URL, GPS suggestion for the owner) |
+| DELETE | `/photos/:id` | S | Only if not used; 409 `PHOTO_IN_USE` |
+| GET | `/places/search?q=&lang=&near=` | U (rate-limited) | → `Place[]` (name, city, country, point, `placeRef`) |
+| GET | `/fx/latest` | U | → latest ECB rates (editor shows "≈ €X") |
+
+**Public catalog (P, I)**
+
+| Method | Path | Request → Response |
+|---|---|---|
+| GET | `/public/home` | → recent + top-rated `GuideCard[]` |
+| GET | `/public/countries` | → countries with guide counts |
+| GET | `/public/guides?country=&styles=&lengthMin=&lengthMax=&budget=&months=&sort=&cursor=&limit=` | → `Page<GuideCard>` |
+| GET | `/public/guides/:code` | → `GuidePreview` (chosen stops in full; hidden stops as day + city + blurred photos + city-level areas; blurred photos come as inline `blurData` placeholders, `blur.webp` URL as fallback; signed `og.jpg` cover URL for Open Graph tags) |
+| POST | `/public/guides/:code/view` | (V1) views beacon: accepts requests without cookies (`credentials: 'omit'`), deduplicated by IP HMAC per day → 204 |
+| GET | `/public/guides/:code/reviews?cursor=` | → `Page<Review>` |
+| GET | `/public/sitemap` | → guide codes/slugs/updated, handles |
+| GET | `/public/legal/:kind?locale=` | → current `LegalText` (terms, seller agreement, waiver, privacy) |
+
+**Buying and reading**
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| GET | `/guides/:code/viewer` | P or U | → `{ owned, isOwnGuide, canBuy, blockReason?, waiverTextId }`. Reasons: `sign_in`, `not_eu_location`, `not_eu_residence`, `residence_missing`, `age_needed`, `own_guide`, `demo_real_guide`, `seller_unavailable`, `suspended` |
+| POST | `/checkout` | U, T on first purchase only if rate limit hit | `{ guideCode, waiverTextId, waiverAccepted: true, residenceCountry? }` → `{ checkoutUrl }` |
+| GET | `/purchases/:id` | buyer | → `PurchaseStatus` (the success page polls until `paid`) |
+| GET | `/library` | U | → bought guides + saved trips |
+| GET | `/library/guides/:code` | buyer with access | → `GuideFull` (bought version, 12 h signed photo URLs); writes the access log |
+
+**Saved trips**
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| POST | `/saved-trips` | buyer | `{ purchaseId }` → `SavedTrip` (one per purchase; returns the existing one) |
+| GET / PATCH / DELETE | `/saved-trips/:id` | S | Read, edit title/notes, delete |
+| POST / PATCH / DELETE | `/saved-trips/:id/days[/:dayId]`, `.../stops[/:stopId]` | S | Same shapes as the editor; pin optional on own stops |
+| PUT | `/saved-trips/:id/stops/:stopId/photos` | S | `{ photoIds[] }` (seller's photos already in the trip or own `saved_trip` photos; ≤ 50 own per trip) |
+
+**Reviews and reports**
+
+| Method | Path | Auth | Request → Response |
+|---|---|---|---|
+| PUT | `/guides/:code/review` | buyer, paid | `{ rating, body }` → `Review` (create or edit) |
+| POST | `/reports` | U (≤ 10/day) | `{ target: { guideCode \| reviewId \| handle }, reason, explanation? }` → 201 |
+| POST | `/public/dsa-notices` | P, T (≤ 5/day per IP) | `{ name, email, contentUrl, explanation, goodFaith: true }` → 201 + receipt email |
+
+**Moderation and admin** (every action takes `{ ground, termsClause?, facts, resolves: { reportIds[], flagIds[] } }`, writes a decision + audit entry and sends the statement of reasons)
+
+| Method | Path | Auth | Action |
+|---|---|---|---|
+| GET | `/admin/queue?cursor=` | M | Open reports + auto flags (`admin_queue` view) |
+| GET | `/admin/queue/:kind/:id` | M | Context: similar guide, matching photo, reporter comment |
+| POST | `/admin/reports/:id/dismiss`, `/admin/flags/:id/dismiss` | M | Dismiss |
+| POST | `/admin/reviews/:id/hide` | M | Hide review |
+| POST | `/admin/guides/:id/adult-flag` | M | Add 18+ |
+| POST | `/admin/guides/:id/removal` | M | Remove from sale (buyers keep access) |
+| POST | `/admin/guides/:id/takedown` | M | Illegal: no access for anyone, refunds all buyers (job), saved trips deleted, photos erased |
+| PUT / DELETE | `/admin/sellers/:userId/badge` | M | Grant / remove Trusted (removal locks it) |
+| PUT / DELETE | `/admin/users/:userId/suspension` | M | Suspend (sessions deleted, guides unpublished) / lift |
+| POST | `/admin/purchases/:id/refunds` | A, `Idempotency-Key` | `{ amountCents, reason }` → `Refund` (202 while pending) |
+| GET | `/admin/purchases?buyer=&guide=` | A | Purchase lookup |
+| POST | `/admin/photos/:id/erase` | A | GDPR / takedown photo erasure (tombstone) |
+| PUT | `/admin/users/:userId/role` | A | Set role |
+| GET | `/admin/audit?entityType=&entityId=` | A | Audit trail |
+
+**Demo, webhooks, health**
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/demo` | P, T, ≤ 3/hour per IP | Creates the 24 h demo account (anonymous plugin) + draft + sample sales → session cookie + `Me` |
+| POST | `/api/webhooks/stripe/live`, `/test` | Stripe signature | Connect events (raw body) |
+| GET | `/api/health` | P | Through CloudFront for uptime checks: process + DB ping (cached 5 s) |
+| GET | `:9464/health/live`, `:9464/health/ready`, `:9464/metrics` | cluster only | Probes, Prometheus |

@@ -1,0 +1,71 @@
+# Tech stack: development practices and first setup
+
+## Development practices
+
+### TDD
+
+- **Red → green → refactor** for every feature, visible in history (`test:` commits before `feat:`).
+- **Test levels:**
+
+| Level | Tools | What |
+|---|---|---|
+| Unit | Vitest | Services, hooks, helpers. No DB |
+| Component | Vitest + Testing Library + MSW | User-visible behaviour, not internals |
+| API | Supertest + Testcontainers | Real HTTP against real Postgres + PostGIS |
+| E2E | Playwright | Critical journeys: sign up, publish a guide, buy, view a bought guide |
+| Load | k6 | Before launch (architecture) |
+| Accessibility | `vitest-axe` in component tests | Every component (frontend thread) |
+| Bundle size and page speed | `size-limit` + Lighthouse CI | Every PR (frontend thread) |
+
+- Tests sit next to the code (`x.ts` + `x.test.ts`). Shared builders and fakes live in `packages/test-utils`.
+- CI requires ≥ 80% coverage on changed code, as a safety net rather than a goal.
+
+### Code size and quality limits (ESLint; blank lines and comments not counted)
+
+ESLint + Prettier replaces Biome, which lacks size and boundary rules. Plugins: typescript-eslint (strict, no `any`), react-hooks, jsx-a11y, **eslint-plugin-boundaries** (import rules), eslint-comments, **eslint-plugin-better-tailwindcss** (Tailwind class/layout rules).
+
+| Rule | Warning (flag in PR, keep only if justified) | Error (CI fails) |
+|---|---|---|
+| Source file | > 250 lines | > 400 lines |
+| Component file | > 150 lines | > 250 lines |
+| Function / component | > 50 lines | > 80 lines |
+| Complexity | > 10 | > 15 |
+| Parameters | > 3 | > 4 (use an object) |
+| Nesting depth | > 3 | > 4 |
+| Duplication (jscpd) | — | ≥ 10 lines / 70 tokens |
+| Dead code (knip) | — | unused files, exports, deps |
+
+- **Exempt from size limits:** generated files (migrations, OpenAPI, shadcn), DB schema files, locale files, config.
+- **Tests:** no function limit; 500-line file limit, then split by behaviour.
+- **Exceptions:** `eslint-disable` only with a written reason (enforced).
+- **DRY means no duplicated *knowledge*:** code that only looks alike but changes for different reasons stays separate.
+
+### Scaling the structure
+
+The app is expected to grow from ~200–300 source files (~20k lines) at launch to 500–700 (~50–60k) in year 1–2, and 1,000+ (100–150k) when mature. A bigger app means more folders, not bigger files:
+- **> ~12 files in a folder → group into subfolders** (e.g. `modules/guides/publishing/`, `pricing/`, `preview/`, each with routes/service/repository).
+- Every subfolder exposes only its `index.ts`; boundaries are enforced at every level.
+
+### Workflow
+
+- Conventional Commits (commitlint); title + short body, rule in `CLAUDE.md` "How to work".
+- Lefthook pre-commit: lint, typecheck, related tests.
+- PR checks: tests, lint, types, jscpd, knip, gitleaks, Trivy (full list, release flow and deploys: `infra/ci-cd.md`). PR template with a definition-of-done checklist.
+- kebab-case file names, PascalCase components.
+- ADRs in `docs/adr/`.
+- **Code is the source of truth once written** (decided 21 Dec 2026): contracts, DB schema and Terraform/Helm hold exact shapes and values; when a part is built, the docs swap those details for pointers to the code and keep only the why, flows, rules, security reasoning, costs and runbooks.
+- **Decisions live in the repo** (decided 21 Dec 2026): each decision goes in the doc that owns the topic, big technical ones also get an ADR, and git history replaces backup copies. Notes outside the repo are only for temporary hand-offs between threads.
+- `node scripts/check-docs-map.mjs` runs in CI and in the pre-commit hook when `docs/` changes: every `docs/MAP.md` reference must exist and every doc must be reachable (decided 21 Dec 2026).
+
+### Docker & local dev
+
+- **Images:** multi-stage builds. The build stage runs on the CI runner's own platform (`--platform=$BUILDPLATFORM`) and the final stage is arm64 `node:24-alpine`, non-root, read-only FS. The API is bundled with tsup. Target < 100 MB per image. GitHub's free arm64 runners ~~are an option~~ → are used (public repo; decided 21 Dec 2026).
+- **k8s:** one Helm chart (web, api, jobs) with values per environment, deployed by a Flux `HelmRelease`.
+- **Local dev:** `pnpm dev` (hot reload) + Docker Compose (Postgres/PostGIS, MinIO for S3, ElasticMQ for SQS). Use **k3d** to test the Helm chart before pushing infra changes.
+
+## First setup steps (when coding starts)
+
+1. Scaffold the monorepo and `packages/config` (ESLint/Prettier/Vitest/tsconfig presets with the limits above).
+2. Write `CLAUDE.md` with these rules.
+3. Set up the CI skeleton (lint, types, tests, jscpd, knip, gitleaks) before any feature code.
+4. Add the `LICENSE` file.

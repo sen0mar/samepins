@@ -1,0 +1,246 @@
+/* =====================================================================
+   Real Trip Itineraries: design tokens (approved 20 Dec 2026)
+   Ready to paste into the app's main CSS (Tailwind v4 + shadcn/ui).
+   Source of truth for the look: design/mockups/guide-preview.html
+   ===================================================================== */
+
+@import "tailwindcss";
+/* Self-hosted variable font (OFL). Use a Fontsource file that includes the
+   wght + wdth + opsz axes; check the package's CSS files at install time. */
+@import "@fontsource-variable/bricolage-grotesque";
+
+/* shadcn convention: dark mode = class "dark" on <html>, set by a tiny inline
+   script from localStorage, falling back to prefers-color-scheme. */
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Light (default) ---------- */
+:root {
+  --background: #FAF7F2;
+  --foreground: #16131F;
+  --card: #FFFFFF;
+  --card-foreground: #16131F;
+  --popover: #FFFFFF;
+  --popover-foreground: #16131F;
+  --primary: #5132E6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #ECE7FB;
+  --secondary-foreground: #16131F;
+  --muted: #F1ECE4;
+  --muted-foreground: #5E5869;
+  --accent: #ECE7FB;
+  --accent-foreground: #16131F;
+  --destructive: #C2261D;
+  --destructive-foreground: #FFFFFF;
+  --border: #E4DDD2;
+  --input: #8C8497;
+  --ring: #5132E6;
+  --radius: 1rem;
+
+  /* our own */
+  --highlight: #D4F53C;              /* price tags, stickers, demo banner */
+  --highlight-foreground: #16131F;
+  --trusted: #0B7A55;                /* Trusted seller badge */
+  --trusted-foreground: #FFFFFF;
+  --adult: #B0154F;                  /* 18+ badge */
+  --adult-foreground: #FFFFFF;
+  --rating: #B87503;                 /* stars */
+  --pop: #16131F;                    /* hard "sticker" shadow on primary buttons */
+
+  /* map (MapLibre style reads the same values) */
+  --map-land: #F2EEE5;
+  --map-water: #BBD8EA;
+  --map-water-label: #2F5D7C;
+  --map-park: #D3E5C1;
+  --map-road: #FFFFFF;
+  --map-road-casing: #D9CFBF;
+  --map-label: #3B3646;
+  --map-label-halo: #F2EEE5;
+  --map-boundary: #B8AE9F;
+  --map-area: #5132E6;               /* hidden stops: city-level circle */
+
+  color-scheme: light;
+}
+
+/* ---------- Dark ---------- */
+.dark {
+  --background: #110F17;
+  --foreground: #F4F1FA;
+  --card: #1A1722;
+  --card-foreground: #F4F1FA;
+  --popover: #1E1A28;
+  --popover-foreground: #F4F1FA;
+  --primary: #A794FF;
+  --primary-foreground: #140F2E;
+  --secondary: #2A2536;
+  --secondary-foreground: #F4F1FA;
+  --muted: #221E2C;
+  --muted-foreground: #ABA4B8;
+  --accent: #2C2640;
+  --accent-foreground: #F4F1FA;
+  --destructive: #F2685C;
+  --destructive-foreground: #1A0705;
+  --border: #2F2A3B;
+  --input: #6E6680;
+  --ring: #A794FF;
+
+  --highlight: #D4F53C;
+  --highlight-foreground: #16131F;
+  --trusted: #4FD1A0;
+  --trusted-foreground: #062A1D;
+  --adult: #FF7AA8;
+  --adult-foreground: #2A0614;
+  --rating: #FBBF24;
+  --pop: #D4F53C;
+
+  --map-land: #25222E;
+  --map-water: #0B1B29;
+  --map-water-label: #7FA7C4;
+  --map-park: #1D2A22;
+  --map-road: #34303F;
+  --map-road-casing: #14121A;
+  --map-label: #C9C3D6;
+  --map-label-halo: #25222E;
+  --map-boundary: #3D3849;
+  --map-area: #A794FF;
+
+  color-scheme: dark;
+}
+
+/* ---------- Tailwind utilities that follow the theme ---------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-trusted: var(--trusted);
+  --color-trusted-foreground: var(--trusted-foreground);
+  --color-adult: var(--adult);
+  --color-adult-foreground: var(--adult-foreground);
+  --color-rating: var(--rating);
+  --color-pop: var(--pop);
+
+  --radius-sm: calc(var(--radius) - 8px);   /* 8  */
+  --radius-md: calc(var(--radius) - 4px);   /* 12 */
+  --radius-lg: var(--radius);               /* 16 */
+  --radius-xl: calc(var(--radius) + 8px);   /* 24 */
+
+  --shadow-pop: 3px 3px 0 0 var(--pop);
+  --shadow-pop-hover: 4px 4px 0 0 var(--pop);
+  --shadow-pop-active: 1px 1px 0 0 var(--pop);
+}
+
+/* ---------- Fixed tokens (same in both themes) ---------- */
+@theme {
+  /* Day colours: pins and day pills. White text ≥ 5:1 on each. Day 9 → day 1. */
+  --color-day-1: #C8361E;
+  --color-day-2: #5B3BE0;
+  --color-day-3: #0F766E;
+  --color-day-4: #B5179E;
+  --color-day-5: #1D5FD1;
+  --color-day-6: #3F7D1E;
+  --color-day-7: #B45309;
+  --color-day-8: #3D3A55;
+
+  --font-sans: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (overrides Tailwind's xl–4xl). Headings: weight 800, font-stretch 80–90%.
+     Small sizes are fixed; large sizes are FLUID with clamp(min, rem + vw, max) so
+     headings fit a 320 px phone and grow on wide screens. Always rem, never px,
+     and never scale the whole page with vw (breaks zoom). See docs/frontend/platform.md
+     "Responsive scaling". Sizes in comments are at the default 16 px root. */
+  --text-xs: 0.75rem;   --text-xs--line-height: 1.35;   /* 12, minimum size */
+  --text-sm: 0.875rem;  --text-sm--line-height: 1.45;   /* 14 */
+  --text-base: 1rem;    --text-base--line-height: 1.5;  /* 16 */
+  --text-lg: 1.125rem;  --text-lg--line-height: 1.35;   /* 18 */
+  --text-xl: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);  --text-xl--line-height: 1.2;   /* 22 → 28, section titles */
+  --text-2xl: clamp(1.625rem, 1.25rem + 1.5vw, 2rem);    --text-2xl--line-height: 1.1;  /* 26 → 32 */
+  --text-3xl: clamp(2rem, 0.5rem + 7.5vw, 2.5rem);       --text-3xl--line-height: 1.05; /* 32 @320 → 40 @427+, guide title (phones) */
+  --text-4xl: clamp(2.5rem, 1rem + 3vw, 3.5rem);         --text-4xl--line-height: 1;    /* 40 → 56 @1333+, guide title (desktop), price */
+
+  /* Breakpoints: Tailwind defaults (sm 40rem … 2xl 96rem) + big screens. Base design = 320 px. */
+  --breakpoint-3xl: 120rem;  /* 1920 px */
+  --breakpoint-4xl: 160rem;  /* 2560 px */
+
+  /* Width limits (max-w-page, max-w-wide; use max-w-prose / 70ch for text). */
+  --container-page: 70rem;   /* 1120 px: page content */
+  --container-wide: 90rem;   /* 1440 px: card grids on big screens */
+
+  /* Spacing: Tailwind default (--spacing: 0.25rem = 4 px steps). */
+
+  --shadow-sm: 0 1px 2px rgb(22 19 31 / 0.08);
+  --shadow-md: 0 6px 20px -6px rgb(22 19 31 / 0.18);
+  --shadow-sheet: 0 -10px 40px rgb(10 8 20 / 0.28);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-up: sheet-up 0.28s var(--ease-out);
+  --animate-toast-in: toast-in 0.25s var(--ease-out);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes sheet-up { from { transform: translateY(40%); opacity: 0.4; } }
+  @keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3, h4 { font-weight: 800; font-stretch: 90%; letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* Big screens: gentle root-size step. Everything is in rem, so the whole UI grows
+     6–12%. A percentage keeps the user's own font-size setting in charge.
+     (rem in media queries always means the browser default 16 px.) */
+  @media (min-width: 120rem) { html { font-size: 106.25%; } }  /* 17 px from 1920 px */
+  @media (min-width: 160rem) { html { font-size: 112.5%; } }   /* 18 px from 2560 px */
+
+  /* Small screens: overflow-safe defaults (Tailwind preflight already limits img/video to 100%). */
+  body { overflow-wrap: break-word; }
+  :where(.flex, .inline-flex, .grid, .inline-grid) > * { min-width: 0; } /* zero specificity: utilities win */
+  svg { flex-shrink: 0; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------- Layout utilities (responsive scaling) ---------- */
+/* User-written text (titles, handles, notes, URLs): may break anywhere, hyphenates by `lang`. */
+@utility text-user {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* Sticky buy bar, bottom sheets, bottom tabs: clear the iPhone home bar
+   (needs <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">). */
+@utility pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+/* Intentional horizontal rows (chips, related guides): scroll inside their own box. */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}

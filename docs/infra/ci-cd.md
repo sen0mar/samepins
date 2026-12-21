@@ -1,0 +1,87 @@
+# Infra: CI/CD (checks, build, release, deploy, rollback)
+
+> Decided with the user on 21 Dec 2026 (CI/CD thread). This file owns: environments, workflows, the release flow, deploy order, rollback, CI speed, CI secrets and supply-chain checks. AWS roles used by CI: `security.md` "Machines (roles, never users)". Test levels: `tech-stack/practices.md` "TDD". Migrations: `database/operations.md`. ADRs: `adr/0001-no-staging-environment.md`, `adr/0002-release-pr-deploys.md`.
+
+## Environments
+
+- **Only prod on AWS, dev on the laptop** (Docker Compose, k3d). ~~staging = namespace on the same cluster~~ → **no staging** (decided 21 Dec 2026).
+- **Instead of staging:**
+  - **Throwaway cluster on every PR:** k3d on GitHub's arm64 runner installs the real Helm chart with the PR's images, runs the migration and demo-seed Jobs, then Playwright smoke tests against it.
+  - **Smoke-tested prod deploys with automatic rollback** ("Deploy order").
+  - **Demo mode in prod** (Stripe test mode, sample guides) for trying things by hand.
+- **Why:** prod already uses ~1.5–1.7 GB of the node's 2 GB; staging pods could push it out of memory and take prod down. Solo developer, small deploys, ~2 min rollback.
+- **Revisit:** when a second developer joins, or at Stage 2 (bigger node, RDS). Helm values per environment make it a small job.
+
+## Workflows
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `ci.yml` | every PR | Only what the PR touches (`turbo --affected` + path filters): lint, types, unit/component/API tests (Testcontainers), coverage gate (`tech-stack/practices.md` "TDD"), jscpd, knip, gitleaks, Trivy (dependencies + IaC), OpenAPI diff, `check-docs-map.mjs`, size-limit, Lighthouse CI, Storybook build, Playwright on Docker Compose (fake Stripe). When `apps/`, `packages/`, `lambdas/` or `deploy/` change: build arm64 images (not pushed) and run the **k3d deploy test**. A release PR only runs Helm lint + render. These are `main`'s required checks |
+| `terraform.yml` | PR touching `infra/`; push to `main` | PR: fmt, tflint, Trivy config, `plan` per changed stack posted as a PR comment (`gh-tf-plan`). `main`: `apply` per changed stack in order bootstrap → data → platform, behind the `terraform` GitHub Environment (manual approval, `gh-tf-apply`), one at a time (`concurrency`). Until the pipeline works, the user applies from the laptop and CI only plans |
+| `build.yml` | push to `main` changing app, Lambda or chart code | Build arm64 images (tag = git SHA), Trivy (fails on fixable high/critical), SBOM, cosign signature, push to ECR; upload web assets to S3 `/assets/` (no `--delete`); upload source maps to Sentry, then leave them out of the public assets; publish new Lambda versions (alias not moved); open or update the **release PR** |
+| `release.yml` | push to `main` changing `deploy/releases/prod.yaml` (a merged release PR, or a revert of one) | Move each Lambda's `live` alias to the version in the release file; tag the images `release-<version>` in ECR; create the GitHub Release ("Versions and image retention"); upload Storybook to S3. Flux deploys the cluster side |
+| `rollback.yml` | Flux sets a failed commit status on the release commit (`on: status`) | Opens a revert PR of the release commit, so git matches what runs |
+| `nightly.yml` | daily, early morning UTC | Terraform drift plan for `data` and `platform` (opens or updates an issue on drift); Playwright with **real Stripe test mode**; Trivy rescan of released images (new CVEs); delete web assets older than the last ~5 released builds |
+| `scorecard.yml` | weekly | OpenSSF Scorecard (README badge) |
+| Dependabot | weekly | npm, GitHub Actions, Docker base images, Terraform providers; grouped PRs |
+
+## Release PR
+
+- `main` is protected, so CI never pushes to it. After each build on `main`, a **GitHub App** (bot) opens or updates one PR, "release: <short SHA>", that changes only `deploy/releases/prod.yaml`: image tags and Lambda versions. A GitHub App token is needed because PRs opened with the default workflow token don't trigger the required checks.
+- Several merges to `main` before a release: the PR just points to the newest build.
+- **Merging the release PR approves the prod deploy. The user merges it; agents never do.** Later option: auto-merge for full continuous deployment.
+
+## Deploy order
+
+1. `build.yml` (on merge to `main`): images in ECR, assets in S3, new Lambda versions. Nothing live changes yet; cached HTML still finds the previous build's assets.
+2. The user merges the release PR.
+3. `release.yml` moves the Lambda aliases. Lambda changes follow the same **expand → contract** rule as migrations: they must work with the API version before and after.
+4. Flux applies the `HelmRelease`:
+   1. `pre-upgrade` Job: migrations (`database/operations.md` "Migrations (zero downtime with 2 API replicas)").
+   2. API (`maxSurge: 0`) and `web` roll. Helm doesn't order them; that's safe because `/api/v1` changes are additive only.
+   3. `post-upgrade` Jobs: demo seed; **CloudFront invalidation** of HTML paths (wildcards per route group, never `/assets/*`, `/photos/*` or `/tiles/*`), run under the API's pod role, which may already invalidate. The invalidation Job also runs on `post-rollback`. Each wildcard counts as one of the 1,000 free paths a month; the Job adds its count to the API's "paths invalidated this month" metric, so the alert at 800 covers both (`backend/overview.md`).
+   4. **Helm test = smoke test** through CloudFront: home page, a public guide page, `/api/health`, a map tile, a signed photo URL.
+5. A failed rollout or smoke test: Flux remediation **rolls the Helm release back automatically**, alerts Discord, sets a failed commit status, and `rollback.yml` opens the revert PR.
+
+## Versions and image retention
+
+- **Release name = date + short commit ID**, e.g. `2027.01.15-a1b2c3d` (a second release the same day gets `.2`). Readable, sorts by date, points to the exact code. Image tags and Sentry's release stay the git SHA; the date name is a label on top.
+- **Changelog:** `release.yml` creates a GitHub Release with notes generated from the commit titles since the previous release (hence the commit rule in `CLAUDE.md`).
+- **Not release-please:** it opens its own bot PR, which would compete with the release PR; semantic versions only matter when others install the software.
+- **ECR keeps the last 10 released images** per repository (tag `release-*`), so the running version and the 9 before it are always there for a rollback. **Never-released images** (builds replaced by a newer one before the release PR was merged) are deleted after 14 days. ~1–2 GB stored, ≈ $0.10–0.20/month, already in the cost table.
+
+## Rollback
+
+- **Normal path:** revert the release PR. `release.yml` moves the Lambda aliases back and Flux rolls the chart back (~2 min).
+- **Migrations are never undone** (fix forward). Expand → contract keeps the previous app version working with the new schema, so going back one release is always safe; going back further may not be.
+- Previous web assets stay in S3, previous Lambda versions stay published, previous images stay in ECR.
+
+## Speed and cost
+
+- **€0:** public repo, so GitHub Actions minutes are free, including arm64 runners (`ubuntu-24.04-arm`). Images build natively, without emulation.
+- Only affected work runs (`turbo --affected`, path filters).
+- Caches in GitHub's free Actions cache (10 GB per repo): Turborepo cache (not Vercel's remote cache), pnpm store, Docker layers (`type=gha`).
+- `concurrency`: a newer push cancels the older run on the same PR; one release at a time; Terraform applies one at a time.
+
+## Secrets in CI
+
+- **AWS:** GitHub OIDC only, no stored keys (roles in `security.md`).
+- **GitHub secrets, only three,** each in a GitHub Environment that only runs from `main`: the GitHub App private key and a Sentry auth token (source maps) in `build`, a Stripe **test-mode** key (nightly E2E) in `nightly`. How the Environments map to AWS roles: `security.md` "GitHub OIDC trust".
+- **One GitHub credential in the cluster:** Flux needs to write commit statuses. A GitHub App or fine-grained token limited to *commit statuses: write* on this repo, stored in SSM `/rti/prod/*`, rotated yearly.
+- App secrets stay in SSM (External Secrets), never in GitHub.
+- Public repo: PRs from forks get no secrets and no OIDC; `pull_request_target` is banned; workflows from outside contributors need approval.
+
+## Supply chain
+
+- GitHub Actions pinned to full commit SHAs (Dependabot updates them); workflow `permissions:` read-only by default, raised per job.
+- Base images pinned by digest; ECR tags immutable; image tag = git SHA.
+- Trivy fails CI on fixable high/critical issues (dependencies, images, IaC); ECR scan on push; nightly rescan of released images.
+- SBOM (SPDX) per image, attached as an attestation.
+- **cosign keyless signing** (GitHub OIDC → Sigstore). Signatures are not checked inside the cluster yet: Kyverno needs RAM the node doesn't have. Revisit at Stage 1.
+- CODEOWNERS on `.github/`, `infra/`, `deploy/`. Ruleset on `main`: PR only, required checks, no force-push.
+- gitleaks in CI; OpenSSF Scorecard weekly.
+
+## Lambdas
+
+- **Terraform** creates each function, its trigger and its `live` alias, and ignores code and alias-version changes (`ignore_changes`). Triggers (S3 event, CloudFront tile origin) point at the alias.
+- **CI** builds the code (esbuild, arm64 zip) and publishes a new version (`build.yml`, `gh-deploy`); the release moves the alias (`release.yml`, `gh-release`), so nothing changes in prod before the release PR is merged. Rollback = alias back to the previous version.

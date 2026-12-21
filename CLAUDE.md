@@ -1,0 +1,27 @@
+# Samepins (Real Trip Itineraries)
+
+Marketplace where travellers sell the exact trip they took: day-by-day plan, map pins, prices, photos. EU buyers only, €5–50 per guide, platform keeps 20% of the price without VAT. Recruiter showcase and real product on ~€20/month of AWS. pnpm + Turborepo monorepo: React Router v7 (SSR) web, Express 5 API, Drizzle + Postgres/PostGIS, k3s on one t4g.small, Terraform, Flux.
+
+## Always
+- TDD: failing test first, then code, then refactor. `test:` commit before `feat:`.
+- No duplicated knowledge: schemas, contracts, limits and constants live once, in `packages/shared`.
+- Layers call downward only (routes → service → repository). Import only a module's or feature's `index.ts`.
+- TypeScript strict, no `any`. Validate every input with Zod.
+- Small files and functions (limits: `docs/tech-stack/practices.md`). A bigger app means more folders, not bigger files.
+- Never decide an open question (`docs/*/open-questions.md`) or silently change a design doc: stop and ask.
+- Nothing that adds a fixed monthly cost without the user's OK.
+- Never read or commit secrets (`.env*`, keys).
+- Answers to the user: brief, plain language, never skip important information.
+
+## Where to look
+`docs/MAP.md` lists exactly what to read for each part of the app, each code layer, each cross-cutting concern (security, money, privacy…) and each common action. Search it for what your task touches (`grep -n "Photos" docs/MAP.md`) instead of loading the whole file, and read only those rows.
+
+`docs/*/handovers.md` files are history: already applied, never a to-do.
+
+## How to work
+- One session per task. `/clear` between unrelated tasks.
+- To add or change anything, follow the map's "Add or change something in the app" row. Keep the docs true: update every doc piece your change makes wrong. Record decisions with `record-decision`.
+- Send wide searches to the Explore subagent and test runs to `test-runner`, so only their summary enters your context.
+- Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
+- Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
+- Commands (once scaffolded): `pnpm install`, `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck`.

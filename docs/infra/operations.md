@@ -1,0 +1,31 @@
+# Infra: storage, incident runbook, trade-offs
+
+## Storage & data durability
+
+- **Servers are disposable, data is not.** Rebuilt from code: EC2, k3s, everything in it, network. Kept separately: S3 (photos, site, backups), ECR, SSM, Route 53, and the database's own EBS disk.
+- Replacing the server → the new one attaches the same DB disk (same AZ only; other AZ via snapshot → new volume).
+- At Stage 2 the data is copied into RDS once; after that the DB is independent of any architecture.
+
+## Incident runbook (site down under load)
+
+Visitors see the "back soon" page automatically; alerts fire. Check Grafana, then:
+
+| Symptom | Cause | Fix | Time |
+|---|---|---|---|
+| Broke right after a deploy | Bug | ~~`git revert` → Flux rolls back~~ → usually automatic: the Helm smoke test fails, Flux rolls back, merge the revert PR it triggers; otherwise revert the release PR (`ci-cd.md` "Rollback", 21 Dec 2026) | ~2 min |
+| CPU stuck ~20%, slow | CPU credits used up | Switch credits to unlimited (live, pay per use) | ~1 min |
+| Pods OOMKilled | Out of memory | Bigger instance type (one Terraform line; disk + IP kept) | ~5 min |
+| Still not enough | One machine too small | `worker_count = 1`, more API replicas | ~10 min |
+| DB slow | Queries | Indexes; raise CloudFront cache times for public pages | hours |
+| `web` pod OOMKilled / slow | SSR memory | CloudFront keeps serving cached pages (`stale-if-error`); raise its memory limit, or switch guide pages to publish-time pre-rendering | ~5 min |
+
+- **Don't enable the `ha` module in an emergency**: until the DB is on RDS, a second server still depends on the first one's database, and big changes mid-outage add risk.
+- Scale back down after the spike (hourly billing). If users stay: RDS (Stage 2), then `ha` for good (Stage 3).
+- Before launch: k6 load test to know the breaking point; runbook in the repo.
+
+## Accepted trade-offs
+
+- Single server = single point of failure (auto-recovery in minutes; server lost → rebuild + reattach DB disk ~15–30 min; restore from backup only if the disk is lost; "back soon" page meanwhile).
+- Up to 24 h data loss with nightly dumps (can tighten later with more frequent dumps or WAL-G).
+- CloudFront is in the path of every request, the API included: a (rare) CloudFront outage stops the app too.
+- We run Postgres ourselves; 2 GB RAM is tight; burstable CPU throttles in standard mode.

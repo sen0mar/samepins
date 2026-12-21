@@ -1,0 +1,34 @@
+# Frontend: quality (accessibility, performance, testing)
+
+## Quality
+
+### Accessibility (WCAG 2.2 AA)
+- shadcn/Radix components, `jsx-a11y`, axe in component tests (`vitest-axe`) and on key pages in Playwright.
+- 2.2 points: tap targets ≥ 44 px; focus never hidden under the sticky header or buy bar (`scroll-padding`); every drag has a button alternative (reorder, pin placement); accessible sign-in (paste allowed, password managers work, show/hide password, no puzzle captcha); entered data remembered (country).
+- Text contrast ≥ 4.5:1 and borders/icons ≥ 3:1 in both themes (checked in the mockup); visible 3 px focus ring; `prefers-reduced-motion` respected; alt text "Photo of <stop>", blurred photos hidden from screen readers; live regions for upload and save status; skip link.
+
+### Performance budgets (mobile, 75th percentile; CI: `size-limit` + Lighthouse CI)
+| Metric | Budget |
+|---|---|
+| LCP (cached public pages) | < 2.0 s |
+| INP | < 200 ms |
+| CLS | < 0.1 |
+| JS, public page first load (gzip) | ≤ 120 kB |
+| JS, editor (without map) | ≤ 250 kB |
+| CSS | ≤ 25 kB |
+- Lazy chunks: MapLibre (~230 kB), `heic-to`, admin.
+- Font: one self-hosted variable woff2 (Bricolage Grotesque, Latin + Latin-ext), preloaded, `font-display: swap`.
+- Images: cover `fetchpriority="high"`, fixed aspect ratio, `srcset` (thumb, screen), ~~`blur.webp` placeholder~~ inline blur placeholder (`blurData` data URI from the API, no extra request; `blur.webp` only as fallback); below-the-fold images lazy. **The browser never builds photo URLs**; it uses the API's signed URLs (signature params are outside CloudFront's cache key, so images stay cached).
+- Prefetch on hover/touch: route module + `queryClient.prefetchQuery`.
+
+### Views beacon (V1)
+After the preview page is visible, one `fetch(<views endpoint>, { method: 'POST', keepalive: true, credentials: 'omit' })`: no cookies, nothing stored on the device (so no consent needed), deduplicated on the server by an IP HMAC per day, bots ignored by user agent. The seller's own views are counted (no identifier to exclude them).
+
+### Testing
+| Level | Tools | What |
+|---|---|---|
+| Unit | Vitest | Hooks, editor store, formatting, error map |
+| Component | Vitest + Testing Library + MSW + `vitest-axe` | What users see and do; MSW handlers typed from the contracts, data from `packages/test-utils` builders |
+| E2E | Playwright (phone + desktop viewports) | Sign up, publish, buy, read; plus **cache safety** (public HTML identical signed in and out), cookie allowlist, OG tags present |
+| Layout | Playwright | **No overflow** at 320 → 3840 px and at 200% text, with the `en-XA` pseudo-locale (see "Responsive scaling" in `platform.md`) |
+| Visual / components | Storybook (from the first component) | Every `components/ui` and shared feature component, light + dark |

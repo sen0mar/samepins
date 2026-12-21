@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide preview · visual identity mockup · Real Trip Itineraries</title>
+<!-- Mockup only: loads the font from Google Fonts. The app self-hosts it (@fontsource-variable/bricolage-grotesque, OFL licence). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+<script>
+  /* Theme before paint: same pattern the app will use (class "dark" on <html>, like shadcn). */
+  (function () {
+    var mode = localStorage.getItem('rti-theme') || 'auto';
+    var dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+</script>
+<style>
+/* =====================================================================
+   1. TOKENS: names match shadcn/ui; each maps 1:1 to Tailwind v4 @theme
+   ===================================================================== */
+:root, .light {
+  --background: #FAF7F2;  --foreground: #16131F;
+  --card: #FFFFFF;        --card-foreground: #16131F;
+  --popover: #FFFFFF;     --popover-foreground: #16131F;
+  --primary: #5132E6;     --primary-foreground: #FFFFFF;
+  --secondary: #ECE7FB;   --secondary-foreground: #16131F;
+  --muted: #F1ECE4;       --muted-foreground: #5E5869;
+  --accent: #ECE7FB;      --accent-foreground: #16131F;
+  --destructive: #C2261D; --destructive-foreground: #FFFFFF;
+  --border: #E4DDD2;      --input: #8C8497;      --ring: #5132E6;
+  /* our own */
+  --highlight: #D4F53C;   --highlight-foreground: #16131F;
+  --trusted: #0B7A55;     --trusted-foreground: #FFFFFF;
+  --adult: #B0154F;       --adult-foreground: #FFFFFF;
+  --rating: #B87503;
+  --pop: #16131F; /* hard "sticker" shadow colour */
+  /* map style */
+  --map-land: #F2EEE5;  --map-water: #BBD8EA;  --map-water-label: #2F5D7C;
+  --map-park: #D3E5C1;  --map-road: #FFFFFF;   --map-road-casing: #D9CFBF;
+  --map-label: #3B3646; --map-label-halo: #F2EEE5;
+  --map-area: #5132E6;  --map-boundary: #B8AE9F;
+  color-scheme: light;
+}
+.dark {
+  --background: #110F17;  --foreground: #F4F1FA;
+  --card: #1A1722;        --card-foreground: #F4F1FA;
+  --popover: #1E1A28;     --popover-foreground: #F4F1FA;
+  --primary: #A794FF;     --primary-foreground: #140F2E;
+  --secondary: #2A2536;   --secondary-foreground: #F4F1FA;
+  --muted: #221E2C;       --muted-foreground: #ABA4B8;
+  --accent: #2C2640;      --accent-foreground: #F4F1FA;
+  --destructive: #F2685C; --destructive-foreground: #1A0705;
+  --border: #2F2A3B;      --input: #6E6680;      --ring: #A794FF;
+  --highlight: #D4F53C;   --highlight-foreground: #16131F;
+  --trusted: #4FD1A0;     --trusted-foreground: #062A1D;
+  --adult: #FF7AA8;       --adult-foreground: #2A0614;
+  --rating: #FBBF24;
+  --pop: #D4F53C;
+  --map-land: #25222E;  --map-water: #0B1B29;  --map-water-label: #7FA7C4;
+  --map-park: #1D2A22;  --map-road: #34303F;   --map-road-casing: #14121A;
+  --map-label: #C9C3D6; --map-label-halo: #25222E;
+  --map-area: #A794FF;  --map-boundary: #3D3849;
+  color-scheme: dark;
+}
+:root {
+  /* day colours: pins, day pills. White text on all of them ≥ 5:1. Day 9 → day 1 again. */
+  --day-1: #C8361E; --day-2: #5B3BE0; --day-3: #0F766E; --day-4: #B5179E;
+  --day-5: #1D5FD1; --day-6: #3F7D1E; --day-7: #B45309; --day-8: #3D3A55;
+  /* type: one variable font */
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: .75rem;    --text-xs--line-height: 1.35;
+  --text-sm: .875rem;   --text-sm--line-height: 1.45;
+  --text-base: 1rem;    --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;  --text-lg--line-height: 1.35;
+  /* Fluid sizes (design/tokens.css uses vw; the mockup uses cqi so each frame acts like a screen) */
+  --text-xl: clamp(1.375rem, 1.25rem + 0.5cqi, 1.75rem);    --text-xl--line-height: 1.2;
+  --text-2xl: clamp(1.625rem, 1.25rem + 1.5cqi, 2rem);     --text-2xl--line-height: 1.1;
+  --text-3xl: clamp(2rem, 0.5rem + 7.5cqi, 2.5rem);   --text-3xl--line-height: 1.05;
+  --text-4xl: clamp(2.5rem, 1rem + 3cqi, 3.5rem);   --text-4xl--line-height: 1;
+  /* spacing: Tailwind default, 1 step = 4 px */
+  --spacing: .25rem;
+  /* radii: shadcn derives sm/md/lg/xl from --radius */
+  --radius: 1rem;
+  --radius-sm: calc(var(--radius) - 8px);  /* 8  */
+  --radius-md: calc(var(--radius) - 4px);  /* 12 */
+  --radius-lg: var(--radius);              /* 16 */
+  --radius-xl: calc(var(--radius) + 8px);  /* 24 */
+  --radius-full: 9999px;
+  /* shadows */
+  --shadow-sm: 0 1px 2px rgb(22 19 31 / .08);
+  --shadow-md: 0 6px 20px -6px rgb(22 19 31 / .18);
+  --shadow-sheet: 0 -10px 40px rgb(10 8 20 / .28);
+  --shadow-pop: 3px 3px 0 0 var(--pop);
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+}
+
+/* =====================================================================
+   2. BASE
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--background); }
+body {
+  margin: 0; font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--text-base--line-height);
+  color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased;
+}
+.light, .dark { color: var(--foreground); }
+h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -.015em; font-stretch: 90%; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+/* Responsive scaling: overflow-safe defaults (docs/frontend/platform.md) */
+body { overflow-wrap: break-word; }
+:where(.section, .seller-top, .seller-card, .layout, .by-row) > * { min-width: 0; }
+@container frame (max-width: 359px) { .wrap { padding-inline: 16px; } }
+a { color: var(--primary); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 16px; height: 16px; }
+.i-fill { fill: currentColor; stroke: none; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted-foreground); }
+.tiny { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--muted-foreground); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================================
+   3. COMPONENTS (each becomes a small React component)
+   ===================================================================== */
+/* Button */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--radius-full);
+  font-weight: 700; font-size: var(--text-base); line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; padding-block: 8px;
+  transition: transform .12s var(--ease-out), box-shadow .12s var(--ease-out), background-color .12s;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--pop); box-shadow: var(--shadow-pop); }
+.btn-primary:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 0 var(--pop); }
+.btn-primary:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 0 var(--pop); }
+.btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--secondary) 80%, var(--primary)); }
+.btn-outline { background: var(--card); color: var(--foreground); border-color: var(--input); }
+.btn-outline:hover, .btn-ghost:hover { background: var(--accent); }
+.btn-ghost { background: transparent; color: var(--foreground); }
+.btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
+.btn-destructive:hover { background: color-mix(in srgb, var(--destructive) 88%, black); }
+.btn-sm { min-height: 44px; padding: 0 16px; font-size: var(--text-sm); }
+.btn-lg { min-height: 56px; padding: 0 28px; font-size: var(--text-lg); }
+.btn-icon { width: 44px; min-height: 44px; padding: 0; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn .i { width: 20px; height: 20px; }
+
+/* Badge (static) */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--radius-full);
+  font-size: var(--text-xs); font-weight: 700; line-height: 1; white-space: nowrap; border: 1.5px solid transparent;
+}
+.badge .i { width: 14px; height: 14px; stroke-width: 2.5; }
+.badge-trusted { background: var(--trusted); color: var(--trusted-foreground); }
+.badge-adult { background: var(--adult); color: var(--adult-foreground); }
+.badge-lang { border-color: var(--input); color: var(--foreground); background: var(--card); }
+.badge-sample { background: var(--highlight); color: var(--highlight-foreground); border: 1.5px dashed var(--highlight-foreground); }
+.badge-preview { background: var(--secondary); color: var(--secondary-foreground); }
+.badge-muted { background: var(--muted); color: var(--muted-foreground); }
+
+/* Chip: tag (static) and filter (toggle button) */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--radius-full); background: var(--muted); color: var(--foreground); font-size: var(--text-sm); font-weight: 600; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-full);
+  border: 1.5px solid var(--input); background: var(--card); color: var(--foreground); font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+}
+.filter-chip:hover { background: var(--accent); }
+.filter-chip[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.filter-chip .count { font-size: var(--text-xs); opacity: .8; }
+
+/* Sticker (brand flourish, never carries required info) */
+.sticker {
+  display: inline-block; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--highlight); color: var(--highlight-foreground);
+  font-weight: 800; font-size: var(--text-sm); transform: rotate(-3deg); border: 2px solid var(--highlight-foreground); box-shadow: 2px 2px 0 0 var(--highlight-foreground);
+}
+
+/* Input + checkbox */
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 700; font-size: var(--text-sm); }
+.input {
+  min-height: 48px; padding: 0 14px; border-radius: var(--radius-md); border: 1.5px solid var(--input); background: var(--card); color: var(--foreground); font: inherit;
+}
+.input::placeholder { color: var(--muted-foreground); }
+.input:focus-visible { outline: 3px solid var(--ring); outline-offset: 1px; border-color: var(--ring); }
+.input[aria-invalid="true"], .check input[aria-invalid="true"] { border-color: var(--destructive); }
+.field-hint { font-size: var(--text-sm); color: var(--muted-foreground); }
+.field-error { display: flex; gap: 6px; align-items: center; font-size: var(--text-sm); font-weight: 600; color: var(--destructive); }
+.check { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 12px; border-radius: var(--radius-md); background: var(--muted); cursor: pointer; font-size: var(--text-sm); line-height: 1.45; }
+.check input {
+  appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--input); border-radius: 7px; background: var(--card); cursor: pointer;
+  display: grid; place-items: center;
+}
+.check input::after { content: ""; width: 12px; height: 7px; border: 3px solid var(--primary-foreground); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); opacity: 0; }
+.check input:checked { background: var(--primary); border-color: var(--primary); }
+.check input:checked::after { opacity: 1; }
+.check input:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+/* Avatar */
+.avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none; font-weight: 800; font-size: var(--text-xs); color: #fff; background: linear-gradient(135deg, #F28482, #5132E6); }
+.avatar-lg { width: 56px; height: 56px; font-size: var(--text-base); }
+
+/* Photo placeholders (stand-ins for real trip photos) */
+.ph { position: relative; overflow: hidden; background: #888; border-radius: var(--radius-md); }
+.ph-a { background: linear-gradient(165deg,#FFD6A5 0%,#F28482 55%,#84345C 100%); }
+.ph-b { background: radial-gradient(circle at 25% 35%,#FFD166 0 7%,transparent 8%), radial-gradient(circle at 60% 28%,#FF8C61 0 6%,transparent 7%), linear-gradient(170deg,#1D1A39 0%,#7B2D5B 55%,#F4A259 100%); }
+.ph-c { background: linear-gradient(180deg,#BDE0FE 0%,#7FB7D8 50%,#2F6690 100%); }
+.ph-d { background: linear-gradient(160deg,#D8F3DC,#74C69D 50%,#2D6A4F); }
+.ph-e { background: radial-gradient(circle at 30% 40%,#FFD166 0 12%,transparent 13%), radial-gradient(circle at 72% 58%,#FF8C61 0 10%,transparent 11%), linear-gradient(#3A0CA3,#7209B7); }
+.ph-f { background: radial-gradient(circle at 50% 55%,#F6BD60 0 26%,#F28482 27% 33%,transparent 34%), linear-gradient(135deg,#84A59D,#3D5A80); }
+.ph-g { background: linear-gradient(180deg,#A2D2FF,#CDB4DB 60%,#6D597A); }
+.ph-h { background: repeating-linear-gradient(90deg,#2D6A4F 0 10px,#40916C 10px 18px,#1B4332 18px 26px); }
+.ph-i { background: linear-gradient(200deg,#F7EDE2,#F5CAC3 45%,#84A59D); }
+.blur-wrap { overflow: hidden; border-radius: var(--radius-sm); }
+.blur-wrap > .ph { filter: blur(7px) saturate(.9); transform: scale(1.2); border-radius: 0; width: 100%; height: 100%; }
+
+/* Guide card */
+.guide-card { display: grid; gap: 10px; width: 220px; flex: none; text-decoration: none; color: inherit; border-radius: var(--radius-lg); }
+.guide-card .ph { aspect-ratio: 4 / 5; border-radius: var(--radius-lg); }
+.gc-badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.gc-price { position: absolute; bottom: 10px; right: 10px; padding: 4px 10px; border-radius: var(--radius-full); background: var(--highlight); color: var(--highlight-foreground); font-weight: 800; border: 2px solid var(--highlight-foreground); }
+.guide-card h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.gc-meta { font-size: var(--text-sm); color: var(--muted-foreground); }
+.gc-seller { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; }
+.gc-seller .ok { color: var(--trusted); }
+.guide-card:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Toast */
+.toast-region { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100; display: grid; gap: 8px; width: min(92vw, 380px); }
+.toast {
+  display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--foreground); color: var(--background);
+  box-shadow: var(--shadow-md); font-weight: 600; font-size: var(--text-sm); animation: toast-in .25s var(--ease-out);
+}
+.toast .i { color: var(--highlight); }
+.toast.is-error { background: var(--destructive); color: var(--destructive-foreground); }
+.toast.is-error .i { color: currentColor; }
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }
+
+/* Skeleton */
+.skeleton { border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--muted) 0%, color-mix(in srgb, var(--muted) 55%, var(--background)) 50%, var(--muted) 100%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Demo banner */
+.demo-banner { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--highlight); color: var(--highlight-foreground); font-size: var(--text-sm); font-weight: 600; }
+.demo-banner a { color: inherit; font-weight: 800; margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; }
+html:not(.is-demo) .demo-only { display: none !important; }
+
+/* =====================================================================
+   4. GUIDE PREVIEW PAGE (mobile first; container query = desktop)
+   ===================================================================== */
+.page { background: var(--background); min-height: 100%; }
+.wrap { padding-inline: 20px; }
+.topbar { display: flex; align-items: center; gap: 12px; height: 60px; padding-inline: 16px; background: var(--background); border-bottom: 1px solid var(--border); }
+.logo { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); text-decoration: none; font-weight: 800; font-stretch: 78%; font-size: 1.125rem; letter-spacing: -.02em; line-height: 1; }
+.logo-mark { width: 30px; height: 30px; }
+.topnav { display: none; gap: 4px; margin-left: 24px; }
+.top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.cover { position: relative; height: 430px; overflow: hidden; color: #fff; background: #2B1B5A; }
+.cover-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(14 10 24 / 0) 42%, rgb(14 10 24 / .85) 100%); }
+.cover-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 2; }
+.glass { background: rgb(14 10 24 / .55); color: #fff; border: 0; backdrop-filter: blur(8px); }
+.glass:hover { background: rgb(14 10 24 / .75); }
+.cover-count { position: absolute; top: 20px; left: 16px; z-index: 2; padding: 4px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; }
+.cover-text { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 20px 22px; display: grid; gap: 12px; justify-items: start; }
+.cover h1 { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); font-stretch: 82%; text-wrap: balance; }
+
+.intro { display: grid; gap: 18px; padding-top: 18px; }
+.by-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.seller-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 4px; border-radius: var(--radius-full); background: var(--card); border: 1px solid var(--border); color: var(--foreground); text-decoration: none; font-weight: 700; font-size: var(--text-sm); }
+.rating { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: var(--text-sm); }
+.rating .i { color: var(--rating); width: 16px; height: 16px; }
+.rating a { color: var(--muted-foreground); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.fact { display: grid; gap: 2px; padding: 14px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border); }
+.fact dt { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 700; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: .06em; }
+.fact dt .i { width: 16px; height: 16px; }
+.fact dd { margin: 0; font-size: var(--text-xl); font-weight: 800; font-stretch: 88%; line-height: 1.15; }
+.fact dd small { display: block; font-size: var(--text-sm); font-weight: 500; color: var(--muted-foreground); font-stretch: 100%; line-height: 1.4; margin-top: 2px; }
+.fact-wide { grid-column: 1 / -1; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.summary { font-size: var(--text-base); }
+.summary + .tiny { margin-top: -8px; }
+
+.section { padding-top: 36px; display: grid; gap: 16px; }
+.section-head { display: grid; gap: 4px; }
+.section-head h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
+.section-head p { font-size: var(--text-sm); color: var(--muted-foreground); }
+
+/* Map block */
+.map { position: relative; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); aspect-ratio: 4 / 3; background: var(--map-water); }
+.map svg { display: block; width: 100%; height: 100%; }
+.map-ctrls { position: absolute; top: 10px; right: 10px; display: grid; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-md); }
+.map-ctrls button { width: 44px; height: 44px; border: 0; background: var(--card); color: var(--foreground); display: grid; place-items: center; cursor: pointer; }
+.map-ctrls button + button { border-top: 1px solid var(--border); }
+.map-credit { position: absolute; right: 0; bottom: 0; padding: 2px 8px; border-top-left-radius: 8px; font-size: 11px; background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--foreground); }
+.map-credit a { color: inherit; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--muted-foreground); }
+.map-legend li { display: flex; align-items: center; gap: 8px; }
+.lg-pin { width: 18px; height: 18px; border-radius: 50%; background: var(--day-1); border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .2); }
+.lg-area { width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--map-area) 18%, transparent); border: 1.5px dashed var(--map-area); }
+.mp-land { fill: var(--map-land); } .mp-park { fill: var(--map-park); }
+.mp-casing { stroke: var(--map-road-casing); fill: none; stroke-linecap: round; } .mp-road { stroke: var(--map-road); fill: none; stroke-linecap: round; }
+.mp-boundary { stroke: var(--map-boundary); fill: none; stroke-dasharray: 4 3; }
+.mp-label { fill: var(--map-label); font: 700 11px var(--font-sans); paint-order: stroke; stroke: var(--map-label-halo); stroke-width: 3px; stroke-linejoin: round; }
+.mp-label.major { font-size: 13px; }
+.mp-water-label { fill: var(--map-water-label); font: italic 500 11px var(--font-sans); letter-spacing: .12em; }
+.mp-area { fill: color-mix(in srgb, var(--map-area) 16%, transparent); stroke: var(--map-area); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.mp-pin circle { stroke: #fff; stroke-width: 2.5; }
+.mp-pin text { fill: #fff; font: 800 12px var(--font-sans); text-anchor: middle; dominant-baseline: central; }
+.mp-pin { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .35)); }
+
+/* Day by day */
+.day-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.day { display: grid; gap: 12px; }
+.day-head { display: flex; align-items: center; gap: 10px; }
+.day-pill { display: inline-grid; place-items: center; height: 28px; padding: 0 10px; border-radius: var(--radius-full); background: var(--day); color: #fff; font-weight: 800; font-size: var(--text-sm); }
+.day-city { font-weight: 800; font-size: var(--text-lg); }
+.day-count { margin-left: auto; font-size: var(--text-sm); color: var(--muted-foreground); }
+.stop { border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border); overflow: hidden; }
+.stop-photos { display: flex; gap: 6px; padding: 6px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.stop-photos .ph { flex: none; width: 128px; aspect-ratio: 4 / 5; scroll-snap-align: start; border-radius: var(--radius-md); }
+.stop-body { display: grid; gap: 8px; padding: 8px 16px 16px; }
+.stop-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pin-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--day); color: #fff; font-weight: 800; font-size: var(--text-xs); box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--day); }
+.cat { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 700; color: var(--muted-foreground); }
+.cat .i { width: 18px; height: 18px; color: var(--foreground); }
+.stop h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.stop p { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+.price-line { display: flex; align-items: baseline; gap: 6px; font-weight: 800; }
+.price-line span { font-weight: 500; font-size: var(--text-sm); color: var(--muted-foreground); }
+.locked {
+  display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-lg);
+  background: var(--muted); border: 1.5px dashed color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+}
+.locked-thumbs { display: flex; flex: none; }
+.locked-thumbs .blur-wrap { width: 44px; height: 54px; border: 2px solid var(--muted); }
+.locked-thumbs .blur-wrap + .blur-wrap { margin-left: -14px; }
+.locked-text { display: grid; gap: 2px; min-width: 0; font-size: var(--text-sm); }
+.locked-text strong { font-size: var(--text-base); }
+.locked-text span { color: var(--muted-foreground); }
+.lock-dot { margin-left: auto; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--card); color: var(--foreground); }
+.lock-dot .i { width: 18px; height: 18px; }
+.unlock-cta { display: grid; gap: 8px; justify-items: center; padding: 20px; border-radius: var(--radius-xl); background: var(--secondary); text-align: center; }
+.unlock-cta p { font-weight: 700; }
+
+/* Reviews */
+.rating-big { display: flex; align-items: center; gap: 16px; }
+.rating-big .num { font-size: var(--text-4xl); font-weight: 800; font-stretch: 80%; line-height: 1; }
+.stars { display: inline-flex; gap: 2px; color: var(--rating); }
+.stars .i { width: 16px; height: 16px; }
+.bars { display: grid; gap: 4px; flex: 1; font-size: var(--text-xs); color: var(--muted-foreground); }
+.bar { display: grid; grid-template-columns: 10px 1fr; gap: 8px; align-items: center; }
+.bar i { display: block; height: 6px; border-radius: 3px; background: var(--muted); overflow: hidden; }
+.bar i::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--rating); }
+.review { display: grid; gap: 8px; padding: 16px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border); }
+.review-head { display: flex; align-items: center; gap: 10px; font-size: var(--text-sm); }
+.review-head strong { display: block; }
+.review p { font-size: var(--text-sm); }
+.note { display: flex; gap: 8px; align-items: center; font-size: var(--text-sm); color: var(--muted-foreground); }
+.note .i { width: 18px; height: 18px; }
+
+/* Seller block */
+.seller-card { display: grid; gap: 14px; padding: 18px; border-radius: var(--radius-xl); background: var(--card); border: 1px solid var(--border); }
+.seller-top { display: flex; gap: 14px; align-items: center; }
+.seller-top h3 { font-size: var(--text-lg); }
+.seller-stats { display: flex; gap: 18px; font-size: var(--text-sm); color: var(--muted-foreground); }
+.seller-stats b { display: block; color: var(--foreground); font-size: var(--text-lg); }
+.report-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted-foreground); font-size: var(--text-sm); font-weight: 600; }
+
+/* Related */
+.card-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; scroll-snap-type: x mandatory; }
+.card-row .guide-card { width: 200px; scroll-snap-align: start; }
+
+/* Footer */
+.site-footer { margin-top: 40px; padding: 28px 20px 24px; border-top: 1px solid var(--border); display: grid; gap: 16px; font-size: var(--text-sm); background: var(--muted); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.footer-links a { color: var(--foreground); min-height: 44px; display: inline-flex; align-items: center; }
+.lang-switch { display: flex; gap: 4px; }
+.lang-switch button { min-width: 44px; min-height: 44px; border-radius: var(--radius-md); border: 1.5px solid var(--input); background: var(--card); font-weight: 700; cursor: pointer; }
+.lang-switch button[aria-current="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+/* Sticky buy bar (mobile) */
+.buy-bar {
+  position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center;
+  padding: 12px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(12px); border-top: 1px solid var(--border); box-shadow: 0 -6px 20px rgb(10 8 20 / .08);
+}
+.bb-price { display: grid; line-height: 1.1; }
+.bb-price strong { font-size: var(--text-2xl); font-weight: 800; font-stretch: 85%; }
+.bb-price span { font-size: var(--text-xs); color: var(--muted-foreground); }
+.bb-micro { grid-column: 1 / -1; text-align: center; font-size: var(--text-xs); color: var(--muted-foreground); font-weight: 600; }
+
+/* Buy card (desktop aside) */
+.aside { display: grid; gap: 0; }
+.buy-card { display: none; }
+.assurance { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: var(--text-sm); }
+.assurance li { display: flex; gap: 10px; align-items: flex-start; }
+.assurance .i { width: 18px; height: 18px; margin-top: 1px; color: var(--primary); }
+
+/* Bottom sheet / dialog */
+.sheet-layer { position: absolute; inset: 0; z-index: 20; display: grid; align-items: end; }
+.sheet-layer[hidden] { display: none; }
+.sheet-scrim { position: absolute; inset: 0; background: rgb(10 8 20 / .55); animation: fade .2s; }
+.sheet {
+  position: relative; display: grid; gap: 14px; padding: 8px 20px 20px; max-height: 92%; overflow-y: auto;
+  background: var(--popover); color: var(--popover-foreground); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-sheet);
+  animation: sheet-up .28s var(--ease-out);
+}
+.sheet-handle { justify-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--border); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { font-size: var(--text-xl); }
+.sheet-guide { display: flex; gap: 12px; align-items: center; }
+.sheet-guide .ph { width: 52px; height: 64px; flex: none; }
+.sheet-guide strong { display: block; line-height: 1.3; }
+.sheet-total { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; border-radius: var(--radius-lg); border: 1.5px solid var(--border); }
+.sheet-total strong { font-size: var(--text-2xl); font-weight: 800; font-stretch: 85%; }
+.final-note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--text-sm); }
+.final-note .i { width: 18px; height: 18px; margin-top: 1px; color: var(--muted-foreground); }
+.stripe-note { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: var(--text-sm); color: var(--muted-foreground); font-weight: 600; }
+.stripe-note .i { width: 16px; height: 16px; }
+@keyframes sheet-up { from { transform: translateY(40%); opacity: .4; } }
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- Desktop: same markup, container query ---------- */
+@container frame (min-width: 900px) {
+  .topbar { height: 72px; padding-inline: 32px; }
+  .topnav { display: flex; }
+  .cover { height: 420px; width: min(100% - 64px, 1056px); margin: 24px auto 0; border-radius: var(--radius-xl); }
+  .cover-text { padding-inline: 32px; }
+  .cover-text { max-width: 1120px; margin: 0 auto; padding: 0 32px 36px; }
+  .cover h1 { font-size: var(--text-4xl); line-height: var(--text-4xl--line-height); max-width: 18ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 56px; max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .layout > * { grid-column: 1; }
+  .layout > .wrap { padding-inline: 0; }
+  .layout > .aside { grid-column: 2; grid-row: 1 / span 6; align-self: start; position: sticky; top: 24px; padding-top: 24px; gap: 20px; }
+  .aside .section { padding-top: 0; }
+  .buy-card { display: grid; gap: 16px; padding: 22px; border-radius: var(--radius-xl); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+  .buy-card .price { display: flex; align-items: baseline; gap: 10px; }
+  .buy-card .price strong { font-size: var(--text-4xl); font-weight: 800; font-stretch: 80%; line-height: 1; }
+  .buy-bar { display: none; }
+  .intro { padding-top: 24px; }
+  .facts { grid-template-columns: 1fr 1fr 2fr; }
+  .fact-wide { grid-column: auto; }
+  .related { max-width: 1120px; margin: 0 auto; padding-inline: 32px; }
+  .card-row { margin-inline: 0; padding-inline: 0; }
+  .card-row .guide-card { width: 240px; }
+  .site-footer { padding-inline: max(32px, calc((100% - 1120px) / 2 + 32px)); grid-template-columns: 1fr auto; align-items: center; }
+  .sheet-layer { place-items: center; }
+  .sheet { width: 460px; border-radius: var(--radius-xl); animation-name: fade; }
+  .sheet-handle { display: none; }
+}
+
+/* =====================================================================
+   5. VIEWER CHROME (not part of the product)
+   ===================================================================== */
+.viewer-bar {
+  position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 20px;
+  background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+}
+.viewer-bar h1 { font-size: var(--text-base); font-stretch: 85%; margin-right: auto; }
+.seg { display: inline-flex; padding: 3px; border-radius: var(--radius-full); background: var(--muted); }
+.seg button { min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-full); background: transparent; font-weight: 700; font-size: var(--text-sm); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: var(--shadow-sm); }
+.seg-label { font-size: var(--text-xs); font-weight: 700; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; padding: 36px 16px 56px; }
+.stage-item { display: grid; gap: 12px; justify-items: center; }
+.stage-caption { font-size: var(--text-sm); font-weight: 700; color: var(--muted-foreground); }
+.frame { container: frame / inline-size; position: relative; overflow: hidden; background: var(--background); }
+.frame .screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.phone { width: 410px; height: 864px; border: 10px solid #0B0A10; border-radius: 52px; box-shadow: 0 30px 60px -20px rgb(10 8 20 / .45), 0 0 0 1px #2a2833; }
+.phone::before { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 30px; border-radius: 20px; background: #0B0A10; z-index: 30; }
+.phone .screen { padding-top: 46px; }
+.desktop-shell { width: min(100%, 1280px); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 30px 60px -24px rgb(10 8 20 / .35); }
+.browser-bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; background: var(--muted); border-bottom: 1px solid var(--border); }
+.browser-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--border); }
+.browser-bar span { margin-left: 16px; padding: 4px 14px; border-radius: var(--radius-full); background: var(--card); font-size: var(--text-xs); color: var(--muted-foreground); }
+.desktop { height: 860px; }
+body[data-view="phone"] .only-desktop, body[data-view="desktop"] .only-phone { display: none; }
+
+/* Style guide */
+.sg { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; display: grid; gap: 56px; }
+.sg > header h2 { font-size: var(--text-3xl); line-height: 1.05; }
+.sg > header p { max-width: 70ch; margin-top: 8px; color: var(--muted-foreground); }
+.sg section { display: grid; gap: 16px; }
+.sg h3 { font-size: var(--text-xl); }
+.sg h4 { font-size: var(--text-base); }
+.sg-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.sg-box { padding: 18px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--border); display: grid; gap: 12px; align-content: start; }
+.sg-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tok-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.tok-table th, .tok-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.tok-table th { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); }
+.tok-table code { font-size: 12.5px; }
+.sw { display: inline-flex; align-items: center; gap: 8px; }
+.sw b { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgb(128 128 128 / .35); display: inline-block; }
+.pass { font-weight: 800; color: var(--trusted); } .fail { font-weight: 800; color: var(--destructive); }
+.type-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.type-row code { font-size: var(--text-xs); color: var(--muted-foreground); }
+.space-row { display: flex; align-items: center; gap: 12px; font-size: var(--text-sm); }
+.space-row span:first-child { width: 90px; color: var(--muted-foreground); }
+.space-row i { display: block; height: 14px; background: var(--primary); border-radius: 3px; }
+.radius-demo { width: 72px; height: 72px; background: var(--secondary); border: 2px solid var(--primary); }
+.shadow-demo { width: 120px; height: 72px; border-radius: var(--radius-lg); background: var(--card); display: grid; place-items: center; font-size: var(--text-xs); }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.icon-grid div { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: var(--radius-md); background: var(--muted); font-size: var(--text-xs); text-align: center; }
+.icon-grid .i { width: 24px; height: 24px; }
+.map-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.map-pair > div { padding: 14px; border-radius: var(--radius-lg); background: var(--background); border: 1px solid var(--border); display: grid; gap: 10px; }
+.map-swatches { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: var(--text-xs); }
+.sheet-static { position: relative; border-radius: var(--radius-xl); overflow: hidden; }
+.sheet-static .sheet { border-radius: var(--radius-xl); max-height: none; animation: none; }
+.names li { margin-bottom: 6px; }
+</style>
+</head>
+<body data-view="phone">
+
+<!-- ================= ICONS (Lucide, ISC licence) ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></symbol>
+  <symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--primary)" stroke="none"/><path d="M16 6.5c-4.4 0-7.5 3.2-7.5 7.3 0 5.3 7.5 11.7 7.5 11.7s7.5-6.4 7.5-11.7c0-4.1-3.1-7.3-7.5-7.3Z" fill="var(--highlight)" stroke="none"/><path d="m12.6 13.9 2.4 2.4 4.4-4.6" fill="none" stroke="#16131F" stroke-width="2.6"/></symbol>
+</svg>
+
+<!-- ================= VIEWER BAR (mockup controls) ================= -->
+<div class="viewer-bar" role="region" aria-label="Mockup controls">
+  <h1>Guide preview · visual identity mockup</h1>
+  <div><span class="seg-label">View</span><span class="seg" role="group" aria-label="View">
+    <button type="button" data-view="phone" aria-pressed="true"><svg class="i i-sm"><use href="#i-phone"/></svg>Phone</button>
+    <button type="button" data-view="desktop" aria-pressed="false"><svg class="i i-sm"><use href="#i-monitor"/></svg>Desktop</button>
+  </span></div>
+  <div><span class="seg-label">Theme</span><span class="seg" role="group" aria-label="Theme">
+    <button type="button" data-theme="auto" aria-pressed="false">Auto</button>
+    <button type="button" data-theme="light" aria-pressed="false"><svg class="i i-sm"><use href="#i-sun"/></svg>Light</button>
+    <button type="button" data-theme="dark" aria-pressed="false"><svg class="i i-sm"><use href="#i-moon"/></svg>Dark</button>
+  </span></div>
+  <div><span class="seg" role="group" aria-label="Demo mode">
+    <button type="button" id="demo-toggle" aria-pressed="false"><svg class="i i-sm"><use href="#i-flask"/></svg>Demo account</button>
+  </span></div>
+  <a href="#style-guide" class="btn btn-ghost btn-sm">Style guide ↓</a>
+</div>
+
+<!-- ================= STAGE ================= -->
+<main class="stage">
+  <div class="stage-item only-phone">
+    <div class="frame phone" data-frame="page"><div class="screen"></div></div>
+    <p class="stage-caption">1 · Guide preview (TikTok landing)</p>
+  </div>
+  <div class="stage-item only-phone">
+    <div class="frame phone" data-frame="sheet"><div class="screen"></div></div>
+    <p class="stage-caption">2 · "Get the full trip" sheet, open</p>
+  </div>
+  <div class="stage-item only-desktop" style="width:100%">
+    <div class="desktop-shell" style="margin:0 auto">
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>realtripitineraries.com/g/k7q2/9-days-in-japan</span></div>
+      <div class="frame desktop" data-frame="page"><div class="screen"></div></div>
+    </div>
+    <p class="stage-caption" style="text-align:center">Desktop: same markup, two columns from 900 px (container query)</p>
+  </div>
+</main>
+
+<!-- ================= PAGE TEMPLATE (cloned into each frame) ================= -->
+<template id="page-tpl">
+<div class="page">
+  <div class="demo-banner demo-only" role="note"><svg class="i i-sm"><use href="#i-flask"/></svg><span>Demo account · real guides are preview only · resets in 23 h</span><a href="#">Exit demo</a></div>
+  <header class="topbar">
+    <a class="logo" href="#" aria-label="Real Trip Itineraries home"><svg class="logo-mark"><use href="#i-logo"/></svg><span>Real Trip<br>Itineraries</span></a>
+    <nav class="topnav" aria-label="Main"><a class="btn btn-ghost btn-sm" href="#">Explore trips</a><a class="btn btn-ghost btn-sm" href="#">Sell your trip</a></nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-icon" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
+      <a class="btn btn-secondary btn-sm" href="#">Sign in</a>
+    </div>
+  </header>
+
+  <div class="cover">
+    <svg class="cover-art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cover photo: Mount Fuji at sunrise behind a pagoda">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1B5A"/><stop offset=".38" stop-color="#7A3E8E"/><stop offset=".7" stop-color="#F07A6A"/><stop offset="1" stop-color="#FFC58A"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#sky)"/>
+      <circle cx="285" cy="300" r="62" fill="#FFE3B0" opacity=".9"/>
+      <path d="M0 360 L70 320 L130 345 L210 300 L300 340 L400 310 L400 500 L0 500Z" fill="#6A3F80" opacity=".55"/>
+      <path d="M30 430 L170 268 Q200 238 230 268 L390 430Z" fill="#3A2550"/>
+      <path d="M170 268 Q200 238 230 268 L219 281 L207 270 L197 285 L185 272Z" fill="#F6EEF8"/>
+      <rect y="425" width="400" height="75" fill="#1E1336"/>
+      <g fill="#140C26"><rect x="78" y="300" width="8" height="140"/><path d="M50 330h64l-10 12H60Z"/><path d="M56 360h52l-8 11H64Z"/><path d="M60 388h44l-7 10H67Z"/><path d="M63 413h38l-6 9H69Z"/><rect x="66" y="342" width="32" height="18"/><rect x="69" y="371" width="26" height="17"/><rect x="71" y="398" width="22" height="15"/><rect x="73" y="422" width="18" height="20"/></g>
+      <g fill="#FFB3C7" opacity=".85"><circle cx="330" cy="120" r="5"/><circle cx="352" cy="96" r="3"/><circle cx="310" cy="150" r="3"/><circle cx="370" cy="160" r="4"/><circle cx="20" cy="200" r="3"/><circle cx="40" cy="170" r="4"/></g>
+    </svg>
+    <span class="cover-count glass">1 / 24 photos</span>
+    <div class="cover-tools">
+      <button class="btn btn-icon glass" type="button" aria-label="Save to wishlist"><svg class="i"><use href="#i-heart"/></svg></button>
+      <button class="btn btn-icon glass" type="button" aria-label="Share"><svg class="i"><use href="#i-share"/></svg></button>
+    </div>
+    <div class="cover-text">
+      <span class="sticker" aria-hidden="true">Steal my trip ✦</span>
+      <h1>9 days in Japan: Tokyo, Hakone, Kyoto &amp; Osaka on a budget</h1>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="intro wrap" aria-label="About this guide">
+      <div class="by-row">
+        <a class="seller-chip" href="#"><span class="avatar" aria-hidden="true">MT</span>@maya.travels</a>
+        <span class="badge badge-trusted"><svg class="i"><use href="#i-badge-check"/></svg>Trusted seller</span>
+        <span class="badge badge-sample demo-only">Sample</span>
+      </div>
+      <div class="by-row">
+        <span class="rating"><svg class="i i-fill"><use href="#i-star"/></svg>4.8 <a href="#reviews">(126 reviews)</a></span>
+        <span class="badge badge-lang" title="Guide language"><svg class="i"><use href="#i-languages"/></svg>English</span>
+      </div>
+      <dl class="facts">
+        <div class="fact"><dt><svg class="i"><use href="#i-clock"/></svg>Length</dt><dd>9 days</dd></div>
+        <div class="fact"><dt><svg class="i"><use href="#i-calendar"/></svg>Travelled</dt><dd>Apr 2026</dd></div>
+        <div class="fact fact-wide"><dt><svg class="i"><use href="#i-wallet"/></svg>Trip budget</dt><dd>≈ €1,200 per person<small>Flights not included · ≈ €130/day</small></dd></div>
+      </dl>
+      <div class="tags" aria-label="Travel style"><span class="chip">Budget</span><span class="chip">Foodie</span><span class="chip">Culture</span></div>
+      <p class="summary">My first Japan trip, done cheap but not sad. Hostels in Tokyo, one splurge night in a Hakone ryokan, temples before the crowds in Kyoto, and way too much street food in Osaka. Every stop has the price I actually paid.</p>
+      <p class="tiny">Prices from April 2026. Yen amounts shown with ≈ € at ECB rates.</p>
+    </section>
+
+    <aside class="aside">
+      <div class="buy-card">
+        <div class="price"><strong>€8</strong><span class="muted">VAT included</span></div>
+        <button class="btn btn-primary btn-lg btn-block js-buy" type="button">Get the full trip</button>
+        <ul class="assurance">
+          <li><svg class="i"><use href="#i-zap"/></svg>Instant access: all 9 days, 27 stops, every pin and photo</li>
+          <li><svg class="i"><use href="#i-globe"/></svg>Online only, no download</li>
+          <li><svg class="i"><use href="#i-info"/></svg>All sales are final, except if a guide isn't as described</li>
+        </ul>
+        <p class="tiny">Secure payment with Stripe · Buying is open to EU residents</p>
+      </div>
+      <section class="section map-block wrap" aria-labelledby="map-h">
+        <div class="section-head"><h2 id="map-h">Map</h2><p>Exact spots for the free stops. The rest unlock after you buy.</p></div>
+        <div class="map">
+          <svg viewBox="0 0 360 270" role="img" aria-label="Map of central Japan with 3 exact pins in Tokyo and Hakone and shaded areas over Tokyo, Kyoto, Nara and Osaka">
+            <path class="mp-land" d="M0 70 C60 78 110 92 165 84 C220 74 270 52 318 46 C335 44 350 40 360 36 L360 128 C346 126 334 132 326 142 C318 136 306 134 300 140 C296 150 288 160 276 158 C262 164 252 176 238 174 C224 172 214 182 198 186 C184 192 172 200 160 198 C150 210 136 214 124 206 C110 216 96 214 84 220 C70 226 56 218 40 224 C24 228 10 226 0 230Z"/>
+            <path class="mp-land" d="M22 258 C40 244 70 240 96 246 C110 250 116 262 110 270 L20 270Z"/>
+            <path class="mp-park" d="M232 140 C244 130 262 134 266 146 C262 160 244 164 234 156Z"/>
+            <path class="mp-park" d="M124 168 C132 160 146 162 148 172 C146 182 132 184 126 178Z"/>
+            <path class="mp-park" d="M150 110 C166 104 186 110 184 124 C176 132 156 130 150 122Z"/>
+            <path class="mp-boundary" d="M200 80 C206 110 214 140 220 176"/>
+            <path class="mp-casing" stroke-width="7" d="M100 192 C118 176 130 160 136 152 C160 150 190 152 210 160 C232 160 246 152 262 148 C278 140 292 128 304 120"/>
+            <path class="mp-road" stroke-width="4" d="M100 192 C118 176 130 160 136 152 C160 150 190 152 210 160 C232 160 246 152 262 148 C278 140 292 128 304 120"/>
+            <path class="mp-casing" stroke-width="5" d="M136 152 C140 170 140 182 138 192 M304 120 C300 100 296 84 300 62"/>
+            <path class="mp-road" stroke-width="2.5" d="M136 152 C140 170 140 182 138 192 M304 120 C300 100 296 84 300 62"/>
+            <text class="mp-water-label" x="150" y="245">PACIFIC OCEAN</text>
+            <text class="mp-water-label" x="40" y="40">SEA OF JAPAN</text>
+            <circle class="mp-area" cx="304" cy="118" r="24"/>
+            <circle class="mp-area" cx="134" cy="146" r="22"/>
+            <circle class="mp-area" cx="144" cy="176" r="15"/>
+            <circle class="mp-area" cx="108" cy="184" r="20"/>
+            <circle class="mp-area" cx="252" cy="150" r="13"/>
+            <text class="mp-label major" x="300" y="90">Tokyo</text>
+            <text class="mp-label major" x="122" y="128">Kyoto</text>
+            <text class="mp-label" x="156" y="194">Nara</text>
+            <text class="mp-label major" x="60" y="208">Osaka</text>
+            <text class="mp-label" x="236" y="176">Hakone</text>
+            <g class="mp-pin" transform="translate(312 116)"><circle r="11" fill="var(--day-1)"/><text>1</text></g>
+            <g class="mp-pin" transform="translate(292 126)"><circle r="11" fill="var(--day-1)"/><text>2</text></g>
+            <g class="mp-pin" transform="translate(250 146)"><circle r="11" fill="var(--day-3)"/><text>3</text></g>
+          </svg>
+          <div class="map-ctrls"><button type="button" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button><button type="button" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button></div>
+          <span class="map-credit">© <a href="#">OpenStreetMap</a></span>
+        </div>
+        <ul class="map-legend">
+          <li><span class="lg-pin" aria-hidden="true"></span>Exact spot (free stops)</li>
+          <li><span class="lg-area" aria-hidden="true"></span>Somewhere in this area · unlocks after buying</li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="section days wrap" aria-labelledby="days-h">
+      <div class="section-head"><h2 id="days-h">Day by day</h2><p>3 stops free to preview · 24 more unlock when you buy</p></div>
+      <ol class="day-list">
+        <li class="day" style="--day: var(--day-1)">
+          <div class="day-head"><span class="day-pill">Day 1</span><span class="day-city">Tokyo</span><span class="day-count">4 stops</span></div>
+          <article class="stop">
+            <div class="stop-photos" tabindex="0" aria-label="Photos of Senso-ji, scroll sideways">
+              <div class="ph ph-a" role="img" aria-label="Photo: Senso-ji gate at sunrise"></div><div class="ph ph-e" role="img" aria-label="Photo: paper lanterns"></div><div class="ph ph-g" role="img" aria-label="Photo: empty temple courtyard"></div>
+            </div>
+            <div class="stop-body">
+              <div class="stop-meta"><span class="pin-num" aria-label="Map pin 1">1</span><span class="cat"><svg class="i"><use href="#i-landmark"/></svg>See</span><span class="badge badge-preview">Free preview</span></div>
+              <h3>Senso-ji at 6 am</h3>
+              <p>Go before 7 and you get the whole temple to yourself, plus the shop shutters with painted art on them. Grab a melon pan from the stall on the left of the main gate when it opens.</p>
+              <p class="price-line">Free</p>
+            </div>
+          </article>
+          <article class="stop">
+            <div class="stop-photos" tabindex="0" aria-label="Photos of Omoide Yokocho, scroll sideways">
+              <div class="ph ph-b" role="img" aria-label="Photo: lantern-lit alley at night"></div><div class="ph ph-f" role="img" aria-label="Photo: yakitori plate"></div>
+            </div>
+            <div class="stop-body">
+              <div class="stop-meta"><span class="pin-num" aria-label="Map pin 2">2</span><span class="cat"><svg class="i"><use href="#i-utensils"/></svg>Eat</span><span class="badge badge-preview">Free preview</span></div>
+              <h3>Omoide Yokocho</h3>
+              <p>Tiny yakitori alley next to Shinjuku station. Go after 7 pm, sit at the counter and point at whatever the person next to you is eating. Cash only.</p>
+              <p class="price-line">¥2,500 <span>≈ €16 per person</span></p>
+            </div>
+          </article>
+          <div class="locked">
+            <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-g"></div></div><div class="blur-wrap"><div class="ph ph-c"></div></div></div>
+            <div class="locked-text"><strong>+ 2 more stops</strong><span>Unlock with the full guide</span></div>
+            <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span>
+          </div>
+        </li>
+        <li class="day" style="--day: var(--day-2)">
+          <div class="locked">
+            <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-e"></div></div><div class="blur-wrap"><div class="ph ph-a"></div></div><div class="blur-wrap"><div class="ph ph-i"></div></div></div>
+            <div class="locked-text"><strong>Day 2 · Tokyo · 4 stops</strong><span>Unlocks after you buy</span></div>
+            <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span>
+          </div>
+        </li>
+        <li class="day" style="--day: var(--day-3)">
+          <div class="day-head"><span class="day-pill">Day 3</span><span class="day-city">Hakone</span><span class="day-count">3 stops</span></div>
+          <article class="stop">
+            <div class="stop-photos" tabindex="0" aria-label="Photos of the Hakone loop, scroll sideways">
+              <div class="ph ph-c" role="img" aria-label="Photo: Lake Ashi with Fuji behind"></div><div class="ph ph-d" role="img" aria-label="Photo: ropeway over green hills"></div><div class="ph ph-h" role="img" aria-label="Photo: cedar forest path"></div>
+            </div>
+            <div class="stop-body">
+              <div class="stop-meta"><span class="pin-num" aria-label="Map pin 3">3</span><span class="cat"><svg class="i"><use href="#i-train"/></svg>Transport</span><span class="badge badge-preview">Free preview</span></div>
+              <h3>Hakone loop with the 2-day pass</h3>
+              <p>Train, cable car, ropeway, pirate ship, bus. Do it clockwise starting early, so the ropeway queue is short and you see Fuji before the clouds roll in.</p>
+              <p class="price-line">¥6,100 <span>≈ €38 per person</span></p>
+            </div>
+          </article>
+          <div class="locked">
+            <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-i"></div></div><div class="blur-wrap"><div class="ph ph-d"></div></div></div>
+            <div class="locked-text"><strong>+ 2 more stops</strong><span>Incl. the ryokan splurge night</span></div>
+            <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span>
+          </div>
+        </li>
+        <li class="day"><div class="locked">
+          <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-a"></div></div><div class="blur-wrap"><div class="ph ph-h"></div></div><div class="blur-wrap"><div class="ph ph-g"></div></div></div>
+          <div class="locked-text"><strong>Day 4 · Kyoto · 3 stops</strong><span>Unlocks after you buy</span></div>
+          <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span></div></li>
+        <li class="day"><div class="locked">
+          <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-h"></div></div><div class="blur-wrap"><div class="ph ph-e"></div></div><div class="blur-wrap"><div class="ph ph-a"></div></div></div>
+          <div class="locked-text"><strong>Day 5 · Kyoto · 4 stops</strong><span>Unlocks after you buy</span></div>
+          <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span></div></li>
+        <li class="day"><div class="locked">
+          <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-d"></div></div><div class="blur-wrap"><div class="ph ph-i"></div></div></div>
+          <div class="locked-text"><strong>Day 6 · Nara · 2 stops</strong><span>Unlocks after you buy</span></div>
+          <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span></div></li>
+        <li class="day"><div class="locked">
+          <div class="locked-thumbs" aria-hidden="true"><div class="blur-wrap"><div class="ph ph-b"></div></div><div class="blur-wrap"><div class="ph ph-f"></div></div><div class="blur-wrap"><div class="ph ph-e"></div></div></div>
+          <div class="locked-text"><strong>Days 7–9 · Osaka, Tokyo · 7 stops</strong><span>Unlocks after you buy</span></div>
+          <span class="lock-dot"><svg class="i" aria-label="Locked"><use href="#i-lock"/></svg></span></div></li>
+      </ol>
+      <div class="unlock-cta">
+        <p>Unlock all 27 stops, pins and photos</p>
+        <button class="btn btn-primary js-buy" type="button">Get the full trip · €8</button>
+      </div>
+    </section>
+
+    <section class="section reviews wrap" id="reviews" aria-labelledby="rev-h">
+      <div class="section-head"><h2 id="rev-h">Reviews</h2></div>
+      <div class="rating-big">
+        <div><div class="num">4.8</div><span class="stars" aria-label="4.8 out of 5 stars"><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg></span><div class="tiny">126 reviews</div></div>
+        <div class="bars" aria-hidden="true">
+          <div class="bar">5<i style="--w:86%"></i></div><div class="bar">4<i style="--w:10%"></i></div><div class="bar">3<i style="--w:3%"></i></div><div class="bar">2<i style="--w:1%"></i></div><div class="bar">1<i style="--w:0%"></i></div>
+        </div>
+      </div>
+      <article class="review">
+        <div class="review-head"><span class="avatar" style="background:linear-gradient(135deg,#0F766E,#74C69D)" aria-hidden="true">LB</span><div><strong>Lucía B.</strong><span class="muted">Bought · Oct 2026</span></div><span class="stars" style="margin-left:auto" aria-label="5 out of 5 stars"><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg></span></div>
+        <p>Followed it almost exactly. The Hakone loop tip saved us a 1 h queue and the prices were spot on. Best €8 of the trip.</p>
+      </article>
+      <article class="review">
+        <div class="review-head"><span class="avatar" style="background:linear-gradient(135deg,#B45309,#F6BD60)" aria-hidden="true">TK</span><div><strong>Tom K.</strong><span class="muted">Bought · Sep 2026</span></div><span class="stars" style="margin-left:auto" aria-label="4 out of 5 stars"><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg><svg class="i i-fill"><use href="#i-star"/></svg></span></div>
+        <p>Great food picks in Osaka. Kyoto days are a bit packed if you're slow in the morning like me.</p>
+      </article>
+      <p class="note"><svg class="i"><use href="#i-info"/></svg>Only buyers can review.</p>
+      <a class="btn btn-outline" href="#">Show all 126 reviews</a>
+    </section>
+
+    <section class="section seller wrap" aria-labelledby="seller-h">
+      <h2 id="seller-h" class="sr-only">About the seller</h2>
+      <div class="seller-card">
+        <div class="seller-top">
+          <span class="avatar avatar-lg" aria-hidden="true">MT</span>
+          <div style="display:grid;gap:4px">
+            <h3>@maya.travels</h3>
+            <div class="by-row" style="gap:6px"><span class="badge badge-trusted"><svg class="i"><use href="#i-badge-check"/></svg>Trusted seller</span><span class="badge badge-muted">Private seller</span></div>
+          </div>
+        </div>
+        <p class="muted" style="font-size:var(--text-sm)">Lyon → wherever is cheap. I post the exact trips from my TikTok with every price I paid.</p>
+        <div class="seller-stats"><span><b>6</b>guides</span><span><b>1,240</b>sales</span><span><b>2025</b>selling since</span></div>
+        <a class="btn btn-outline btn-block" href="#">See all trips by @maya.travels</a>
+      </div>
+      <a class="report-link" href="#"><svg class="i i-sm"><use href="#i-flag"/></svg>Report this guide</a>
+    </section>
+  </div>
+
+  <section class="section related wrap" aria-labelledby="rel-h">
+    <div class="section-head"><h2 id="rel-h">More real trips</h2></div>
+    <div class="card-row">
+      <a class="guide-card" href="#"><div class="ph ph-e"><div class="gc-badges"><span class="badge badge-adult">18+</span></div><span class="gc-price">€6</span></div>
+        <h3>5 nights in Seoul after dark</h3><p class="gc-meta">5 days · ≈ €95/day</p><p class="gc-seller">@jun.eats <svg class="i i-sm ok" aria-label="Trusted seller"><use href="#i-badge-check"/></svg> · ★ 4.7 (58)</p></a>
+      <a class="guide-card" href="#"><div class="ph ph-i"><div class="gc-badges"><span class="badge badge-sample demo-only">Sample</span></div><span class="gc-price">€5</span></div>
+        <h3>Lisbon on €45 a day</h3><p class="gc-meta">4 days · ≈ €45/day</p><p class="gc-seller">@nomadnoor · ★ 4.9 (211)</p></a>
+      <a class="guide-card" href="#"><div class="ph ph-d"><div class="gc-badges"></div><span class="gc-price">€12</span></div>
+        <h3>Vietnam north to south by train</h3><p class="gc-meta">14 days · ≈ €40/day</p><p class="gc-seller">@sam.goes <svg class="i i-sm ok" aria-label="Trusted seller"><use href="#i-badge-check"/></svg> · ★ 4.6 (34)</p></a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div style="display:grid;gap:12px">
+      <span class="logo"><svg class="logo-mark" aria-hidden="true"><use href="#i-logo"/></svg>Real Trip Itineraries</span>
+      <nav class="footer-links" aria-label="Footer"><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Legal notice</a><a href="#">Report illegal content</a><a href="#">How ranking works</a></nav>
+      <p class="tiny">Map data © OpenStreetMap contributors · © 2026 Real Trip Itineraries</p>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language"><button type="button" aria-current="true">EN</button><button type="button">ES</button><button type="button">IT</button><button type="button">FR</button></div>
+  </footer>
+
+  <div class="buy-bar">
+    <div class="bb-price"><strong>€8</strong><span>Full 9-day guide</span></div>
+    <button class="btn btn-primary btn-lg js-buy" type="button">Get the full trip</button>
+    <p class="bb-micro">Instant access · All sales final · Online only</p>
+  </div>
+</div>
+
+<div class="sheet-layer" hidden>
+  <div class="sheet-scrim js-close"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Get the full trip">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 tabindex="-1">Get the full trip</h2><button class="btn btn-ghost btn-icon js-close" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-guide"><div class="ph ph-a" aria-hidden="true"></div><div><strong>9 days in Japan: Tokyo, Hakone, Kyoto &amp; Osaka</strong><span class="tiny">by @maya.travels · Private seller</span></div></div>
+    <div class="sheet-total"><span>Total <span class="tiny">VAT included</span></span><strong>€8</strong></div>
+    <ul class="assurance">
+      <li><svg class="i"><use href="#i-globe"/></svg>Online only, no download. Read it in your browser, anytime.</li>
+      <li><svg class="i"><use href="#i-zap"/></svg>Instant access to all 27 stops right after payment</li>
+    </ul>
+    <label class="check"><input type="checkbox" class="js-consent"><span>I want immediate access to this guide. I understand that I lose my 14-day right of withdrawal once access starts.</span></label>
+    <p class="field-error js-error" hidden><svg class="i i-sm"><use href="#i-alert"/></svg>Tick the box to continue.</p>
+    <p class="final-note"><svg class="i"><use href="#i-info"/></svg><span>All sales are final, except if a guide isn't as described. <a href="#">Your rights</a></span></p>
+    <button class="btn btn-primary btn-lg btn-block js-pay" type="button">Continue to payment</button>
+    <p class="stripe-note"><svg class="i"><use href="#i-lock"/></svg>Pay securely with Stripe</p>
+  </div>
+</div>
+</template>
+
+<!-- ================= STYLE GUIDE ================= -->
+<div class="sg" id="style-guide">
+  <header>
+    <h2>Style guide</h2>
+    <p>Everything above is built only from these tokens. Names follow shadcn/ui, so they drop straight into a Tailwind v4 <code>@theme inline</code> block. The look: warm paper + ink, one electric violet for actions, a lime "highlighter" for fun bits (price tags, stickers, demo), solid green for trust. Chunky hard shadows on primary buttons give the Gen Z sticker feel; everything else stays calm so people trust it with their money.</p>
+  </header>
+
+  <section>
+    <h3>Name ideas</h3>
+    <p class="muted">The page keeps "Real Trip Itineraries" until you choose. Check trademarks and domains before picking.</p>
+    <ol class="names">
+      <li><b>Tripsteal</b>: says the hook ("steal my trip") in one word.</li>
+      <li><b>Daybook</b>: a day-by-day travel book; calm, trustworthy.</li>
+      <li><b>Pinpath</b>: pins + route, matches the map-first product.</li>
+      <li><b>Realroute</b>: keeps the "real trip" promise, short.</li>
+      <li><b>Copy My Trip</b>: plain-language, very TikTok.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h3>Colour tokens (light · dark)</h3>
+    <div style="overflow-x:auto"><table class="tok-table" id="tok-table"><thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h3>Contrast checks (WCAG 2.2 AA)</h3>
+    <p class="muted">Calculated live from the tokens. Text needs 4.5:1; borders, focus rings and icons need 3:1.</p>
+    <div style="overflow-x:auto"><table class="tok-table" id="contrast-table"><thead><tr><th>Text / thing</th><th>On</th><th>Needs</th><th>Light</th><th>Dark</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h3>Day colours (map pins and day pills)</h3>
+    <p class="muted">Same in both themes. White numbers on every colour pass 5:1. Day 9 starts again at day 1.</p>
+    <div class="sg-row" id="day-row"></div>
+  </section>
+
+  <section>
+    <h3>Map style (MapLibre + self-hosted Protomaps)</h3>
+    <p class="muted">Quiet basemap so the pins pop: warm paper land, soft blue water, white roads with a thin casing, small bold labels with a halo, almost no POIs (our pins are the POIs). Exact pins = filled day-coloured circles with a white ring and number. Hidden stops = soft dashed circles at city level, never a point. Credit "© OpenStreetMap" always visible.</p>
+    <div class="map-pair" id="map-pair"></div>
+  </section>
+
+  <section>
+    <h3>Type: Bricolage Grotesque (variable, OFL)</h3>
+    <p class="muted">One self-hosted file (~70 KB woff2, Latin + Latin-ext covers EN/ES/IT/FR). Axes: weight 200–800, width 75–100, optical size. Headings 800 at 82–90% width (bold, poster-like); body 400–500 at full width.</p>
+    <div id="type-scale"></div>
+  </section>
+
+  <section class="sg-grid">
+    <div class="sg-box"><h4>Spacing (4 px steps, Tailwind default)</h4><div id="space-scale" style="display:grid;gap:6px"></div></div>
+    <div class="sg-box"><h4>Radii (<code>--radius: 1rem</code>)</h4><div class="sg-row" id="radius-row"></div></div>
+    <div class="sg-box"><h4>Shadows</h4><div class="sg-row">
+      <div class="shadow-demo" style="box-shadow:var(--shadow-sm)">sm · cards</div>
+      <div class="shadow-demo" style="box-shadow:var(--shadow-md)">md · popovers</div>
+      <div class="shadow-demo" style="box-shadow:var(--shadow-pop);border:2px solid var(--pop)">pop · primary</div>
+      <div class="shadow-demo" style="box-shadow:var(--shadow-sheet)">sheet</div>
+    </div></div>
+  </section>
+
+  <section>
+    <h3>Icons: Lucide (same set as shadcn), 2 px stroke, 20 px default</h3>
+    <div class="icon-grid" id="icon-grid"></div>
+  </section>
+
+  <section class="sg-grid">
+    <div class="sg-box"><h4>Photo style</h4>
+      <div class="sg-row"><div class="ph ph-a" style="width:64px;aspect-ratio:4/5"></div><div class="ph ph-b" style="width:64px;aspect-ratio:4/5"></div><div class="ph ph-c" style="width:64px;aspect-ratio:4/5"></div><div class="blur-wrap" style="width:64px;aspect-ratio:4/5"><div class="ph ph-d"></div></div></div>
+      <p class="muted" style="font-size:var(--text-sm)">Real phone photos from the trip, never stock. Portrait 4:5 for covers, stops and cards. Natural colour, no heavy filters, no text baked in. Hidden stops use server-made blurred copies. Rounded 12–16 px; full-bleed only for the cover. Placeholders here are gradients.</p>
+    </div>
+    <div class="sg-box"><h4>Voice</h4>
+      <p style="font-size:var(--text-sm)">Talk like a friend who just got back: short, first person for sellers, plain words for money and rules. Fun lives in headlines, stickers and empty states; <b>never</b> in prices, disclosures or legal text.</p>
+    </div>
+  </section>
+
+  <section>
+    <h3>Components</h3>
+    <div class="sg-grid">
+      <div class="sg-box"><h4>Buttons</h4>
+        <div class="sg-row"><button class="btn btn-primary">Primary</button><button class="btn btn-secondary">Secondary</button></div>
+        <div class="sg-row"><button class="btn btn-outline">Outline</button><button class="btn btn-ghost">Ghost</button><button class="btn btn-destructive">Delete</button></div>
+        <div class="sg-row"><button class="btn btn-primary btn-sm">Small 44</button><button class="btn btn-primary">Default 48</button></div>
+        <div class="sg-row"><button class="btn btn-primary btn-lg">Large 56</button><button class="btn btn-outline btn-icon" aria-label="Share"><svg class="i"><use href="#i-share"/></svg></button><button class="btn btn-primary" disabled>Disabled</button></div>
+      </div>
+      <div class="sg-box"><h4>Filter chips &amp; tags</h4>
+        <div class="sg-row"><button class="filter-chip" aria-pressed="true">Japan <span class="count">42</span></button><button class="filter-chip" aria-pressed="false">7–10 days</button><button class="filter-chip" aria-pressed="false">Under €1,000</button><button class="filter-chip" aria-pressed="false">Spring</button></div>
+        <div class="sg-row"><span class="chip">Budget</span><span class="chip">Foodie</span><span class="chip">Nightlife</span></div>
+      </div>
+      <div class="sg-box"><h4>Badges</h4>
+        <div class="sg-row"><span class="badge badge-trusted"><svg class="i"><use href="#i-badge-check"/></svg>Trusted seller</span><span class="badge badge-adult">18+</span><span class="badge badge-lang"><svg class="i"><use href="#i-languages"/></svg>English</span></div>
+        <div class="sg-row"><span class="badge badge-sample">Sample</span><span class="badge badge-preview">Free preview</span><span class="badge badge-muted">Private seller</span><span class="badge badge-muted">Business</span></div>
+        <div class="sg-row"><span class="sticker">Steal my trip ✦</span></div>
+      </div>
+      <div class="sg-box"><h4>Input &amp; checkbox</h4>
+        <div class="field"><label for="sg-in1">Country of residence</label><input id="sg-in1" class="input" placeholder="e.g. France"><span class="field-hint">Buying is open to EU residents.</span></div>
+        <div class="field"><label for="sg-in2">Birth date</label><input id="sg-in2" class="input" value="31/02/2009" aria-invalid="true" aria-describedby="sg-err"><span class="field-error" id="sg-err"><svg class="i i-sm"><use href="#i-alert"/></svg>That date doesn't exist.</span></div>
+        <label class="check"><input type="checkbox"><span>Unticked (default)</span></label>
+        <label class="check"><input type="checkbox" checked><span>Ticked</span></label>
+      </div>
+      <div class="sg-box"><h4>Guide cards</h4>
+        <div class="sg-row" style="align-items:start">
+          <a class="guide-card" href="#" style="width:160px"><div class="ph ph-e"><div class="gc-badges"><span class="badge badge-adult">18+</span></div><span class="gc-price">€6</span></div><h3>Seoul after dark</h3><p class="gc-meta">5 days · ≈ €95/day</p></a>
+          <a class="guide-card" href="#" style="width:160px"><div class="ph ph-i"><div class="gc-badges"><span class="badge badge-sample">Sample</span></div><span class="gc-price">€5</span></div><h3>Lisbon on €45 a day</h3><p class="gc-meta">4 days · ≈ €45/day</p></a>
+        </div>
+      </div>
+      <div class="sg-box"><h4>Skeleton (loading card)</h4>
+        <div style="display:grid;gap:10px;width:160px"><div class="skeleton" style="aspect-ratio:4/5;border-radius:var(--radius-lg)"></div><div class="skeleton" style="height:18px"></div><div class="skeleton" style="height:14px;width:70%"></div></div>
+        <p class="tiny">Shimmer stops when "reduce motion" is on.</p>
+      </div>
+      <div class="sg-box"><h4>Toast</h4>
+        <div class="toast" style="animation:none"><svg class="i"><use href="#i-check"/></svg>Added to your library</div>
+        <div class="toast is-error" style="animation:none"><svg class="i"><use href="#i-alert"/></svg>Payment didn't go through. Try again.</div>
+        <button class="btn btn-outline btn-sm" id="toast-demo" type="button">Show a live toast</button>
+      </div>
+      <div class="sg-box"><h4>Demo banner</h4>
+        <div class="demo-banner" style="border-radius:var(--radius-md)"><svg class="i i-sm"><use href="#i-flask"/></svg><span>Demo account · resets in 23 h</span><a href="#">Exit</a></div>
+        <p class="tiny">Toggle "Demo account" in the top bar to see it, and the Sample labels, on the page.</p>
+      </div>
+      <div class="sg-box" style="grid-column:1/-1"><h4>Bottom sheet (phone) / dialog (desktop)</h4>
+        <p class="tiny">Live in phone 2 above. Tap "Get the full trip" in any frame to open it; Esc or the scrim closes it. Unticked checkbox + "Continue" shows the error.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast-region" role="status" aria-live="polite" id="toasts"></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* ---------- theme: auto / light / dark ---------- */
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme(mode) {
+    localStorage.setItem('rti-theme', mode);
+    root.classList.toggle('dark', mode === 'dark' || (mode === 'auto' && mq.matches));
+    document.querySelectorAll('[data-theme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === mode)); });
+  }
+  document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () { applyTheme(b.dataset.theme); }; });
+  mq.addEventListener('change', function () { if ((localStorage.getItem('rti-theme') || 'auto') === 'auto') applyTheme('auto'); });
+  applyTheme(localStorage.getItem('rti-theme') || 'auto');
+
+  /* ---------- view: phone / desktop ---------- */
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    if (b.tagName !== 'BUTTON') return;
+    b.onclick = function () {
+      document.body.dataset.view = b.dataset.view;
+      document.querySelectorAll('button[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    };
+  });
+
+  /* ---------- demo toggle ---------- */
+  var demo = document.getElementById('demo-toggle');
+  demo.onclick = function () { var on = !root.classList.contains('is-demo'); root.classList.toggle('is-demo', on); demo.setAttribute('aria-pressed', String(on)); };
+
+  /* ---------- toast ---------- */
+  function toast(msg, isError) {
+    var t = document.createElement('div');
+    t.className = 'toast' + (isError ? ' is-error' : '');
+    t.innerHTML = '<svg class="i"><use href="#i-' + (isError ? 'alert' : 'check') + '"/></svg>' + msg;
+    document.getElementById('toasts').appendChild(t);
+    setTimeout(function () { t.remove(); }, 3200);
+  }
+  document.getElementById('toast-demo').onclick = function () { toast('Added to your library'); };
+
+  /* ---------- clone the page into each frame + wire the sheet ---------- */
+  var tpl = document.getElementById('page-tpl');
+  document.querySelectorAll('.frame').forEach(function (frame, n) {
+    var frag = tpl.content.cloneNode(true);
+    frag.querySelectorAll('[id]').forEach(function (el) { el.id += '-' + n; });
+    frag.querySelectorAll('[aria-labelledby]').forEach(function (el) { el.setAttribute('aria-labelledby', el.getAttribute('aria-labelledby') + '-' + n); });
+    frag.querySelectorAll('a[href^="#"]').forEach(function (a) { if (a.getAttribute('href').length > 1) a.setAttribute('href', a.getAttribute('href') + '-' + n); });
+    var screen = frame.querySelector('.screen');
+    screen.appendChild(frag.querySelector('.page'));
+    var layer = frag.querySelector('.sheet-layer');
+    frame.appendChild(layer);
+    var lastFocus = null;
+    var consent = layer.querySelector('.js-consent'), err = layer.querySelector('.js-error');
+    err.id = 'consent-err-' + n;
+    function open() { lastFocus = document.activeElement; layer.hidden = false; screen.inert = true; layer.querySelector('h2').focus(); }
+    function close() { layer.hidden = true; screen.inert = false; if (lastFocus) lastFocus.focus(); }
+    frame.querySelectorAll('.js-buy').forEach(function (b) { b.onclick = open; });
+    layer.querySelectorAll('.js-close').forEach(function (b) { b.onclick = close; });
+    layer.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    consent.onchange = function () { if (consent.checked) { err.hidden = true; consent.removeAttribute('aria-invalid'); consent.removeAttribute('aria-describedby'); } };
+    layer.querySelector('.js-pay').onclick = function () {
+      if (!consent.checked) { err.hidden = false; consent.setAttribute('aria-invalid', 'true'); consent.setAttribute('aria-describedby', err.id); consent.focus(); return; }
+      toast('Mockup: this would open Stripe Checkout');
+    };
+    if (frame.dataset.frame === 'sheet') { layer.hidden = false; screen.inert = true; screen.scrollTop = 520; }
+  });
+
+  /* ---------- style guide generated from the tokens ---------- */
+  function probe(cls) { var d = document.createElement('div'); d.className = cls; d.hidden = true; document.body.appendChild(d); return getComputedStyle(d); }
+  var L = probe('light'), D = probe('dark');
+  function v(s, name) { return s.getPropertyValue('--' + name).trim(); }
+  function sw(hex) { return '<span class="sw"><b style="background:' + hex + '"></b><code>' + hex + '</code></span>'; }
+
+  var tokens = [
+    ['background', 'Page'], ['foreground', 'Main text'], ['card', 'Cards, sheets'], ['popover', 'Menus, dialogs'],
+    ['primary', 'Main buttons, links, focus ring'], ['primary-foreground', 'Text on primary'],
+    ['secondary', 'Secondary buttons, soft panels'], ['muted', 'Quiet backgrounds, locked rows, tags'], ['muted-foreground', 'Secondary text'],
+    ['accent', 'Hover on ghost/outline'], ['destructive', 'Errors, delete'], ['border', 'Card and divider lines'], ['input', 'Input and checkbox borders'], ['ring', 'Focus ring'],
+    ['highlight', 'Ours: price tags, stickers, demo banner'], ['trusted', 'Ours: Trusted seller badge'], ['adult', 'Ours: 18+ badge'], ['rating', 'Ours: stars'], ['pop', 'Ours: hard sticker shadow']
+  ];
+  document.querySelector('#tok-table tbody').innerHTML = tokens.map(function (t) {
+    return '<tr><td><code>--' + t[0] + '</code></td><td>' + sw(v(L, t[0])) + '</td><td>' + sw(v(D, t[0])) + '</td><td>' + t[1] + '</td></tr>';
+  }).join('');
+
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) { var x = parseInt(hex.substr(i, 2), 16) / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  function cell(s, a, b, need) {
+    var A = a[0] === '#' ? a : v(s, a), B = b[0] === '#' ? b : v(s, b), r = ratio(A, B);
+    return '<td><span class="' + (r >= need ? 'pass' : 'fail') + '">' + r.toFixed(1) + ':1 ' + (r >= need ? '✓' : '✗') + '</span></td>';
+  }
+  var pairs = [
+    ['foreground', 'background', 4.5], ['foreground', 'card', 4.5], ['muted-foreground', 'background', 4.5], ['muted-foreground', 'muted', 4.5], ['muted-foreground', 'card', 4.5],
+    ['primary-foreground', 'primary', 4.5], ['primary', 'background', 4.5], ['secondary-foreground', 'secondary', 4.5], ['accent-foreground', 'accent', 4.5],
+    ['destructive-foreground', 'destructive', 4.5], ['destructive', 'card', 4.5], ['highlight-foreground', 'highlight', 4.5],
+    ['trusted-foreground', 'trusted', 4.5], ['adult-foreground', 'adult', 4.5],
+    ['map-label', 'map-land', 4.5], ['map-water-label', 'map-water', 4.5],
+    ['ring', 'background', 3], ['input', 'card', 3], ['input', 'background', 3], ['rating', 'card', 3], ['map-area', 'map-land', 3]
+  ];
+  document.querySelector('#contrast-table tbody').innerHTML = pairs.map(function (p) {
+    return '<tr><td><code>--' + p[0] + '</code></td><td><code>--' + p[1] + '</code></td><td>' + p[2] + ':1</td>' + cell(L, p[0], p[1], p[2]) + cell(D, p[0], p[1], p[2]) + '</tr>';
+  }).join('');
+
+  var dayRow = '';
+  for (var d = 1; d <= 8; d++) {
+    var hex = v(L, 'day-' + d);
+    dayRow += '<span class="day-pill" style="--day:' + hex + ';height:44px;padding:0 14px">Day ' + d + ' · ' + hex + ' · ' + ratio('#FFFFFF', hex).toFixed(1) + ':1</span>';
+  }
+  document.getElementById('day-row').innerHTML = dayRow;
+
+  var mapSvg = document.querySelector('#page-tpl').content.querySelector('.map').outerHTML;
+  var mapTokens = ['map-land', 'map-water', 'map-park', 'map-road', 'map-road-casing', 'map-label', 'map-boundary', 'map-area'];
+  document.getElementById('map-pair').innerHTML = ['light', 'dark'].map(function (th) {
+    var s = th === 'light' ? L : D;
+    return '<div class="' + th + '"><h4>' + (th === 'light' ? 'Light' : 'Dark') + '</h4>' + mapSvg +
+      '<div class="map-swatches">' + mapTokens.map(function (t) { return '<span class="sw"><b style="background:' + v(s, t) + ';width:18px;height:18px"></b>' + t.replace('map-', '') + '</span>'; }).join('') + '</div></div>';
+  }).join('');
+
+  var types = [
+    ['4xl · 56/56 · 800 · 80%', 'text-4xl', 800, '80%', '€8 · Steal my trip'],
+    ['3xl · 40/42 · 800 · 82%', 'text-3xl', 800, '82%', '9 days in Japan'],
+    ['2xl · 32/35 · 800 · 85%', 'text-2xl', 800, '85%', 'Prices that are real'],
+    ['xl · 24/29 · 800 · 90%', 'text-xl', 800, '90%', 'Day by day'],
+    ['lg · 18/24 · 700', 'text-lg', 700, '100%', 'Omoide Yokocho'],
+    ['base · 16/24 · 400', 'text-base', 400, '100%', 'Go before 7 and you get the whole temple to yourself.'],
+    ['sm · 14/20 · 500', 'text-sm', 500, '100%', 'Instant access · All sales final · Online only'],
+    ['xs · 12/16 · 600', 'text-xs', 600, '100%', 'Prices from April 2026 · minimum size']
+  ];
+  document.getElementById('type-scale').innerHTML = types.map(function (t) {
+    return '<div class="type-row"><code>' + t[0] + '</code><span style="font-size:var(--' + t[1] + ');line-height:var(--' + t[1] + '--line-height);font-weight:' + t[2] + ';font-stretch:' + t[3] + '">' + t[4] + '</span></div>';
+  }).join('');
+
+  document.getElementById('space-scale').innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map(function (n) {
+    return '<div class="space-row"><span>' + n + ' · ' + n * 4 + ' px</span><i style="width:' + n * 4 + 'px"></i></div>';
+  }).join('');
+  document.getElementById('radius-row').innerHTML = [['sm', '8'], ['md', '12'], ['lg', '16'], ['xl', '24'], ['full', '∞']].map(function (r) {
+    return '<div style="display:grid;gap:4px;justify-items:center;font-size:12px"><div class="radius-demo" style="border-radius:var(--radius-' + r[0] + ')"></div>' + r[0] + ' · ' + r[1] + '</div>';
+  }).join('');
+
+  var icons = [['bed', 'Sleep'], ['utensils', 'Eat'], ['landmark', 'See'], ['ticket', 'Do'], ['train', 'Transport'], ['map-pin', 'Other / pin'],
+    ['lock', 'Locked'], ['badge-check', 'Trusted'], ['star', 'Rating'], ['wallet', 'Budget'], ['clock', 'Length'], ['calendar', 'Travelled'],
+    ['languages', 'Language'], ['globe', 'Online only'], ['zap', 'Instant'], ['info', 'Info'], ['flag', 'Report'], ['share', 'Share'], ['heart', 'Save'], ['flask', 'Demo']];
+  document.getElementById('icon-grid').innerHTML = icons.map(function (i) {
+    return '<div><svg class="i"><use href="#i-' + i[0] + '"/></svg>' + i[1] + '</div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

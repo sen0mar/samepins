@@ -1,0 +1,67 @@
+# Frontend: maps, i18n, SEO, cookies, responsive, browser security
+
+## Maps
+
+- **MapLibre via `react-map-gl`**, lazy-loaded only where a map is shown (preview: when it scrolls into view). A fixed-size placeholder avoids layout shift. The preview map has a **lower max zoom** (~13, tune) than the reader, to save tile requests (decided 20 Dec 2026).
+- **Our own styles:** two style JSON files (light, dark) built from Protomaps' base layers with the `--map-*` tokens; swapped when the theme changes. Quiet basemap, no POI icons (our stops are the POIs). Details: `design/README.md`.
+- **Self-hosted assets:** tiles `/tiles/<map-version>/{z}/{x}/{y}` (browser cache 30 days; the version changes when the world map is refreshed), glyphs (Protomaps **Noto Sans**, includes Japanese/CJK) and a few sprites under `/assets/map/`. Labels in the UI language (`name:xx`). **"© OpenStreetMap"** always visible.
+- **Pins:** one GeoJSON layer; numbered pins in the day colour (8 colours, day 9 reuses day 1). Hidden stops: dashed city-level circles, never a point.
+- **Behaviour:** zoom to fit each day when switching days; two-finger pan on scrolling pages (cooperative gestures); full-screen mode in the reader.
+- **Editor:** tap to place, drag the pin, or place search; photo GPS is only a suggestion. No road lines.
+- **Emergency switch:** config `MAP_STYLE_URL` → OpenFreeMap.
+- **Accessibility:** the stop list is the equivalent of the map; every map action can be done from the list.
+
+## i18n
+
+- react-i18next; locale files in `packages/i18n` (shared with emails); namespaces per feature; SSR inlines only the namespaces the page uses; typed keys; a CI test fails on missing keys.
+- `Intl` for money ("€8" / "8 €"), dates, plurals, country names (`Intl.DisplayNames`).
+- **Guide content stays in the seller's language** with `lang="…"` on its elements and a language badge.
+- **No automatic redirect** by browser language (cached pages must be identical). A one-time "Ver en español?" suggestion banner instead; the choice is kept in localStorage. Signed-in users: switching language also updates the profile locale (`PATCH /me`), used for emails.
+- Translations: EN is the source; ES/IT/FR reviewed by a person; legal texts reviewed by the lawyer.
+
+## SEO and sharing
+
+- Each route's `meta` sets title, description, canonical, `hreflang` (en, es, it, fr, `x-default`; absolute URLs; each language is its own canonical), Open Graph and Twitter `summary_large_image`. Guides: "9 days in Japan · €8" + cover; profiles: avatar.
+- **Filtered results:** a country-only filter → canonical to the country page; anything more → `noindex, follow`. App pages → `noindex`; `robots.txt` blocks app routes and `/api/`.
+- **Sitemap:** index → guides, sellers, static pages; each URL lists its 4 language versions; built from `/public/sitemap` (demo guides never appear).
+- **Structured data:** `WebSite` + `BreadcrumbList` at MVP; `Product` + `AggregateRating` in V1 (as planned).
+
+## Cookies
+
+**No cookie banner.** Only necessary cookies: Better Auth session (+ its 5-minute cache cookie) and the short-lived sign-up consent cookie. Language and theme live in localStorage; fonts and maps are self-hosted; Sentry sets no cookies; Stripe.js is never loaded (Checkout is a redirect); Turnstile is a security check. A Playwright test asserts that public pages set **no** cookies and signed-in pages set only the allowed names. Adding a TikTok Pixel, ads or embeds later → consent banner first.
+
+## Responsive scaling (small phones to 4K)
+
+**Goal:** no sideways scrolling and nothing cut off from **320 px** (small phones; also the WCAG 2.2 "reflow" rule at 400% zoom) to **3840 px** wide, and a UI that neither looks tiny nor stretches on 2K/4K screens. Solved once in the design system, checked automatically, never page by page.
+
+**Sizes**
+- Everything in **`rem`** (never `px` for type, spacing or widths), so the user's font setting and zoom always work.
+- **Fluid type** with `clamp()` for headings (tokens in `design/tokens.css`): guide title 32 → 56 px, section titles 22 → 28 px; body stays 16 px; nothing below 12 px.
+- **Never** scale the whole page with viewport units (`html { font-size: 1vw }`): it breaks zoom and accessibility.
+
+**Big screens (2K and above)**
+- **Gentle root-size step:** `html { font-size: 106.25% }` (17 px) from 1920 px wide and `112.5%` (18 px) from 2560 px. Because everything is in `rem`, the whole UI grows 6–12% with one rule; it's a percentage, so user settings still win.
+- **Width limits, not stretching:** text ≤ 70 characters per line; page content ≤ 70rem (1120 px at 16 px); card grids up to 90rem.
+- **Grids add columns, cards keep their size:** `repeat(auto-fill, minmax(16rem, 1fr))` with a maximum column count per page.
+- **Maps take the extra space** (reader: the list keeps its width, the map fills the rest).
+- **Photos never shown larger than their file:** the cover is full-bleed on phones only; on desktop it sits inside the content width. Needs the photo Lambda's `screen` variant to be at least 1600 px wide.
+
+**Small phones (320–360 px)**
+- **Base-layer defaults:** `min-width: 0` on flex and grid children; `overflow-wrap: anywhere` on user content (titles, handles, notes, URLs); `hyphens: auto` (pages set `lang`); media `max-width: 100%`; `text-wrap: balance` on headings, `pretty` on paragraphs.
+- **Components:** buttons may wrap to 2 lines (min height 44 px) rather than overflow; tables (dashboard, admin) become stacked cards below `md`; horizontal rows (chips, related guides) scroll on purpose inside their own box (`overflow-x: auto`, `overscroll-behavior-x: contain`, scroll snap).
+- **Container queries** (built into Tailwind v4, `@container`): cards, stop cards and the buy card adapt to the space they get, so the same component works in a 320 px sheet and a 2560 px grid.
+- **Mobile viewport:** `dvh`/`svh` instead of `vh`; `viewport-fit=cover` + `env(safe-area-inset-*)` for the sticky buy bar, bottom sheets and bottom tabs; zoom is never disabled.
+
+**Breakpoints:** Tailwind defaults (`sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536) + `3xl` 1920 and `4xl` 2560. The base design is drawn at 320 px.
+
+**Enforcement**
+- **Playwright overflow test** on every key page at **320, 360, 390, 768, 1024, 1440, 1920, 2560, 3840 px**: fails if `scrollWidth > clientWidth` and lists the elements that stick out. Also run at 200% text size.
+- **Pseudo-locale** `en-XA` (dev and tests only): every string ~40% longer with accents, so long FR/IT/ES translations can't break layouts unnoticed.
+- **Storybook** viewport presets with the same widths.
+- **Lint** (`eslint-plugin-better-tailwindcss`, Tailwind v4 support, + `no-restricted-syntax`): bans `h-screen`/`100vh` (use `dvh`), fixed pixel widths (`w-[…px]`, `min-w-[…px]`), `overflow-x-hidden` on page wrappers (it hides bugs and breaks sticky elements), and `user-scalable=no`.
+
+## Security in the browser
+
+- **Content-Security-Policy** (set by the `web` pod): `script-src 'self'` + Turnstile; `connect-src 'self'` + the S3 upload host + Sentry ingest + Turnstile; `img-src 'self' data: blob:`; `worker-src blob:` (MapLibre, `heic-to`); `frame-src` Turnstile; `frame-ancestors 'none'`. The theme script is allowed by hash.
+- Redirect targets after sign-in are checked to be same-site paths.
+- **Passwords** (21 Dec 2026): never stored in the browser by our code (only the browser's own password manager); the reset token comes in the URL fragment (`#token=`, never sent to any server), is read once, sent to the API and removed from the address bar; the reset page sets `Referrer-Policy: no-referrer` and loads no third-party script; Sentry's `beforeSend` drops URL fragments and never captures form values.

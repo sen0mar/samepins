@@ -1,0 +1,56 @@
+# Database: running it (memory, migrations, seed, tests, backups)
+
+## Running it
+
+### Memory and config (2 GB node, Postgres pod limit 512 MiB)
+
+| Setting | Value | Why |
+|---|---|---|
+| `shared_buffers` | 128MB | the OS page cache does the rest |
+| `effective_cache_size` | 384MB | planner hint only |
+| `work_mem` | 4MB | per sort/hash; small queries |
+| `maintenance_work_mem` / `autovacuum_work_mem` | 64MB / 32MB | |
+| `max_connections` | 40 | 2 API pods × (6 Drizzle + 2 pg-boss) = 16, +8 during a rolling update, CronJobs ~6, migrate 1, backup 1, superuser reserve 3 |
+| `max_parallel_workers_per_gather`, `max_parallel_maintenance_workers` | 0 | no memory spikes on 2 burstable vCPUs |
+| `jit` | off | saves memory and latency for small queries |
+| `random_page_cost` / `effective_io_concurrency` | 1.1 / 200 | gp3 SSD |
+| `wal_buffers`, `max_wal_size`, `min_wal_size`, `checkpoint_timeout` | 4MB, 1GB, 128MB, 15min | fits the 10 GB data disk |
+| `autovacuum_max_workers` | 2 | |
+| `shared_preload_libraries` | `pg_stat_statements` (max 1000) | slow-query dashboard |
+| `idle_in_transaction_session_timeout` | 60s | a stuck pod can't hold locks |
+| `log_min_duration_statement`, `log_lock_waits` | 500ms, on | |
+| `timezone` | UTC | |
+| Role settings | `rti_app` `statement_timeout = 5s` (jobs `SET LOCAL` longer); `rti_backup` none | |
+
+Pod: memory request = limit = 512Mi (never the first to be evicted), CPU request 250m, no CPU limit; `/dev/shm` as a 64Mi memory `emptyDir`; `pg_isready` probes. No PgBouncer (RAM). Image: official `postgres:18` + PostGIS 3.6 (see open questions for arm64).
+
+### Migrations (zero downtime with 2 API replicas)
+
+1. Change the Drizzle schema in `packages/db/src/schema/` → `drizzle-kit generate` → the SQL file is reviewed in the PR. Things drizzle-kit doesn't generate (extensions, triggers, views, functions, grants, `UNLOGGED`) go in custom migrations (`drizzle-kit generate --custom`).
+2. CI applies every migration to a fresh Testcontainer and runs the API tests.
+3. Deploy: a Helm `pre-upgrade` Job (API image, `rti_owner`) applies pending migrations under a `pg_advisory_lock`, with `lock_timeout = 5s`. If it fails, the release stops and the old pods keep running. No down migrations: fix forward.
+4. **Expand → migrate → contract.** During a rollout old and new pods run together, so each migration must work with the previous app version:
+   - add tables, nullable columns or columns with defaults (instant in PG 11+);
+   - rename = add new column → write both → backfill in batches (pg-boss) → read new → drop old one release later;
+   - NOT NULL = backfill → `CHECK … NOT VALID` → `VALIDATE` → `SET NOT NULL` → drop the check;
+   - new CHECK/FK: `NOT VALID` then `VALIDATE`; changing a fixed list = replace the CHECK the same way;
+   - indexes: plain `CREATE INDEX` is fine at our sizes (milliseconds); on big tables later, `CONCURRENTLY` in its own non-transactional migration.
+
+### Seed data
+
+- **Reference** (prod too, in migrations): `vat_rates`, `legal_texts`.
+- **Dev** (`pnpm db:seed`, deterministic: fixed UUIDs, seeded faker): an admin, 2 sellers (one Trusted), 2 buyers, one 16-year-old user (age rules), ~8 guides across JP / IT / ES / PT / TH with pins, a draft, a superseded version with a purchase, refunds, reviews, reports, flags, ECB rates; a few CC0 photos uploaded to MinIO with known hashes. `pnpm db:reset` = drop + migrate + seed.
+- **Demo** (prod, `post-upgrade` Job, upserts by fixed ids): a permanent sample seller (`is_demo`, no expiry) with its Stripe test account, the "Sample" guides (content from the user's own trips) and sample buyers. "Try the demo" then creates the 24 h account with a draft guide and fake sales from the sample buyers.
+- Per-test data comes from builders in `packages/test-utils`, not from seeds.
+
+### Tests (Testcontainers)
+
+- Vitest `globalSetup` starts **one PostGIS container** (same image as prod; reused locally), runs the migrations into `rti_template`, marks it as a template.
+- Each test file gets its own database: `CREATE DATABASE … TEMPLATE rti_template` (~0.1–0.3 s), dropped afterwards; files run in parallel. Tests within a file create unique data with builders, so no cleanup between tests.
+- The API connects as `rti_app`, so grants are tested too. Schema tests prove each DB rule fails as expected (e.g. an 18+ preview stop, a demo buyer on a real guide, an update to a frozen version).
+
+### Backups, restore, RDS
+
+- Nightly `pg_dump -Fc` as `rti_backup` (data of `pgboss.archive` and rate-limit tables excluded) → S3 (Object Lock, 30 days).
+- **Restore:** create the roles → `pg_restore` → run migrations (no-op) → **replay Stripe events created since the dump** through the normal webhook handler (`stripe_events` makes this safe) → orphan-photo cleanup. Paid purchases are never lost even with 24 h of data loss. Practised monthly in a Testcontainer.
+- **Move to RDS (Stage 2):** RDS PostgreSQL 18 has the same extensions; recreate roles, dump/restore, change `DATABASE_URL`. Nothing else changes.
