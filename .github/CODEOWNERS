@@ -1,0 +1,5 @@
+# Changes to CI, infrastructure and deploy config are flagged for the owner's review
+# (docs/infra/ci-cd.md "Supply chain").
+/.github/ @sen0mar
+/infra/   @sen0mar
+/deploy/  @sen0mar
