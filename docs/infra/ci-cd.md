@@ -25,6 +25,8 @@
 | `scorecard.yml` | weekly | OpenSSF Scorecard (README badge) |
 | Dependabot | weekly | npm, GitHub Actions, Docker base images, Terraform providers; grouped PRs |
 
+**Built so far (21 Dec 2026):** `ci.yml` runs lint (Prettier + ESLint), typecheck, tests with the coverage gate (diff-cover on changed lines), jscpd (`.jscpd.json`), knip (`knip.json`), gitleaks and `check-docs-map.mjs`, each a required check on `main`; shared setup in `.github/actions/setup`. Dependabot covers npm and GitHub Actions (3-day cooldown, like pnpm's release-age guard). The other `ci.yml` checks join with the parts they check; Docker and Terraform join Dependabot when `deploy/` and `infra/` exist.
+
 ## Release PR
 
 - `main` is protected, so CI never pushes to it. After each build on `main`, a **GitHub App** (bot) opens or updates one PR, "release: <short SHA>", that changes only `deploy/releases/prod.yaml`: image tags and Lambda versions. A GitHub App token is needed because PRs opened with the default workflow token don't trigger the required checks.
