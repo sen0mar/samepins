@@ -44,6 +44,14 @@ describe('boundaries: a module or feature is imported only through its index.ts'
   });
 
   it.each(['src/modules', 'app/features'])('%s: refuses deep imports', async (base) => {
-    expect(await rulesIn(`${base}/other/deep-import.ts`)).toEqual(['boundaries/entry-point']);
+    expect(await rulesIn(`${base}/other/deep-import.ts`)).toEqual(['boundaries/dependencies']);
+  });
+
+  it.each(['src/modules', 'app/features'])('%s: refuses deep imports ending in .js', async (base) => {
+    expect(await rulesIn(`${base}/other/deep-import-js.ts`)).toEqual(['boundaries/dependencies']);
+  });
+
+  it('allows imports inside the same module', async () => {
+    expect(await rulesIn('src/modules/guides/internal.ts')).toEqual([]);
   });
 });
