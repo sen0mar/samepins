@@ -49,7 +49,7 @@ The app is expected to grow from ~200–300 source files (~20k lines) at launch 
 ### Workflow
 
 - Conventional Commits (commitlint); title + short body, rule in `CLAUDE.md` "How to work".
-- Lefthook pre-commit: lint, typecheck, related tests.
+- Lefthook (`lefthook.yml`) pre-commit: Prettier on staged files, lint and typecheck of affected packages, related tests, `check-docs-map.mjs` when `docs/` or `design/` change; commit-msg: commitlint (`packages/config/src/commitlint/`).
 - PR checks: tests, lint, types, jscpd, knip, gitleaks, Trivy (full list, release flow and deploys: `infra/ci-cd.md`). PR template with a definition-of-done checklist.
 - kebab-case file names, PascalCase components.
 - ADRs in `docs/adr/`.
