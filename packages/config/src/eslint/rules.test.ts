@@ -8,11 +8,13 @@ import { comments } from './comments.js';
 
 describe('eslint-disable comments', () => {
   const config = [...comments, { rules: { 'no-console': 'error' as const } }];
+
   const disable = (reason: string): string =>
     `// eslint-disable-next-line no-console${reason}\nconsole.log(1);\n`;
 
   it('need a written reason', async () => {
     const findings = await lintText(config, disable(''), 'src/x.ts');
+
     expect(findings).toContainEqual({
       rule: '@eslint-community/eslint-comments/require-description',
       severity: 'error',
@@ -26,6 +28,7 @@ describe('eslint-disable comments', () => {
 
 describe('boundaries: a module or feature is imported only through its index.ts', () => {
   const root = fileURLToPath(new URL('../../test/fixtures/boundaries/', import.meta.url));
+
   const eslint = new ESLint({
     cwd: root,
     overrideConfigFile: true,
@@ -34,8 +37,10 @@ describe('boundaries: a module or feature is imported only through its index.ts'
       ...boundaries,
     ],
   });
+
   const rulesIn = async (file: string): Promise<(string | null)[]> => {
     const [result] = await eslint.lintFiles([file]);
+
     return (result?.messages ?? []).map((m) => m.ruleId);
   };
 
