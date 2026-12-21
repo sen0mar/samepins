@@ -22,7 +22,7 @@
 
 ### Code size and quality limits (ESLint; blank lines and comments not counted)
 
-ESLint + Prettier replaces Biome, which lacks size and boundary rules. The numbers below are enforced from `packages/config/src/eslint/limits.js` (the code is the source of truth); warnings run as `soft/<rule>`, errors as the core rule. Plugins: typescript-eslint (strict, no `any`), react-hooks, jsx-a11y, **eslint-plugin-boundaries** (import rules), eslint-comments, **eslint-plugin-better-tailwindcss** (Tailwind class/layout rules). react-hooks, jsx-a11y and better-tailwindcss join the preset with `apps/web`; the boundaries layer order (routes → service → repository, routes → features → components) joins with the apps.
+ESLint + Prettier replaces Biome, which lacks size and boundary rules. `packages/config/src/eslint/limits.js` enforces the numbers below; this table stays as the readable policy (user decision, 21 Dec 2026), so **change both together**. Warnings run as `soft/<rule>`, errors as the core rule. Plugins: typescript-eslint (strict, no `any`), react-hooks, jsx-a11y, **eslint-plugin-boundaries** (import rules), eslint-comments, **eslint-plugin-better-tailwindcss** (Tailwind class/layout rules). react-hooks, jsx-a11y and better-tailwindcss join the preset with `apps/web`; the boundaries layer order (routes → service → repository, routes → features → components) joins with the apps.
 
 | Rule | Warning (flag in PR, keep only if justified) | Error (CI fails) |
 |---|---|---|
