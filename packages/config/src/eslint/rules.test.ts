@@ -7,11 +7,12 @@ import { boundaries } from './boundaries.js';
 import { comments } from './comments.js';
 
 describe('eslint-disable comments', () => {
+  const config = [...comments, { rules: { 'no-console': 'error' as const } }];
   const disable = (reason: string): string =>
     `// eslint-disable-next-line no-console${reason}\nconsole.log(1);\n`;
 
   it('need a written reason', async () => {
-    const findings = await lintText(comments, disable(''), 'src/x.ts');
+    const findings = await lintText(config, disable(''), 'src/x.ts');
     expect(findings).toContainEqual({
       rule: '@eslint-community/eslint-comments/require-description',
       severity: 'error',
@@ -19,7 +20,7 @@ describe('eslint-disable comments', () => {
   });
 
   it('are accepted with a reason', async () => {
-    expect(await lintText(comments, disable(' -- the CLI prints here'), 'src/x.ts')).toEqual([]);
+    expect(await lintText(config, disable(' -- the CLI prints here'), 'src/x.ts')).toEqual([]);
   });
 });
 

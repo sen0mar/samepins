@@ -20,12 +20,12 @@ const severities = async (code: string, filePath?: string): Promise<string[]> =>
 // warning above the first number, error above the second.
 describe('size limits', () => {
   it.each([
-    ['source file lines', 250, 400, 'src/example.ts'],
-    ['component file lines', 150, 250, 'src/example.tsx'],
-  ])('%s: warning above %i, error above %i', async (_name, warnAt, errorAt, filePath) => {
-    expect(await severities(codeLines(warnAt), filePath)).toEqual([]);
-    expect(await severities(codeLines(warnAt + 1), filePath)).toEqual(['warn']);
-    expect(await severities(codeLines(errorAt + 1), filePath)).toContain('error');
+    { name: 'source file lines', soft: 250, hard: 400, filePath: 'src/example.ts' },
+    { name: 'component file lines', soft: 150, hard: 250, filePath: 'src/example.tsx' },
+  ])('$name: warning above $soft, error above $hard', async ({ soft, hard, filePath }) => {
+    expect(await severities(codeLines(soft), filePath)).toEqual([]);
+    expect(await severities(codeLines(soft + 1), filePath)).toEqual(['warn']);
+    expect(await severities(codeLines(hard + 1), filePath)).toContain('error');
   });
 
   it('does not count blank lines or comments', async () => {
@@ -37,11 +37,11 @@ describe('size limits', () => {
   });
 
   it.each([
-    ['function lines', (n: number) => functionOfLines(n - 3), 50, 80],
-    ['complexity', functionOfComplexity, 10, 15],
-    ['parameters', functionOfParams, 3, 4],
-    ['nesting depth', functionOfDepth, 3, 4],
-  ])('%s: warns above the soft limit, errors above the hard one', async (_name, make, soft, hard) => {
+    { name: 'function lines', soft: 50, hard: 80, make: (n: number) => functionOfLines(n - 3) },
+    { name: 'complexity', soft: 10, hard: 15, make: functionOfComplexity },
+    { name: 'parameters', soft: 3, hard: 4, make: functionOfParams },
+    { name: 'nesting depth', soft: 3, hard: 4, make: functionOfDepth },
+  ])('$name: warning above $soft, error above $hard', async ({ soft, hard, make }) => {
     expect(await severities(make(soft))).toEqual([]);
     expect(await severities(make(soft + 1))).toEqual(['warn']);
     expect(await severities(make(hard + 1))).toContain('error');
@@ -49,7 +49,7 @@ describe('size limits', () => {
 
   it('gives test files a 500-line limit and no function limit', async () => {
     const path = 'src/example.test.ts';
-    expect(await severities(`${codeLines(450)}\n${functionOfLines(120)}`, path)).toEqual([]);
+    expect(await severities(`${codeLines(300)}\n${functionOfLines(120)}`, path)).toEqual([]);
     expect(await severities(codeLines(501), path)).toEqual(['error']);
   });
 

@@ -15,7 +15,10 @@ export async function lintText(
 ): Promise<Finding[]> {
   const eslint = new ESLint({
     overrideConfigFile: true,
-    overrideConfig: [{ files: ['**/*.{ts,tsx}'], languageOptions: { parser: tseslint.parser } }, ...config],
+    overrideConfig: [
+      { files: ['**/*.{ts,tsx}'], languageOptions: { parser: tseslint.parser } },
+      ...config,
+    ],
   });
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? []).map((m) => ({
