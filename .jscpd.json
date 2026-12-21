@@ -1,0 +1,14 @@
+{
+  "minLines": 10,
+  "minTokens": 70,
+  "exitCode": 1,
+  "format": ["typescript", "tsx", "javascript"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/test/fixtures/**",
+    "**/migrations/**"
+  ],
+  "reporters": ["console"]
+}

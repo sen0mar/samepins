@@ -1,0 +1,27 @@
+# Weekly grouped updates (docs/infra/ci-cd.md "Workflows"). Docker base images and Terraform
+# providers join when deploy/ and infra/ exist. A 3-day cooldown matches pnpm's release-age guard.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      npm:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
