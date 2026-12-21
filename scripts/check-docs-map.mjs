@@ -11,8 +11,13 @@ const map = readFileSync(join(docs, 'MAP.md'), 'utf8');
 const problems = [];
 
 const labelsOf = (text) => {
-  const heads = text.split('\n').filter((l) => l.startsWith('#')).map((l) => l.replace(/^#+\s*/, '').trim());
-  const bolds = [...text.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1].trim().replace(/:$/, '').replace(/^`|`$/g, ''));
+  const heads = text
+    .split('\n')
+    .filter((l) => l.startsWith('#'))
+    .map((l) => l.replace(/^#+\s*/, '').trim());
+  const bolds = [...text.matchAll(/\*\*(.+?)\*\*/g)].map((m) =>
+    m[1].trim().replace(/:$/, '').replace(/^`|`$/g, ''),
+  );
   return [...heads, ...bolds];
 };
 
@@ -24,24 +29,36 @@ for (const line of map.split('\n')) {
     if (rel.includes('*') || !rel.includes('/')) continue; // placeholders like `tables-*.md`
     count += 1;
     const file = join(docs, rel);
-    if (!existsSync(file)) { problems.push(`missing file: ${rel}`); continue; }
+    if (!existsSync(file)) {
+      problems.push(`missing file: ${rel}`);
+      continue;
+    }
     const text = readFileSync(file, 'utf8');
     const labels = labelsOf(text);
     const rows = /\brows\b/.test(tail);
     for (const [, section] of tail.matchAll(/"([^"]+)"/g)) {
-      const ok = rows ? text.includes(section) : labels.some((l) => l === section || l.startsWith(section));
+      const ok = rows
+        ? text.includes(section)
+        : labels.some((l) => l === section || l.startsWith(section));
       if (!ok) problems.push(`${rel}: section not found: "${section}"`);
     }
   }
 }
 
-const walk = (dir) => readdirSync(dir).flatMap((n) => {
-  const p = join(dir, n);
-  return statSync(p).isDirectory() ? walk(p) : [p];
-});
+const walk = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
 for (const file of walk(docs)) {
   const rel = relative(docs, file);
-  if (!rel.endsWith('.md') || rel === 'MAP.md' || rel.endsWith('handovers.md') || rel.startsWith('adr/')) continue;
+  if (
+    !rel.endsWith('.md') ||
+    rel === 'MAP.md' ||
+    rel.endsWith('handovers.md') ||
+    rel.startsWith('adr/')
+  )
+    continue;
   if (!map.includes(`\`${rel}\``)) problems.push(`not reachable from the map: ${rel}`);
 }
 
