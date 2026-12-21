@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@samepins/config": "workspace:*",
-    "prettier": "3.10.3",
-    "turbo": "2.11.17"
+    "prettier": "catalog:",
+    "turbo": "catalog:"
   }
 }

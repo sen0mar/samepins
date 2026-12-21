@@ -4,6 +4,42 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@eslint-community/eslint-plugin-eslint-comments':
+      specifier: 4.8.1
+      version: 4.8.1
+    '@eslint/js':
+      specifier: 10.0.1
+      version: 10.0.1
+    '@types/node':
+      specifier: 24.19.5
+      version: 24.19.5
+    '@vitest/coverage-v8':
+      specifier: 5.1.2
+      version: 5.1.2
+    eslint:
+      specifier: 10.17.0
+      version: 10.17.0
+    eslint-plugin-boundaries:
+      specifier: 7.4.5
+      version: 7.4.5
+    prettier:
+      specifier: 3.10.3
+      version: 3.10.3
+    turbo:
+      specifier: 2.11.17
+      version: 2.11.17
+    typescript:
+      specifier: 6.0.3
+      version: 6.0.3
+    typescript-eslint:
+      specifier: 8.77.0
+      version: 8.77.0
+    vitest:
+      specifier: 5.1.2
+      version: 5.1.2
+
 importers:
 
   .:
@@ -12,45 +48,75 @@ importers:
         specifier: workspace:*
         version: link:packages/config
       prettier:
-        specifier: 3.10.3
+        specifier: 'catalog:'
         version: 3.10.3
       turbo:
-        specifier: 2.11.17
+        specifier: 'catalog:'
         version: 2.11.17
 
   packages/config:
     dependencies:
       '@eslint-community/eslint-plugin-eslint-comments':
-        specifier: 4.8.1
+        specifier: 'catalog:'
         version: 4.8.1(eslint@10.17.0(supports-color@7.2.0))
       '@eslint/js':
-        specifier: 10.0.1
+        specifier: 'catalog:'
         version: 10.0.1(eslint@10.17.0(supports-color@7.2.0))
       '@vitest/coverage-v8':
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
       eslint:
-        specifier: 10.17.0
+        specifier: 'catalog:'
         version: 10.17.0(supports-color@7.2.0)
       eslint-plugin-boundaries:
-        specifier: 7.4.5
+        specifier: 'catalog:'
         version: 7.4.5(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)
       typescript:
-        specifier: 6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
       typescript-eslint:
-        specifier: 8.77.0
+        specifier: 'catalog:'
         version: 8.77.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5))
     devDependencies:
       '@types/node':
-        specifier: 24.19.5
+        specifier: 'catalog:'
         version: 24.19.5
       prettier:
-        specifier: 3.10.3
+        specifier: 'catalog:'
         version: 3.10.3
+
+  packages/shared:
+    devDependencies:
+      '@samepins/config':
+        specifier: workspace:*
+        version: link:../config
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(supports-color@7.2.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5))
+
+  packages/test-utils:
+    devDependencies:
+      '@samepins/config':
+        specifier: workspace:*
+        version: link:../config
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(supports-color@7.2.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5))
 
 packages:
 

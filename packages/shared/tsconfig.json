@@ -1,0 +1,4 @@
+{
+  "extends": "@samepins/config/tsconfig/base.json",
+  "include": ["src"]
+}
