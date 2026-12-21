@@ -6,12 +6,18 @@ packages:
 # Refuse to install with a Node version outside package.json "engines" (Node 24).
 engineStrict: true
 
+# Dependency install scripts run only when listed true here. Lefthook's is not needed:
+# the root "prepare" script installs the git hooks.
+allowBuilds:
+  lefthook: false
+
 # One version per tool for the whole repo; packages refer to it as "catalog:".
 catalog:
   '@commitlint/cli': 21.3.0
   '@commitlint/config-conventional': 21.3.0
   '@commitlint/lint': 21.3.0
   '@commitlint/load': 21.3.0
+  '@commitlint/types': 21.3.0
   '@eslint-community/eslint-plugin-eslint-comments': 4.8.1
   '@eslint/js': 10.0.1
   '@types/node': 24.19.5

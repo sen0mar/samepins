@@ -15,6 +15,9 @@ catalogs:
     '@commitlint/load':
       specifier: 21.3.0
       version: 21.3.0
+    '@commitlint/types':
+      specifier: 21.3.0
+      version: 21.3.0
     '@eslint-community/eslint-plugin-eslint-comments':
       specifier: 4.8.1
       version: 4.8.1
@@ -69,6 +72,9 @@ importers:
   packages/config:
     dependencies:
       '@commitlint/config-conventional':
+        specifier: 'catalog:'
+        version: 21.3.0
+      '@commitlint/types':
         specifier: 'catalog:'
         version: 21.3.0
       '@eslint-community/eslint-plugin-eslint-comments':

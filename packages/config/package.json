@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@commitlint/config-conventional": "catalog:",
+    "@commitlint/types": "catalog:",
     "@eslint-community/eslint-plugin-eslint-comments": "catalog:",
     "@eslint/js": "catalog:",
     "@vitest/coverage-v8": "catalog:",
