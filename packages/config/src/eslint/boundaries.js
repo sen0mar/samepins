@@ -17,14 +17,24 @@ export const boundaries = [
         { type: 'module', pattern: 'src/modules/*' },
         { type: 'feature', pattern: 'app/features/*' },
       ],
-      'import/resolver': { node: { extensions: ['.ts', '.tsx', '.js'] } },
+      // The TypeScript resolver maps `./x.js` imports to `./x.ts`, so no import slips past.
+      'import/resolver': { typescript: true },
     },
     rules: {
-      'boundaries/entry-point': [
+      'boundaries/dependencies': [
         'error',
         {
-          default: 'disallow',
-          policies: [{ target: { type: ['module', 'feature'] }, allow: ['index.ts', 'index.tsx'] }],
+          default: 'allow',
+          policies: [
+            {
+              disallow: {
+                to: {
+                  element: { types: ['module', 'feature'], fileInternalPath: '!index.{ts,tsx}' },
+                },
+              },
+              message: 'Import another module or feature only through its index.ts',
+            },
+          ],
         },
       ],
     },
