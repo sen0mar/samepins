@@ -24,4 +24,5 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Send wide searches to the Explore subagent and test runs to `test-runner`, so only their summary enters your context.
 - Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
 - Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
-- Commands (once scaffolded): `pnpm install`, `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck`.
+- Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. `pnpm dev` arrives with the apps.
+- Git hooks (`lefthook.yml`) format, lint, typecheck, run related tests and check the docs map before each commit, and check the commit message. Never skip them (`--no-verify`): fix what they report.
