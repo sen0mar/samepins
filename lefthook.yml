@@ -1,0 +1,23 @@
+# Git hooks (docs/tech-stack/practices.md "Workflow"), installed by `pnpm install` (prepare script).
+# Jobs run one after another and stop at the first failure.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      glob: '*.{js,mjs,cjs,ts,tsx,json,yaml,yml,css,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint and typecheck
+      glob: '*.{js,mjs,cjs,ts,tsx,json}'
+      run: pnpm exec turbo run lint typecheck --affected --output-logs=errors-only
+    - name: related tests
+      glob: '*.{js,mjs,ts,tsx}'
+      run: pnpm exec vitest related --run --passWithNoTests {staged_files}
+    - name: docs map
+      glob: '{docs,design}/**'
+      run: node scripts/check-docs-map.mjs
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
