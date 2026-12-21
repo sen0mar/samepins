@@ -22,7 +22,7 @@
 
 | Area | Decision | Why |
 |---|---|---|
-| Runtime | **TypeScript, Node.js 24 LTS, Express 5** | Current stable versions |
+| Runtime | **TypeScript, Node.js 24 LTS, Express 5** | Current stable versions. TypeScript is pinned to 6.0 until typescript-eslint supports 7.x (21 Dec 2026); versions live once in the pnpm catalog (`pnpm-workspace.yaml`) |
 | DB access | **Drizzle ORM + drizzle-kit migrations** | Light (no engine binary), close to SQL (PostGIS), supported by Better Auth |
 | API style | **REST + Zod schemas in `packages/shared`; OpenAPI generated from them** (`zod-openapi`, Scalar UI) | Recognisable, docs never drift from code |
 | Sign-in | **Better Auth**: Google, ~~email OTP (codes via SES)~~ → email + password (hashed with **Argon2id** via `@node-rs/argon2`, leaked-password check with the `haveIBeenPwned` plugin, email verified by a 6-digit code via SES, reset links; 21 Dec 2026, `adr/0003-passwords-and-google-sign-in.md`), account linking, anonymous plugin (demo button), captcha plugin (Turnstile), built-in rate limits; sessions in Postgres | Covers every architecture sign-in requirement; Lucia is deprecated |

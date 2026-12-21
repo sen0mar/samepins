@@ -27,6 +27,8 @@ design/               visual identity: tokens.css, README, mockups
 CLAUDE.md             the rules in `practices.md`, for every coding session
 ```
 
+Workspace packages are named `@samepins/<folder>` and export their `src/index.ts` directly (no build step for internal packages). Each package's `eslint.config.js`, `tsconfig.json` and `vitest.config.ts` extend `packages/config`; tool versions are set once in the pnpm catalog.
+
 Future apps slot in without restructuring: `apps/admin`, `apps/mobile` (React Native, reusing `packages/*`).
 
 ### Frontend layout (by feature)
