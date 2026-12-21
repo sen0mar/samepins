@@ -1,5 +1,7 @@
-# Hand-written prose and design files keep their own formatting
+# Hand-written prose, design files and agent settings keep their own formatting
 **/*.md
+docs/
 design/
 extra/
+.claude/
 pnpm-lock.yaml
