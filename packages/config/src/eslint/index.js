@@ -16,9 +16,11 @@ import { sizeLimits } from './size-limits.js';
 export function createConfig(packageDir) {
   return [
     { name: 'samepins/ignores', ignores: ['dist/**', 'coverage/**', 'test/fixtures/**'] },
+
     js.configs.recommended,
     ...tseslint.configs.strictTypeChecked,
     ...tseslint.configs.stylisticTypeChecked,
+
     {
       name: 'samepins/type-info',
       languageOptions: {
@@ -28,8 +30,10 @@ export function createConfig(packageDir) {
         },
       },
     },
+
     // One-line config files sit outside the package's tsconfig: lint them without type info.
     { ...tseslint.configs.disableTypeChecked, files: CONFIG_FILES },
+
     ...comments,
     ...boundaries,
     ...sizeLimits,

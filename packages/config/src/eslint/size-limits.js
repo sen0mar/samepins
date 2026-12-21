@@ -17,7 +17,9 @@ const softPlugin = {
     SIZE_RULES.map((name) => {
       // eslint-disable-next-line @typescript-eslint/no-deprecated -- ESLint offers no other way to reuse a core rule; the size-limits tests fail if it is removed
       const rule = builtinRules.get(name);
+
       if (!rule) throw new Error(`ESLint has no core rule "${name}"`);
+
       return [name, rule];
     }),
   ),
@@ -40,6 +42,7 @@ const lines = (level, rule, max) => ({
 const limitsOf = (kind) => {
   const level = kind === 'soft' ? 'warn' : 'error';
   const prefix = kind === 'soft' ? 'soft/' : '';
+
   return {
     ...lines(level, `${prefix}max-lines`, LIMITS.sourceFileLines[kind]),
     ...lines(level, `${prefix}max-lines-per-function`, LIMITS.functionLines[kind]),

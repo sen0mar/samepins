@@ -8,6 +8,7 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Layers call downward only (routes → service → repository). Import only a module's or feature's `index.ts`.
 - TypeScript strict, no `any`. Validate every input with Zod.
 - Small files and functions (limits: `docs/tech-stack/practices.md`). A bigger app means more folders, not bigger files.
+- Airy, easy-to-scan code: a blank line between functions, types, constants and other top-level blocks, and inside a function between its steps (setup, work, result) wherever it helps reading. Never squash code to save lines: blank lines don't count toward the size limits.
 - Never decide an open question (`docs/*/open-questions.md`) or silently change a design doc: stop and ask.
 - Nothing that adds a fixed monthly cost without the user's OK.
 - Never read or commit secrets (`.env*`, keys).

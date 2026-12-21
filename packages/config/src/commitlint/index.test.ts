@@ -7,7 +7,9 @@ import config from './index.js';
 async function brokenRules(message: string): Promise<string[]> {
   const { rules, parserPreset } = await load(config);
   const parserOpts = parserPreset?.parserOpts as Record<string, unknown> | undefined;
+
   const report = await lint(message, rules, parserOpts ? { parserOpts } : {});
+
   return report.errors.map((e) => e.name);
 }
 

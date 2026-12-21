@@ -33,6 +33,7 @@ describe('size limits', () => {
       .split('\n')
       .map((line) => `${line}\n\n// note`)
       .join('\n');
+
     expect(await severities(padded)).toEqual([]);
   });
 
@@ -49,6 +50,7 @@ describe('size limits', () => {
 
   it('gives test files a 500-line limit and no function limit', async () => {
     const path = 'src/example.test.ts';
+
     expect(await severities(`${codeLines(300)}\n${functionOfLines(120)}`, path)).toEqual([]);
     expect(await severities(codeLines(501), path)).toEqual(['error']);
   });
