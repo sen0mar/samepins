@@ -12,11 +12,15 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@samepins/config": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "jscpd": "catalog:",
+    "knip": "catalog:",
     "lefthook": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:",
