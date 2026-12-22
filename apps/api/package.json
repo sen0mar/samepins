@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "tsup",
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts | pino-pretty",
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run"
   },
   "dependencies": {
+    "@samepins/db": "workspace:*",
     "@samepins/shared": "workspace:*",
     "@scalar/express-api-reference": "catalog:",
     "express": "catalog:",
@@ -22,7 +24,6 @@
   },
   "devDependencies": {
     "@samepins/config": "workspace:*",
-    "@samepins/db": "workspace:*",
     "@samepins/test-utils": "workspace:*",
     "@types/express": "catalog:",
     "@types/node": "catalog:",
@@ -31,6 +32,7 @@
     "eslint": "catalog:",
     "pino-pretty": "catalog:",
     "supertest": "catalog:",
+    "tsup": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

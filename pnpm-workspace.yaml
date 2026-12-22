@@ -83,6 +83,7 @@ catalog:
   tailwind-merge: 3.7.3
   tailwindcss: 4.3.5
   testcontainers: 12.2.3
+  tsup: 9.0.0
   tsx: 4.23.16
   turbo: 2.11.17
   typescript: 6.0.3
