@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { lintText } from '../../test/lint-text.js';
 import { boundaries } from './boundaries.js';
 import { comments } from './comments.js';
+import { reactConfig } from './react.js';
 
 describe('eslint-disable comments', () => {
   const config = [...comments, { rules: { 'no-console': 'error' as const } }];
@@ -61,5 +62,60 @@ describe('boundaries: a module or feature is imported only through its index.ts'
 
   it('allows imports inside the same module', async () => {
     expect(await rulesIn('src/modules/guides/internal.ts')).toEqual([]);
+  });
+});
+
+describe('react: hooks, accessibility and Tailwind layout bans in app/', () => {
+  const tailwindEntryPoint = fileURLToPath(
+    new URL('../../test/fixtures/tailwind/app.css', import.meta.url),
+  );
+  const config = reactConfig({ tailwindEntryPoint });
+
+  const rulesOf = async (code: string, filePath = 'app/x.tsx') =>
+    (await lintText(config, code, filePath)).map((f) => f.rule);
+
+  it('flags a hook called conditionally', async () => {
+    const code = `import { useState } from 'react';
+export function C({ on }: { on: boolean }) { if (on) { useState(0); } return null; }`;
+
+    expect(await rulesOf(code)).toContain('react-hooks/rules-of-hooks');
+  });
+
+  it('flags an image without alt text', async () => {
+    expect(await rulesOf('export const C = () => <img src="a.jpg" />;')).toContain(
+      'jsx-a11y/alt-text',
+    );
+  });
+
+  it.each(['h-screen', 'min-h-screen', 'w-[320px]', 'min-w-[12px]', 'overflow-x-hidden'])(
+    'bans the class %s',
+    async (className) => {
+      expect(await rulesOf(`export const C = () => <div className="${className}" />;`)).toEqual([
+        'better-tailwindcss/no-restricted-classes',
+      ]);
+    },
+  );
+
+  it('accepts the replacements', async () => {
+    const code = 'export const C = () => <div className="min-h-dvh w-80 overflow-x-auto" />;';
+
+    expect(await rulesOf(code)).toEqual([]);
+  });
+
+  it('flags an unknown Tailwind class', async () => {
+    expect(await rulesOf('export const C = () => <div className="flexx" />;')).toEqual([
+      'better-tailwindcss/no-unknown-classes',
+    ]);
+  });
+
+  it('bans disabling zoom', async () => {
+    const code =
+      'export const C = () => <meta name="viewport" content="width=device-width, user-scalable=no" />;';
+
+    expect(await rulesOf(code)).toContain('no-restricted-syntax');
+  });
+
+  it('leaves files outside app/ alone', async () => {
+    expect(await rulesOf('export const C = () => <img src="a.jpg" />;', 'src/x.tsx')).toEqual([]);
   });
 });
