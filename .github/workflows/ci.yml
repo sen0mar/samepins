@@ -133,6 +133,67 @@ jobs:
       - run: pnpm --filter @samepins/web build
       - run: pnpm --filter @samepins/web lighthouse
 
+  # arm64 app images, built but not pushed (build.yml pushes from main), then checked against the
+  # image rules and scanned. A PR that changes no app code skips the steps, not the job.
+  images:
+    name: images (${{ matrix.app }})
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, web]
+    env:
+      IMAGE: samepins/${{ matrix.app }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the change check diffs against the base branch
+          persist-credentials: false
+      - name: Does this PR change what goes in an image?
+        id: changes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] || git diff --name-only "$TURBO_SCM_BASE...HEAD" \
+            | grep -qE '^(apps|packages|lambdas|deploy|design)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.dockerignore|scripts/check-image\.mjs|\.github/workflows/ci\.yml)$'
+          then echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.build
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - if: steps.changes.outputs.build
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: steps.changes.outputs.build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/arm64
+          tags: ${{ env.IMAGE }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,scope=${{ matrix.app }},mode=max
+      - if: steps.changes.outputs.build
+        run: node scripts/check-image.mjs ${{ matrix.app }} "$IMAGE"
+      # Fails on fixable high or critical issues (docs/infra/ci-cd.md "Supply chain").
+      - if: steps.changes.outputs.build
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - if: steps.changes.outputs.build
+        name: Trivy on the Dockerfile (misconfigurations)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: apps/${{ matrix.app }}
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
   docs-map:
     name: docs-map
     runs-on: ubuntu-24.04-arm
