@@ -4,14 +4,14 @@
 # Checked by scripts/check-image.mjs. The build stages run on the builder's own platform.
 
 # 1. Keep only the web app and the workspace packages it uses; the turbo version comes from the catalog.
-FROM --platform=$BUILDPLATFORM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS prune
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS prune
 WORKDIR /repo
 COPY . .
 RUN npx --yes "turbo@$(sed -n 's/^  turbo: //p' pnpm-workspace.yaml)" prune @samepins/web --docker
 
 # 2. Install (cached until a package.json or the lockfile changes), build, then keep only the
 # production dependencies the server bundle imports.
-FROM --platform=$BUILDPLATFORM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /repo
 COPY --from=prune /repo/out/json/ .
 RUN npm install --global "$(node -p "require('./package.json').packageManager")"
@@ -25,7 +25,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   pnpm --filter @samepins/web deploy --prod --legacy --ignore-scripts /prod
 
 # 3. The runtime: node, the production dependencies and the build (server + browser files).
-FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 # Alpine's security fixes land before a new node image does. npm, npx, corepack and yarn only
 # install things: not needed at runtime, and a source of CVEs.
 RUN apk upgrade --no-cache \
