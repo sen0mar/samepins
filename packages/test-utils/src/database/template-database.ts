@@ -25,7 +25,8 @@ export interface TemplateContext {
  */
 export function templateDatabaseSetup(prepare: (context: TemplateContext) => Promise<void>) {
   return async (project: TestProject): Promise<void> => {
-    const container = await startPostgres(project.name || 'root');
+    // One container per package folder, so packages tested in parallel never share one.
+    const container = await startPostgres(project.config.root);
     const server = { host: container.getHost(), port: container.getMappedPort(5432) };
 
     await dropLeftovers(server);

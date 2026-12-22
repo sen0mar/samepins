@@ -53,6 +53,6 @@ apps/api/src/
   shared/             errors + single error handler, auth middleware, validate(), logger, config (env checked by Zod)
   jobs/               SQS consumer, pg-boss workers
   app.ts              builds the Express app (testable without listening)
-  server.ts           starts it
+  server.ts           starts it (through start.ts, testable)
 ```
 Layers only call downward. Modules talk only through services, never another module's repository. No DI framework: factory functions take dependencies (`createGuidesService({ repo, clock })`) so tests inject fakes.

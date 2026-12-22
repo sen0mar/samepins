@@ -5,7 +5,9 @@
 ```
 apps/api/src/
   app.ts                 composition root: builds the Express app from config + adapters (no listen)
-  server.ts              starts listeners (3000, 3001, 9464), SQS consumer, pg-boss; graceful shutdown
+  server.ts              entry point: loads the config, calls start.ts, stops on SIGTERM/SIGINT
+  start.ts               starts listeners (3000, 3001, 9464), SQS consumer, pg-boss; graceful shutdown
+                         (built 22 Dec 2026: 3000 + 9464; 3001, SQS and pg-boss join with their features)
   cli.ts                 CronJob entry: `node dist/cli.js <job-name>`
   shared/                errors + problem handler, contract helper (implement/validate), client-ip,
                          auth guards, logger, config (Zod env), db + tx helper, pagination, rate limit
