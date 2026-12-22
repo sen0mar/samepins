@@ -1,6 +1,6 @@
 # Samepins (Real Trip Itineraries)
 
-Marketplace where travellers sell the exact trip they took: day-by-day plan, map pins, prices, photos. EU buyers only, €5–50 per guide, platform keeps 20% of the price without VAT. Recruiter showcase and real product on ~€20/month of AWS. pnpm + Turborepo monorepo: React Router v7 (SSR) web, Express 5 API, Drizzle + Postgres/PostGIS, k3s on one t4g.small, Terraform, Flux.
+Marketplace where travellers sell the exact trip they took: day-by-day plan, map pins, prices, photos. EU buyers only, €5–50 per guide, platform keeps 20% of the price without VAT. Recruiter showcase and real product on ~€20/month of AWS. pnpm + Turborepo monorepo: React Router v8 (SSR) web, Express 5 API, Drizzle + Postgres/PostGIS, k3s on one t4g.small, Terraform, Flux.
 
 ## Always
 - TDD: failing test first, then code, then refactor. `test:` commit before `feat:`.

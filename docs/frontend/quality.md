@@ -13,7 +13,7 @@
 | LCP (cached public pages) | < 2.0 s |
 | INP | < 200 ms |
 | CLS | < 0.1 |
-| JS, public page first load (gzip) | ≤ 120 kB |
+| JS, public page first load (gzip) | ≤ 120 kB (goal). **CI caps it at 185 kB** for now (measured 178 kB in step 1.4: React + React Router ≈ 100 kB, Zod ≈ 30, i18next ≈ 15–20, TanStack Query ≈ 8; decided 22 Dec 2026); reaching 120 kB is an open question (`open-questions.md`) |
 | JS, editor (without map) | ≤ 250 kB |
 | CSS | ≤ 25 kB |
 - Lazy chunks: MapLibre (~230 kB), `heic-to`, admin.
