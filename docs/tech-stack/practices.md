@@ -61,7 +61,7 @@ The app is expected to grow from ~200–300 source files (~20k lines) at launch 
 
 - **Images:** multi-stage builds. The build stage runs on the CI runner's own platform (`--platform=$BUILDPLATFORM`) and the final stage is arm64 `node:24-alpine`, non-root, read-only FS. The API is bundled with tsup. Target < 100 MB per image. GitHub's free arm64 runners ~~are an option~~ → are used (public repo; decided 21 Dec 2026).
 - **k8s:** one Helm chart (web, api, jobs) with values per environment, deployed by a Flux `HelmRelease`.
-- **Local dev:** `pnpm dev` (hot reload) + Docker Compose (Postgres/PostGIS, MinIO for S3, ElasticMQ for SQS). Use **k3d** to test the Helm chart before pushing infra changes.
+- **Local dev:** `pnpm dev` (hot reload) + Docker Compose (`compose.yaml`: Postgres/PostGIS from `deploy/postgres/`, MinIO for S3, ElasticMQ for SQS). MinIO stopped publishing Docker images in 2025, so Compose uses the Pigsty community build `pgsty/minio` (same software, console included; decided 22 Dec 2026). Use **k3d** to test the Helm chart before pushing infra changes.
 
 ## First setup steps (when coding starts)
 

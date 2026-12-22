@@ -22,7 +22,7 @@
 | `timezone` | UTC | |
 | Role settings | `rti_app` `statement_timeout = 5s` (jobs `SET LOCAL` longer); `rti_backup` none | |
 
-Pod: memory request = limit = 512Mi (never the first to be evicted), CPU request 250m, no CPU limit; `/dev/shm` as a 64Mi memory `emptyDir`; `pg_isready` probes. No PgBouncer (RAM). Image: official `postgres:18` + PostGIS 3.6 (see open questions for arm64).
+Pod: memory request = limit = 512Mi (never the first to be evicted), CPU request 250m, no CPU limit; `/dev/shm` as a 64Mi memory `emptyDir`; `pg_isready` probes. No PgBouncer (RAM). Image: ~~official `postgres:18` + PostGIS 3.6 (see open questions for arm64)~~ → **our own image** `deploy/postgres/Dockerfile`: official `postgres:18` + `postgresql-18-postgis-3` 3.7 from apt.postgresql.org, for arm64 and amd64 (decided 22 Dec 2026: `postgis/postgis` ships amd64 only, and apt only has PostGIS 3.7 for Postgres 18). The same image runs in Docker Compose, the Testcontainers tests and the cluster. The values in the table above live in `deploy/postgres/postgresql.conf` (code is the source of truth); the table keeps the reasons. Role settings are set with the roles (`packages/db`).
 
 ### Migrations (zero downtime with 2 API replicas)
 
