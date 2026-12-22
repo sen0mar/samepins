@@ -147,22 +147,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the change check diffs against the base branch
+          fetch-depth: 0 # image-inputs diffs against the base branch
           persist-credentials: false
-      - name: Does this PR change what goes in an image?
+      - uses: ./.github/actions/image-inputs
         id: changes
-        run: |
-          if [ "$GITHUB_EVENT_NAME" != pull_request ] || git diff --name-only "$TURBO_SCM_BASE...HEAD" \
-            | grep -qE '^(apps|packages|lambdas|deploy|design)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.dockerignore|scripts/check-image\.mjs|\.github/workflows/ci\.yml)$'
-          then echo "build=true" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.changes.outputs.build
+      - if: steps.changes.outputs.changed
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - if: steps.changes.outputs.build
+      - if: steps.changes.outputs.changed
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - if: steps.changes.outputs.build
+      - if: steps.changes.outputs.changed
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -173,10 +168,10 @@ jobs:
           push: false
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,scope=${{ matrix.app }},mode=max
-      - if: steps.changes.outputs.build
+      - if: steps.changes.outputs.changed
         run: node scripts/check-image.mjs ${{ matrix.app }} "$IMAGE"
       # Fails on fixable high or critical issues (docs/infra/ci-cd.md "Supply chain").
-      - if: steps.changes.outputs.build
+      - if: steps.changes.outputs.changed
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}
@@ -184,7 +179,7 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
-      - if: steps.changes.outputs.build
+      - if: steps.changes.outputs.changed
         name: Trivy on the Dockerfile (misconfigurations)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -193,6 +188,85 @@ jobs:
           version: v0.77.0
           severity: HIGH,CRITICAL
           exit-code: '1'
+      # For the k3d job: the same image, without building it twice.
+      - if: steps.changes.outputs.changed
+        run: docker save "$IMAGE" | gzip -1 > image.tar.gz
+      - if: steps.changes.outputs.changed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.app }}
+          path: image.tar.gz
+          retention-days: 1
+
+  # The throwaway cluster instead of staging (docs/infra/ci-cd.md "Environments"): k3d with the
+  # PR's images, both charts through deploy/k3d/up.sh, then the Playwright smoke test.
+  k3d:
+    name: k3d
+    needs: images
+    runs-on: ubuntu-24.04-arm
+    env:
+      TAG: ${{ github.sha }}
+      SKIP_BUILD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # image-inputs diffs against the base branch
+          persist-credentials: false
+      - uses: ./.github/actions/image-inputs
+        id: changes
+      - if: steps.changes.outputs.changed
+        name: Install k3d, helm and kubectl (pinned, checksums checked)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLo k3d https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-arm64
+          curl -sSfLo helm.tgz https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz
+          curl -sSfLo kubectl https://dl.k8s.io/release/v1.35.5/bin/linux/arm64/kubectl
+          sha256sum -c <<SUMS
+          03cde5cf23e6e8e67de5a039ecf26e5b85aca82fba3e5d13dadf904cd218a250  k3d
+          4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637  helm.tgz
+          ac69e06fd6860d69786692f5af1c3a1208ed54f8366a4d97ab15c172e99765ee  kubectl
+          SUMS
+          tar -xzf helm.tgz --strip-components=1 linux-arm64/helm
+          sudo install k3d helm kubectl /usr/local/bin/
+      - if: steps.changes.outputs.changed
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+      - if: steps.changes.outputs.changed
+        run: for app in api web; do docker load < "image-$app/image.tar.gz"; done
+      - if: steps.changes.outputs.changed
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: steps.changes.outputs.changed
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: deploy/postgres
+          platforms: linux/arm64
+          tags: samepins/postgres:${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=postgres
+          cache-to: type=gha,scope=postgres,mode=max
+      - if: steps.changes.outputs.changed
+        run: helm lint --strict deploy/charts/*
+      - if: steps.changes.outputs.changed
+        run: deploy/k3d/up.sh
+      - if: steps.changes.outputs.changed
+        uses: ./.github/actions/setup
+      - if: steps.changes.outputs.changed
+        run: pnpm --filter @samepins/web exec playwright install --with-deps chromium
+      - if: steps.changes.outputs.changed
+        run: pnpm --filter @samepins/web e2e
+        env:
+          BASE_URL: http://127.0.0.1:8080
+      - if: always() && steps.changes.outputs.changed
+        name: Pod memory and state (docs/infra/open-questions.md "Is 2 GB RAM enough")
+        run: deploy/k3d/report.sh
+      - if: failure() && steps.changes.outputs.changed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
 
   docs-map:
     name: docs-map
