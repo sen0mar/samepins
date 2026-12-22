@@ -9,7 +9,7 @@
 
 | Area | Decision | Why |
 |---|---|---|
-| Framework | **React 19 + React Router v7 (framework mode) on Vite**; lazy route discovery off (`routeDiscovery: { mode: "initial" }`) | SSR for public routes, client-only for app routes; Express as the SSR server |
+| Framework | **React 19 + React Router ~~v7~~ → v8 (framework mode) on Vite** (v8 is the current major since June 2026; decided 22 Dec 2026, step 1.4); lazy route discovery off (`routeDiscovery: { mode: "initial" }`) | SSR for public routes, client-only for app routes; Express as the SSR server |
 | Server data | **TanStack Query** (+ React Router loaders for SSR pages) | Caching, retries, loading states |
 | Local state | **Zustand** (guide editor only); plain React state elsewhere | Tiny; no global store needed |
 | UI | **Tailwind CSS v4 + shadcn/ui (Radix)**; font Bricolage Grotesque self-hosted via **`@fontsource-variable/bricolage-grotesque`** | Accessible, fast to build, components owned in the repo; no Google Fonts request |

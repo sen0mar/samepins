@@ -8,9 +8,9 @@ export default defineConfig({
     projects: ['{apps,lambdas,packages}/*/vitest.config.ts'],
     coverage: {
       provider: 'v8',
-      include: ['{apps,lambdas,packages}/*/src/**'],
+      include: ['{apps,lambdas,packages}/*/src/**', 'apps/web/{app,server}/**'],
       // Test helpers run mostly in global setup, where coverage isn't collected.
-      exclude: ['packages/test-utils/**'],
+      exclude: ['packages/test-utils/**', 'apps/web/app/test/**', '**/*.stories.tsx', '**/*.d.ts'],
       reporter: ['text-summary', 'lcov'],
     },
   },

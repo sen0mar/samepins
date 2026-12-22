@@ -2,7 +2,7 @@
 
 > **Status: APPROVED by the user on 20 Dec 2026.**
 > Reference mockup: [`mockups/guide-preview.html`](mockups/guide-preview.html) (the guide preview page + style guide, phone/desktop, light/dark, demo mode).
-> Tokens to paste into the app: [`tokens.css`](tokens.css) (Tailwind v4 `@theme` + shadcn CSS variables).
+> Tokens ~~to paste into the app~~ → imported by `apps/web/app/app.css` (22 Dec 2026, single source): [`tokens.css`](tokens.css) (Tailwind v4 `@theme` + shadcn CSS variables).
 
 ## Name
 

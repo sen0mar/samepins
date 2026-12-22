@@ -4,7 +4,7 @@ A marketplace where travellers sell the exact trip they took: the day-by-day
 plan, map pins, real prices and photos. Buyers in the EU pay €5–50 per guide.
 
 Built by one developer as a real product and a portfolio piece, on about
-€20 a month of AWS: React Router v7 (SSR), Express 5, Postgres/PostGIS,
+€20 a month of AWS: React Router v8 (SSR), Express 5, Postgres/PostGIS,
 k3s on a single arm64 instance, Terraform and Flux.
 
 ## Status

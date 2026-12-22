@@ -79,6 +79,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web exec react-router typegen # route types knip resolves
       - run: pnpm exec knip # unused files, exports and dependencies
 
   secrets:
@@ -96,6 +97,41 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITLEAKS_ENABLE_COMMENTS: 'false'
+
+  storybook:
+    name: storybook
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web build-storybook
+
+  # Budgets: docs/frontend/quality.md "Performance budgets"; limits in apps/web/.size-limit.json.
+  bundle-size:
+    name: bundle-size
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web build
+      - run: pnpm --filter @samepins/web size
+
+  # Mobile Lighthouse on the production build (apps/web/lighthouserc.json). x64 runner: it
+  # ships Google Chrome, the arm64 image doesn't.
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web build
+      - run: pnpm --filter @samepins/web lighthouse
 
   docs-map:
     name: docs-map

@@ -1,0 +1,7 @@
+{
+  "title": "API status",
+  "up": "The API is up",
+  "down": "The API can’t be reached",
+  "checkAgain": "Check again",
+  "checking": "Checking…"
+}
