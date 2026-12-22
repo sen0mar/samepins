@@ -1,8 +1,7 @@
 import { createTestDatabase, testServer, type TestDatabase } from '@samepins/test-utils';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bootstrapDatabase } from './bootstrap';
-import { runMigrations } from './migrate';
 import { ROLES } from './roles';
+import { setupDatabase } from './setup';
 
 describe('a bootstrapped and migrated database', () => {
   let database: TestDatabase;
@@ -67,24 +66,21 @@ describe('a bootstrapped and migrated database', () => {
   });
 });
 
-describe('bootstrap and migrations', () => {
-  it('are safe to run again on an existing database', async () => {
+describe('setupDatabase', () => {
+  it('is safe to run again on an existing database', async () => {
     const server = testServer();
     const database = `test_rerun_${String(Date.now())}`;
     const { password } = server;
-    const bootstrap = () =>
-      bootstrapDatabase({
+    const setup = () =>
+      setupDatabase({
         superuserUrl: server.superuserUrl,
         database,
         passwords: { owner: password, app: password, backup: password },
       });
-    const migrate = () => runMigrations(server.urlFor(ROLES.owner, database));
 
-    await bootstrap();
-    await migrate();
+    await setup();
 
-    await expect(bootstrap()).resolves.toBeUndefined();
-    await expect(migrate()).resolves.toBeUndefined();
+    await expect(setup()).resolves.toBeUndefined();
 
     await server.dropDatabase(database);
   });
