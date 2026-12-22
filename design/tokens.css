@@ -4,10 +4,8 @@
    Source of truth for the look: design/mockups/guide-preview.html
    ===================================================================== */
 
-@import "tailwindcss";
-/* Self-hosted variable font (OFL). Use a Fontsource file that includes the
-   wght + wdth + opsz axes; check the package's CSS files at install time. */
-@import "@fontsource-variable/bricolage-grotesque";
+/* Imported by apps/web/app/app.css, after Tailwind and the self-hosted font
+   (Fontsource "standard" file: wght + wdth axes; no file has opsz too). */
 
 /* shadcn convention: dark mode = class "dark" on <html>, set by a tiny inline
    script from localStorage, falling back to prefers-color-scheme. */

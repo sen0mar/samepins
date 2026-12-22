@@ -1,5 +1,13 @@
 {
   "siteName": "Samepins",
   "tagline": "De vrais voyages, épinglés jour par jour par ceux qui les ont faits.",
-  "skipToContent": "Aller au contenu"
+  "skipToContent": "Aller au contenu",
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n’existe pas ou a été déplacée."
+  },
+  "error": {
+    "title": "Une erreur s’est produite",
+    "body": "Réessayez dans quelques minutes."
+  }
 }

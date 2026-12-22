@@ -1,5 +1,13 @@
 {
   "siteName": "Samepins",
   "tagline": "Viaggi veri, segnati giorno per giorno da chi li ha fatti.",
-  "skipToContent": "Vai al contenuto"
+  "skipToContent": "Vai al contenuto",
+  "notFound": {
+    "title": "Pagina non trovata",
+    "body": "Questa pagina non esiste o è stata spostata."
+  },
+  "error": {
+    "title": "Qualcosa è andato storto",
+    "body": "Riprova tra qualche minuto."
+  }
 }

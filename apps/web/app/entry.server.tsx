@@ -1,0 +1,67 @@
+// React Router's default Node entry (@react-router/dev), plus the CSP nonce: React Router's
+// and React's inline scripts and our theme script carry it (docs/frontend/platform.md).
+import { createReadableStreamFromReadable } from '@react-router/node';
+import { isbot } from 'isbot';
+import { PassThrough } from 'node:stream';
+import { renderToPipeableStream, type RenderToPipeableStreamOptions } from 'react-dom/server';
+import { ServerRouter, type EntryContext, type RouterContextProvider } from 'react-router';
+import { NonceContext, nonceRouterContext } from './lib/csp';
+
+export const streamTimeout = 5_000;
+
+// eslint-disable-next-line max-params, soft/max-params -- React Router calls the entry with these five arguments
+export default function handleRequest(
+  request: Request,
+  status: number,
+  headers: Headers,
+  routerContext: EntryContext,
+  loadContext: RouterContextProvider,
+): Promise<Response> {
+  if (request.method.toUpperCase() === 'HEAD') {
+    return Promise.resolve(new Response(null, { status, headers }));
+  }
+
+  const nonce = loadContext.get(nonceRouterContext);
+  const userAgent = request.headers.get('user-agent');
+  // Bots get the whole page at once; people get the shell first, then the rest as it streams.
+  const readyOption: keyof RenderToPipeableStreamOptions =
+    (userAgent && isbot(userAgent)) || routerContext.isSpaMode ? 'onAllReady' : 'onShellReady';
+
+  return new Promise((resolve, reject) => {
+    let statusCode = status;
+    let shellRendered = false;
+
+    const { pipe, abort } = renderToPipeableStream(
+      <NonceContext value={nonce}>
+        <ServerRouter context={routerContext} url={request.url} {...(nonce && { nonce })} />
+      </NonceContext>,
+      {
+        nonce,
+        [readyOption]() {
+          shellRendered = true;
+          const body = new PassThrough({
+            final(callback) {
+              clearTimeout(timeout);
+              callback();
+            },
+          });
+
+          headers.set('Content-Type', 'text/html');
+          pipe(body);
+          resolve(
+            new Response(createReadableStreamFromReadable(body), { headers, status: statusCode }),
+          );
+        },
+        onShellError: reject,
+        onError(error: unknown) {
+          statusCode = 500;
+          // Errors before the shell are logged by React Router; later ones only here.
+          if (shellRendered) console.error(error);
+        },
+      },
+    );
+
+    // Abort after the stream timeout, leaving time to flush the rejected boundaries.
+    const timeout = setTimeout(abort, streamTimeout + 1000);
+  });
+}

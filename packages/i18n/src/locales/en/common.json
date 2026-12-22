@@ -1,5 +1,13 @@
 {
   "siteName": "Samepins",
   "tagline": "Real trips, pinned day by day by the people who took them.",
-  "skipToContent": "Skip to content"
+  "skipToContent": "Skip to content",
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn’t exist, or it moved."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Please try again in a few minutes."
+  }
 }

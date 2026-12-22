@@ -1,5 +1,13 @@
 {
   "siteName": "Samepins",
   "tagline": "Viajes reales, marcados día a día por quienes los hicieron.",
-  "skipToContent": "Ir al contenido"
+  "skipToContent": "Ir al contenido",
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "Esta página no existe o se ha movido."
+  },
+  "error": {
+    "title": "Algo ha salido mal",
+    "body": "Inténtalo de nuevo en unos minutos."
+  }
 }
