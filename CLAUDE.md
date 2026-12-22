@@ -26,5 +26,5 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
 - Every change goes through a branch and a PR. Merge your own PR once every CI check is green, never with one red or pending.
 - Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
-- Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. `pnpm dev` arrives with the apps.
+- Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. Local dev: `docker compose up -d`, `cp .env.example .env` once, `pnpm db:setup`, then `pnpm dev`.
 - Git hooks (`lefthook.yml`) format, lint, typecheck and check the docs map before each commit, then check the commit message and run the related tests (red allowed only on a `test:` commit). Never skip them (`--no-verify`): fix what they report.

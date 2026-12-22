@@ -1,3 +1,4 @@
 // Zod schemas, types, constants and pure helpers shared by every app (route contracts in src/contracts).
-// Skeleton: the first exports arrive with the first feature that needs them.
-export {};
+export { ERROR_CODES, type ErrorCode } from './constants/error-codes';
+export * from './contracts';
+export { problemSchema, type Problem } from './schemas/problem';

@@ -3,6 +3,10 @@
   "tasks": {
     "lint": {},
     "typecheck": {},
-    "test": {}
+    "test": {},
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
   }
 }

@@ -11,6 +11,18 @@ k3s on a single arm64 instance, Terraform and Flux.
 
 Design is done; code is being built step by step.
 
+## Run it locally
+
+Needs Node 24, pnpm and Docker.
+
+```bash
+pnpm install
+docker compose up -d --build --wait
+cp .env.example .env
+pnpm db:setup
+pnpm dev        # API on http://127.0.0.1:3000/api/health, docs on /api/docs
+```
+
 ## Where to look
 
 - [`docs/MAP.md`](docs/MAP.md): what to read for each part of the app.

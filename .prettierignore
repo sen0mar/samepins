@@ -5,3 +5,6 @@ design/
 extra/
 .claude/
 pnpm-lock.yaml
+
+# Generated: written by a test, compared byte for byte
+apps/api/openapi.json
