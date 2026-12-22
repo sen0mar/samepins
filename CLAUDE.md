@@ -11,7 +11,7 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Airy, easy-to-scan code: a blank line between functions, types, constants and other top-level blocks, and inside a function between its steps (setup, work, result) wherever it helps reading. Never squash code to save lines: blank lines don't count toward the size limits.
 - Never decide an open question (`docs/*/open-questions.md`) or silently change a design doc: stop and ask.
 - Nothing that adds a fixed monthly cost without the user's OK.
-- Never read or commit secrets (`.env*`, keys).
+- Never read, write or commit secrets (`.env*`, keys).
 - Answers to the user: brief, plain language, never skip important information.
 
 ## Where to look
