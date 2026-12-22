@@ -14,8 +14,7 @@
   },
   "dependencies": {
     "drizzle-orm": "catalog:",
-    "pg": "catalog:",
-    "zod": "catalog:"
+    "pg": "catalog:"
   },
   "devDependencies": {
     "@samepins/config": "workspace:*",

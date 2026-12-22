@@ -9,6 +9,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['{apps,lambdas,packages}/*/src/**'],
+      // Test helpers run mostly in global setup, where coverage isn't collected.
+      exclude: ['packages/test-utils/**'],
       reporter: ['text-summary', 'lcov'],
     },
   },

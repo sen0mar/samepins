@@ -1,5 +1,7 @@
-import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
+import { createTestDatabase, testServer, type TestDatabase } from '@samepins/test-utils';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bootstrapDatabase } from './bootstrap';
+import { runMigrations } from './migrate';
 import { ROLES } from './roles';
 
 describe('a bootstrapped and migrated database', () => {
@@ -62,5 +64,28 @@ describe('a bootstrapped and migrated database', () => {
     const rows = await database.query(ROLES.owner, 'SELECT hash FROM drizzle.__drizzle_migrations');
 
     expect(rows.length).toBeGreaterThan(0);
+  });
+});
+
+describe('bootstrap and migrations', () => {
+  it('are safe to run again on an existing database', async () => {
+    const server = testServer();
+    const database = `test_rerun_${String(Date.now())}`;
+    const { password } = server;
+    const bootstrap = () =>
+      bootstrapDatabase({
+        superuserUrl: server.superuserUrl,
+        database,
+        passwords: { owner: password, app: password, backup: password },
+      });
+    const migrate = () => runMigrations(server.urlFor(ROLES.owner, database));
+
+    await bootstrap();
+    await migrate();
+
+    await expect(bootstrap()).resolves.toBeUndefined();
+    await expect(migrate()).resolves.toBeUndefined();
+
+    await server.dropDatabase(database);
   });
 });
