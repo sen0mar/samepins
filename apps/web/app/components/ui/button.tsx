@@ -13,8 +13,8 @@ const buttonVariants = cva(
         primary:
           'border-2 border-pop bg-primary text-primary-foreground shadow-pop hover:shadow-pop-hover active:translate-x-0.5 active:translate-y-0.5 active:shadow-pop-active',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-accent',
-        outline: 'border-2 border-input bg-transparent hover:bg-accent',
-        ghost: 'bg-transparent hover:bg-accent',
+        outline: 'border-2 border-input bg-transparent text-foreground hover:bg-accent',
+        ghost: 'bg-transparent text-foreground hover:bg-accent',
         destructive: 'bg-destructive text-destructive-foreground',
       },
       size: {

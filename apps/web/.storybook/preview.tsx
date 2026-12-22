@@ -27,12 +27,17 @@ export default {
       defaultTheme: 'light',
       parentSelector: 'html',
     }),
-    (Story, { loaded }) => (
-      <I18nextProvider i18n={loaded['i18n'] as ReturnType<typeof createI18n>}>
-        <div className="bg-background p-6 text-foreground">
-          <Story />
-        </div>
-      </I18nextProvider>
-    ),
+    (Story, { loaded, globals }) => {
+      // Set before rendering (the addon sets it after), so the a11y scan sees the right theme.
+      document.documentElement.classList.toggle('dark', globals['theme'] === 'dark');
+
+      return (
+        <I18nextProvider i18n={loaded['i18n'] as ReturnType<typeof createI18n>}>
+          <div className="bg-background p-6 text-foreground">
+            <Story />
+          </div>
+        </I18nextProvider>
+      );
+    },
   ],
 } satisfies Preview;

@@ -6,15 +6,20 @@ import { server } from './msw';
 
 expect.extend(axeMatchers);
 
+// Server tests (`@vitest-environment node`) make real local requests with Supertest: no fake API.
+const inBrowser = typeof window !== 'undefined';
+
 beforeAll(() => {
-  server.listen({ onUnhandledFrame: 'error' });
+  if (inBrowser) server.listen({ onUnhandledFrame: 'error' });
 });
 
 afterEach(() => {
+  if (!inBrowser) return;
+
   server.resetHandlers();
   cleanup();
 });
 
 afterAll(() => {
-  server.close();
+  if (inBrowser) server.close();
 });

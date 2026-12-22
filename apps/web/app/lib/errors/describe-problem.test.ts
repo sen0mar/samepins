@@ -32,3 +32,11 @@ describe('describeProblem', () => {
     expect(describeProblem(new ApiProblem(status))).toMatchObject({ messageKey, action });
   });
 });
+
+describe('describeProblem with a code this build does not know', () => {
+  it('falls back by status', () => {
+    const problem = new ApiProblem(409, { code: 'BRAND_NEW' as never });
+
+    expect(describeProblem(problem).messageKey).toBe('fallback.client');
+  });
+});

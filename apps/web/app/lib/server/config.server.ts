@@ -18,5 +18,17 @@ export type WebConfig = Omit<z.infer<typeof configSchema>, 'API_INTERNAL_URL'> &
 
 /** Parses the environment; production must name the API, development defaults to the laptop's. */
 export function loadWebConfig(env: Record<string, string | undefined>): WebConfig {
-  throw new Error(`not implemented: ${String(Object.keys(env).length)} ${typeof configSchema}`);
+  const result = configSchema.safeParse(env);
+
+  if (!result.success) {
+    throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
+  }
+
+  const { API_INTERNAL_URL, ...rest } = result.data;
+
+  if (!API_INTERNAL_URL && rest.NODE_ENV === 'production') {
+    throw new Error('Invalid configuration: API_INTERNAL_URL is required in production');
+  }
+
+  return { ...rest, API_INTERNAL_URL: API_INTERNAL_URL ?? DEV_API_URL };
 }

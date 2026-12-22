@@ -21,7 +21,7 @@ export default function handleRequest(
     return Promise.resolve(new Response(null, { status, headers }));
   }
 
-  const nonce = loadContext.get(nonceRouterContext);
+  const nonce = loadContext.get(nonceRouterContext) || undefined;
   const userAgent = request.headers.get('user-agent');
   // Bots get the whole page at once; people get the shell first, then the rest as it streams.
   const readyOption: keyof RenderToPipeableStreamOptions =

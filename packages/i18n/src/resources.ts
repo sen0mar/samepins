@@ -19,32 +19,31 @@ type Loaders = {
   [Name in Namespace]: () => Promise<{ default: Resources[Name] }>;
 };
 
-const json = { with: { type: 'json' } } as const;
-
 /**
  * Static imports, one per file, so every bundler (Vite for the web, esbuild for the API and
- * emails) can follow them, and each language must match English's shape to type-check.
+ * emails) can follow them, and each language must match English's shape to type-check. No
+ * `with { type: 'json' }`: the bundlers don't need it and Vite's dev server can't serve it.
  */
 const LOADERS: Record<Language, Loaders> = {
   en: {
-    common: () => import('./locales/en/common.json', json),
-    errors: () => import('./locales/en/errors.json', json),
-    status: () => import('./locales/en/status.json', json),
+    common: () => import('./locales/en/common.json'),
+    errors: () => import('./locales/en/errors.json'),
+    status: () => import('./locales/en/status.json'),
   },
   es: {
-    common: () => import('./locales/es/common.json', json),
-    errors: () => import('./locales/es/errors.json', json),
-    status: () => import('./locales/es/status.json', json),
+    common: () => import('./locales/es/common.json'),
+    errors: () => import('./locales/es/errors.json'),
+    status: () => import('./locales/es/status.json'),
   },
   it: {
-    common: () => import('./locales/it/common.json', json),
-    errors: () => import('./locales/it/errors.json', json),
-    status: () => import('./locales/it/status.json', json),
+    common: () => import('./locales/it/common.json'),
+    errors: () => import('./locales/it/errors.json'),
+    status: () => import('./locales/it/status.json'),
   },
   fr: {
-    common: () => import('./locales/fr/common.json', json),
-    errors: () => import('./locales/fr/errors.json', json),
-    status: () => import('./locales/fr/status.json', json),
+    common: () => import('./locales/fr/common.json'),
+    errors: () => import('./locales/fr/errors.json'),
+    status: () => import('./locales/fr/status.json'),
   },
 };
 

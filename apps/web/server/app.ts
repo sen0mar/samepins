@@ -15,7 +15,7 @@ const app = createWebApp({
     build: () => import('virtual:react-router/server-build'),
     mode: config.NODE_ENV,
     getLoadContext: (_req, res) =>
-      new RouterContextProvider(new Map([[nonceRouterContext, res.locals['cspNonce']]])),
+      new RouterContextProvider(new Map([[nonceRouterContext, String(res.locals['cspNonce'])]])),
   }),
 });
 
