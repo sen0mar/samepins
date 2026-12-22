@@ -21,9 +21,42 @@ describe('runJob', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
+  it('retries while the database cannot be reached yet, then succeeds', async () => {
+    let calls = 0;
+    const job = () => {
+      calls += 1;
+
+      return calls < 3 ? Promise.reject(refused()) : Promise.resolve();
+    };
+
+    await runJob('test', job, { env: {}, logger, retryDelayMs: 1 });
+
+    expect(calls).toBe(3);
+    expect(process.exitCode).toBeUndefined();
+  });
+
+  it('gives up after the last retry', async () => {
+    let calls = 0;
+    const job = () => {
+      calls += 1;
+
+      return Promise.reject(refused());
+    };
+
+    await runJob('test', job, { env: {}, logger, retryDelayMs: 1 });
+
+    expect(calls).toBe(10);
+    expect(process.exitCode).toBe(1);
+  });
+
   it('turns a failure into exit code 1 instead of a crash', async () => {
     await runJob('test', () => Promise.reject(new Error('boom')), { env: {}, logger });
 
     expect(process.exitCode).toBe(1);
   });
 });
+
+/** What pg throws while Postgres, or the network policy letting this pod in, isn't ready. */
+function refused(): Error {
+  return Object.assign(new Error('connect ECONNREFUSED 10.43.0.1:5432'), { code: 'ECONNREFUSED' });
+}

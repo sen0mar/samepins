@@ -8,7 +8,10 @@ export type Job = (env: Env, logger: Logger) => Promise<void>;
 export async function runJob(
   name: string,
   job: Job,
-  { env = process.env, logger = createLogger('info') }: { env?: Env; logger?: Logger } = {},
+  {
+    env = process.env,
+    logger = createLogger('info'),
+  }: { env?: Env; logger?: Logger; retryDelayMs?: number } = {},
 ): Promise<void> {
   try {
     await job(env, logger);
