@@ -5,6 +5,14 @@ set -uo pipefail
 
 NAMESPACE=samepins
 
+# The cluster itself unreachable: k3s's own logs say why.
+if ! kubectl get --raw /readyz >/dev/null 2>&1; then
+  echo "The k3s API server doesn't answer. Its containers and last logs:"
+  docker ps --all --filter name=k3d-samepins
+  docker logs --tail 150 k3d-samepins-server-0 2>&1 | grep -viE '^I[0-9]{4} ' | tail -80
+  exit 0
+fi
+
 kubectl get pods --namespace "$NAMESPACE" -o wide
 
 # metrics-server needs about a minute after the pods start before it has numbers.
