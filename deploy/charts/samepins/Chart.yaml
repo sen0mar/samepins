@@ -1,0 +1,6 @@
+apiVersion: v2
+name: samepins
+description: The Samepins app (web, api, database jobs). Postgres is its own chart, installed first.
+type: application
+version: 0.1.0
+appVersion: dev

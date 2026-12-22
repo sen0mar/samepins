@@ -1,0 +1,79 @@
+{{- $api := dict "root" $ "component" "api" }}
+# The API: port 3000 behind the ingress, 9464 for probes (docs/backend/cross-cutting.md
+# "Health and shutdown").
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: {{- include "samepins.labels" $api | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  # No extra pod during a rollout: RAM is the scarce thing on the node.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels: {{- include "samepins.selector" $api | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "samepins.labels" $api | nindent 8 }}
+        {{ .Values.database.clientLabel }}: 'true'
+    spec:
+      {{- include "samepins.podSecurity" . | nindent 6 }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          {{- include "samepins.image" (dict "root" $ "image" .Values.images.api) | nindent 10 }}
+          {{- include "samepins.containerSecurity" . | nindent 10 }}
+          env:
+            - name: LOG_LEVEL
+              value: {{ .Values.api.logLevel }}
+            {{- include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_URL" "key" "app-url") | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+            - name: ops
+              containerPort: 9464
+          startupProbe:
+            httpGet: { path: /health/live, port: ops }
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /health/live, port: ops }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health/ready, port: ops }
+            periodSeconds: 5
+          resources: {{- toYaml .Values.api.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels: {{- include "samepins.labels" $api | nindent 4 }}
+spec:
+  selector: {{- include "samepins.selector" $api | nindent 4 }}
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+---
+# A voluntary disruption (node drain) keeps one API pod serving.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+  labels: {{- include "samepins.labels" $api | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {{- include "samepins.selector" $api | nindent 6 }}

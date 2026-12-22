@@ -8,3 +8,6 @@ pnpm-lock.yaml
 
 # Generated: written by a test, compared byte for byte
 apps/api/openapi.json
+
+# Helm templates are Go templates, not YAML (helm lint checks them)
+deploy/charts/*/templates/

@@ -1,0 +1,59 @@
+# Image tags = the git SHA in prod (docs/infra/ci-cd.md "Versions and image retention").
+images:
+  api:
+    repository: samepins/api
+    tag: dev
+  web:
+    repository: samepins/web
+    tag: dev
+  pullPolicy: IfNotPresent
+
+database:
+  host: postgres
+  name: samepins
+  # One Secret, created outside the chart (External Secrets in prod, deploy/k3d/up.sh on k3d),
+  # with the keys each pod needs: app-url (API), owner-url (migration Job), superuser-url and
+  # owner-, app- and backup-password (bootstrap Job). Never in values.
+  existingSecret: samepins-db
+  # Pods with this label may reach Postgres (the postgres chart's NetworkPolicy).
+  clientLabel: samepins.com/postgres-client
+
+api:
+  # Two replicas: a rollout or a crash never takes the API down (docs/infra/decisions-platform.md).
+  replicas: 2
+  logLevel: info
+  # Starting values until prod is measured (docs/infra/open-questions.md "Is 2 GB RAM enough").
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+web:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+jobs:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 192Mi
+
+ingress:
+  className: traefik
+  # Empty = any host (k3d). Prod: the origin hostname CloudFront calls.
+  host: ''
+
+# Where the ingress controller runs: only it may open connections to web and the API's port 3000.
+ingressController:
+  namespace: kube-system
+  podLabels:
+    app.kubernetes.io/name: traefik

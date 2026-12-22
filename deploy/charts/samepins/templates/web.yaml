@@ -1,0 +1,56 @@
+{{- $web := dict "root" $ "component" "web" }}
+# The SSR web server: stateless, calls the API through its in-cluster Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: {{- include "samepins.labels" $web | nindent 4 }}
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector:
+    matchLabels: {{- include "samepins.selector" $web | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "samepins.labels" $web | nindent 8 }}
+    spec:
+      {{- include "samepins.podSecurity" . | nindent 6 }}
+      containers:
+        - name: web
+          {{- include "samepins.image" (dict "root" $ "image" .Values.images.web) | nindent 10 }}
+          {{- include "samepins.containerSecurity" . | nindent 10 }}
+          env:
+            - name: API_INTERNAL_URL
+              value: http://api.{{ .Release.Namespace }}.svc:3000
+          ports:
+            - name: http
+              containerPort: 4173
+          # The process answers; a down API must not restart or unroute web (it shows the error).
+          startupProbe:
+            httpGet: { path: /health/live, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /health/live, port: http }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health/live, port: http }
+            periodSeconds: 5
+          resources: {{- toYaml .Values.web.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels: {{- include "samepins.labels" $web | nindent 4 }}
+spec:
+  selector: {{- include "samepins.selector" $web | nindent 4 }}
+  ports:
+    - name: http
+      port: 4173
+      targetPort: http
