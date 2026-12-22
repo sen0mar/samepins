@@ -79,6 +79,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web exec react-router typegen # route types knip resolves
       - run: pnpm exec knip # unused files, exports and dependencies
 
   secrets:
