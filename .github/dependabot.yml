@@ -45,6 +45,11 @@ updates:
       # Postgres majors are a planned upgrade (dump/restore), not a weekly bump: docs/database/overview.md.
       - dependency-name: postgres
         update-types: ['version-update:semver-major']
+
+      # The images run the Node version we develop on (.nvmrc, `engines` in package.json): a Node
+      # major is a planned upgrade of all three together (docs/tech-stack/overview.md).
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
     groups:
       docker:
         patterns: ['*']
