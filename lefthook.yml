@@ -10,14 +10,17 @@ pre-commit:
     - name: lint and typecheck
       glob: '*.{js,mjs,cjs,ts,tsx,json}'
       run: pnpm exec turbo run lint typecheck --affected --output-logs=errors-only
-    - name: related tests
-      glob: '*.{js,mjs,ts,tsx}'
-      run: pnpm exec vitest related --run --passWithNoTests {staged_files}
     - name: docs map
       glob: '{docs,design}/**'
       run: node scripts/check-docs-map.mjs
 
+# Related tests run here, not in pre-commit, because a `test:` commit (TDD's red step) may fail
+# them: scripts/related-tests.mjs reads the title to know.
 commit-msg:
+  piped: true
   jobs:
     - name: commitlint
       run: pnpm exec commitlint --edit {1}
+    - name: related tests
+      glob: '*.{js,mjs,ts,tsx}'
+      run: node scripts/related-tests.mjs {1} {staged_files}
