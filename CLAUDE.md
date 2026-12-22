@@ -11,7 +11,7 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Airy, easy-to-scan code: a blank line between functions, types, constants and other top-level blocks, and inside a function between its steps (setup, work, result) wherever it helps reading. Never squash code to save lines: blank lines don't count toward the size limits.
 - Never decide an open question (`docs/*/open-questions.md`) or silently change a design doc: stop and ask.
 - Nothing that adds a fixed monthly cost without the user's OK.
-- Never read, write or commit secrets (`.env*`, keys).
+- Never read, write or commit secrets (`.env` and its variants, keys). `.env.example` is the exception: keep it up to date with every setting, always with an empty value.
 - Answers to the user: brief, plain language, never skip important information.
 
 ## Where to look
@@ -26,5 +26,5 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
 - Every change goes through a branch and a PR. Merge your own PR once every CI check is green, never with one red or pending.
 - Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
-- Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. Local dev: `docker compose up -d`, `cp .env.example .env` once, `pnpm db:setup`, then `pnpm dev`.
+- Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. Local dev: `cp .env.example .env` once and fill in the values, then `docker compose up -d`, `pnpm db:setup`, `pnpm dev`.
 - Git hooks (`lefthook.yml`) format, lint, typecheck and check the docs map before each commit, then check the commit message and run the related tests (red allowed only on a `test:` commit). Never skip them (`--no-verify`): fix what they report.
