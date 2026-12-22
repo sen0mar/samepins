@@ -4,7 +4,7 @@
 
 ### TDD
 
-- **Red → green → refactor** for every feature, visible in history (`test:` commits before `feat:`).
+- **Red → green → refactor** for every feature, visible in history (`test:` commits before `feat:`). A `test:` commit adds the failing tests plus stubs that throw "not implemented", so typecheck passes and the tests fail for the right reason; the hook lets it through ("Workflow").
 - **Test levels:**
 
 | Level | Tools | What |
@@ -49,7 +49,7 @@ The app is expected to grow from ~200–300 source files (~20k lines) at launch 
 ### Workflow
 
 - Conventional Commits (commitlint); title + short body, rule in `CLAUDE.md` "How to work".
-- Lefthook (`lefthook.yml`) pre-commit: Prettier on staged files, lint and typecheck of affected packages, related tests, `check-docs-map.mjs` when `docs/` or `design/` change; commit-msg: commitlint (`packages/config/src/commitlint/`).
+- Lefthook (`lefthook.yml`) pre-commit: Prettier on staged files, lint and typecheck of affected packages, `check-docs-map.mjs` when `docs/` or `design/` change; commit-msg: commitlint (`packages/config/src/commitlint/`), then the related tests (`scripts/related-tests.mjs`). ~~Related tests in pre-commit~~ → in commit-msg, because a `test:` commit (the red step) may fail them; every other commit must be green (decided 22 Dec 2026: a blocking pre-commit test run made red commits impossible without skipping hooks).
 - PR checks: tests, lint, types, jscpd, knip, gitleaks, Trivy (full list, release flow and deploys: `infra/ci-cd.md`). PR template with a definition-of-done checklist.
 - kebab-case file names, PascalCase components.
 - ADRs in `docs/adr/`.
