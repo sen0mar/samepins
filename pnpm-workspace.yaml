@@ -10,6 +10,13 @@ engineStrict: true
 # the root "prepare" script installs the git hooks.
 allowBuilds:
   lefthook: false
+  # drizzle-kit's bundler: its install script only checks the binary, which comes from a
+  # platform package anyway.
+  esbuild: false
+  # Testcontainers' Docker client: optional native speed-ups and a version check, not needed.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
 
 # One version per tool for the whole repo; packages refer to it as "catalog:".
 catalog:
@@ -21,14 +28,19 @@ catalog:
   '@eslint-community/eslint-plugin-eslint-comments': 4.8.1
   '@eslint/js': 10.0.1
   '@types/node': 24.19.5
+  '@types/pg': 8.23.1
   '@vitest/coverage-v8': 5.1.2
+  drizzle-kit: 0.31.11
+  drizzle-orm: 0.45.4
   eslint: 10.17.0
   eslint-import-resolver-typescript: 4.4.6
   eslint-plugin-boundaries: 7.4.5
   jscpd: 5.4.4
   knip: 6.57.0
   lefthook: 2.3.3
+  pg: 8.23.1
   prettier: 3.10.3
+  testcontainers: 12.2.3
   turbo: 2.11.17
   typescript: 6.0.3
   typescript-eslint: 8.76.0

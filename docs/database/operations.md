@@ -26,7 +26,8 @@ Pod: memory request = limit = 512Mi (never the first to be evicted), CPU request
 
 ### Migrations (zero downtime with 2 API replicas)
 
-1. Change the Drizzle schema in `packages/db/src/schema/` → `drizzle-kit generate` → the SQL file is reviewed in the PR. Things drizzle-kit doesn't generate (extensions, triggers, views, functions, grants, `UNLOGGED`) go in custom migrations (`drizzle-kit generate --custom`).
+0. **Once per server (and on restore):** `bootstrapDatabase()` (`packages/db/src/bootstrap.ts`) runs as the superuser: creates or updates the three roles and their settings, creates the database owned by `rti_owner`, and creates the extensions only a superuser may (`postgis`, `pg_stat_statements`). Everything after that runs as `rti_owner`. Migrations run through `runMigrations()` (`packages/db/src/migrate.ts`); the first one (`0000_extensions.sql`) only adds extensions.
+1. Change the Drizzle schema in `packages/db/src/schema/` → `pnpm --filter @samepins/db db:generate` (drizzle-kit) → the SQL file is reviewed in the PR. Things drizzle-kit doesn't generate (extensions, triggers, views, functions, grants, `UNLOGGED`) go in custom migrations (`drizzle-kit generate --custom`).
 2. CI applies every migration to a fresh Testcontainer and runs the API tests.
 3. Deploy: a Helm `pre-upgrade` Job (API image, `rti_owner`) applies pending migrations under a `pg_advisory_lock`, with `lock_timeout = 5s`. If it fails, the release stops and the old pods keep running. No down migrations: fix forward.
 4. **Expand → migrate → contract.** During a rollout old and new pods run together, so each migration must work with the previous app version:
@@ -45,7 +46,7 @@ Pod: memory request = limit = 512Mi (never the first to be evicted), CPU request
 
 ### Tests (Testcontainers)
 
-- Vitest `globalSetup` starts **one PostGIS container** (same image as prod; reused locally), runs the migrations into `rti_template`, marks it as a template.
+- Vitest `globalSetup` starts **one PostGIS container** (same image as prod; reused locally), runs the migrations into `rti_template`, marks it as a template. Built (22 Dec 2026): helpers in `packages/test-utils/src/database/`; each package that needs a database has a `test/global-setup.ts` that bootstraps and migrates the template (see `packages/db`). One container per test project, kept running between local runs (Testcontainers reuse); stop it with `docker rm -f` on the `dev.samepins.test-project` label. Tests skip disk flushes (`fsync=off`, data on tmpfs). Coverage isn't collected for the test helpers (they run in global setup).
 - Each test file gets its own database: `CREATE DATABASE … TEMPLATE rti_template` (~0.1–0.3 s), dropped afterwards; files run in parallel. Tests within a file create unique data with builders, so no cleanup between tests.
 - The API connects as `rti_app`, so grants are tested too. Schema tests prove each DB rule fails as expected (e.g. an 18+ preview stop, a demo buyer on a real guide, an update to a frozen version).
 

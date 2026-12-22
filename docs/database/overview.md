@@ -4,7 +4,7 @@
 > **Updated 20 Dec 2026 from the backend thread (`docs/backend/`):** `email_log.user_id` nullable + `report_id` (emails to DSA reporters without an account).
 > Fits `docs/infra/`, `docs/tech-stack/`, `docs/product/` and `docs/payments-legal/`.
 > **Budget:** €0 extra. Everything runs in the existing PostgreSQL pod on the 2 GB node.
-> Schema shown as SQL-like tables for reading; the real source will be the Drizzle schema in `packages/db` (not written yet).
+> Schema shown as SQL-like tables for reading; the real source will be the Drizzle schema in `packages/db` (package built 22 Dec 2026; tables arrive with the features that need them).
 
 ## In one paragraph
 

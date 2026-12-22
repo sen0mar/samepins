@@ -1,3 +1,4 @@
 // Test data builders, fakes and the Testcontainers setup shared by every package's tests.
-// Skeleton: the first exports arrive with the first feature that needs them.
-export {};
+export { templateDatabaseSetup, type TemplateContext } from './database/template-database';
+export { createTestDatabase, type TestDatabase } from './database/test-database';
+export { testServer, type TestServer } from './database/test-server';
