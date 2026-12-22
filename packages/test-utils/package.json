@@ -13,8 +13,17 @@
   },
   "devDependencies": {
     "@samepins/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "pg": "catalog:",
+    "testcontainers": "catalog:"
+  },
+  "peerDependencies": {
     "vitest": "catalog:"
   }
 }
