@@ -1,0 +1,16 @@
+{
+  "codes": {
+    "VALIDATION_FAILED": "Some fields need fixing.",
+    "NOT_FOUND": "We couldn’t find that.",
+    "PAYLOAD_TOO_LARGE": "That’s too big to send.",
+    "SERVICE_UNAVAILABLE": "This isn’t available right now. Please try again in a few minutes.",
+    "INTERNAL": "Something went wrong."
+  },
+  "fallback": {
+    "client": "That didn’t work. Please check and try again.",
+    "server": "Something went wrong.",
+    "network": "We can’t reach Samepins. Check your connection and try again."
+  },
+  "reference": "ref {{requestId}}",
+  "retry": "Try again"
+}

@@ -1,0 +1,16 @@
+{
+  "codes": {
+    "VALIDATION_FAILED": "Certains champs sont à corriger.",
+    "NOT_FOUND": "Nous ne l’avons pas trouvé.",
+    "PAYLOAD_TOO_LARGE": "C’est trop volumineux pour être envoyé.",
+    "SERVICE_UNAVAILABLE": "Ce n’est pas disponible pour le moment. Réessayez dans quelques minutes.",
+    "INTERNAL": "Une erreur s’est produite."
+  },
+  "fallback": {
+    "client": "Ça n’a pas marché. Vérifiez et réessayez.",
+    "server": "Une erreur s’est produite.",
+    "network": "Impossible de joindre Samepins. Vérifiez votre connexion et réessayez."
+  },
+  "reference": "réf. {{requestId}}",
+  "retry": "Réessayer"
+}

@@ -1,0 +1,16 @@
+{
+  "codes": {
+    "VALIDATION_FAILED": "Alcuni campi vanno corretti.",
+    "NOT_FOUND": "Non l’abbiamo trovato.",
+    "PAYLOAD_TOO_LARGE": "È troppo grande da inviare.",
+    "SERVICE_UNAVAILABLE": "Non è disponibile al momento. Riprova tra qualche minuto.",
+    "INTERNAL": "Qualcosa è andato storto."
+  },
+  "fallback": {
+    "client": "Non ha funzionato. Controlla e riprova.",
+    "server": "Qualcosa è andato storto.",
+    "network": "Non riusciamo a raggiungere Samepins. Controlla la connessione e riprova."
+  },
+  "reference": "rif. {{requestId}}",
+  "retry": "Riprova"
+}
