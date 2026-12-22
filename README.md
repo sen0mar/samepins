@@ -17,8 +17,8 @@ Needs Node 24, pnpm and Docker.
 
 ```bash
 pnpm install
+cp .env.example .env    # then fill in every value (the comments say what goes where)
 docker compose up -d --build --wait
-cp .env.example .env
 pnpm db:setup
 pnpm dev        # API on http://127.0.0.1:3000/api/health, docs on /api/docs
 ```
