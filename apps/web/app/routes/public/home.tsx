@@ -34,8 +34,13 @@ export function headers() {
   return { 'Cache-Control': 's-maxage=300, stale-while-revalidate=600, stale-if-error=86400' };
 }
 
-export function meta() {
-  return [{ title: 'Samepins' }];
+export function meta({ matches }: Route.MetaArgs) {
+  const root = matches.find((match) => match.id === 'root')?.loaderData;
+
+  return [
+    { title: 'Samepins' },
+    ...(root ? [{ name: 'description', content: root.i18n.common.tagline }] : []),
+  ];
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {

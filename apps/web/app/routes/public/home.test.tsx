@@ -5,7 +5,7 @@ import { createRoutesStub, type LoaderFunctionArgs } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { withI18n } from '~/test/i18n';
 import { server } from '~/test/msw';
-import Home, { clientLoader, headers } from './home';
+import Home, { clientLoader, headers, meta } from './home';
 
 const health = '*/api/health';
 
@@ -48,5 +48,12 @@ describe('home page (in the browser)', () => {
     expect(headers()['Cache-Control']).toBe(
       's-maxage=300, stale-while-revalidate=600, stale-if-error=86400',
     );
+  });
+
+  it('describes the page with the tagline in its language', () => {
+    const root = { id: 'root', loaderData: { i18n: { common: { tagline: 'Viajes reales' } } } };
+    const tags = meta({ matches: [root] } as unknown as Parameters<typeof meta>[0]);
+
+    expect(tags).toContainEqual({ name: 'description', content: 'Viajes reales' });
   });
 });
