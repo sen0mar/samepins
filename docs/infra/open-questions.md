@@ -3,10 +3,10 @@
 ## Open questions
 
 - Are Route 53 hosted zones allowed on the free plan? Check at sign-up; fallback: DNS at Namecheap until upgrade. *(Verify at setup.)*
-- Is 2 GB RAM enough in practice? Measure; swap as buffer; t4g.medium as fix. *(Verify while coding; merged with the `web` pod RAM check below.)*
+- Is 2 GB RAM enough in practice? Measure; swap as buffer; t4g.medium as fix. *(Verify while coding; merged with the `web` pod RAM check below.)* **First measurement (22 Dec 2026, step 1.6, k3d on the laptop, empty database, after 750 requests):** api 55–56 MiB × 2, web 43 MiB, Postgres 52 MiB, k3s system pods (Traefik, CoreDNS, metrics-server, local-path) 74 MiB: 283 MiB of pods; the whole k3s node ~1.06 GiB (k3s itself and the page cache included). Not yet Flux, External Secrets, Alloy, cert-manager, pg-boss, real data or real traffic, so still open. The `k3d` CI job prints the pods' memory on every PR (`deploy/k3d/report.sh`).
 - Exact Savings Plan discount for t4g: check in the console before buying. *(Verify before buying.)*
 - ~~iPhone HEIC photos~~ → resolved in tech stack: converted to JPEG in the browser (iOS Safari does it; `heic-to` for desktop `.heic`). Still to test: does iOS keep the GPS location?
-- Real RAM of the SSR `web` pod: measure; fallback = pre-render guide pages to S3 on publish.
+- Real RAM of the SSR `web` pod: measure; fallback = pre-render guide pages to S3 on publish. First reading: 43 MiB with one page (above); still open until guide pages exist.
 - ~~How rough hidden stops are~~ → day + city (features thread).
 - ~~World map detail: keep max zoom (~110 GB) or build a smaller file to save part of the ~$1.10/mo?~~ → **Decided 20 Dec 2026:** keep full detail (~110 GB, ~$1.10/month). A smaller file saves under $1 and loses street-level detail in cities.
 - ~~Budget is now exactly at €20 with the Savings Plan; any new fixed cost needs a trade-off.~~ → **Decided 20 Dec 2026:** standing rule: any new fixed cost must replace an existing one. Normal prices after the free period: ≈ €20/month with the Savings Plan, ≈ €24 without.

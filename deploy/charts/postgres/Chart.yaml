@@ -1,0 +1,6 @@
+apiVersion: v2
+name: postgres
+description: PostgreSQL 18 + PostGIS for Samepins, installed before the app chart (docs/database/operations.md).
+type: application
+version: 0.1.0
+appVersion: '18'

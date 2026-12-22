@@ -28,6 +28,14 @@ const securityHeaders: RequestHandler = (_req, res, next) => {
 export function createWebApp({ clientDir, renderPage }: WebAppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
+
+  // Kubernetes' liveness and readiness probe: the process answers. The API's own state is the
+  // API pods' probe, so a down API never restarts web.
+  app.get('/health/live', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ status: 'ok' });
+  });
+
   app.use(securityHeaders);
 
   // Hashed file names never change: cache for a year. A missing one is a plain 404.

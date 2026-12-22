@@ -4,10 +4,15 @@
 # The same image runs in Docker Compose, in the Testcontainers tests and in the cluster.
 FROM postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 
+# gosu only lets the entrypoint drop from root to postgres; we start as postgres, so it goes
+# (a Go binary that Trivy flags for its old Go standard library).
 RUN apt-get update \
   && apt-get install -y --no-install-recommends 'postgresql-18-postgis-3=3.7.*' \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* /usr/local/bin/gosu
 
 COPY postgresql.conf /etc/postgresql/postgresql.conf
+
+# The image's postgres user, by number (Kubernetes' runAsNonRoot can only check a number).
+USER 999:999
 
 CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]

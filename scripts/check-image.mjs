@@ -19,7 +19,12 @@ const APPS = {
     port: 9464,
     probe: '/health/live',
     env: { DATABASE_URL: `postgres://check:check@${NOWHERE}/check` },
-    files: ['dist/server.js', 'dist/migrate.js', 'migrations/0000_extensions.sql'],
+    files: [
+      'dist/server.js',
+      'dist/migrate.js',
+      'dist/bootstrap.js',
+      'migrations/0000_extensions.sql',
+    ],
   },
   web: {
     port: 4173,

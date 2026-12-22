@@ -6,7 +6,7 @@
 
 - **Only prod on AWS, dev on the laptop** (Docker Compose, k3d). ~~staging = namespace on the same cluster~~ → **no staging** (decided 21 Dec 2026).
 - **Instead of staging:**
-  - **Throwaway cluster on every PR:** k3d on GitHub's arm64 runner installs the real Helm chart with the PR's images, runs the migration and demo-seed Jobs, then Playwright smoke tests against it.
+  - **Throwaway cluster on every PR:** k3d on GitHub's arm64 runner installs the real Helm charts (postgres, then the app: `tech-stack/practices.md` "Docker & local dev") with the PR's images, runs the migration and demo-seed Jobs, then Playwright smoke tests against it.
   - **Smoke-tested prod deploys with automatic rollback** ("Deploy order").
   - **Demo mode in prod** (Stripe test mode, sample guides) for trying things by hand.
 - **Why:** prod already uses ~1.5–1.7 GB of the node's 2 GB; staging pods could push it out of memory and take prod down. Solo developer, small deploys, ~2 min rollback.
@@ -25,7 +25,7 @@
 | `scorecard.yml` | weekly | OpenSSF Scorecard (README badge) |
 | Dependabot | weekly | npm, GitHub Actions, Docker base images, Terraform providers; grouped PRs |
 
-**Built so far (21 Dec 2026):** `ci.yml` runs lint (Prettier + ESLint), typecheck, tests with the coverage gate (diff-cover on changed lines), jscpd (`.jscpd.json`), knip (`knip.json`), gitleaks and `check-docs-map.mjs`, each a required check on `main`; shared setup in `.github/actions/setup`. Dependabot covers npm and GitHub Actions (3-day cooldown, like pnpm's release-age guard) and skips major updates of `typescript` (until typescript-eslint supports 7.x) and `@types/node` (follows the Node version in `.nvmrc`). The other `ci.yml` checks join with the parts they check. The OpenAPI diff is a test in `apps/api` (22 Dec 2026). Dependabot also covers Docker base images (`deploy/postgres/`, `apps/*/Dockerfile`, `compose.yaml`; 22 Dec 2026); Terraform joins when `infra/` exists. The `images (api|web)` jobs (22 Dec 2026) build the arm64 images on the arm64 runner (not pushed, GitHub Actions layer cache), run `scripts/check-image.mjs`, then Trivy on the image (fixable high/critical fail) and on its Dockerfile; a PR that changes nothing an image is built from skips the steps but stays green.
+**Built so far (21 Dec 2026):** `ci.yml` runs lint (Prettier + ESLint), typecheck, tests with the coverage gate (diff-cover on changed lines), jscpd (`.jscpd.json`), knip (`knip.json`), gitleaks and `check-docs-map.mjs`, each a required check on `main`; shared setup in `.github/actions/setup`. Dependabot covers npm and GitHub Actions (3-day cooldown, like pnpm's release-age guard) and skips major updates of `typescript` (until typescript-eslint supports 7.x) and `@types/node` (follows the Node version in `.nvmrc`). The other `ci.yml` checks join with the parts they check. The OpenAPI diff is a test in `apps/api` (22 Dec 2026). Dependabot also covers Docker base images (`deploy/postgres/`, `apps/*/Dockerfile`, `compose.yaml`; 22 Dec 2026); Terraform joins when `infra/` exists. The `images (api|web)` jobs (22 Dec 2026) build the arm64 images on the arm64 runner (not pushed, GitHub Actions layer cache), run `scripts/check-image.mjs`, then Trivy on the image (fixable high/critical fail) and on its Dockerfile; a PR that changes nothing an image is built from skips the steps but stays green (`.github/actions/image-inputs`). The `k3d` job (22 Dec 2026) loads those images, scans the Postgres image and `deploy/` (Dockerfile and charts) with Trivy, runs `deploy/k3d/up.sh`, the Playwright smoke test (`apps/web/e2e/`, phone and desktop), `deploy/k3d/check-network.sh` and `deploy/k3d/report.sh` (pods and their memory, also after a failure). The demo-seed Job joins with the demo seed.
 
 ## Release PR
 
@@ -39,7 +39,7 @@
 2. The user merges the release PR.
 3. `release.yml` moves the Lambda aliases. Lambda changes follow the same **expand → contract** rule as migrations: they must work with the API version before and after.
 4. Flux applies the `HelmRelease`:
-   1. `pre-upgrade` Job: migrations (`database/operations.md` "Migrations (zero downtime with 2 API replicas)").
+   1. `pre-upgrade` Job: migrations (`database/operations.md` "Migrations (zero downtime with 2 API replicas)"). Postgres is its own `HelmRelease`, which the app's `dependsOn`.
    2. API (`maxSurge: 0`) and `web` roll. Helm doesn't order them; that's safe because `/api/v1` changes are additive only.
    3. `post-upgrade` Jobs: demo seed; **CloudFront invalidation** of HTML paths (wildcards per route group, never `/assets/*`, `/photos/*` or `/tiles/*`), run under the API's pod role, which may already invalidate. The invalidation Job also runs on `post-rollback`. Each wildcard counts as one of the 1,000 free paths a month; the Job adds its count to the API's "paths invalidated this month" metric, so the alert at 800 covers both (`backend/overview.md`).
    4. **Helm test = smoke test** through CloudFront: home page, a public guide page, `/api/health`, a map tile, a signed photo URL.

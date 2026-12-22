@@ -1,0 +1,47 @@
+{{- /*
+Who may open connections to which pod (docs/infra/security.md "Kubernetes"). A pod selected by a
+policy accepts only what a policy allows: the ingress controller reaches web and the API's port
+3000, web reaches the API, the Jobs accept nothing. Postgres has its own policy (its chart).
+*/ -}}
+{{- $controller := dict "namespaceSelector" (dict "matchLabels" (dict "kubernetes.io/metadata.name" .Values.ingressController.namespace)) "podSelector" (dict "matchLabels" .Values.ingressController.podLabels) }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web
+  labels: {{- include "samepins.labels" (dict "root" $ "component" "web") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "web") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{{ $controller | toJson }}]
+      ports: [{ port: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api
+  labels: {{- include "samepins.labels" (dict "root" $ "component" "api") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "api") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - {{ $controller | toJson }}
+        - podSelector:
+            matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "web") | nindent 14 }}
+      ports: [{ port: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-jobs
+  labels: {{- include "samepins.labels" (dict "root" $ "component" "db-jobs") | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [db-bootstrap, db-migrate]
+  policyTypes: [Ingress]

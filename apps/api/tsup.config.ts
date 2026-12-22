@@ -3,7 +3,7 @@ import { defineConfig } from 'tsup';
 // The production build (docs/tech-stack/practices.md "Docker & local dev"): each entry and every
 // dependency in one file, so the image needs no node_modules.
 export default defineConfig({
-  entry: ['src/server.ts', 'src/migrate.ts'],
+  entry: ['src/server.ts', 'src/migrate.ts', 'src/bootstrap.ts'],
   format: 'esm',
   platform: 'node',
   target: 'node24',

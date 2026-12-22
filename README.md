@@ -31,6 +31,16 @@ docker build --platform linux/arm64 -f apps/web/Dockerfile -t samepins/web .
 node scripts/check-image.mjs api samepins/api   # same for web
 ```
 
+Run it in a throwaway Kubernetes cluster (needs k3d, helm and kubectl), then the smoke and network checks:
+
+```bash
+deploy/k3d/up.sh                                          # http://127.0.0.1:8080
+BASE_URL=http://127.0.0.1:8080 pnpm --filter @samepins/web e2e
+deploy/k3d/check-network.sh                               # what the NetworkPolicies must block
+deploy/k3d/report.sh                                      # pods and their memory
+k3d cluster delete samepins
+```
+
 ## Where to look
 
 - [`docs/MAP.md`](docs/MAP.md): what to read for each part of the app.

@@ -1,0 +1,26 @@
+# Our own Postgres + PostGIS image (deploy/postgres/Dockerfile).
+image:
+  repository: samepins/postgres
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# The Secret with the superuser password (key `postgres-password`). Never in values: created by
+# External Secrets from SSM in prod, by deploy/k3d/up.sh on k3d.
+existingSecret: samepins-db
+
+storage:
+  size: 10Gi
+  # Empty = the cluster's default class (k3d: local-path).
+  storageClassName: ''
+
+# docs/database/operations.md "Memory and config": request = limit, never the first evicted;
+# no CPU limit.
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 512Mi
+
+# Only pods with this label may connect (the API and its Jobs): the NetworkPolicy.
+clientLabel: samepins.com/postgres-client

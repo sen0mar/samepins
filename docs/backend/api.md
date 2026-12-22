@@ -16,7 +16,7 @@
 
 | Caller | Path | Endpoints |
 |---|---|---|
-| SSR `web` pod | `http://api.<ns>.svc:3001/api/v1/public/*` (in cluster, no CloudFront, no rate limit) | Home, countries, results, guide preview, reviews, seller profile, handle redirects, sitemap, legal texts |
+| SSR `web` pod | `http://api.<ns>.svc:3001/api/v1/public/*` (in cluster, no CloudFront, no rate limit). Until 3001 is built (with the first public read route), web calls port 3000 and its NetworkPolicy allows that (`deploy/charts/samepins`); switch both then | Home, countries, results, guide preview, reviews, seller profile, handle redirects, sitemap, legal texts |
 | Browser | `https://samepins.com/api/*` → CloudFront (`CachingDisabled`, adds `CloudFront-Viewer-Country/-Address`) → Traefik (secret header) → port 3000 | Everything, including the same public reads for client-side navigation, and the personal parts of public pages (`/me`, `/guides/:code/viewer`) |
 | Stripe | `samepins.com/api/webhooks/stripe/{live,test}` | Connect webhooks |
 | Google | `samepins.com/api/auth/callback/google` | OAuth callback |
