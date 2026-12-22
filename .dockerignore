@@ -1,0 +1,24 @@
+# What `docker build .` may send to the builder (apps/*/Dockerfile). Secrets never go in an image.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+kubeconfig*
+
+# Rebuilt inside the image, or not needed to build it
+.git
+**/node_modules
+**/dist
+**/build
+**/.react-router
+**/.turbo
+**/coverage
+**/storybook-static
+**/*.tsbuildinfo
+.claude
+docs
+extra
