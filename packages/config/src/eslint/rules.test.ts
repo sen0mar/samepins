@@ -69,10 +69,21 @@ describe('react: hooks, accessibility and Tailwind layout bans in app/', () => {
   const tailwindEntryPoint = fileURLToPath(
     new URL('../../test/fixtures/tailwind/app.css', import.meta.url),
   );
-  const config = reactConfig({ tailwindEntryPoint });
+  // Rooted here, where Tailwind resolves (the hook runs tests from the repo root).
+  const eslint = new ESLint({
+    cwd: fileURLToPath(new URL('../..', import.meta.url)),
+    overrideConfigFile: true,
+    overrideConfig: [
+      { files: ['**/*.tsx'], languageOptions: { parser: tseslint.parser } },
+      ...reactConfig({ tailwindEntryPoint }),
+    ],
+  });
 
-  const rulesOf = async (code: string, filePath = 'app/x.tsx') =>
-    (await lintText(config, code, filePath)).map((f) => f.rule);
+  const rulesOf = async (code: string, filePath = 'app/x.tsx') => {
+    const [result] = await eslint.lintText(code, { filePath });
+
+    return (result?.messages ?? []).map((m) => m.ruleId);
+  };
 
   it('flags a hook called conditionally', async () => {
     const code = `import { useState } from 'react';
