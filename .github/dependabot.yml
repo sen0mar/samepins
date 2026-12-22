@@ -1,5 +1,5 @@
-# Weekly grouped updates (docs/infra/ci-cd.md "Workflows"). Docker base images and Terraform
-# providers join when deploy/ and infra/ exist. A 3-day cooldown matches pnpm's release-age guard.
+# Weekly grouped updates (docs/infra/ci-cd.md "Workflows"). Terraform providers join when infra/
+# exists. A 3-day cooldown matches pnpm's release-age guard.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -33,3 +33,28 @@ updates:
         patterns: ['*']
     commit-message:
       prefix: ci
+
+  # Base images are pinned by digest (docs/infra/ci-cd.md "Supply chain"): Dependabot bumps both.
+  - package-ecosystem: docker
+    directories: ['/deploy/*']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      docker:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      compose:
+        patterns: ['*']
+    commit-message:
+      prefix: build
