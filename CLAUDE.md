@@ -24,6 +24,7 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - To add or change anything, follow the map's "Add or change something in the app" row. Keep the docs true: update every doc piece your change makes wrong. Record decisions with `record-decision`.
 - Send wide searches to the Explore subagent and test runs to `test-runner`, so only their summary enters your context.
 - Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
+- Every change goes through a branch and a PR. Merge your own PR once every CI check is green, never with one red or pending.
 - Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
 - Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. `pnpm dev` arrives with the apps.
 - Git hooks (`lefthook.yml`) format, lint, typecheck, run related tests and check the docs map before each commit, and check the commit message. Never skip them (`--no-verify`): fix what they report.
