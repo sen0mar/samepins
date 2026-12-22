@@ -4,12 +4,13 @@
 # Run from the repo root: deploy/k3d/up.sh   Then: http://127.0.0.1:8080
 # Remove it: k3d cluster delete samepins
 # SKIP_BUILD=1 uses images already built as samepins/<app>:$TAG (CI builds them with its cache).
+# Each build gets a new tag, so a rerun after a code change really rolls the pods.
 set -euo pipefail
 
 CLUSTER=samepins
 NAMESPACE=samepins
 DATABASE=samepins
-TAG=${TAG:-dev}
+TAG=${TAG:-dev-$(date +%Y%m%d%H%M%S)}
 HTTP_PORT=${HTTP_PORT:-8080}
 K3S_IMAGE=rancher/k3s:v1.35.5-k3s1
 
