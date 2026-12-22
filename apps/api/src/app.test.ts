@@ -1,0 +1,104 @@
+import { ROLES } from '@samepins/db';
+import { problemSchema } from '@samepins/shared';
+import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
+import pino from 'pino';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from './app';
+import { createHealthService } from './modules/health';
+import { createPool, pingDatabase, type Pool } from './shared/db';
+
+const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+function buildApp(pool: Pool) {
+  const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
+
+  return { health, ...createApp({ logger: pino({ level: 'silent' }), health }) };
+}
+
+describe('the API app', () => {
+  let database: TestDatabase;
+  let pool: Pool;
+  let built: ReturnType<typeof buildApp>;
+
+  beforeAll(async () => {
+    database = await createTestDatabase();
+    pool = createPool(database.urlFor(ROLES.app));
+    built = buildApp(pool);
+  });
+
+  afterAll(async () => {
+    await pool.end();
+    await database.drop();
+  });
+
+  describe('GET /api/health', () => {
+    it('answers ok when the database is reachable, never cached', async () => {
+      const response = await request(built.app).get('/api/health');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ status: 'ok' });
+      expect(response.headers['cache-control']).toBe('no-store');
+    });
+
+    it("returns CloudFront's request id, or a new UUIDv7", async () => {
+      const fromCloudFront = await request(built.app)
+        .get('/api/health')
+        .set('X-Amz-Cf-Id', 'cf-123');
+      const generated = await request(built.app).get('/api/health');
+
+      expect(fromCloudFront.headers['x-request-id']).toBe('cf-123');
+      expect(generated.headers['x-request-id']).toMatch(UUID_V7);
+    });
+
+    it('answers 503 with a problem when the database is unreachable', async () => {
+      const deadPool = createPool('postgres://nobody:x@127.0.0.1:1/none');
+      const { app } = buildApp(deadPool);
+
+      const response = await request(app).get('/api/health');
+
+      expect(response.status).toBe(503);
+      expect(response.headers['content-type']).toMatch(/application\/problem\+json/);
+      expect(problemSchema.parse(response.body).code).toBe('SERVICE_UNAVAILABLE');
+
+      await deadPool.end();
+    });
+  });
+
+  it('answers unknown routes with a 404 problem carrying the request id', async () => {
+    const response = await request(built.app).get('/api/v1/nope').set('X-Amz-Cf-Id', 'cf-404');
+
+    expect(response.status).toBe(404);
+    expect(problemSchema.parse(response.body)).toMatchObject({
+      code: 'NOT_FOUND',
+      requestId: 'cf-404',
+    });
+  });
+
+  it('serves the OpenAPI document and its Scalar page', async () => {
+    const document = await request(built.app).get('/api/docs/openapi.json');
+    const page = await request(built.app).get('/api/docs');
+
+    expect(document.body).toHaveProperty(['paths', '/api/health', 'get']);
+    expect(page.status).toBe(200);
+    expect(page.headers['content-type']).toMatch(/text\/html/);
+  });
+
+  describe('probes on the ops port', () => {
+    it('says live, and ready until shutdown begins', async () => {
+      const { opsApp, health } = buildApp(pool);
+
+      await request(opsApp).get('/health/live').expect(200);
+      await request(opsApp).get('/health/ready').expect(200);
+
+      health.beginShutdown();
+
+      await request(opsApp).get('/health/ready').expect(503);
+      await request(opsApp).get('/health/live').expect(200);
+    });
+
+    it('are not served on the public port', async () => {
+      await request(built.app).get('/health/live').expect(404);
+    });
+  });
+});
