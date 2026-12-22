@@ -21,9 +21,11 @@ RUN pnpm --filter @samepins/api build
 
 # 3. The runtime: node, the bundle and the migrations (read by `node dist/migrate.js`, the Job).
 FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
-# npm, npx, corepack and yarn only install things: not needed at runtime, and a source of CVEs.
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
-  /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
+# Alpine's security fixes land before a new node image does. npm, npx, corepack and yarn only
+# install things: not needed at runtime, and a source of CVEs.
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+    /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /repo/apps/api/dist ./dist
