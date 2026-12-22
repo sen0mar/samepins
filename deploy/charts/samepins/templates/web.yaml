@@ -24,6 +24,11 @@ spec:
           ports:
             - name: http
               containerPort: 4173
+          # Keep serving while the ingress drops this pod from its endpoints, then SIGTERM.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           # The process answers; a down API must not restart or unroute web (it shows the error).
           startupProbe:
             httpGet: { path: /health/live, port: http }
