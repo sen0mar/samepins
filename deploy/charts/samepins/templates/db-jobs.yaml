@@ -1,7 +1,8 @@
 {{- /*
 The database Jobs, in the API image, before the new pods (docs/database/operations.md
 "Migrations (zero downtime with 2 API replicas)"): bootstrap (roles and database, as the
-superuser) on the first install only, then migrate (as rti_owner) on every install and upgrade.
+superuser; safe to rerun, so a failed first install recovers and a rotated password reaches
+Postgres), then migrate (as rti_owner), before every install and upgrade.
 Postgres is already up: its chart is installed first. A failed Job stops the release and the
 old pods keep running. Kept after a failure, for its logs.
 */ -}}
@@ -45,6 +46,6 @@ spec:
 {{- range $bootstrapEnv }}
 {{- $env = printf "%s\n%s" $env (include "samepins.dbSecretEnv" (merge (dict "root" $) .)) }}
 {{- end }}
-{{ include "samepins.dbJob" (dict "root" $ "name" "db-bootstrap" "entry" "bootstrap.js" "hook" "pre-install" "weight" -10 "env" $env) }}
+{{ include "samepins.dbJob" (dict "root" $ "name" "db-bootstrap" "entry" "bootstrap.js" "hook" "pre-install,pre-upgrade" "weight" -10 "env" $env) }}
 ---
 {{ include "samepins.dbJob" (dict "root" $ "name" "db-migrate" "entry" "migrate.js" "hook" "pre-install,pre-upgrade" "weight" 0 "env" (include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_OWNER_URL" "key" "owner-url"))) }}
