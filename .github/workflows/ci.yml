@@ -246,6 +246,25 @@ jobs:
           push: false
           cache-from: type=gha,scope=postgres
           cache-to: type=gha,scope=postgres,mode=max
+      # The same Trivy rules as the app images (docs/infra/ci-cd.md "Supply chain").
+      - if: steps.changes.outputs.changed
+        name: Trivy on the Postgres image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: samepins/postgres:${{ github.sha }}
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - if: steps.changes.outputs.changed
+        name: Trivy on the Postgres Dockerfile and the Helm charts (misconfigurations)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: deploy
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          exit-code: '1'
       - if: steps.changes.outputs.changed
         run: helm lint --strict deploy/charts/*
       - if: steps.changes.outputs.changed
