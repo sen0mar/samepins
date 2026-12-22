@@ -20,7 +20,7 @@
 
 **Sentry:** `@sentry/node` for errors only (`tracesSampleRate: 0`, OpenTelemetry owns tracing), `sendDefaultPii: false`, `beforeSend` strips headers, cookies and bodies; release = image tag.
 
-**Config and secrets:** `shared/config.ts` parses `process.env` with Zod at startup and exits on any error. Secrets from **SSM via External Secrets** → k8s Secret → env: `DATABASE_URL` (`rti_app`), `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `STRIPE_LIVE_SECRET_KEY`, `STRIPE_TEST_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET_LIVE/TEST`, `TURNSTILE_SECRET`, `CLOUDFRONT_KEY_PAIR_ID` + `CLOUDFRONT_PRIVATE_KEY`, `IP_HMAC_KEY`, `SENTRY_DSN`. Non-secret settings in Helm values (bucket, queue URL, distribution id, `VAT_SCHEME`, `ROLES`). AWS access through IRSA (no keys). Rotating a secret = update SSM + `kubectl rollout restart`.
+**Config and secrets:** `shared/config.ts` parses `process.env` with Zod at startup and exits on any error. Secrets from **SSM via External Secrets** → k8s Secret → env: `DATABASE_URL` (`rti_app`; only the migration Job gets `DATABASE_OWNER_URL`, `rti_owner`), `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `STRIPE_LIVE_SECRET_KEY`, `STRIPE_TEST_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET_LIVE/TEST`, `TURNSTILE_SECRET`, `CLOUDFRONT_KEY_PAIR_ID` + `CLOUDFRONT_PRIVATE_KEY`, `IP_HMAC_KEY`, `SENTRY_DSN`. Non-secret settings in Helm values (bucket, queue URL, distribution id, `VAT_SCHEME`, `ROLES`). AWS access through IRSA (no keys). Rotating a secret = update SSM + `kubectl rollout restart`.
 
 **Health and shutdown:**
 - `live`: the process answers (no dependencies). `ready`: DB ping (cached 5 s) and not shutting down. `startupProbe` for slow starts. Public `/api/health` (uptime checks through CloudFront).

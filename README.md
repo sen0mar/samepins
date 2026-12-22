@@ -23,6 +23,14 @@ pnpm db:setup
 pnpm dev        # API on http://127.0.0.1:3000/api/health, docs on /api/docs
 ```
 
+Build the production images (arm64, from the repo root):
+
+```bash
+docker build --platform linux/arm64 -f apps/api/Dockerfile -t samepins/api .
+docker build --platform linux/arm64 -f apps/web/Dockerfile -t samepins/web .
+node scripts/check-image.mjs api samepins/api   # same for web
+```
+
 ## Where to look
 
 - [`docs/MAP.md`](docs/MAP.md): what to read for each part of the app.
