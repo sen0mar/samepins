@@ -19,6 +19,8 @@ spec:
           {{- include "samepins.image" (dict "root" $ "image" .Values.images.web) | nindent 10 }}
           {{- include "samepins.containerSecurity" . | nindent 10 }}
           env:
+            # Port 3000 until the API's internal read port 3001 exists (docs/backend/api.md);
+            # then switch this and the api NetworkPolicy.
             - name: API_INTERNAL_URL
               value: http://api.{{ .Release.Namespace }}.svc:3000
           ports:
