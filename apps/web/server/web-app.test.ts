@@ -65,4 +65,12 @@ describe('createWebApp', () => {
     expect(response.status).toBe(404);
     expect(response.text).not.toContain('<script');
   });
+
+  it('answers the Kubernetes probe without rendering a page or calling the API', async () => {
+    const response = await request(app).get('/health/live');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok' });
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
 });

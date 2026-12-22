@@ -10,6 +10,7 @@
   "include": [
     "app",
     "server",
+    "e2e",
     ".storybook/*.ts",
     ".storybook/*.tsx",
     ".react-router/types/**/*",
