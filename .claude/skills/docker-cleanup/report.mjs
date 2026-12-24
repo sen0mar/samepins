@@ -30,16 +30,16 @@ function readContainers() {
   }));
 }
 
-// The list comes from `docker system df`: `docker image ls` leaves out untagged images.
+// With -a: without it, Docker leaves out untagged images and build steps.
 function readImages(sizes) {
-  const ids = [...new Set(sizes.map(({ ID }) => ID))];
+  const ids = lines(docker('image', 'ls', '-aq', '--no-trunc'));
 
   return inspect('image', ids).map((found) => {
     const { Size: size, UniqueSize: ownSize } = sizes.find(({ ID }) => ID === found.Id) ?? {};
     // An image pulled by digest has no tag, only its digest.
     const names = found.RepoTags?.length ? found.RepoTags : (found.RepoDigests ?? []);
 
-    return { id: found.Id, names, size, ownSize };
+    return { id: found.Id, names, parent: found.Parent, size, ownSize };
   });
 }
 
