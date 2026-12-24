@@ -25,6 +25,12 @@
       "Bash(helm * upgrade*)",
       "Bash(helm uninstall *)",
       "Bash(helm * uninstall*)",
+      "Bash(helm delete *)",
+      "Bash(helm * delete *)",
+      "Bash(helm del *)",
+      "Bash(helm * del *)",
+      "Bash(helm un *)",
+      "Bash(helm * un *)",
       "Bash(aws *)"
     ],
     "deny": [
