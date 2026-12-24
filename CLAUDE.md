@@ -27,7 +27,7 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 - Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
 - Every change goes through a branch and a PR. Merge your own PR once every CI check is green, never with one red or pending.
 - Run `pnpm check:pr` (CI's main checks) before opening a PR. Then stay with the PR: watch its checks in the background (`gh pr checks <number> --watch`) and fix or merge it before you end the task.
-- In a git worktree, install with `pnpm install --frozen-lockfile --ignore-scripts`: a normal install points the shared git hooks at that worktree. Before you remove the worktree, remove the test containers it started (label `dev.samepins.test-project`, its path).
+- In a git worktree, install with `pnpm install --frozen-lockfile --ignore-scripts`: a normal install points the shared git hooks at that worktree. Before you remove the worktree, remove the test containers it started: their label `dev.samepins.test-project` is a package folder inside it, e.g. `<worktree>/packages/db`.
 - In a hand-over, check each open item again before you list it. Before a session is deleted, its lessons go in the notes or the docs.
 - Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
 - Commands: `pnpm install` (also installs the git hooks), `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`. Local dev: `cp .env.example .env` once and fill in the values, then `docker compose up -d`, `pnpm db:setup`, `pnpm dev`.
