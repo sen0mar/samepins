@@ -5,7 +5,11 @@ import { defineConfig } from 'vitest/config';
 // `pnpm test` still runs each package through Turborepo.
 export default defineConfig({
   test: {
-    projects: ['{apps,lambdas,packages}/*/vitest.config.ts'],
+    projects: [
+      '{apps,lambdas,packages}/*/vitest.config.ts',
+      // Scripts that come with an agent skill.
+      { test: { name: 'skills', include: ['.claude/skills/**/*.test.mjs'] } },
+    ],
     coverage: {
       provider: 'v8',
       include: ['{apps,lambdas,packages}/*/src/**', 'apps/web/{app,server}/**'],
