@@ -23,6 +23,12 @@ pnpm db:setup
 pnpm dev        # API on http://127.0.0.1:3000/api/health, docs on /api/docs
 ```
 
+Before opening a PR, run CI's main checks (needs [pipx](https://pipx.pypa.io) for the coverage gate):
+
+```bash
+pnpm check:pr
+```
+
 Build the production images (arm64, from the repo root):
 
 ```bash
