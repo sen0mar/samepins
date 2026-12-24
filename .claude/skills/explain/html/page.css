@@ -1,0 +1,131 @@
+/* Look of an explainer page. build.mjs adds the font and the colours (from design/tokens.css) above this. */
+:root {
+  color-scheme: light dark;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---------- Text ---------- */
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Bricolage, ui-sans-serif, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, h4 { margin: 0; font-weight: 800; font-stretch: 88%; letter-spacing: -.015em; line-height: 1.12; text-wrap: balance; }
+h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 16px; }
+h3 { font-size: 23px; margin: 44px 0 10px; }
+h4 { font-size: 18px; margin: 0 0 6px; }
+p { margin: 0 0 14px; max-width: 68ch; text-wrap: pretty; }
+ul, ol { max-width: 68ch; margin: 0 0 14px; padding-left: 22px; }
+li { margin: 5px 0; }
+a { color: var(--pri); text-underline-offset: 3px; }
+code { font: .87em/1.5 var(--mono); overflow-wrap: anywhere; }
+p code, li code, td code, summary code { background: var(--soft); padding: 1px 5px; border-radius: 5px; }
+a.f { font: .85em/1.5 var(--mono); overflow-wrap: anywhere; }
+button { font: 600 15px/1.2 Bricolage, ui-sans-serif, system-ui, sans-serif; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; border-radius: 4px; }
+.lead { font-size: 20px; line-height: 1.5; }
+.meta { color: var(--dim); font-size: 15px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 max(20px, 4vw); }
+
+/* ---------- Header and menu ---------- */
+.top { background: var(--brand); color: #fff; padding: clamp(32px, 5vw, 60px) 0 150px; }
+.top h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.02; margin-bottom: 16px; }
+.top p { font-size: 19px; max-width: 60ch; margin-bottom: 10px; }
+nav { position: sticky; top: 0; z-index: 5; margin-top: 28px; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav div { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+nav a { flex: none; padding: 13px 11px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; }
+nav a:hover { color: var(--pri); }
+
+/* ---------- Main picture: overlaps the header ---------- */
+.trace { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: clamp(16px, 3vw, 30px); margin-top: -112px; box-shadow: 0 6px 20px -6px rgb(22 19 31 / .18); }
+.trace h2 { font-size: 26px; margin: 0; }
+.trace > .meta { margin: 14px 0 0; }
+.trace figure { margin: 14px 0 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.tabs[hidden] { display: none; }
+.tabs button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--dim); background: none; }
+.tabs button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.trace ol { list-style: none; padding: 0; margin: 8px 0 0; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.trace li { margin: 0; display: flex; }
+.trace li button { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; font-size: 14px; text-align: left; border: 2px solid transparent; background: var(--soft); border-radius: 14px; padding: 12px 14px; font-weight: 400; line-height: 1.45; }
+.trace li button b { display: block; margin-bottom: 2px; }
+.trace li button[aria-current=step] { border-color: var(--pri); background: var(--tint); }
+.trace li code { font-size: 13px; color: var(--dim); background: none; padding: 0; }
+
+/* ---------- Pictures ---------- */
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.swipe { display: none; }
+figure { margin: 18px 0 26px; }
+figcaption { color: var(--dim); font-size: 15px; max-width: 68ch; margin-top: 8px; }
+
+/* Boxes joined by arrows */
+.flow { display: flex; align-items: stretch; margin: 18px 0 16px; }
+.flow > div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; font-size: 15px; line-height: 1.45; }
+.flow > div b { display: block; font-size: 16px; }
+.flow > div.hot { background: var(--tint); border-color: var(--pri); }
+.flow > span { flex: none; width: 86px; display: grid; place-content: center; text-align: center; font-size: 13px; line-height: 1.2; color: var(--dim); }
+.flow > span::after { content: "→"; font-size: 24px; line-height: 1; color: var(--ink); }
+
+/* ---------- Sections ---------- */
+section { padding: clamp(48px, 7vw, 84px) 0 0; }
+.step { border-top: 6px solid var(--c, var(--ink)); margin-top: clamp(44px, 6vw, 68px); padding-top: 28px; }
+.head { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; }
+.head h2 { margin: 0; }
+.pin { --p: 46px; flex: none; width: var(--p); height: var(--p); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+.pin span { transform: rotate(45deg); }
+.pin.s { --p: 26px; font-size: 12px; display: inline-grid; margin-right: 4px; vertical-align: middle; }
+
+/* Where things live: files, step pin, what they are for */
+.tree { margin: 20px 0; border-top: 2px solid var(--ink); }
+.tree div { display: grid; grid-template-columns: minmax(0, 300px) 66px minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: start; font-size: 16px; line-height: 1.45; }
+
+/* Things side by side */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin: 16px 0 22px; }
+.cards > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.cards p { font-size: 16px; margin: 0 0 8px; }
+.cards p:last-child { margin: 0; }
+
+.tbl { overflow-x: auto; margin: 14px 0 24px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); }
+th { border-bottom: 2px solid var(--ink); }
+
+/* ---------- Commands and code ---------- */
+.code, .cmd { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.cmd { display: flex; align-items: flex-start; margin: 8px 0 6px; max-width: 820px; }
+.cmd pre { flex: 1; }
+.cmd button { margin: 6px; min-height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--line); background: var(--soft); font-size: 14px; }
+.see { color: var(--dim); font-size: 16px; margin-bottom: 18px; }
+.see b { color: var(--ok); }
+.cap { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; margin: 0; max-width: none; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.cap a { font-family: var(--mono); overflow-wrap: anywhere; }
+pre { margin: 0; padding: 14px; overflow-x: auto; }
+pre code { font-size: 13.5px; line-height: 1.6; overflow-wrap: normal; }
+i.c, i.s, i.k { font-style: normal; }
+i.c { color: var(--dim); }
+i.s { color: var(--ok); }
+i.k { color: var(--pri); font-weight: 600; }
+
+/* Folded code with its notes */
+details { border-top: 1px solid var(--line); margin-top: 18px; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; margin: 4px 0 18px; align-items: start; }
+.notes ul { padding: 0; list-style: none; margin: 0; }
+.notes li { padding: 9px 0; border-top: 1px solid var(--line); margin: 0; font-size: 16px; line-height: 1.5; }
+
+footer { margin-top: 80px; padding: 26px 0 50px; border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 820px) {
+  body { font-size: 16px; }
+  .swipe { display: block; font-size: 14px; color: var(--dim); margin: 0 0 6px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .flow { flex-direction: column; }
+  .flow > span { width: auto; padding: 6px 0; }
+  .flow > span::after { content: "↓"; }
+  .tree div { grid-template-columns: minmax(0, 1fr) auto; }
+  .tree div > :last-child { grid-column: 1 / -1; }
+  table { font-size: 14px; min-width: 520px; }
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

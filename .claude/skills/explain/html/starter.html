@@ -1,0 +1,115 @@
+<!-- Copy this file, replace everything, drop what the topic doesn't need. Rules: guide.md. Comments are removed by the builder. -->
+<header class="top"><div class="wrap">
+<h1>TOPIC explained</h1>
+<p>Two or three sentences that already answer the question: what it is, what it does for Samepins, how far it is built.</p>
+</div></header>
+
+<main class="wrap">
+
+<!-- Main picture, choice A: something moves between parts. -->
+<div class="trace">
+<h2>Follow one click</h2>
+<script type="application/json">
+{
+  "label": "The browser talks to the web app. The web app talks to the API.",
+  "boxes": {
+    "b": ["Browser", "your screen"],
+    "w": ["Web app", "port 5173"],
+    "a": ["API", "port 3000"]
+  },
+  "scenarios": [
+    {
+      "name": "Open the page",
+      "steps": [
+        { "go": "b>w", "says": "GET /", "title": "You open the page", "text": "What happens, in a sentence or two.", "file": "apps/web/app/routes.ts" },
+        { "go": "w>a", "says": "GET /api/health", "title": "The web app asks the API", "text": "Why it needs to." },
+        { "go": "a", "title": "The API thinks", "text": "Work inside one box: no arrow." },
+        { "go": "a>w", "says": "200 ok", "title": "The API answers", "text": "What comes back." },
+        { "go": "w>b", "says": "HTML", "title": "The page arrives", "text": "What you see." }
+      ]
+    },
+    {
+      "name": "The API is switched off",
+      "off": "a",
+      "steps": [
+        { "go": "b>w", "says": "GET /", "title": "You open the page", "text": "The web app still runs." },
+        { "go": "w>a", "says": "no answer", "title": "The API doesn’t answer", "text": "What the code does about it.", "bad": true },
+        { "go": "w>b", "says": "HTML", "title": "You still get a page", "text": "With a clear message." }
+      ]
+    }
+  ]
+}
+</script>
+<p class="meta">Click any step to light up its arrow.</p>
+</div>
+
+<!-- Main picture, choice B: nothing moves. Keep one of the two.
+<div class="trace">
+<h2>The whole picture</h2>
+<figure><p class="swipe">Swipe the picture sideways to see all of it.</p>
+<div class="scroll"><svg …>…</svg></div>
+<figcaption>The conclusion to draw from it.</figcaption></figure>
+</div>
+-->
+
+{{menu}}
+
+<section id="idea" data-nav="Overview">
+<h2>The idea, and where things live</h2>
+<p>The idea in one short paragraph, with its <b>name</b> explained.</p>
+<div class="tree">
+<div><span>[[compose.yaml]]<br>[[deploy/postgres/]]</span><span>{{pin 1}}</span><span>What these are for</span></div>
+<div><span>[[apps/api/]]</span><span>{{pin 2}}</span><span>What this is for</span></div>
+</div>
+</section>
+
+<!-- A numbered section: id, menu label and colour (--d1 to --d6) change each time. -->
+<section class="step" id="s1" data-nav="1 Services" style="--c:var(--d1)">
+<div class="head"><div class="pin"><span>1</span></div><h2>Things side by side</h2></div>
+<p class="lead">What it is and why it exists, in one or two sentences.</p>
+<div class="cards">
+<div><h4>One thing</h4><p>What it is for. Used now.</p></div>
+<div><h4>Another</h4><p>What it is for. For photos, later.</p></div>
+</div>
+<ul>
+<li><b>Key words first</b>, then the point.</li>
+<li>A term is explained where it appears: a <b>container</b> is a sealed box with everything a program needs.</li>
+</ul>
+{{cmd docker compose up -d --build --wait}}
+<p class="see"><b>You should see</b> what really appears.</p>
+<details><summary>See the code: what this excerpt shows</summary><div class="pair">
+{{code compose.yaml 7-24}}
+<div class="notes"><ul>
+<li><code>ports</code>: what this line does, in plain words.</li>
+</ul></div></div></details>
+</section>
+
+<section class="step" id="s2" data-nav="2 API" style="--c:var(--d2)">
+<div class="head"><div class="pin"><span>2</span></div><h2>Things in order</h2></div>
+<p class="lead">What it is and why it exists.</p>
+<!-- 3 or 4 boxes. The words on the arrows are optional; "hot" is the one to notice. -->
+<div class="flow">
+<div><b>Before</b>What there is</div><span>action</span>
+<div><b>Between</b>What changed</div><span></span>
+<div class="hot"><b>After</b>What we wanted</div>
+</div>
+<ul>
+<li><b>Key words first</b>, then the point.</li>
+</ul>
+</section>
+
+<section class="step" id="run" data-nav="Try it">
+<h2>Try it</h2>
+{{cmd pnpm dev}}
+<p class="see"><b>Then open</b> <a href="http://127.0.0.1:5173">127.0.0.1:5173</a>.</p>
+<p><b>Try breaking it:</b> one safe thing to switch off, what you’ll see, and how to repair it.</p>
+<!-- A table only to compare things: <div class="tbl"><table>…</table></div> -->
+</section>
+
+<section id="next" data-nav="Next">
+<h2>What comes next</h2>
+<p><b>Not there yet:</b> what is planned but not built.</p>
+</section>
+
+<footer>Written on DATE from the code on <code>main</code>. Code excerpts are copied from the real files; links open them on GitHub. Pull requests: {{pr 11}}.</footer>
+</main>
