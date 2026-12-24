@@ -1,6 +1,6 @@
 # The HTML page
 
-One self-contained page in `extra/` (git-ignored, only on the user's laptop). The user chose this format (24 Dec 2026); a first version of 5,000 words was too long for them. Keep its look, its order and its length: only the content changes.
+One self-contained page in `extra/explain/` (git-ignored, only on the user's laptop). The user chose this format (24 Dec 2026); a first version of 5,000 words was too long for them. Keep its look, its order and its length: only the content changes.
 
 `build.mjs` adds the look (`page.css`), the interactions (`page.js`), the brand font and the colours. You write only the body. Don't add styles or scripts of your own to a page. If the format itself needs a new block, tell the user.
 
@@ -9,15 +9,15 @@ One self-contained page in `extra/` (git-ignored, only on the user's laptop). Th
 2. **Plan** before writing: the one sentence to remember, the main picture, and the sections (at most 6 numbered ones, so group if there are more).
 3. **Write the body:** copy `starter.html` to your scratchpad and replace everything in it. Drop the blocks the topic doesn't need.
 4. **Build**, from the repo root:
-   `node .claude/skills/explain/html/build.mjs <scratchpad>/<topic>.html extra/<topic>-explained.html`
+   `node .claude/skills/explain/html/build.mjs <scratchpad>/<topic>.html extra/explain/<topic>-explained.html`
    - It stops on a file, line or diagram box that doesn't exist. Fix the body, never the check.
    - It prints the first and last line of every excerpt: check each one starts and ends where you meant.
    - The file already exists → read it first. Same topic: update it. Another topic: choose another name.
-   - In a git worktree, write to the `extra/` of the main checkout: a worktree's own is lost with it.
+   - In a git worktree, write to the `extra/explain/` of the main checkout: a worktree's own is lost with it.
 5. **Look at it:** `node .claude/skills/explain/html/look.mjs <page> <scratchpad>/look` clicks and opens everything at desktop and phone width, and reports errors. Then view both screenshots yourself: no text over a line or another text, no box alone on a row.
 6. **Answer in chat** in a few lines: the main idea, a link to the file, its `file://` address, anything you couldn't check and anything that looked wrong. Leave the page open for the user.
 
-To change a page later when the body is gone, edit the HTML in `extra/` directly. The font is one huge line: read it with `cut -c1-600`.
+To change a page later when the body is gone, edit the HTML in `extra/explain/` directly. The font is one huge line: read it with `cut -c1-600`.
 
 ## The page, from top to bottom
 | Part | What it does |

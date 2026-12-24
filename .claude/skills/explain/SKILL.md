@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Explain parts of the app, files, tools or concepts of this project briefly and in beginner-friendly language. Use when the user asks what something is, what it does, how it works or why it's there. With HTML as the first argument, or when they ask for a page, it writes an illustrated HTML page into extra/ instead of answering in chat.
+description: Explain parts of the app, files, tools or concepts of this project briefly and in beginner-friendly language. Use when the user asks what something is, what it does, how it works or why it's there. With HTML as the first argument, or when they ask for a page, it writes an illustrated HTML page into extra/explain/ instead of answering in chat.
 argument-hint: "[HTML] [part, file, tool or concept] [another one] ..."
 ---
 # Explain: $ARGUMENTS
