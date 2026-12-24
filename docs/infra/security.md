@@ -27,7 +27,7 @@
 | GitHub TF plan | `gh-tf-plan` | read-only, on PRs (~~only~~ → + the nightly drift plan, 21 Dec 2026) |
 | GitHub TF apply | `gh-tf-apply` | apply, only after manual approval (GitHub Environment) |
 
-- **GitHub OIDC trust** (21 Dec 2026): jobs that use a GitHub Environment get the subject `repo:<owner>/<repo>:environment:<name>`, so each GitHub role trusts only its own Environment (`build` → `gh-deploy`, `release` + `nightly` → `gh-release`, `terraform` → `gh-tf-apply`), and those Environments only run from `main`. `gh-tf-plan` trusts PR subjects and the `nightly` Environment. Forks get no OIDC token.
+- **GitHub OIDC trust** (21 Dec 2026): jobs that use a GitHub Environment get the subject ~~`repo:<owner>/<repo>:environment:<name>`~~ → `repo:sen0mar@223242415/samepins@1505161514:environment:<name>` (corrected 24 Dec 2026: GitHub puts the owner and repo ID numbers in the subject of repos created after 15 July 2026, and AWS refuses a role whose trust policy has the old format), so each GitHub role trusts only its own Environment (`build` → `gh-deploy`, `release` + `nightly` → `gh-release`, `terraform` → `gh-tf-apply`), and those Environments only run from `main`. `gh-tf-plan` trusts PR subjects (same prefix, then `:pull_request`) and the `nightly` Environment. Forks get no OIDC token.
 - Per-pod roles via **self-hosted IRSA on k3s** (service-account issuer keys published to S3, IAM OIDC provider trusts them); pods blocked from the node role.
 
 **Network:** only 443, only from CloudFront (+ secret header); no SSH (SSM); private k8s API; **IMDSv2 required**; Shield Standard (free) on CloudFront and the EIP.
