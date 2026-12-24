@@ -53,14 +53,22 @@ describe('containers', () => {
       containers: [
         container('samepins-postgres-1', { labels: { 'com.docker.compose.project': 'samepins' } }),
         container('other-db-1', { labels: { 'com.docker.compose.project': 'other' } }),
-        container('mystery'),
+        container('mystery', { volumes: ['0123abc'] }),
       ],
     });
 
     expect(items['samepins-postgres-1'].group).toBe('keep');
     expect(items['other-db-1']).toMatchObject({ group: 'ask', why: expect.stringContaining('other') });
-    expect(items.mystery.group).toBe('ask');
+    expect(items.mystery).toMatchObject({ group: 'ask', volumes: ['0123abc'] });
   });
+});
+
+it('keeps the cleanup helper of a test run, which stops by itself', () => {
+  const items = sort({
+    containers: [container('ryuk', { labels: { 'org.testcontainers.ryuk': 'true' } })],
+  });
+
+  expect(items.ryuk.group).toBe('keep');
 });
 
 describe('clusters', () => {
@@ -137,6 +145,14 @@ describe('images', () => {
     expect(items['samepins/api:dev'].group).toBe('keep');
     expect(items['rancher/k3s:v1'].group).toBe('remove');
     expect(items['rancher/k3s:v2'].group).toBe('keep');
+  });
+
+  it('removes every name of an old build, because one name left would keep it', () => {
+    const names = ['samepins/web:dev-20261222171433', 'samepins/web:dev-20261222171925'];
+
+    const items = sort({ images: [image('sha256:a', names)] });
+
+    expect(items[names[0]].command).toBe(`docker rmi ${names.join(' ')}`);
   });
 
   it('keeps an image that any project mentions by name or digest, and asks about the rest', () => {
