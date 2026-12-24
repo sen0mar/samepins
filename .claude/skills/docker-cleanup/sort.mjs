@@ -53,8 +53,9 @@ function sortContainer({ id, name, labels, volumes }, folderExists) {
 }
 
 /**
- * The tests' builder keeps each build step as a hidden untagged image, and deleting an image only
- * uncovers the step under it. Returns the steps that nothing else is built on, top first.
+ * The tests' builder keeps each build step as a hidden untagged image. Docker often deletes them
+ * with the image, but not always, and then the next step shows up as a leftover.
+ * Returns the steps that nothing else is built on, top first.
  */
 function stepsUnder(image, images) {
   const step = images.find(({ id, names }) => id === image.parent && names.length === 0);
@@ -65,7 +66,8 @@ function stepsUnder(image, images) {
 
 function sortImage({ id, names, size, ownSize, steps }, usedBy, files) {
   const name = names[0] ?? id;
-  const command = `docker rmi ${[...(names.length ? names : [id]), ...steps].join(' ')}`;
+  // Deleting by id sometimes leaves the build steps behind, so name them too.
+  const command = `docker rmi ${(names.length ? names : [id, ...steps]).join(' ')}`;
   const item = { kind: 'image', name, size, ownSize, command };
   const mentionedBy = files.find(({ text }) => [id, ...names].some((ref) => text.includes(ref)));
 
@@ -127,7 +129,10 @@ export function sortDocker({ containers, images, volumes, files, folderExists })
     ...volumes
       .filter(({ name }) => !goesWithCluster.has(name))
       .map((volume) =>
-        sortVolume(volume, containers.find(({ volumes: used }) => used.includes(volume.name))?.name),
+        sortVolume(
+          volume,
+          containers.find(({ volumes: used }) => used.includes(volume.name))?.name,
+        ),
       ),
   ];
 }

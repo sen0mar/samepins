@@ -54,10 +54,14 @@ function readVolumes(sizes) {
 /** The files that name images: ours, and those of the projects next to this one. */
 function readProjectFiles() {
   // In a worktree, the other projects sit next to the main checkout, not next to this folder.
-  const gitFolder = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
-    cwd: import.meta.dirname,
-    encoding: 'utf8',
-  }).trim();
+  const gitFolder = execFileSync(
+    'git',
+    ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+    {
+      cwd: import.meta.dirname,
+      encoding: 'utf8',
+    },
+  ).trim();
   const projects = dirname(dirname(gitFolder));
 
   const found = globSync(

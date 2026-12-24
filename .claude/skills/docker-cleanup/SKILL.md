@@ -13,7 +13,7 @@ Only this laptop: never run `kubectl`, `helm` or `aws` here, they can point at t
    - an image or container: also say what it is and which project it seems to belong to.
    - rows, files or pods you can't explain count as real data. So does a volume the script can't open.
 3. **Answer in one message:** what can go and why, what stays (short), and what holds data or belongs to another project, with what you found in it. Then ask one question that names everything you would delete, and say that it can't be undone.
-4. **Delete only what the user agreed to**, with the commands from the report: clusters first, then containers, images and volumes. Something new shows up → ask again. Never use `prune`, `-f` or a wildcard: they also take what nobody looked at. A refused command means something still uses it: find out what.
+4. **Delete only what the user agreed to**, with the commands from the report: clusters first, then containers, images and volumes. Something new shows up → ask again. Never use `prune`, `-f` or a wildcard: they also take what nobody looked at. A refused command means something still uses it: find out what. "No such image" for the later ids of an untagged image is fine: Docker already deleted those build steps with the first one.
 5. **Check:** run the report again. Give the space freed from its DISK part, before and after: most images share their content, so their sizes don't add up. Tell the user what to run next if it applies (`docker compose up -d`, `deploy/k3d/up.sh`).
 
 Good to know:
