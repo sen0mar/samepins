@@ -30,16 +30,16 @@ function readContainers() {
   }));
 }
 
-// The list comes from `docker system df`: `docker image ls` leaves out untagged images.
+// With -a: without it, Docker leaves out untagged images and build steps.
 function readImages(sizes) {
-  const ids = [...new Set(sizes.map(({ ID }) => ID))];
+  const ids = lines(docker('image', 'ls', '-aq', '--no-trunc'));
 
   return inspect('image', ids).map((found) => {
     const { Size: size, UniqueSize: ownSize } = sizes.find(({ ID }) => ID === found.Id) ?? {};
     // An image pulled by digest has no tag, only its digest.
     const names = found.RepoTags?.length ? found.RepoTags : (found.RepoDigests ?? []);
 
-    return { id: found.Id, names, size, ownSize };
+    return { id: found.Id, names, parent: found.Parent, size, ownSize };
   });
 }
 
@@ -54,10 +54,14 @@ function readVolumes(sizes) {
 /** The files that name images: ours, and those of the projects next to this one. */
 function readProjectFiles() {
   // In a worktree, the other projects sit next to the main checkout, not next to this folder.
-  const gitFolder = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
-    cwd: import.meta.dirname,
-    encoding: 'utf8',
-  }).trim();
+  const gitFolder = execFileSync(
+    'git',
+    ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+    {
+      cwd: import.meta.dirname,
+      encoding: 'utf8',
+    },
+  ).trim();
   const projects = dirname(dirname(gitFolder));
 
   const found = globSync(

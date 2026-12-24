@@ -52,9 +52,22 @@ function sortContainer({ id, name, labels, volumes }, folderExists) {
   };
 }
 
-function sortImage({ id, names, size, ownSize }, usedBy, files) {
+/**
+ * The tests' builder keeps each build step as a hidden untagged image. Docker often deletes them
+ * with the image, but not always, and then the next step shows up as a leftover.
+ * Returns the steps that nothing else is built on, top first.
+ */
+function stepsUnder(image, images) {
+  const step = images.find(({ id, names }) => id === image.parent && names.length === 0);
+  const isShared = images.filter(({ parent }) => parent === step?.id).length > 1;
+
+  return step && !isShared ? [step.id, ...stepsUnder(step, images)] : [];
+}
+
+function sortImage({ id, names, size, ownSize, steps }, usedBy, files) {
   const name = names[0] ?? id;
-  const command = `docker rmi ${names.join(' ') || id}`;
+  // Deleting by id sometimes leaves the build steps behind, so name them too.
+  const command = `docker rmi ${(names.length ? names : [id, ...steps]).join(' ')}`;
   const item = { kind: 'image', name, size, ownSize, command };
   const mentionedBy = files.find(({ text }) => [id, ...names].some((ref) => text.includes(ref)));
 
@@ -100,16 +113,26 @@ export function sortDocker({ containers, images, volumes, files, folderExists })
     (container) => !leaving.has(clusterOf(container) ?? container.name),
   );
 
+  const isUsed = ({ id }) => containers.some(({ imageId }) => imageId === id);
+  const isBuildStep = ({ id, names }) =>
+    names.length === 0 && images.some(({ parent }) => parent === id);
+
   return [
     ...clusters,
     ...sorted,
-    ...images.map((image) =>
-      sortImage(image, staying.find(({ imageId }) => imageId === image.id)?.name, files),
-    ),
+    ...images
+      .filter((image) => isUsed(image) || !isBuildStep(image))
+      .map((image) => ({ ...image, steps: stepsUnder(image, images) }))
+      .map((image) =>
+        sortImage(image, staying.find(({ imageId }) => imageId === image.id)?.name, files),
+      ),
     ...volumes
       .filter(({ name }) => !goesWithCluster.has(name))
       .map((volume) =>
-        sortVolume(volume, containers.find(({ volumes: used }) => used.includes(volume.name))?.name),
+        sortVolume(
+          volume,
+          containers.find(({ volumes: used }) => used.includes(volume.name))?.name,
+        ),
       ),
   ];
 }

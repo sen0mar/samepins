@@ -58,7 +58,10 @@ describe('containers', () => {
     });
 
     expect(items['samepins-postgres-1'].group).toBe('keep');
-    expect(items['other-db-1']).toMatchObject({ group: 'ask', why: expect.stringContaining('other') });
+    expect(items['other-db-1']).toMatchObject({
+      group: 'ask',
+      why: expect.stringContaining('other'),
+    });
     expect(items.mystery).toMatchObject({ group: 'ask', volumes: ['0123abc'] });
   });
 });
@@ -76,7 +79,10 @@ describe('clusters', () => {
     container(name, { labels: { 'k3d.cluster': cluster }, ...extra });
 
   it('shows one line per cluster, and removes ours only when it is stopped', () => {
-    const containers = [node('k3d-samepins-server-0', 'samepins'), node('k3d-samepins-lb', 'samepins')];
+    const containers = [
+      node('k3d-samepins-server-0', 'samepins'),
+      node('k3d-samepins-lb', 'samepins'),
+    ];
 
     const stopped = sort({ containers });
     const running = sort({ containers: [{ ...containers[0], running: true }, containers[1]] });
@@ -155,6 +161,36 @@ describe('images', () => {
     expect(items[names[0]].command).toBe(`docker rmi ${names.join(' ')}`);
   });
 
+  it('removes an old build with the hidden build steps under it, top first', () => {
+    const items = sort({
+      images: [
+        image('sha256:top', [], { parent: 'sha256:step2' }),
+        image('sha256:step2', [], { parent: 'sha256:step1' }),
+        image('sha256:step1', [], { parent: 'sha256:base' }),
+        image('sha256:base', ['samepins/postgres:dev']),
+      ],
+    });
+
+    expect(Object.keys(items)).toEqual(['sha256:top', 'samepins/postgres:dev']);
+    expect(items['sha256:top']).toMatchObject({
+      group: 'remove',
+      command: 'docker rmi sha256:top sha256:step2 sha256:step1',
+    });
+  });
+
+  it('leaves the build steps that another image still needs', () => {
+    const items = sort({
+      images: [
+        image('sha256:old', [], { parent: 'sha256:shared' }),
+        image('sha256:new', ['samepins/postgres:test'], { parent: 'sha256:shared' }),
+        image('sha256:shared', []),
+      ],
+    });
+
+    expect(items['sha256:old'].command).toBe('docker rmi sha256:old');
+    expect(items['sha256:shared']).toBeUndefined();
+  });
+
   it('keeps an image that any project mentions by name or digest, and asks about the rest', () => {
     const files = [
       { project: 'samepins', text: 'FROM node:24.24.0@sha256:abc' },
@@ -173,7 +209,10 @@ describe('images', () => {
     );
 
     expect(items['node:24'].group).toBe('keep');
-    expect(items['postgres:16']).toMatchObject({ group: 'keep', why: expect.stringContaining('other') });
+    expect(items['postgres:16']).toMatchObject({
+      group: 'keep',
+      why: expect.stringContaining('other'),
+    });
     expect(items['kicbase/stable:v0'].group).toBe('ask');
   });
 });
