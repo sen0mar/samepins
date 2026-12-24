@@ -1,6 +1,6 @@
 # Checks on every PR and on main (docs/infra/ci-cd.md "Workflows"). Each job is one of main's
 # required checks, so jobs are never skipped: on a PR, Turborepo limits work to the packages
-# the PR changes (--affected) instead.
+# the PR changes (--affected) instead. Every job has a time limit (GitHub's default is 6 hours).
 name: CI
 
 on:
@@ -25,6 +25,7 @@ jobs:
   lint:
     name: lint
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +38,7 @@ jobs:
   typecheck:
     name: typecheck
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,6 +50,7 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,34 +60,34 @@ jobs:
       - run: pnpm test:coverage
       - name: Coverage gate (≥ 80% of changed lines, docs/tech-stack/practices.md "TDD")
         if: github.event_name == 'pull_request'
-        run: >-
-          pipx run diff-cover==12.0.0 coverage/lcov.info
-          --compare-branch=origin/${{ github.base_ref }} --fail-under=80
+        run: pnpm coverage:gate --compare-branch=origin/${{ github.base_ref }}
 
   duplication:
     name: duplication
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm exec jscpd apps lambdas packages scripts # limits: .jscpd.json
+      - run: pnpm duplication # limits: .jscpd.json
 
   dead-code:
     name: dead-code
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @samepins/web exec react-router typegen # route types knip resolves
-      - run: pnpm exec knip # unused files, exports and dependencies
+      - run: pnpm dead-code # unused files, exports and dependencies
 
   secrets:
     name: secrets
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read # gitleaks lists the PR's commits
@@ -101,6 +104,7 @@ jobs:
   storybook:
     name: storybook
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,6 +116,7 @@ jobs:
   bundle-size:
     name: bundle-size
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -125,6 +130,7 @@ jobs:
   lighthouse:
     name: lighthouse
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,6 +144,7 @@ jobs:
   images:
     name: images (${{ matrix.app }})
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -204,6 +211,7 @@ jobs:
     name: k3d
     needs: images
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
     env:
       TAG: ${{ github.sha }}
       SKIP_BUILD: '1'
@@ -220,11 +228,11 @@ jobs:
           cd "$RUNNER_TEMP"
           curl -sSfLo k3d https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-arm64
           curl -sSfLo helm.tgz https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz
-          curl -sSfLo kubectl https://dl.k8s.io/release/v1.35.5/bin/linux/arm64/kubectl
+          curl -sSfLo kubectl https://dl.k8s.io/release/v1.37.4/bin/linux/arm64/kubectl
           sha256sum -c <<SUMS
           03cde5cf23e6e8e67de5a039ecf26e5b85aca82fba3e5d13dadf904cd218a250  k3d
           4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637  helm.tgz
-          ac69e06fd6860d69786692f5af1c3a1208ed54f8366a4d97ab15c172e99765ee  kubectl
+          266da77a984d697e61062c7e37ddfee81b95804913ea7e564a9188a04784d871  kubectl
           SUMS
           tar -xzf helm.tgz --strip-components=1 linux-arm64/helm
           sudo install k3d helm kubectl /usr/local/bin/
@@ -292,6 +300,7 @@ jobs:
   docs-map:
     name: docs-map
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
