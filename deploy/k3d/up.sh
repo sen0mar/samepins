@@ -12,7 +12,26 @@ NAMESPACE=samepins
 DATABASE=samepins
 TAG=${TAG:-dev-$(date +%Y%m%d%H%M%S)}
 HTTP_PORT=${HTTP_PORT:-8080}
-K3S_IMAGE=rancher/k3s:v1.35.5-k3s1
+# The prod server's version (docs/infra/decisions-platform.md "Kubernetes"). An existing cluster
+# keeps the version it was created with: remove it after changing this.
+K3S_IMAGE=rancher/k3s:v1.37.4-k3s1
+IMAGES=("samepins/postgres:$TAG" "samepins/api:$TAG" "samepins/web:$TAG")
+
+# Prints the images the cluster doesn't have; all of them if it doesn't answer.
+missing_images() {
+  local loaded image
+  loaded=$(docker exec "k3d-$CLUSTER-server-0" ctr --namespace k8s.io images ls --quiet) || loaded=
+
+  for image in "${IMAGES[@]}"; do
+    grep -qxF "docker.io/$image" <<<"$loaded" || echo "$image"
+  done
+}
+
+# k3d can print "Successfully imported" and exit 0 when nothing was loaded, so look in the cluster.
+import_images() {
+  k3d image import --cluster "$CLUSTER" "${IMAGES[@]}" || true
+  [ -z "$(missing_images)" ]
+}
 
 if ! k3d cluster get "$CLUSTER" >/dev/null 2>&1; then
   k3d cluster create "$CLUSTER" --image "$K3S_IMAGE" --agents 0 \
@@ -25,7 +44,12 @@ if [ "${SKIP_BUILD:-}" != 1 ]; then
     docker build --platform linux/arm64 -f "apps/$app/Dockerfile" -t "samepins/$app:$TAG" .
   done
 fi
-k3d image import --cluster "$CLUSTER" "samepins/postgres:$TAG" "samepins/api:$TAG" "samepins/web:$TAG"
+
+if ! import_images; then
+  echo "WARNING: the images didn't load into the cluster. Trying once more in 20 s." >&2
+  sleep 20
+  import_images || { echo "ERROR: still not in the cluster:" $(missing_images) >&2; exit 1; }
+fi
 
 # Pod Security "restricted" for every pod in the namespace (docs/infra/security.md "Kubernetes").
 kubectl apply -f - <<YAML
