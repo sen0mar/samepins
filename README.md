@@ -43,6 +43,9 @@ Run it in a throwaway Kubernetes cluster (needs k3d, helm and kubectl), then the
 deploy/k3d/up.sh                                          # http://127.0.0.1:8080
 BASE_URL=http://127.0.0.1:8080 pnpm --filter @samepins/web e2e
 deploy/k3d/check-network.sh                               # what the NetworkPolicies must block
+deploy/k3d/check-flux.sh                                  # Flux starts and accepts every file
+deploy/k3d/check-charts.sh                                # Flux installs the charts from the internet
+deploy/k3d/check-traefik.sh                               # who gets through the front door
 deploy/k3d/report.sh                                      # pods and their memory
 k3d cluster delete samepins
 ```
