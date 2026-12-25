@@ -9,6 +9,8 @@ export default defineConfig({
       '{apps,lambdas,packages}/*/vitest.config.ts',
       // Scripts that come with an agent skill.
       { test: { name: 'skills', include: ['.claude/skills/**/*.test.mjs'] } },
+      // Code that runs inside CloudFront, and its "back soon" page.
+      { test: { name: 'infra', include: ['infra/**/*.test.mjs'] } },
     ],
     coverage: {
       provider: 'v8',

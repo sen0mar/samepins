@@ -1,0 +1,5 @@
+# Findings of the CI job "secrets" that were checked and are not secrets: one per line, by exact
+# commit, file and line, so nothing else is let through.
+
+# "EC_prime256v1" is the public name of a kind of key, in an `aws acm list-certificates` filter.
+e7d77ac1920426637516f55af468db2c5f4e6d61:infra/platform/origin-certificate.sh:generic-api-key:14

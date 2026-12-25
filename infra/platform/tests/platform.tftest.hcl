@@ -1,21 +1,9 @@
 mock_provider "aws" {
-  mock_data "aws_caller_identity" {
-    defaults = {
-      account_id = "123456789012"
-    }
-  }
+  source = "./tests/mocks"
+}
 
-  mock_data "aws_ebs_volume" {
-    defaults = {
-      availability_zone = "eu-west-1a"
-    }
-  }
-
-  mock_data "aws_ec2_managed_prefix_list" {
-    defaults = {
-      id = "pl-cloudfront"
-    }
-  }
+variables {
+  alert_email = "someone@example.com"
 }
 
 run "only_cloudfront_gets_in_and_only_on_443" {

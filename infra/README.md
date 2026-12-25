@@ -6,7 +6,7 @@ Everything we have on AWS, as code. One folder per stack, each with its own stat
 |---|---|---|
 | `bootstrap` | the state bucket, GitHub's access to AWS, what read-only roles may see, the budget | never |
 | `data` | the DNS zone, the buckets (photos, site, backups, audit log), the database disk, the image registries, the account's audit trail | never |
-| `platform` | the network, the server with Kubernetes (k3s), its firewall and fixed address | yes, safely: the data is in `data` |
+| `platform` | the network, the server with Kubernetes (k3s), its firewall and fixed address, CloudFront | yes, safely: the data is in `data` |
 
 `modules/` holds the building blocks the stacks share.
 
@@ -47,6 +47,8 @@ The other stacks work the same way: replace `bootstrap` with the stack's name.
 
 `bootstrap` needs the address that gets the budget alerts. It isn't committed: put it in `infra/bootstrap/terraform.tfvars` (git-ignored) as `budget_alert_email = "..."`.
 
+`platform` needs the address that gets the traffic alarms: `infra/platform/terraform.tfvars`, `alert_email = "..."`. AWS sends a confirmation link to a new address first.
+
 ## Reach the server and the cluster
 
 There is no SSH and the Kubernetes API isn't on the internet. Both go through AWS Session Manager (SSM), with the admin role. It needs AWS's Session Manager plugin on the laptop.
@@ -83,6 +85,33 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 
 The new server keeps its address, name and database disk, but the cluster starts empty, with new keys. Changing the k3s version or anything in `first-boot.tf` or `server/` replaces the server too.
 
+## CloudFront
+
+Every visitor comes in through CloudFront. Which address goes where, and what may be cached: `infra/platform/cdn.tf`; why: `docs/infra/decisions-app.md` "Frontend".
+
+- **The buckets' side is in `data`:** a bucket has one policy, and it names our CloudFront by its ID (`cdn_arn` in `infra/data/buckets.tf`). If CloudFront is ever destroyed and made again, put the new ID there (output `cdn` of `platform`) and apply `data`, or files answer 403.
+- **Never cache an error for long:** give `Cache-Control: public, max-age=31536000, immutable` to the files in `assets/` when they are uploaded, not in CloudFront, or a missing file would stay missing for a year in someone's browser.
+
+### What Traefik must do
+
+CloudFront calls the server under **two names**: `origin.samepins.com` for pages, and `samepins.com` for `/api/*`, which gets the visitor's own headers.
+
+- **Client certificate:** require and verify it (`RequireAndVerifyClientCert`, trusting `infra/platform/cdn/origin-client-ca.crt`) in Traefik's **default** TLS option, never per name. Traefik picks TLS options by name, so a name without the check would let any AWS customer's CloudFront in, and nothing would look broken. Test that both names refuse a caller without the certificate.
+- **Server certificate:** it must be valid for both names, or CloudFront answers 502.
+
+### Bot flood
+
+The traffic alarm fired, or the site is slow under strange traffic: plan and apply `platform` with `-var enable_waf=true`. It blocks an address that asks more than 1,000 times in 5 minutes, for about $6 a month. Apply without it to switch it off again.
+
+### Renew CloudFront's certificate for the server
+
+CloudFront proves to the server that it is ours with a certificate (`docs/infra/security.md` "Network"). It ends in **December 2036**. To replace it, without downtime:
+
+1. `infra/platform/origin-certificate.sh <year-month>` makes a new one in AWS, not used yet, and adds its signer to `infra/platform/cdn/origin-client-ca.crt`.
+2. Give Traefik the new file, so it accepts both.
+3. Put the new name in `infra/platform/cdn-certificates.tf` and apply `platform`.
+4. Remove the old signer from the file, update Traefik, and delete the old certificate in AWS (Certificate Manager, us-east-1).
+
 ## The database disk
 
 It belongs to `data`; `platform` only plugs it in, and the server mounts it at `/mnt/database` by its label, `samepins-db`. No code can format it. A brand-new, empty disk is prepared once, by hand, in a shell on the server:
@@ -96,6 +125,7 @@ If the disk is ever missing, `/mnt/database` is an empty folder nobody can write
 ## Rules
 
 - **No secret ever goes into the state.** The read-only roles can read it. Create SSM parameters by hand, or with Terraform's write-only arguments.
+- **Apply a saved plan of `platform` from the folder that made it:** the plan only names the "back soon" zip file, which `plan` writes in `infra/platform/.terraform/`.
 - A resource with `prevent_destroy` makes Terraform refuse any plan that would delete it.
 - After changing a provider version, refresh the lock file for the laptop and CI: `terraform providers lock -platform=darwin_arm64 -platform=linux_arm64 -platform=linux_amd64`.
 
