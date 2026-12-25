@@ -130,6 +130,9 @@ If someone may have controlled the server, a new one is not enough: AWS credenti
 2. In the IAM console, open the role `k3s-node` and choose "Revoke active sessions": every credential handed out until now is refused.
 3. Replace only the server: `plan` with `-replace=aws_instance.server -target=aws_instance.server -target=aws_volume_attachment.database`. A normal `apply` would lift the block of step 2, so wait 6 hours before the next one.
 4. Do the checks above. The published keys must be exactly the new server's.
+5. Do step 2 again for every pod role (`infra/platform/pod-roles.tf`). Not earlier: until the new keys are published, the old ones could still ask for new credentials.
+6. Change every secret under `/rti/prod/` in SSM, at its source first (Stripe, Google…): the server could read them all.
+7. Revoke the old certificate at Let's Encrypt (its number is on https://crt.sh): its private key was on the server.
 
 ## CloudFront
 
@@ -145,7 +148,7 @@ CloudFront calls the server under **two names**: `origin.samepins.com` for pages
 - **Client certificate:** required and verified (`RequireAndVerifyClientCert`, trusting `deploy/traefik/origin-client-ca.crt`) in Traefik's **default** TLS option, never per name. Traefik picks TLS options by name, so a name without the check would let any AWS customer's CloudFront in, and nothing would look broken. If the trusted file is missing, Traefik refuses everyone.
 - **Server certificate:** it must be valid for both names, or CloudFront answers 502. cert-manager gets it from Let's Encrypt and renews it by itself, after two thirds of its life (`deploy/certificate/`). See it with `kubectl get certificate --all-namespaces`.
 - **A new server asks for a new certificate.** Let's Encrypt gives at most 5 in 7 days for the same names, and no exceptions: don't replace the server more than 4 times a week, or the site stays on "back soon" until the limit moves.
-- **The visitor's address:** the last entry of `X-Forwarded-For` that CloudFront wrote. Traefik believes it because only our CloudFront passes the check. The other headers a visitor could use to pretend something are removed.
+- **The visitor's address:** the last entry of `X-Forwarded-For` that CloudFront wrote. Traefik believes it because only our CloudFront passes the check. In the pods it is second from the right, because Traefik adds CloudFront's address after it: the API uses `CloudFront-Viewer-Address` instead (`docs/backend/overview.md`). The other headers a visitor could use to pretend something are removed.
 - **No app:** Traefik answers 503, not 404, so CloudFront shows the "back soon" page.
 
 ### Bot flood
