@@ -1,0 +1,65 @@
+# What the server itself may do on AWS (docs/infra/security.md "Machines"). Pods can't use this
+# role: see `metadata_options` in server.tf.
+data "aws_caller_identity" "current" {}
+
+resource "aws_iam_role" "server" {
+  name = "k3s-node"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_instance_profile" "server" {
+  name = aws_iam_role.server.name
+  role = aws_iam_role.server.name
+}
+
+# Session Manager and nothing else. AWS's ready-made policy (AmazonSSMManagedInstanceCore) also
+# reads every SSM parameter, so all our secrets, and allows Run Command, which keeps what a
+# command printed for 30 days.
+resource "aws_iam_role_policy" "sessions" {
+  name = "sessions"
+  role = aws_iam_role.server.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "ssm:UpdateInstanceInformation",
+        "ssmmessages:CreateControlChannel",
+        "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel",
+        "ssmmessages:OpenDataChannel",
+      ]
+      Resource = "*"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "pull_images" {
+  name = "pull-images"
+  role = aws_iam_role.server.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+        Resource = "arn:aws:ecr:eu-west-1:${data.aws_caller_identity.current.account_id}:repository/samepins/*"
+      },
+    ]
+  })
+}
