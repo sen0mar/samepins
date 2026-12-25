@@ -3,7 +3,7 @@
 # "Is 2 GB RAM enough"). Run after deploy/k3d/up.sh (CI: always, also after a failure).
 set -uo pipefail
 
-NAMESPACE=samepins
+NAMESPACE=prod
 
 # The cluster itself unreachable: k3s's own logs say why.
 if ! kubectl get --raw /readyz >/dev/null 2>&1; then

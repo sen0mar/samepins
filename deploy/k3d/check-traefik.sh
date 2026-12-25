@@ -5,7 +5,7 @@
 # has. Everything is put back at the end.
 set -euo pipefail
 
-TAG=${TAG:-$(kubectl get deploy api --namespace samepins --output jsonpath='{.spec.template.spec.containers[0].image}' | cut -d: -f2)}
+TAG=${TAG:-$(kubectl get deploy api --namespace prod --output jsonpath='{.spec.template.spec.containers[0].image}' | cut -d: -f2)}
 work=$(mktemp -d)
 port=18443
 failures=0
@@ -24,7 +24,7 @@ cleanup() {
   close_tunnel
   [ ! -f "$work/ingress.json" ] || kubectl apply --filename "$work/ingress.json" >/dev/null
   kubectl delete --kustomize deploy/traefik --ignore-not-found --wait=false >/dev/null
-  kubectl delete tlsoption/default --namespace samepins --ignore-not-found >/dev/null
+  kubectl delete tlsoption/default --namespace prod --ignore-not-found >/dev/null
   kubectl delete ingressroute/echo pod/echo service/echo --namespace default --ignore-not-found --now >/dev/null
   rm -rf "$work"
 }
@@ -120,7 +120,7 @@ echo "Looser settings, added in another namespace:"
 kubectl apply --filename - >/dev/null <<YAML
 apiVersion: traefik.io/v1alpha1
 kind: TLSOption
-metadata: { name: default, namespace: samepins }
+metadata: { name: default, namespace: prod }
 spec: { clientAuth: { clientAuthType: NoClientCert } }
 YAML
 sleep 3
@@ -149,7 +149,7 @@ expect "a fake protocol is corrected" https "$(header x-forwarded-proto)"
 expect "a fake real address is dropped" none "$(header x-real-ip)"
 
 echo "No app:"
-kubectl get ingress samepins --namespace samepins --output json |
+kubectl get ingress samepins --namespace prod --output json |
   jq 'del(.metadata.resourceVersion, .metadata.uid, .status)' >"$work/ingress.json"
 kubectl delete --filename "$work/ingress.json" >/dev/null
 sleep 3
