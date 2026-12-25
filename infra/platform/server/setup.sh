@@ -19,8 +19,8 @@ download() {
   chmod 0755 "$3"
 }
 
-# We come in through SSM, never SSH.
-systemctl disable --now sshd
+# We come in through SSM, never SSH. Masked, because cloud-init starts a disabled one at every boot.
+systemctl mask --now sshd
 
 # Nothing can be written here while the disk is missing, so Postgres fails instead of starting
 # empty on the system disk.
