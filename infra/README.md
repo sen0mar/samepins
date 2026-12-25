@@ -82,7 +82,7 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
 3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update `aws_cloudwatch_metric_alarm.recover` (it names the server). Stop if it touches anything else.
-4. Apply it, then do the checks below.
+4. Merge the PR first: the new server reads `main`. Then apply, and do the checks below.
 
 To rehearse it without a new image: add `-replace=aws_instance.server` to `plan`.
 
@@ -109,7 +109,7 @@ Wait about 3 minutes, start `connect.sh` again (the old keys no longer work), an
 3. Every pod is `Running` or `Completed`: `kubectl get pods --all-namespaces`.
 4. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
 
-If one of the first two failed, look in `/var/log/cloud-init-output.log`, then do that step by hand:
+If one of the first two failed, look in `/var/log/cloud-init-output.log`, then repair it by hand. First the keys, then Flux:
 
 ```bash
 kubectl get --raw /openid/v1/jwks | aws s3 cp - s3://samepins-site/cluster-identity/jwks.json --content-type application/json --profile samepins-admin
@@ -120,6 +120,10 @@ kubectl apply --server-side --kustomize deploy/flux/system
 ```
 
 The second one must run twice on an empty cluster: the first time, it only teaches the cluster what Flux's own objects are. Run it from an up-to-date `main`.
+
+### After a break-in
+
+If someone may have controlled the server, a new one is not enough: AWS credentials they copied from it work for up to about 6 hours more, and could publish their own signing keys. After the replacement, in the AWS console, open the role `k3s-node` and choose "Revoke active sessions" (the new server gets fresh ones by itself; the next `apply` of `platform` lifts this block, so wait 6 hours before one), then publish the keys by hand as above and compare them again.
 
 ## CloudFront
 
