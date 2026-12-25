@@ -100,8 +100,9 @@ run "roles_have_no_more_rights_than_needed_today" {
         "arn:aws:ssm:*::parameter/aws/*", "",
       ],
       ["Deny", ["secretsmanager:BatchGetSecretValue", "secretsmanager:GetSecretValue"], "", "*"],
+      ["Deny", ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"], "", "*"],
     ])
-    error_message = "Every way to read an SSM or Secrets Manager value must be denied."
+    error_message = "Every way to read an SSM or Secrets Manager value, or what a command printed on the server, must be denied."
   }
 }
 

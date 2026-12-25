@@ -23,9 +23,9 @@ download() {
 systemctl mask --now sshd
 
 # Nothing can be written here while the disk is missing, so Postgres fails instead of starting
-# empty on the system disk.
+# empty on the system disk. Only the empty folder gets this lock, never the disk itself.
 mkdir -p /mnt/database
-chattr +i /mnt/database
+mountpoint -q /mnt/database || chattr +i /mnt/database
 
 systemctl daemon-reload
 systemctl enable mnt-database.mount

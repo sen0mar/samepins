@@ -22,11 +22,17 @@ locals {
     ]
   }
 
-  # Pods may use swap too, except those whose memory request equals their limit (Postgres).
   kubelet_config = {
     apiVersion = "kubelet.config.k8s.io/v1beta1"
     kind       = "KubeletConfiguration"
+
+    # Pods may use swap too, except those whose memory request equals their limit (Postgres).
     memorySwap = { swapBehavior = "LimitedSwap" }
+
+    # When the server stops, pods get 45 s to finish, then the cluster's own pods get 15 s.
+    # Without this they are killed at once, and Postgres has to repair itself at its next start.
+    shutdownGracePeriod             = "60s"
+    shutdownGracePeriodCriticalPods = "15s"
   }
 
   # Kubernetes asks this helper for a fresh ECR password, with the server's role.

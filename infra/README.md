@@ -73,7 +73,7 @@ aws ssm start-session --profile samepins-admin --target "$(terraform -chdir=infr
 
 That last command reads the state, so it needs credentials like a plan does. The server's id is also in the EC2 console.
 
-**Never use Run Command** (`aws ssm send-command`): AWS keeps what it printed for 30 days, readable by the read-only roles. Nothing blocks it: Session Manager needs the same rights.
+**Never use Run Command** (`aws ssm send-command`): AWS keeps what it printed for 30 days. The read-only roles can't read it, but `AdminRole` can. Nothing blocks the command itself: Session Manager needs the same rights.
 
 ## Update the server
 
@@ -82,6 +82,8 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
 3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update `aws_cloudwatch_metric_alarm.recover` (it names the server). Stop if it touches anything else.
+
+**Terraform reports success even when the server's setup failed.** If the cluster doesn't answer after about 5 minutes, read `/var/log/cloud-init-output.log` in a shell on the server, fix the cause, and replace the server again. Never run `setup.sh` a second time by hand: it is written for an empty server.
 
 The new server keeps its address, name and database disk, but the cluster starts empty, with new keys. Changing the k3s version or anything in `first-boot.tf` or `server/` replaces the server too.
 

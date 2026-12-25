@@ -1,4 +1,5 @@
-# What the two read-only roles may see: everything except secret values. The Terraform state
+# What the two read-only roles may see: everything except secret values and what commands printed
+# on the server (AWS keeps that for 30 days, and it can hold anything). The Terraform state
 # stays readable (a plan needs it), so secrets must never go into it. The backups bucket has its
 # own rule, in infra/data.
 locals {
@@ -38,6 +39,12 @@ resource "aws_iam_policy" "deny_secret_values" {
         Sid      = "SecretsManagerValues"
         Effect   = "Deny"
         Action   = ["secretsmanager:BatchGetSecretValue", "secretsmanager:GetSecretValue"]
+        Resource = "*"
+      },
+      {
+        Sid      = "RunCommandOutput"
+        Effect   = "Deny"
+        Action   = ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"]
         Resource = "*"
       },
     ]

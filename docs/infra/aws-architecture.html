@@ -396,7 +396,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <article class="pc" id="k3s">
 <header><h3>Kubernetes: k3s, the lightweight version</h3><p class="tag">Cost: <b>free</b>, it's software on our server</p></header>
 <div>
-<p><b>In plain words.</b> Kubernetes manages our containers for us. It restarts them when they crash, swaps in new versions without downtime, sends traffic to them, and hands them their settings and passwords. k3s is a small, official version of Kubernetes. It uses about 500 MB of memory and works exactly like the big ones, with the same tools and the same files.</p>
+<p><b>In plain words.</b> Kubernetes manages our containers for us. It restarts them when they crash, swaps in new versions without downtime, sends traffic to them, and hands them their settings and passwords. k3s is a small, official version of Kubernetes. It uses about 660 MB of memory (measured on our server, 25 Dec 2026) and works exactly like the big ones, with the same tools and the same files.</p>
 <p><b>Why not EKS</b> <span class="ex">(AWS's own managed Kubernetes)</span>. EKS charges about $73 a month just for its management layer, before you even add a server. That's almost four times our whole budget.</p>
 <p><b>Why not something simpler.</b> Plain Docker would work, but it wouldn't show Kubernetes, and showing Kubernetes is one of this project's goals.</p>
 <p><b>How it's installed.</b> When Terraform creates the server, it gives it a start-up script that installs k3s. Nobody sets it up by hand.</p>
