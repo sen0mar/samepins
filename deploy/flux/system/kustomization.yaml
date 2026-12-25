@@ -1,0 +1,42 @@
+# Flux itself: its generated files with our changes on top, and what it reads (sync.yaml).
+# A new server applies this folder once; from then on Flux keeps it up to date by itself.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - components.yaml
+  - sync.yaml
+
+patches:
+  # Only pods with the strictest settings may run next to Flux (docs/infra/security.md "Kubernetes").
+  - target: { kind: Namespace, name: flux-system }
+    patch: |
+      - op: add
+        path: /metadata/labels/pod-security.kubernetes.io~1enforce
+        value: restricted
+
+  # Sized for a 2 GB server. Flux works on two things at a time instead of five or ten, which
+  # keeps its peaks low.
+  - target: { kind: Deployment, namespace: flux-system }
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: { cpu: 20m, memory: 48Mi }
+          limits: { cpu: 1000m, memory: 256Mi }
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --concurrent=2
+
+  # Short of memory, the server must drop the deploy robot before the database, so Flux loses its
+  # "critical" rank. Notification never had it.
+  - target: { kind: Deployment, name: (source|kustomize|helm)-controller }
+    patch: |
+      - op: remove
+        path: /spec/template/spec/priorityClassName
+
+  # Everything Flux applies is in this repo, never fetched from another one.
+  - target: { kind: Deployment, name: kustomize-controller }
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --no-remote-bases=true
