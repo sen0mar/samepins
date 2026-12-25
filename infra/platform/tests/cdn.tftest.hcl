@@ -150,12 +150,12 @@ run "everything_travels_encrypted" {
 
 run "server_can_tell_our_cloudfront_from_others" {
   assert {
-    condition = [
+    condition = toset([
       for o in aws_cloudfront_distribution.main.origin : o.origin_id
       if try(o.custom_origin_config[0].origin_mtls_config[0].client_certificate_arn, "") == data.aws_acm_certificate.origin_client.arn
       && o.custom_origin_config[0].origin_protocol_policy == "https-only"
       && o.domain_name == "origin.samepins.com"
-    ] == ["server-api", "server-pages"]
+    ]) == toset(["server-api", "server-pages"])
     error_message = "CloudFront shows our certificate to the server (docs/infra/security.md \"Network\")."
   }
 
