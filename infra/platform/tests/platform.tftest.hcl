@@ -41,6 +41,17 @@ run "only_cloudfront_gets_in_and_only_on_443" {
   }
 }
 
+run "no_other_firewall_rule_can_stay" {
+  assert {
+    condition = (
+      toset(aws_network_interface.server.security_groups) == toset([aws_security_group.server.id])
+      && toset(aws_vpc_security_group_rules_exclusive.server.ingress_rule_ids) == toset([aws_vpc_security_group_ingress_rule.cloudfront.id])
+      && toset(aws_vpc_security_group_rules_exclusive.server.egress_rule_ids) == toset([aws_vpc_security_group_egress_rule.https.id])
+    )
+    error_message = "The server has this one security group, with these two rules and no others."
+  }
+}
+
 run "server_only_goes_out_over_https" {
   assert {
     condition     = aws_vpc_security_group_egress_rule.https.from_port == 443 && aws_vpc_security_group_egress_rule.https.to_port == 443
@@ -91,10 +102,21 @@ run "server_role_only_opens_sessions_and_pulls_our_images" {
   assert {
     condition = alltrue([
       for s in jsondecode(aws_iam_role_policy.pull_images.policy).Statement :
-      s.Resource == "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/*"
+      (
+        s.Resource == "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/*"
+        && toset(flatten([s.Action])) == toset(["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"])
+      )
       || jsonencode(s.Action) == jsonencode("ecr:GetAuthorizationToken")
     ])
-    error_message = "The server may only pull from our own registries."
+    error_message = "The server may only pull, and only from our own registries."
+  }
+
+  assert {
+    condition = (
+      length(aws_iam_role_policy_attachments_exclusive.server.policy_arns) == 0
+      && toset(aws_iam_role_policies_exclusive.server.policy_names) == toset(["sessions", "pull-images"])
+    )
+    error_message = "The server's role has these two policies and no others."
   }
 }
 
@@ -109,8 +131,15 @@ run "database_disk_is_attached_never_managed_here" {
   }
 
   assert {
-    condition     = !can(regex("mkfs|x-systemd.makefs|wipefs|mke2fs", aws_instance.server.user_data))
+    condition     = !can(regex("mkfs|makefs|wipefs|mke2fs|fs_setup|disk_setup", aws_instance.server.user_data))
     error_message = "The server must never be able to format a disk by itself."
+  }
+}
+
+run "nothing_can_write_where_the_database_disk_is_missing" {
+  assert {
+    condition     = strcontains(aws_instance.server.user_data, "chattr +i /mnt/database")
+    error_message = "Without its disk, Postgres must fail instead of starting empty on the system disk."
   }
 }
 
