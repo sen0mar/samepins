@@ -1,5 +1,5 @@
 # The certificate the server shows to CloudFront, which calls it under both names (infra/README.md
-# "What Traefik must do"). Renewed by itself 30 days before its end.
+# "What Traefik must do"). Renewed by itself after two thirds of its life.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
