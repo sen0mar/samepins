@@ -123,7 +123,12 @@ The second one must run twice on an empty cluster: the first time, it only teach
 
 ### After a break-in
 
-If someone may have controlled the server, a new one is not enough: AWS credentials they copied from it work for up to about 6 hours more, and could publish their own signing keys. After the replacement, in the AWS console, open the role `k3s-node` and choose "Revoke active sessions" (the new server gets fresh ones by itself; the next `apply` of `platform` lifts this block, so wait 6 hours before one), then publish the keys by hand as above and compare them again.
+If someone may have controlled the server, a new one is not enough: AWS credentials copied from it work for up to about 6 hours more, and could publish their own signing keys. So, in this order (never rehearsed):
+
+1. Stop the server in the EC2 console: it can't fetch new credentials any more.
+2. In the IAM console, open the role `k3s-node` and choose "Revoke active sessions": every credential handed out until now is refused.
+3. Replace only the server: `plan` with `-replace=aws_instance.server -target=aws_instance.server -target=aws_volume_attachment.database`. A normal `apply` would lift the block of step 2, so wait 6 hours before the next one.
+4. Do the checks above. The published keys must be exactly the new server's.
 
 ## CloudFront
 
