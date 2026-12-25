@@ -1,0 +1,65 @@
+mock_provider "aws" {}
+
+variables {
+  name = "samepins-test"
+}
+
+run "is_private_and_https_only" {
+  assert {
+    condition = alltrue([
+      aws_s3_bucket_public_access_block.this.block_public_acls,
+      aws_s3_bucket_public_access_block.this.block_public_policy,
+      aws_s3_bucket_public_access_block.this.ignore_public_acls,
+      aws_s3_bucket_public_access_block.this.restrict_public_buckets,
+    ])
+    error_message = "Every kind of public access must be blocked."
+  }
+
+  assert {
+    condition = anytrue([
+      for s in jsondecode(aws_s3_bucket_policy.this.policy).Statement :
+      s.Effect == "Deny" && s.Principal == "*" && s.Action == "s3:*"
+      && s.Condition == { Bool = { "aws:SecureTransport" = "false" } }
+    ])
+    error_message = "Requests without HTTPS must be refused."
+  }
+}
+
+run "keeps_no_old_versions_by_default" {
+  assert {
+    condition     = length(aws_s3_bucket_versioning.this) == 0
+    error_message = "Versioning is opt-in."
+  }
+}
+
+run "versioned_bucket_drops_old_versions" {
+  variables {
+    versioning = { keep_old_versions_days = 90 }
+  }
+
+  assert {
+    condition     = aws_s3_bucket_versioning.this[0].versioning_configuration[0].status == "Enabled"
+    error_message = "Versioning must be on."
+  }
+
+  assert {
+    condition = anytrue([
+      for r in aws_s3_bucket_lifecycle_configuration.this.rule :
+      try(r.noncurrent_version_expiration[0].noncurrent_days, 0) == 90
+    ])
+    error_message = "Old versions must be deleted after the given number of days."
+  }
+}
+
+run "adds_the_callers_policy_statements" {
+  variables {
+    policy_statements = [{ Sid = "Extra", Effect = "Deny" }]
+  }
+
+  assert {
+    condition = toset([
+      for s in jsondecode(aws_s3_bucket_policy.this.policy).Statement : s.Sid
+    ]) == toset(["HttpsOnly", "Extra"])
+    error_message = "The caller's statements must be added to the HTTPS rule."
+  }
+}

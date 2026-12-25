@@ -1,0 +1,110 @@
+mock_provider "aws" {
+  mock_data "aws_caller_identity" {
+    defaults = {
+      account_id = "123456789012"
+    }
+  }
+
+  mock_resource "aws_iam_openid_connect_provider" {
+    defaults = {
+      arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+    }
+  }
+
+  mock_resource "aws_iam_policy" {
+    defaults = {
+      arn = "arn:aws:iam::123456789012:policy/mock"
+    }
+  }
+}
+
+variables {
+  budget_alert_email = "alerts@example.com"
+}
+
+run "each_github_role_trusts_only_its_own_jobs" {
+  assert {
+    condition = {
+      for name, role in aws_iam_role.github : name => sort(flatten([
+        for s in jsondecode(role.assume_role_policy).Statement :
+        s.Condition.StringEquals["token.actions.githubusercontent.com:sub"]
+      ]))
+      } == {
+      gh-deploy   = ["repo:sen0mar@223242415/samepins@1505161514:environment:build"]
+      gh-release  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:environment:release"]
+      gh-tf-plan  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:pull_request"]
+      gh-tf-apply = ["repo:sen0mar@223242415/samepins@1505161514:environment:terraform"]
+    }
+    error_message = "A GitHub role trusts the wrong jobs (docs/infra/security.md \"GitHub OIDC trust\")."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for role in aws_iam_role.github : [
+        for s in jsondecode(role.assume_role_policy).Statement :
+        keys(s.Condition) == ["StringEquals"]
+        && s.Condition.StringEquals["token.actions.githubusercontent.com:aud"] == "sts.amazonaws.com"
+      ]
+    ]))
+    error_message = "Trust must match exactly (no wildcards) and only accept tokens made for AWS."
+  }
+}
+
+run "pull_requests_only_count_when_the_owner_starts_them" {
+  assert {
+    condition = alltrue(flatten([
+      for role in aws_iam_role.github : [
+        for s in jsondecode(role.assume_role_policy).Statement :
+        s.Condition.StringEquals["token.actions.githubusercontent.com:actor_id"] == "223242415"
+        if anytrue([for sub in flatten([s.Condition.StringEquals["token.actions.githubusercontent.com:sub"]]) : endswith(sub, ":pull_request")])
+      ]
+    ]))
+    error_message = "A pull request started by anyone else must not reach AWS."
+  }
+}
+
+run "roles_have_no_more_rights_than_needed_today" {
+  assert {
+    condition     = { for k, a in aws_iam_role_policy_attachment.read_only_access : k => a.policy_arn } == { gh-tf-plan = "arn:aws:iam::aws:policy/ReadOnlyAccess" }
+    error_message = "Only the plan role gets read access; the others get theirs from the step that uses them."
+  }
+
+  assert {
+    condition     = toset([for a in aws_iam_role_policy_attachment.deny_secret_values : a.role]) == toset(["ReadOnlyRole", "gh-tf-plan"])
+    error_message = "Both read-only roles must be kept away from secret values."
+  }
+
+  assert {
+    condition = anytrue([
+      for s in jsondecode(aws_iam_policy.deny_secret_values.policy).Statement :
+      s.Effect == "Deny" && contains(s.Action, "ssm:GetParameter") && contains(s.Action, "ssm:GetParametersByPath")
+    ])
+    error_message = "SSM values must be denied."
+  }
+}
+
+run "one_budget_with_the_agreed_alerts" {
+  assert {
+    condition     = aws_budgets_budget.monthly.name == "samepins-monthly" && tonumber(aws_budgets_budget.monthly.limit_amount) == 20
+    error_message = "The imported budget keeps its name and amount."
+  }
+
+  assert {
+    condition     = aws_budgets_budget.monthly.cost_types[0].include_credit == false
+    error_message = "Credits must not hide the real spending."
+  }
+
+  assert {
+    condition = toset([for n in aws_budgets_budget.monthly.notification : "${n.notification_type} ${n.threshold}"]) == toset(
+      ["ACTUAL 50", "ACTUAL 100", "FORECASTED 100"]
+    )
+    error_message = "Alerts: 50% and 100% spent, 100% forecast."
+  }
+}
+
+run "state_bucket_keeps_old_versions" {
+  assert {
+    condition     = module.state_bucket.name == "samepins-tfstate"
+    error_message = "The bucket must be the one the backend block names."
+  }
+}

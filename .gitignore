@@ -8,9 +8,12 @@
 *.pfx
 *.tfstate
 *.tfstate.*
+*.tfplan
 *.tfvars
 !*.tfvars.example
 .terraform/
+override.tf
+*_override.tf
 kubeconfig*
 
 # Private notes: the local build guide stays on the laptop
