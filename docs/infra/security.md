@@ -6,8 +6,8 @@
 
 **People**
 - Root: MFA, no access keys, billing/account settings only.
-- Your IAM user in group `Admins`, whose policy only allows assuming roles **with MFA**: `ReadOnlyRole` (daily) and `AdminRole` (changes, 1 h sessions). Future `Developers` group → `ReadOnlyRole` + limited developer role.
-- CLI/Terraform on the laptop: `aws login` (AWS CLI ≥ 2.32, Nov 2025): 15-min auto-refreshing credentials, no access keys.
+- Your IAM user in group `Admins`, ~~whose policy only allows assuming roles **with MFA**~~ → which only allows assuming two roles **with MFA** (policy `AssumeRolesWithMfa`) and signing in from the command line (AWS's `SignInLocalDevelopmentAccess`, which `aws login` needs; 25 Dec 2026): `ReadOnlyRole` (daily) and `AdminRole` (changes, 1 h sessions). The user, the group and both roles were made by hand, not by Terraform: Terraform needs `AdminRole` to run. Future `Developers` group → `ReadOnlyRole` + limited developer role.
+- CLI/Terraform on the laptop: `aws login` (AWS CLI ≥ 2.32, Nov 2025): 15-min auto-refreshing credentials, no access keys. The session keeps the MFA of the browser sign-in, so it passes the roles' MFA condition (tested 25 Dec 2026). Profiles: `samepins` (the sign-in), `samepins-readonly` and `samepins-admin` (the two roles, with `samepins` as `source_profile`).
 - Not IAM Identity Center: using it to sign in to the account needs an AWS Organization, which would wipe the free credits. Revisit later.
 
 **Machines (roles, never users)**

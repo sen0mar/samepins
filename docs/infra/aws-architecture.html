@@ -696,13 +696,13 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <header><h3>People: you</h3><p class="tag">Cost: <b>free</b></p></header>
 <div>
 <p><b>The root user</b> (the email you sign up with) is the master key to everything. Turn on MFA <span class="ex">(a second check at login, such as a code from a phone app)</span>, never create keys for it, use it only for billing, then put it away.</p>
-<p><b>Your everyday user</b> belongs to the <code>Admins</code> group. On its own, that group can do almost nothing. It can only put on a role, and only after you've logged in with MFA:</p>
+<p><b>Your everyday user</b> belongs to the <code>Admins</code> group. On its own, that group can do almost nothing. It can only sign in from the command line and put on a role, and only after you've logged in with MFA:</p>
 <ul>
 <li><b><code>ReadOnlyRole</code></b> to look around every day: dashboards, logs, costs.</li>
 <li><b><code>AdminRole</code></b> when you actually change something. It expires after 1 hour.</li>
 </ul>
 <p>It's like a staff badge that opens the building, where you need a second key for the server room. A stolen password alone can't change anything.</p>
-<p><b>On your laptop</b> (for the command line and Terraform): no permanent keys. The <code>aws login</code> command (AWS CLI version 2.32 or newer) reuses your website login and gives passes that last 15 minutes and renew themselves.</p>
+<p><b>On your laptop</b> (for the command line and Terraform): no permanent keys. The <code>aws login</code> command (AWS CLI version 2.32 or newer) reuses your website login and gives passes that last 15 minutes and renew themselves. It remembers that you signed in with MFA, so it can put on both roles.</p>
 <p><b>If people join later:</b> a <code>Developers</code> group that can look around and do a limited set of things.</p>
 <p><b>Why not IAM Identity Center</b> <span class="ex">(AWS's recommended login system)</span>? To use it for logging into AWS, you need an “AWS Organization”, and creating one deletes the free credits. Plain users and roles are fine for now.</p>
 </div>
@@ -979,7 +979,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <b>Your next steps</b>
 <ol>
 <li>Create the AWS account with <b>“Sign up for AWS (advanced)”</b>, not “new” <span class="ex">(the new one always creates an AWS Organization)</span>, on the free plan, and turn on MFA for the root login.</li>
-<li>Create your own user in an <code>Admins</code> group, with MFA, and choose to pay in euros. (Terraform creates the roles later.)</li>
+<li>Create your own user in an <code>Admins</code> group, with MFA, and choose to pay in euros. (You create the two roles by hand too: Terraform needs <code>AdminRole</code> to run.)</li>
 <li>Install the AWS command-line tool (version 2.32 or newer) and sign in with <code>aws login</code>, so no keys are stored on your laptop.</li>
 <li>Buy <code>samepins.com</code> at Namecheap whenever you're ready, with auto-renew and the free domain privacy on.</li>
 </ol>
