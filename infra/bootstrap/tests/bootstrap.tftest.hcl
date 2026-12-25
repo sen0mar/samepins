@@ -18,23 +18,28 @@ mock_provider "aws" {
   }
 }
 
+# A fake AWS has no budget to import.
+override_resource {
+  target = aws_budgets_budget.monthly
+}
+
 variables {
   budget_alert_email = "alerts@example.com"
 }
 
 run "each_github_role_trusts_only_its_own_jobs" {
   assert {
-    condition = {
+    condition = jsonencode({
       for name, role in aws_iam_role.github : name => sort(flatten([
         for s in jsondecode(role.assume_role_policy).Statement :
         s.Condition.StringEquals["token.actions.githubusercontent.com:sub"]
       ]))
-      } == {
+      }) == jsonencode({
       gh-deploy   = ["repo:sen0mar@223242415/samepins@1505161514:environment:build"]
       gh-release  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:environment:release"]
       gh-tf-plan  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:pull_request"]
       gh-tf-apply = ["repo:sen0mar@223242415/samepins@1505161514:environment:terraform"]
-    }
+    })
     error_message = "A GitHub role trusts the wrong jobs (docs/infra/security.md \"GitHub OIDC trust\")."
   }
 
@@ -42,7 +47,7 @@ run "each_github_role_trusts_only_its_own_jobs" {
     condition = alltrue(flatten([
       for role in aws_iam_role.github : [
         for s in jsondecode(role.assume_role_policy).Statement :
-        keys(s.Condition) == ["StringEquals"]
+        join(",", keys(s.Condition)) == "StringEquals"
         && s.Condition.StringEquals["token.actions.githubusercontent.com:aud"] == "sts.amazonaws.com"
       ]
     ]))
