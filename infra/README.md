@@ -92,7 +92,7 @@ The new server keeps its address, name and database disk, but its cluster starts
 
 ### After a replacement
 
-Wait about 3 minutes, start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
+Wait about 3 minutes (rehearsed on 25 Dec 2026: everything was back 90 seconds after the server started), start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
 
 1. Flux runs and has applied `main`: every line says `True`.
 

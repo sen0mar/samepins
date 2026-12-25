@@ -7,8 +7,8 @@ locals {
   }
 }
 
-# Temporary, for step 2.6: test pods show that a pod gets its own role and another pod is refused.
-# It may do nothing on AWS.
+# Left from the test of 25 Dec 2026 (a pod got this role, another one was refused it). It may do
+# nothing, and its namespace is gone. Remove it with the next change to this stack.
 module "pod_role_check" {
   source = "../modules/pod-role"
 
