@@ -35,9 +35,9 @@ catalog:
   '@react-router/node': 8.5.5
   '@scalar/express-api-reference': 0.10.51
   '@size-limit/file': 14.3.0
-  '@storybook/addon-a11y': 11.0.7
-  '@storybook/addon-themes': 11.0.7
-  '@storybook/react-vite': 11.0.7
+  '@storybook/addon-a11y': 11.0.8
+  '@storybook/addon-themes': 11.0.8
+  '@storybook/react-vite': 11.0.8
   '@tailwindcss/vite': 4.3.5
   '@tanstack/react-query': 5.108.9
   '@testing-library/jest-dom': 8.0.0
@@ -79,7 +79,7 @@ catalog:
   react-i18next: 18.0.4
   react-router: 8.5.5
   size-limit: 14.3.0
-  storybook: 11.0.7
+  storybook: 11.0.8
   supertest: 7.3.2
   tailwind-merge: 3.7.3
   tailwindcss: 4.3.5
@@ -88,7 +88,7 @@ catalog:
   tsx: 4.23.16
   turbo: 2.11.17
   typescript: 6.0.3
-  typescript-eslint: 8.76.0
+  typescript-eslint: 8.77.0
   uuid: 14.0.3
   vite: 8.4.5
   vitest: 5.1.2
