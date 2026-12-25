@@ -17,7 +17,7 @@ spec:
   # The only version line made for Kubernetes 1.37 (25 Dec 2026).
   ref:
     tag: v1.22.0
-    # What the tag meant when we chose it: a changed one is refused. `helm pull` prints it.
+    # Flux follows this, not the tag, so nobody can swap the chart: change both. `helm pull` prints it.
     digest: sha256:dbc23aaa355e78f3c7e0d4d0fdeb677935bcd5d999b02675d05ee57a7c134016
   interval: 12h
 ---

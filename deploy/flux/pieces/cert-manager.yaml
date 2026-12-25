@@ -1,4 +1,4 @@
-# cert-manager, which gets the certificate the server shows to CloudFront.
+# cert-manager, then the certificate it gets: the second needs the kinds the first one brings.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -9,6 +9,24 @@ spec:
     kind: GitRepository
     name: samepins
   path: ./deploy/cert-manager
+  interval: 10m
+  retryInterval: 1m
+  timeout: 6m
+  prune: true
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: certificate
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: cert-manager
+  sourceRef:
+    kind: GitRepository
+    name: samepins
+  path: ./deploy/certificate
   interval: 10m
   retryInterval: 1m
   timeout: 6m

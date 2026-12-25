@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Lets Flux install the charts we take from the internet, exactly as on the server. Run after
-# deploy/k3d/check-flux.sh. The objects that use them are only a trial run: nothing calls AWS.
+# deploy/k3d/check-flux.sh. The objects that use them are only a trial run: nothing calls AWS
+# or Let's Encrypt.
 set -euo pipefail
 
 charts=(cert-manager external-secrets)
 # The folders with objects of the kinds these charts bring.
-uses=(secret-store)
+uses=(certificate secret-store)
 
 for chart in "${charts[@]}"; do
   kubectl apply --server-side --filename "deploy/$chart" >/dev/null

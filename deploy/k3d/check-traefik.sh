@@ -88,7 +88,10 @@ ours=(--cert "$work/cloudfront.crt" --key "$work/cloudfront.key")
 theirs=(--cert "$work/someone-else.crt" --key "$work/someone-else.key")
 
 echo "The real signer's file:"
-openssl x509 -in deploy/traefik/origin-client-ca.crt -noout -checkend $((60 * 24 * 3600)) >/dev/null &&
+# During a renewal the file holds two: the newest is last.
+awk '/BEGIN CERTIFICATE/ { pem = "" } { pem = pem $0 "\n" } END { printf "%s", pem }' \
+  deploy/traefik/origin-client-ca.crt >"$work/newest-signer.crt"
+openssl x509 -in "$work/newest-signer.crt" -noout -checkend $((60 * 24 * 3600)) >/dev/null &&
   signer=valid || signer="missing, or ends within 60 days"
 expect "can be read, and isn't about to end" valid "$signer"
 
