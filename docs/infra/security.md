@@ -22,7 +22,7 @@
 | Photo Lambda | `photo-processor` | read + delete `incoming/*`, write `photos/*`, send to the SQS queue |
 | Backup job | `backup` | **put** into backups bucket (no read/delete) |
 | External Secrets | `external-secrets` | read SSM `/rti/prod/*`, one value at a time (no listing) |
-| cert-manager | `cert-manager` | create/delete the `_acme-challenge` TXT records of `samepins.com` and `origin.samepins.com` (DNS-01), and list our zone's records, which are public anyway |
+| cert-manager | `cert-manager` | create/delete the `_acme-challenge` TXT records of `samepins.com` and `origin.samepins.com` (DNS-01), nothing else in our zone |
 | "Back soon" Lambda | `back-soon` | nothing at all: it only returns a page (25 Dec 2026) |
 | GitHub deploy | `gh-deploy` | ~~push ECR, sync site to S3, update the photo Lambda code, invalidate CloudFront; `main` branch of our repo only~~ → (21 Dec 2026, `ci-cd.md`) `build.yml` only: push ECR, upload new files to `assets/*` (no delete), publish new versions of every Lambda (photo, tiles, V1 share image) without moving their alias. CloudFront invalidation moved to an in-cluster Job using the `api` role |
 | GitHub release | `gh-release` | (21 Dec 2026) `release.yml` and the nightly cleanup only: move each Lambda's `live` alias, mark images released in ECR, upload Storybook, delete `assets/*` older than the last ~5 releases |

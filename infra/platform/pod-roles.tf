@@ -34,11 +34,6 @@ locals {
           }
         },
         {
-          Effect   = "Allow"
-          Action   = "route53:ListResourceRecordSets"
-          Resource = local.zone_arn
-        },
-        {
           # "Is my change live yet?"
           Effect   = "Allow"
           Action   = "route53:GetChange"

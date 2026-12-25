@@ -8,7 +8,7 @@ variables {
 
 run "cert_manager_only_proves_the_two_names_of_the_server" {
   assert {
-    condition = local.pod_roles["cert-manager"].statements == [
+    condition = module.pod_role["cert-manager"].access.statements == [
       {
         Effect   = "Allow"
         Action   = "route53:ChangeResourceRecordSets"
@@ -26,11 +26,6 @@ run "cert_manager_only_proves_the_two_names_of_the_server" {
       },
       {
         Effect   = "Allow"
-        Action   = "route53:ListResourceRecordSets"
-        Resource = "arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"
-      },
-      {
-        Effect   = "Allow"
         Action   = "route53:GetChange"
         Resource = "arn:aws:route53:::change/*"
       },
@@ -39,14 +34,17 @@ run "cert_manager_only_proves_the_two_names_of_the_server" {
   }
 
   assert {
-    condition     = local.pod_roles["cert-manager"].pod == "cert-manager/cert-manager"
+    condition = module.pod_role["cert-manager"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:cert-manager:cert-manager"
+    }
     error_message = "Only cert-manager's own pod gets the role."
   }
 }
 
 run "external_secrets_only_reads_the_apps_settings" {
   assert {
-    condition = local.pod_roles["external-secrets"].statements == [{
+    condition = module.pod_role["external-secrets"].access.statements == [{
       Effect   = "Allow"
       Action   = "ssm:GetParameter"
       Resource = "arn:aws:ssm:eu-west-1:${data.aws_caller_identity.current.account_id}:parameter/rti/prod/*"
@@ -55,7 +53,10 @@ run "external_secrets_only_reads_the_apps_settings" {
   }
 
   assert {
-    condition     = local.pod_roles["external-secrets"].pod == "external-secrets/external-secrets"
+    condition = module.pod_role["external-secrets"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:external-secrets:external-secrets"
+    }
     error_message = "Only External Secrets' own pod gets the role."
   }
 }
