@@ -16,6 +16,9 @@ if ! ls "$1"/tests/*.tftest.hcl >/dev/null 2>&1; then
   exit 1
 fi
 
+# Its own working folder: in the normal one, a stack is connected to its state in S3.
+export TF_DATA_DIR=.terraform/tests
+
 output=$(
   {
     terraform -chdir="$1" init -backend=false -input=false -no-color >/dev/null &&
