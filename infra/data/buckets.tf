@@ -9,11 +9,12 @@ module "photos" {
   policy_statements = local.photos_policy
 }
 
-# The web app's JS and CSS, and the "back soon" page.
+# The web app's JS and CSS, and the cluster's public keys.
 module "site" {
   source = "../modules/private-bucket"
 
-  name = "samepins-site"
+  name              = local.site_bucket
+  policy_statements = [local.cdn_reads["site"]]
 }
 
 # Nightly database dumps. Locked for 30 days, then deleted: S3's own clean-up can't
@@ -30,14 +31,35 @@ module "backups" {
 
 locals {
   photos_bucket  = "samepins-photos"
+  site_bucket    = "samepins-site"
   backups_bucket = "samepins-backups"
   backup_days    = 30
 
   account_id = data.aws_caller_identity.current.account_id
   read_files = ["s3:GetObject", "s3:GetObjectVersion"]
 
+  # Our CloudFront, made by infra/platform (its output `cdn`). A new one gets a new ID: update it here.
+  cdn_arn = "arn:aws:cloudfront::${local.account_id}:distribution/E31HDJLU7GMXBD"
+
+  # What CloudFront may read. Never incoming/: originals hold GPS positions.
+  cdn_folders = {
+    photos = ["arn:aws:s3:::${local.photos_bucket}/photos/*"]
+    site   = ["arn:aws:s3:::${local.site_bucket}/assets/*", "arn:aws:s3:::${local.site_bucket}/cluster-identity/*"]
+  }
+
+  cdn_reads = {
+    for name, folders in local.cdn_folders : name => {
+      Sid       = "OnlyOurCloudFrontReads"
+      Effect    = "Allow"
+      Principal = { Service = "cloudfront.amazonaws.com" }
+      Action    = "s3:GetObject"
+      Resource  = folders
+      Condition = { StringEquals = { "aws:SourceArn" = local.cdn_arn } }
+    }
+  }
+
   # Originals still hold the GPS position where they were taken.
-  photos_policy = [{
+  photos_policy = [local.cdn_reads["photos"], {
     Sid       = "NoOriginalsForReadOnlyRoles"
     Effect    = "Deny"
     Principal = "*"
