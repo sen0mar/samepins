@@ -292,6 +292,8 @@ jobs:
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-flux.sh
       - if: steps.changes.outputs.changed
+        run: deploy/k3d/check-charts.sh
+      - if: steps.changes.outputs.changed
         run: deploy/k3d/check-traefik.sh
       - if: always() && steps.changes.outputs.changed
         name: Pod memory and state (docs/infra/open-questions.md "Is 2 GB RAM enough")
