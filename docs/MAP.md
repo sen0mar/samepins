@@ -31,7 +31,7 @@ Paths are relative to `docs/`. A quoted name after a path is a heading or bold l
 | Database (`packages/db`) | `database/overview.md` · `database/tables-people-photos.md` "Tables" (first paragraph: column conventions) · `database/integrity.md` "Integrity rules: who enforces what" · `database/operations.md` "Migrations (zero downtime with 2 API replicas)", "Tests (Testcontainers)" |
 | Web app (`apps/web`) | `frontend/overview.md` · `frontend/architecture.md` "Code structure", "Data loading and state", "Errors" · `frontend/quality.md` "Testing" · `../design/README.md` |
 | Lambdas (`lambdas/`) | `tech-stack/overview.md` "Lambdas" · `infra/security.md` "Machines (roles, never users)" |
-| Infra/CI (`infra/`, `deploy/`, `.github/`) | `infra/overview.md` · `infra/decisions-platform.md` · `infra/security.md` · `infra/ci-cd.md` · `../infra/README.md` |
+| Infra/CI (`infra/`, `deploy/`, `.github/`) | `infra/overview.md` · `infra/decisions-platform.md` · `infra/security.md` · `infra/ci-cd.md` · `../infra/README.md` · `../deploy/flux/README.md` |
 
 ## Cross-cutting (check when a change touches them)
 | Concern | Read |
