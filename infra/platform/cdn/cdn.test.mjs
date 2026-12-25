@@ -54,6 +54,15 @@ describe('main address redirect', () => {
   });
 });
 
+describe('CloudFront Functions', () => {
+  // Their runtime is smaller than Node: AWS's list of array methods has neither of these.
+  it.each(['./main-address.js', './photos-closed.js'])('%s only uses what AWS lists', (file) => {
+    const code = readFileSync(new URL(file, import.meta.url), 'utf8');
+
+    expect(code).not.toMatch(/\.flat(Map)?\(/);
+  });
+});
+
 describe('closed photos', () => {
   it('refuses every photo', () => {
     const response = loadEdgeFunction('./photos-closed.js')(
