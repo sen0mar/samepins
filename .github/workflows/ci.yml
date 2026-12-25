@@ -273,6 +273,8 @@ jobs:
           version: v0.77.0
           severity: HIGH,CRITICAL
           exit-code: '1'
+        env:
+          TRIVY_IGNOREFILE: deploy/.trivyignore.yaml
       - if: steps.changes.outputs.changed
         run: helm lint --strict deploy/charts/*
       - if: steps.changes.outputs.changed
@@ -287,6 +289,8 @@ jobs:
           BASE_URL: http://127.0.0.1:8080
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-network.sh
+      - if: steps.changes.outputs.changed
+        run: deploy/k3d/check-flux.sh
       - if: always() && steps.changes.outputs.changed
         name: Pod memory and state (docs/infra/open-questions.md "Is 2 GB RAM enough")
         run: deploy/k3d/report.sh

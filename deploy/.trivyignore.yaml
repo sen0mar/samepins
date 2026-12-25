@@ -1,0 +1,7 @@
+# Accepted findings, only in these files (docs/infra/ci-cd.md "Supply chain"). Read by ci.yml.
+misconfigurations:
+  # Flux's generated roles. It is the deploy robot: it has to manage everything in the cluster.
+  - id: KSV-0041
+    paths: ['flux/system/components.yaml']
+  - id: KSV-0046
+    paths: ['flux/system/components.yaml']
