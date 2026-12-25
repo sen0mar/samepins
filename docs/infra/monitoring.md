@@ -29,7 +29,7 @@
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
-| Cost | forecast > $20 | warning |
+| Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: $10 spent, $20 spent, or forecast > $20 (25 Dec 2026) | warning |
 | CloudFront requests | > 5M this month (warning), > 8M (urgent) | warning / urgent |
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
