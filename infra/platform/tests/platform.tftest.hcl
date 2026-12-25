@@ -143,6 +143,17 @@ run "nothing_can_write_where_the_database_disk_is_missing" {
   }
 }
 
+# Found on the real server: a restart brought neither the disk nor "no SSH" back.
+run "a_restart_keeps_the_disk_mounted_and_ssh_off" {
+  assert {
+    condition = (
+      strcontains(aws_instance.server.user_data, "WantedBy=multi-user.target dev-disk-by")
+      && strcontains(aws_instance.server.user_data, "systemctl mask --now sshd")
+    )
+    error_message = "The disk is mounted at every start, not only when it is plugged in, and cloud-init can't start SSH again."
+  }
+}
+
 run "first_start_settings_that_are_hard_to_change_later" {
   assert {
     condition = (
