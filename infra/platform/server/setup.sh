@@ -75,9 +75,12 @@ download "https://raw.githubusercontent.com/k3s-io/k3s/$release/install.sh" \
 
 INSTALL_K3S_SKIP_DOWNLOAD=true /opt/samepins/install-k3s.sh
 
-retry publish_keys
+# Without published keys pods can't use AWS, but everything else works: go on, and fail at the end.
+retry publish_keys && keys=published || keys=missing
 
 curl --fail --silent --show-error --location --retry 10 --retry-all-errors --output repo.tar.gz "$REPO"
 mkdir -p repo
 tar --extract --gzip --file repo.tar.gz --strip-components=1 --directory repo
 retry start_flux
+
+[ "$keys" = published ]

@@ -7,8 +7,8 @@ locals {
   }
 }
 
-# Proves that pods get their own role and no other: deploy/flux/pieces/pod-role-check.yaml. It
-# may do nothing on AWS.
+# Temporary, for step 2.6: test pods show that a pod gets its own role and another pod is refused.
+# It may do nothing on AWS.
 module "pod_role_check" {
   source = "../modules/pod-role"
 

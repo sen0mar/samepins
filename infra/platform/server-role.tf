@@ -63,8 +63,8 @@ resource "aws_iam_role_policy" "pull_images" {
   })
 }
 
-# A new server has new signing keys, and publishes the public half itself (server/setup.sh). Whoever
-# controls the server already holds the private half, so this right gives them little more.
+# A new server has new signing keys, and publishes the public half itself (server/setup.sh). The
+# risk, and what to do after a break-in: docs/infra/security.md "Machines".
 resource "aws_iam_role_policy" "publish_keys" {
   name = "publish-keys"
   role = aws_iam_role.server.id
