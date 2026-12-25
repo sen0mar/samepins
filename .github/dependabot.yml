@@ -1,5 +1,4 @@
-# Weekly grouped updates (docs/infra/ci-cd.md "Workflows"). Terraform providers join when infra/
-# exists. A 3-day cooldown matches pnpm's release-age guard.
+# Weekly grouped updates (docs/infra/ci-cd.md "Workflows"). A 3-day cooldown matches pnpm's release-age guard.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -64,6 +63,18 @@ updates:
       default-days: 3
     groups:
       compose:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: terraform
+    directories: ['/infra/*']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      terraform:
         patterns: ['*']
     commit-message:
       prefix: build
