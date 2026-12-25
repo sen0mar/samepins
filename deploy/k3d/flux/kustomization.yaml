@@ -1,0 +1,13 @@
+# Flux exactly as in prod, except that it reads nothing: main's version of the cluster must not
+# land in a PR's throwaway cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../flux/system
+
+patches:
+  - target: { kind: GitRepository, name: samepins }
+    patch: |
+      - op: add
+        path: /spec/suspend
+        value: true

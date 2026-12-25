@@ -1,0 +1,47 @@
+# What Flux reads: this public repo's main branch, over HTTPS, without any key.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: samepins
+  namespace: flux-system
+spec:
+  url: https://github.com/sen0mar/samepins
+  ref:
+    branch: main
+  interval: 1m
+  # Only deploy/ matters to the cluster.
+  ignore: |
+    /*
+    !/deploy
+---
+# Flux keeps itself up to date, this file included.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux
+  namespace: flux-system
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: samepins
+  path: ./deploy/flux/system
+  interval: 10m
+  retryInterval: 1m
+  timeout: 3m
+  prune: true
+---
+# Everything else: every file in pieces/ (deploy/flux/README.md).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pieces
+  namespace: flux-system
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: samepins
+  path: ./deploy/flux/pieces
+  interval: 10m
+  retryInterval: 1m
+  timeout: 3m
+  prune: true
