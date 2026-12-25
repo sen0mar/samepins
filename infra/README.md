@@ -1,10 +1,11 @@
 # Terraform
 
-Everything we have on AWS, as code. Three stacks, each with its own state, so a mistake in one can't break the others. Why it is split this way: `docs/infra/decisions-platform.md` "Terraform".
+Everything we have on AWS, as code. One folder per stack, each with its own state, so a mistake in one can't break the others. Why it is split this way: `docs/infra/decisions-platform.md` "Terraform".
 
 | Stack | Holds | Destroyed? |
 |---|---|---|
 | `bootstrap` | the state bucket, GitHub's access to AWS, what read-only roles may see, the budget | never |
+| `data` | the DNS zone, the buckets (photos, site, backups, audit log), the database disk, the image registries, the account's audit trail | never |
 
 `modules/` holds the building blocks the stacks share.
 
@@ -38,6 +39,8 @@ Read the plan, then apply exactly that plan with the admin role:
 ```
 
 Tests need no AWS account: `infra/test.sh`.
+
+The other stacks work the same way: replace `bootstrap` with the stack's name.
 
 ## Settings
 
