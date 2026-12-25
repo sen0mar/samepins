@@ -71,7 +71,7 @@ aws ssm start-session --profile samepins-admin --target "$(terraform -chdir=infr
 
 That last command reads the state, so it needs credentials like a plan does. The server's id is also in the EC2 console.
 
-**Never use Run Command** (`aws ssm send-command`): AWS keeps what it printed for 30 days, readable by the read-only roles. The server's role refuses it.
+**Never use Run Command** (`aws ssm send-command`): AWS keeps what it printed for 30 days, readable by the read-only roles. Nothing blocks it: Session Manager needs the same rights.
 
 ## Update the server
 
@@ -79,7 +79,7 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
-3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`. Stop if it touches anything else.
+3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update `aws_cloudwatch_metric_alarm.recover` (it names the server). Stop if it touches anything else.
 
 The new server keeps its address, name and database disk, but the cluster starts empty, with new keys. Changing the k3s version or anything in `first-boot.tf` or `server/` replaces the server too.
 
@@ -89,7 +89,9 @@ It belongs to `data`; `platform` only plugs it in, and the server mounts it at `
 
 1. `sudo blkid -p /dev/nvme1n1` must print nothing. If it prints anything, the disk holds data: stop.
 2. `sudo mkfs.ext4 -L samepins-db /dev/nvme1n1`: it then mounts by itself.
-3. `sudo install -d -o 999 -g 999 -m 700 /mnt/database/postgres`: the folder for Postgres. If the disk is ever missing, so is this folder, and Postgres must refuse to start instead of writing to the system disk.
+3. `findmnt /mnt/database && sudo install -d -o 999 -g 999 -m 700 /mnt/database/postgres`: the folder for Postgres, only once the disk is mounted.
+
+If the disk is ever missing, `/mnt/database` is an empty folder nobody can write to, so Postgres fails instead of starting empty on the system disk.
 
 ## Rules
 

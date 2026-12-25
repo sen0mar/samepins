@@ -20,9 +20,8 @@ resource "aws_iam_instance_profile" "server" {
   role = aws_iam_role.server.name
 }
 
-# Session Manager and nothing else. AWS's ready-made policy (AmazonSSMManagedInstanceCore) also
-# reads every SSM parameter, so all our secrets, and allows Run Command, which keeps what a
-# command printed for 30 days.
+# Only what Session Manager needs. AWS's ready-made policy (AmazonSSMManagedInstanceCore) also
+# reads every SSM parameter, so all our secrets.
 resource "aws_iam_role_policy" "sessions" {
   name = "sessions"
   role = aws_iam_role.server.id
@@ -62,4 +61,15 @@ resource "aws_iam_role_policy" "pull_images" {
       },
     ]
   })
+}
+
+# A policy added to this role by hand is removed by the next apply.
+resource "aws_iam_role_policies_exclusive" "server" {
+  role_name    = aws_iam_role.server.name
+  policy_names = [aws_iam_role_policy.sessions.name, aws_iam_role_policy.pull_images.name]
+}
+
+resource "aws_iam_role_policy_attachments_exclusive" "server" {
+  role_name   = aws_iam_role.server.name
+  policy_arns = []
 }

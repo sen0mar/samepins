@@ -22,6 +22,11 @@ download() {
 # We come in through SSM, never SSH.
 systemctl disable --now sshd
 
+# Nothing can be written here while the disk is missing, so Postgres fails instead of starting
+# empty on the system disk.
+mkdir -p /mnt/database
+chattr +i /mnt/database
+
 systemctl daemon-reload
 systemctl enable mnt-database.mount
 # The disk is usually attached later, and then mounts by itself.

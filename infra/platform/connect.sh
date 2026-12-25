@@ -13,10 +13,11 @@ server=$(aws ec2 describe-instances --query 'Reservations[].Instances[].Instance
 
 # A new server has new keys, so the file is fetched every time. It gives full control of the
 # cluster: only you can read it, and it never goes through Run Command, which keeps its output.
+# SSM stops as soon as its input ends, before the answer arrives: `sleep` keeps it open.
 umask 077
 mkdir -p ~/.kube
 kubeconfig=$(aws ssm start-session --target "$server" --document-name AWS-StartInteractiveCommand \
-  --parameters '{"command":["sudo cat /etc/rancher/k3s/k3s.yaml"]}' </dev/null |
+  --parameters '{"command":["sudo cat /etc/rancher/k3s/k3s.yaml"]}' < <(sleep 60) |
   tr -d '\r' | sed -n '/^apiVersion:/,/client-key-data:/p')
 [ -n "$kubeconfig" ] || { echo "The cluster isn't ready yet: try again in a minute." >&2; exit 1; }
 printf '%s\n' "$kubeconfig" >"$KUBECONFIG_FILE"
