@@ -1,0 +1,69 @@
+mock_provider "aws" {
+  source = "./tests/mocks"
+}
+
+variables {
+  alert_email = "someone@example.com"
+}
+
+run "cert_manager_only_proves_the_two_names_of_the_server" {
+  assert {
+    condition = module.pod_role["cert-manager"].access.statements == [
+      {
+        Effect   = "Allow"
+        Action   = "route53:ChangeResourceRecordSets"
+        Resource = "arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"
+        Condition = {
+          "ForAllValues:StringEquals" = {
+            "route53:ChangeResourceRecordSetsNormalizedRecordNames" = ["_acme-challenge.origin.samepins.com", "_acme-challenge.samepins.com"]
+            "route53:ChangeResourceRecordSetsRecordTypes"           = ["TXT"]
+          }
+          Null = {
+            "route53:ChangeResourceRecordSetsNormalizedRecordNames" = "false"
+            "route53:ChangeResourceRecordSetsRecordTypes"           = "false"
+          }
+        }
+      },
+      {
+        Effect   = "Allow"
+        Action   = "route53:GetChange"
+        Resource = "arn:aws:route53:::change/*"
+      },
+    ]
+    error_message = "It may write the proof records of our two names, and nothing else in our DNS."
+  }
+
+  assert {
+    condition = module.pod_role["cert-manager"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:cert-manager:cert-manager"
+    }
+    error_message = "Only cert-manager's own pod gets the role."
+  }
+}
+
+run "external_secrets_only_reads_the_apps_settings" {
+  assert {
+    condition = module.pod_role["external-secrets"].access.statements == [{
+      Effect   = "Allow"
+      Action   = "ssm:GetParameter"
+      Resource = "arn:aws:ssm:eu-west-1:${data.aws_caller_identity.current.account_id}:parameter/rti/prod/*"
+    }]
+    error_message = "It reads /rti/prod/* one by one: no writing, no listing, nothing outside that folder."
+  }
+
+  assert {
+    condition = module.pod_role["external-secrets"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:external-secrets:external-secrets"
+    }
+    error_message = "Only External Secrets' own pod gets the role."
+  }
+}
+
+run "every_role_belongs_to_a_running_program" {
+  assert {
+    condition     = toset(keys(module.pod_role)) == toset(["cert-manager", "external-secrets"])
+    error_message = "One role per program that calls AWS, and none left from a test."
+  }
+}
