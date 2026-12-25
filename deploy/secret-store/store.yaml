@@ -1,0 +1,13 @@
+# Where prod's secrets come from: SSM Parameter Store, /rti/prod/* only (the role allows nothing
+# else). An app gets one with an ExternalSecret that names this store.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: ssm
+  namespace: prod
+spec:
+  provider:
+    # No sign-in settings: External Secrets uses its own role (deploy/external-secrets/release.yaml).
+    aws:
+      service: ParameterStore
+      region: eu-west-1
