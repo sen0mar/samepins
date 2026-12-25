@@ -31,17 +31,12 @@ Test on the laptop: `deploy/k3d/up.sh`, then `deploy/k3d/check-flux.sh`. CI does
 
 No key is stored anywhere (IRSA). Kubernetes gives the pod a signed token that says "namespace X, service account Y" and expires; AWS checks it against our public keys, and lends the role that trusts exactly that pair.
 
-1. **The role**, in `infra/platform/pod-roles.tf`, with only the rights the pod needs:
+1. **The role**, a new entry in the `pod_roles` table of `infra/platform/pod-roles.tf`, with only the rights the pod needs:
 
    ```hcl
-   module "example_role" {
-     source = "../modules/pod-role"
-
-     name             = "example"
-     cluster_identity = local.cluster_identity
-     namespace        = "prod"
-     service_account  = "example"
-     statements       = [{ Effect = "Allow", Action = "s3:PutObject", Resource = "arn:aws:s3:::example/*" }]
+   example = {
+     pod        = "prod/example" # namespace/service account
+     statements = [{ Effect = "Allow", Action = "s3:PutObject", Resource = "arn:aws:s3:::example/*" }]
    }
    ```
 

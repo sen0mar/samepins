@@ -5,15 +5,68 @@ locals {
     arn = aws_iam_openid_connect_provider.cluster.arn
     url = trimprefix(local.cluster_identity_url, "https://")
   }
+
+  zone_arn = "arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"
+
+  # Role name => the pod it is for (namespace/service account), and what it may do.
+  pod_roles = {
+    # Let's Encrypt asks for a record under these names, to prove that both are ours.
+    cert-manager = {
+      pod = "cert-manager/cert-manager"
+
+      statements = [
+        {
+          Effect   = "Allow"
+          Action   = "route53:ChangeResourceRecordSets"
+          Resource = local.zone_arn
+
+          Condition = {
+            "ForAllValues:StringEquals" = {
+              "route53:ChangeResourceRecordSetsNormalizedRecordNames" = ["_acme-challenge.origin.${local.domain}", "_acme-challenge.${local.domain}"]
+              "route53:ChangeResourceRecordSetsRecordTypes"           = ["TXT"]
+            }
+
+            # Without this, a request that names no record at all would pass the check above.
+            Null = {
+              "route53:ChangeResourceRecordSetsNormalizedRecordNames" = "false"
+              "route53:ChangeResourceRecordSetsRecordTypes"           = "false"
+            }
+          }
+        },
+        {
+          Effect   = "Allow"
+          Action   = "route53:ListResourceRecordSets"
+          Resource = local.zone_arn
+        },
+        {
+          # "Is my change live yet?"
+          Effect   = "Allow"
+          Action   = "route53:GetChange"
+          Resource = "arn:aws:route53:::change/*"
+        },
+      ]
+    }
+
+    # Values encrypted with AWS's own SSM key need no extra right.
+    external-secrets = {
+      pod = "external-secrets/external-secrets"
+
+      statements = [{
+        Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = "arn:aws:ssm:eu-west-1:${data.aws_caller_identity.current.account_id}:parameter/rti/prod/*"
+      }]
+    }
+  }
 }
 
-# Left from the test of 25 Dec 2026 (a pod got this role, another one was refused it). It may do
-# nothing, and its namespace is gone. Remove it with the next change to this stack.
-module "pod_role_check" {
-  source = "../modules/pod-role"
+module "pod_role" {
+  source   = "../modules/pod-role"
+  for_each = local.pod_roles
 
-  name             = "pod-role-check"
+  name             = each.key
   cluster_identity = local.cluster_identity
-  namespace        = "pod-role-check"
-  service_account  = "allowed"
+  namespace        = split("/", each.value.pod)[0]
+  service_account  = split("/", each.value.pod)[1]
+  statements       = each.value.statements
 }
