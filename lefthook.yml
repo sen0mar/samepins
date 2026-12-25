@@ -7,6 +7,10 @@ pre-commit:
       glob: '*.{js,mjs,cjs,ts,tsx,json,yaml,yml,css,html}'
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
+    - name: terraform format
+      glob: '*.{tf,tftest.hcl}'
+      run: terraform fmt {staged_files}
+      stage_fixed: true
     - name: lint and typecheck
       glob: '*.{js,mjs,cjs,ts,tsx,json}'
       run: pnpm exec turbo run lint typecheck --affected --output-logs=errors-only

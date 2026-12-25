@@ -8,9 +8,14 @@
 *.pfx
 *.tfstate
 *.tfstate.*
+*.tfplan
 *.tfvars
 !*.tfvars.example
 .terraform/
+override.tf
+*_override.tf
+# Only a stack pins exact provider versions
+infra/modules/**/.terraform.lock.hcl
 kubeconfig*
 
 # Private notes: the local build guide stays on the laptop
