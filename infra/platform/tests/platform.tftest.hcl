@@ -126,8 +126,8 @@ run "database_disk_is_attached_never_managed_here" {
 
 run "nothing_can_write_where_the_database_disk_is_missing" {
   assert {
-    condition     = strcontains(aws_instance.server.user_data, "chattr +i /mnt/database")
-    error_message = "Without its disk, Postgres must fail instead of starting empty on the system disk."
+    condition     = strcontains(aws_instance.server.user_data, "mountpoint -q /mnt/database || chattr +i /mnt/database")
+    error_message = "Without its disk, Postgres must fail instead of starting empty on the system disk. With it, the disk itself must stay writable."
   }
 }
 
@@ -139,6 +139,13 @@ run "a_restart_keeps_the_disk_mounted_and_ssh_off" {
       && strcontains(aws_instance.server.user_data, "systemctl mask --now sshd")
     )
     error_message = "The disk is mounted at every start, not only when it is plugged in, and cloud-init can't start SSH again."
+  }
+}
+
+run "pods_get_time_to_stop_cleanly" {
+  assert {
+    condition     = local.kubelet_config.shutdownGracePeriod == "60s" && local.kubelet_config.shutdownGracePeriodCriticalPods == "15s"
+    error_message = "When the server stops, Postgres gets 45 s to close its files. Kubernetes' default is none."
   }
 }
 
