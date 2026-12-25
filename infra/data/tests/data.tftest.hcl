@@ -142,3 +142,31 @@ run "every_account_change_is_recorded" {
     error_message = "Only the external-access analyzer is free."
   }
 }
+
+run "cloudfront_only_reads_the_public_folders" {
+  assert {
+    condition = jsonencode([
+      for s in concat(module.photos.policy_statements, module.site.policy_statements) :
+      [s.Action, s.Resource, s.Principal.Service, s.Condition.StringEquals["aws:SourceArn"]] if s.Effect == "Allow"
+      ]) == jsonencode([
+      ["s3:GetObject", ["arn:aws:s3:::samepins-photos/photos/*"], "cloudfront.amazonaws.com", local.cdn_arn],
+      ["s3:GetObject", ["arn:aws:s3:::samepins-site/assets/*", "arn:aws:s3:::samepins-site/cluster-identity/*"], "cloudfront.amazonaws.com", local.cdn_arn],
+    ])
+    error_message = "Only our own CloudFront, only these folders. incoming/ holds GPS positions: never add it."
+  }
+
+  assert {
+    condition     = can(regex("^arn:aws:cloudfront::123456789012:distribution/E[A-Z0-9]*[A-Z][A-Z0-9]*$", local.cdn_arn))
+    error_message = "The bucket policies must name one distribution."
+  }
+}
+
+run "no_bucket_gives_anyone_else_access" {
+  assert {
+    condition = alltrue([
+      for s in concat(module.photos.policy_statements, module.site.policy_statements, module.backups.policy_statements) :
+      s.Effect == "Deny" || jsonencode(s.Principal) == jsonencode({ Service = "cloudfront.amazonaws.com" })
+    ])
+    error_message = "These buckets stay private: CloudFront is the only outside reader."
+  }
+}
