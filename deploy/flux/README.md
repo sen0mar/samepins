@@ -12,11 +12,13 @@ It reads the public repo over HTTPS, without any key, and can't write to it. Ins
 
 ## Add a piece
 
-Add `pieces/<name>.yaml`; no other file changes. Flux picks up every file in the folder. It holds either plain Kubernetes objects, or one of these:
+Add `pieces/<name>.yaml`: Flux picks up every file in the folder. It holds either plain Kubernetes objects, or one of these:
 
 - a chart from the internet: a `HelmRepository` (or `OCIRepository`) and a `HelmRelease`, with an exact version;
 - a chart from this repo: a `HelmRelease` whose chart is `./deploy/charts/<name>`, from the `GitRepository` named `samepins`. Flux only notices a change when the `version` in its `Chart.yaml` goes up (or with `reconcileStrategy: Revision`, at every commit);
 - a folder of our own files: a Flux `Kustomization` with `path: ./deploy/<name>`. Needed when files must wait for another piece (`dependsOn`), for example a certificate that needs cert-manager first.
+
+A piece with more than a few objects keeps them in `deploy/<name>/`, like cert-manager. Add a chart from the internet to `charts` in `deploy/k3d/check-charts.sh`, and a folder that uses its kinds to `uses`: otherwise CI never tries them.
 
 Rules:
 
@@ -60,7 +62,7 @@ No key is stored anywhere (IRSA). Kubernetes gives the pod a signed token that s
              - serviceAccountToken: { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
    ```
 
-The region is needed because pods can't ask the server for it. AWS's "pod identity webhook" would add these lines by itself, but it is one more pod on a 2 GB server (decided 25 Dec 2026). Some programs, like External Secrets and cert-manager, can ask for the token themselves: look in their docs first.
+The region is needed because pods can't ask the server for it. AWS's "pod identity webhook" would add these lines by itself, but it is one more pod on a 2 GB server (decided 25 Dec 2026). Some programs, like cert-manager, ask for the token themselves: look in their docs first. External Secrets could too, but it uses the settings above on purpose: asking needs a right to make tokens.
 
 ## See what Flux is doing
 

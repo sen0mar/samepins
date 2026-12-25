@@ -20,7 +20,7 @@ packages/
   db/                 Drizzle schema + migrations
   test-utils/         test data builders, fakes, Testcontainers setup
   config/             tsconfig, ESLint, Prettier, Vitest presets
-deploy/               charts/samepins (web, api, jobs) + charts/postgres + k3d/ (throwaway cluster) + flux/ (Flux and what it runs: its README) + postgres/ (our Postgres + PostGIS image)
+deploy/               charts/samepins (web, api, jobs) + charts/postgres + k3d/ (throwaway cluster) + flux/ (Flux and what it runs: its README) + postgres/ (our Postgres + PostGIS image) + one folder per cluster piece (traefik/, cert-manager/…)
 compose.yaml          local services for `pnpm dev` (Postgres, MinIO, ElasticMQ)
 infra/                Terraform (bootstrap / data / platform / modules)
 docs/                 summaries + adr/

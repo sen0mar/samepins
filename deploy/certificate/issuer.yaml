@@ -2,6 +2,8 @@
 # without an email address: Let's Encrypt no longer sends warnings.
 # To try something out, use its test server, which has no strict limits:
 # https://acme-staging-v02.api.letsencrypt.org/directory
+# Give everything in such a test another name than here, and delete its Secret afterwards, or
+# cert-manager could keep the test certificate for the real site.
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
