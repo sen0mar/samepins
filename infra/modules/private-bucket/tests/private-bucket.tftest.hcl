@@ -63,3 +63,48 @@ run "adds_the_callers_policy_statements" {
     error_message = "The caller's statements must be added to the HTTPS rule."
   }
 }
+
+run "is_not_locked_by_default" {
+  assert {
+    condition     = length(aws_s3_bucket_object_lock_configuration.this) == 0
+    error_message = "Object Lock can never be switched off again, so it must be asked for."
+  }
+}
+
+run "locked_bucket_protects_new_files_then_drops_them" {
+  variables {
+    versioning   = { keep_old_versions_days = 1 }
+    lock         = { mode = "GOVERNANCE", days = 30 }
+    delete_files = { after_days = 30 }
+  }
+
+  assert {
+    condition = (
+      aws_s3_bucket.this.object_lock_enabled
+      && aws_s3_bucket_object_lock_configuration.this[0].rule[0].default_retention[0].mode == "GOVERNANCE"
+      && aws_s3_bucket_object_lock_configuration.this[0].rule[0].default_retention[0].days == 30
+    )
+    error_message = "New files must be locked as asked."
+  }
+
+  assert {
+    condition = anytrue([
+      for r in aws_s3_bucket_lifecycle_configuration.this.rule : try(r.expiration[0].days, 0) == 30
+    ])
+    error_message = "Files must be deleted after the given number of days."
+  }
+}
+
+run "deletes_only_the_asked_folder" {
+  variables {
+    delete_files = { after_days = 1, folder = "incoming/" }
+  }
+
+  assert {
+    condition = one([
+      for r in aws_s3_bucket_lifecycle_configuration.this.rule :
+      "${r.filter[0].prefix} ${r.expiration[0].days}" if length(r.expiration) > 0
+    ]) == "incoming/ 1"
+    error_message = "Files outside the folder must be kept."
+  }
+}

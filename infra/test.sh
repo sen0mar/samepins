@@ -6,9 +6,18 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if [ $# -eq 0 ]; then
-  dirname ./*/versions.tf modules/*/versions.tf | xargs -P 4 -n 1 ./test.sh
+  find . -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} + | sort -u | xargs -P 4 -n 1 ./test.sh
   exit
 fi
+
+# Terraform counts "no tests" as a success.
+if ! ls "$1"/tests/*.tftest.hcl >/dev/null 2>&1; then
+  echo "== $1: failed, it has no tests"
+  exit 1
+fi
+
+# Its own working folder: in the normal one, a stack is connected to its state in S3.
+export TF_DATA_DIR=.terraform/tests
 
 output=$(
   {

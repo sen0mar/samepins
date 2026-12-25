@@ -746,7 +746,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <div>
 <p><b>No public storage by accident.</b> An account-wide setting (S3 Block Public Access) makes it impossible to make any S3 folder public. The website and photos are only reachable through CloudFront.</p>
 <p><b>Everything encrypted.</b> Stored data (files, disks, passwords) is encrypted with free AWS keys, and everything travels over HTTPS.</p>
-<p><b>Backups nobody can delete.</b> A setting called Object Lock makes each backup undeletable for 30 days, even by someone who stole an admin login. This protects against ransomware <span class="ex">(attackers who delete or lock your data and ask for money)</span>.</p>
+<p><b>Backups that can't be deleted by accident.</b> A setting called Object Lock keeps each backup for 30 days. Only the admin role can override it, on purpose. This protects against mistakes and most ransomware <span class="ex">(attackers who delete or lock your data and ask for money)</span>; a stricter mode that stops even a stolen admin login can be switched on for new backups before launch.</p>
 <p>The database can't be reached from outside the server, and its password lives in AWS's safe. Terraform's memory file is private, encrypted, and keeps old versions.</p>
 </div>
 </article>

@@ -4,6 +4,8 @@
 resource "aws_s3_bucket" "this" {
   bucket = var.name
 
+  object_lock_enabled = var.lock != null
+
   lifecycle {
     prevent_destroy = true
   }
@@ -25,6 +27,20 @@ resource "aws_s3_bucket_versioning" "this" {
   versioning_configuration {
     status = "Enabled"
   }
+}
+
+resource "aws_s3_bucket_object_lock_configuration" "this" {
+  count  = var.lock == null ? 0 : 1
+  bucket = aws_s3_bucket.this.id
+
+  rule {
+    default_retention {
+      mode = var.lock.mode
+      days = var.lock.days
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.this]
 }
 
 resource "aws_s3_bucket_policy" "this" {
@@ -68,6 +84,23 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 
       noncurrent_version_expiration {
         noncurrent_days = rule.value.keep_old_versions_days
+      }
+    }
+  }
+
+  dynamic "rule" {
+    for_each = var.delete_files == null ? [] : [var.delete_files]
+
+    content {
+      id     = "delete-old-files"
+      status = "Enabled"
+
+      filter {
+        prefix = rule.value.folder
+      }
+
+      expiration {
+        days = rule.value.after_days
       }
     }
   }
