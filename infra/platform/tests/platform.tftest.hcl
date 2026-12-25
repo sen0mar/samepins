@@ -73,7 +73,7 @@ run "pods_cannot_use_the_servers_role" {
   }
 }
 
-run "server_role_only_opens_sessions_and_pulls_our_images" {
+run "server_role_only_opens_sessions_pulls_our_images_and_publishes_its_keys" {
   assert {
     condition = toset(flatten([
       for s in jsondecode(aws_iam_role_policy.sessions.policy).Statement : s.Action
@@ -102,9 +102,9 @@ run "server_role_only_opens_sessions_and_pulls_our_images" {
   assert {
     condition = (
       length(aws_iam_role_policy_attachments_exclusive.server.policy_arns) == 0
-      && toset(aws_iam_role_policies_exclusive.server.policy_names) == toset(["sessions", "pull-images"])
+      && toset(aws_iam_role_policies_exclusive.server.policy_names) == toset(["sessions", "pull-images", "publish-keys"])
     )
-    error_message = "The server's role has these two policies and no others."
+    error_message = "The server's role has these three policies and no others."
   }
 }
 
