@@ -1,0 +1,29 @@
+terraform {
+  required_version = "~> 1.17.3"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.75.0"
+    }
+  }
+
+  backend "s3" {
+    bucket       = "samepins-tfstate"
+    key          = "data.tfstate"
+    region       = "eu-west-1"
+    use_lockfile = true
+  }
+}
+
+provider "aws" {
+  region = "eu-west-1"
+
+  default_tags {
+    tags = {
+      Project   = "samepins"
+      ManagedBy = "terraform"
+      Stack     = "data"
+    }
+  }
+}
