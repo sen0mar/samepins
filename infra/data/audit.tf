@@ -3,9 +3,9 @@
 module "audit" {
   source = "../modules/private-bucket"
 
-  name                    = local.audit_bucket
-  delete_files_after_days = 365
-  policy_statements       = local.audit_policy
+  name              = local.audit_bucket
+  delete_files      = { after_days = 365 }
+  policy_statements = local.audit_policy
 }
 
 #trivy:ignore:AVD-AWS-0015 A customer-managed key costs $1/month and adds nothing we need.

@@ -89,15 +89,18 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   }
 
   dynamic "rule" {
-    for_each = var.delete_files_after_days == null ? [] : [var.delete_files_after_days]
+    for_each = var.delete_files == null ? [] : [var.delete_files]
 
     content {
       id     = "delete-old-files"
       status = "Enabled"
-      filter {}
+
+      filter {
+        prefix = rule.value.folder
+      }
 
       expiration {
-        days = rule.value
+        days = rule.value.after_days
       }
     }
   }

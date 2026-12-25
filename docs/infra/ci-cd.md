@@ -50,7 +50,7 @@
 - **Release name = date + short commit ID**, e.g. `2027.01.15-a1b2c3d` (a second release the same day gets `.2`). Readable, sorts by date, points to the exact code. Image tags and Sentry's release stay the git SHA; the date name is a label on top.
 - **Changelog:** `release.yml` creates a GitHub Release with notes generated from the commit titles since the previous release (hence the commit rule in `CLAUDE.md`).
 - **Not release-please:** it opens its own bot PR, which would compete with the release PR; semantic versions only matter when others install the software.
-- **ECR keeps the last 10 released images** per repository (tag `release-*`), so the running version and the 9 before it are always there for a rollback. **Never-released images** (builds replaced by a newer one before the release PR was merged) are deleted after 14 days. ~1–2 GB stored, ≈ $0.10–0.20/month, already in the cost table.
+- **ECR keeps the last 10 released images** per repository (tag `release-*`), so the running version and the 9 before it are always there for a rollback. **Never-released images** ~~(builds replaced by a newer one before the release PR was merged)~~ are deleted 14 days after the build, **including the one an open release PR points to** (25 Dec 2026): before a release PR older than that is merged, the images must be built again. The rules are in `infra/data/registries.tf`. ~1–2 GB stored, ≈ $0.10–0.20/month, already in the cost table.
 
 ## Rollback
 

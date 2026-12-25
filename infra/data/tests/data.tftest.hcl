@@ -13,16 +13,33 @@ run "backups_are_locked_for_30_days" {
   }
 }
 
-run "only_the_admin_role_reads_backups" {
+run "old_files_are_deleted_on_time" {
+  assert {
+    condition = jsonencode({
+      photos  = module.photos.delete_files
+      site    = module.site.delete_files
+      backups = module.backups.delete_files
+      audit   = module.audit.delete_files
+      }) == jsonencode({
+      photos  = { after_days = 1, folder = "incoming/" }
+      site    = null
+      backups = { after_days = 30, folder = null }
+      audit   = { after_days = 365, folder = null }
+    })
+    error_message = "Originals 1 day (docs/infra/decisions-app.md \"Photos\"), backups 30 days, audit log 1 year, the rest stays."
+  }
+}
+
+run "only_the_admin_role_reads_or_unlocks_backups" {
   assert {
     condition = anytrue([
-      for s in local.backups_policy :
+      for s in module.backups.policy_statements :
       s.Effect == "Deny" && s.Principal == "*"
-      && jsonencode(s.Action) == jsonencode(["s3:GetObject", "s3:GetObjectVersion"])
+      && jsonencode(s.Action) == jsonencode(["s3:GetObject", "s3:GetObjectVersion", "s3:BypassGovernanceRetention"])
       && s.Resource == "arn:aws:s3:::samepins-backups/*"
-      && s.Condition.ArnNotEquals["aws:PrincipalArn"] == "arn:aws:iam::123456789012:role/AdminRole"
+      && try(s.Condition.ArnNotEquals["aws:PrincipalArn"], "") == "arn:aws:iam::123456789012:role/AdminRole"
     ])
-    error_message = "Everyone except AdminRole must be refused the contents of backups."
+    error_message = "Everyone except AdminRole must be refused reading a backup or lifting its lock."
   }
 }
 
@@ -85,11 +102,11 @@ run "zone_is_the_product_domain" {
 run "read_only_roles_never_see_original_photos" {
   assert {
     condition = anytrue([
-      for s in local.photos_policy :
+      for s in module.photos.policy_statements :
       s.Effect == "Deny" && s.Principal == "*"
       && jsonencode(s.Action) == jsonencode(["s3:GetObject", "s3:GetObjectVersion"])
       && s.Resource == "arn:aws:s3:::samepins-photos/incoming/*"
-      && jsonencode(s.Condition.ArnEquals["aws:PrincipalArn"]) == jsonencode([
+      && jsonencode(try(s.Condition.ArnEquals["aws:PrincipalArn"], "")) == jsonencode([
         "arn:aws:iam::123456789012:role/ReadOnlyRole",
         "arn:aws:iam::123456789012:role/gh-tf-plan",
       ])
@@ -110,10 +127,12 @@ run "every_account_change_is_recorded" {
   }
 
   assert {
-    condition = alltrue([
-      for s in local.audit_policy :
-      s.Principal.Service == "cloudtrail.amazonaws.com"
-      && s.Condition.StringEquals["aws:SourceArn"] == "arn:aws:cloudtrail:eu-west-1:123456789012:trail/samepins"
+    condition = jsonencode([
+      for s in module.audit.policy_statements :
+      [s.Principal.Service, s.Action, s.Condition.StringEquals["aws:SourceArn"]] if s.Effect == "Allow"
+      ]) == jsonencode([
+      ["cloudtrail.amazonaws.com", "s3:GetBucketAcl", "arn:aws:cloudtrail:eu-west-1:123456789012:trail/samepins"],
+      ["cloudtrail.amazonaws.com", "s3:PutObject", "arn:aws:cloudtrail:eu-west-1:123456789012:trail/samepins"],
     ])
     error_message = "Only our own trail may write audit logs."
   }

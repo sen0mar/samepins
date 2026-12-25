@@ -73,9 +73,9 @@ run "is_not_locked_by_default" {
 
 run "locked_bucket_protects_new_files_then_drops_them" {
   variables {
-    versioning              = { keep_old_versions_days = 1 }
-    lock                    = { mode = "GOVERNANCE", days = 30 }
-    delete_files_after_days = 30
+    versioning   = { keep_old_versions_days = 1 }
+    lock         = { mode = "GOVERNANCE", days = 30 }
+    delete_files = { after_days = 30 }
   }
 
   assert {
@@ -92,5 +92,19 @@ run "locked_bucket_protects_new_files_then_drops_them" {
       for r in aws_s3_bucket_lifecycle_configuration.this.rule : try(r.expiration[0].days, 0) == 30
     ])
     error_message = "Files must be deleted after the given number of days."
+  }
+}
+
+run "deletes_only_the_asked_folder" {
+  variables {
+    delete_files = { after_days = 1, folder = "incoming/" }
+  }
+
+  assert {
+    condition = one([
+      for r in aws_s3_bucket_lifecycle_configuration.this.rule :
+      "${r.filter[0].prefix} ${r.expiration[0].days}" if length(r.expiration) > 0
+    ]) == "incoming/ 1"
+    error_message = "Files outside the folder must be kept."
   }
 }

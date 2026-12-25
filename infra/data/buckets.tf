@@ -5,6 +5,7 @@ module "photos" {
   source = "../modules/private-bucket"
 
   name              = local.photos_bucket
+  delete_files      = { after_days = 1, folder = "incoming/" }
   policy_statements = local.photos_policy
 }
 
@@ -15,16 +16,16 @@ module "site" {
   name = "samepins-site"
 }
 
-# Nightly database dumps. Locked for 30 days, then deleted: a locked file can't be removed
-# earlier, so the lock and the clean-up use the same number of days.
+# Nightly database dumps. Locked for 30 days, then deleted: S3's own clean-up can't
+# remove a locked file, so the lock and the clean-up use the same number of days.
 module "backups" {
   source = "../modules/private-bucket"
 
-  name                    = local.backups_bucket
-  versioning              = { keep_old_versions_days = 1 }
-  lock                    = { mode = "GOVERNANCE", days = local.backup_days }
-  delete_files_after_days = local.backup_days
-  policy_statements       = local.backups_policy
+  name              = local.backups_bucket
+  versioning        = { keep_old_versions_days = 1 }
+  lock              = { mode = "GOVERNANCE", days = local.backup_days }
+  delete_files      = { after_days = local.backup_days }
+  policy_statements = local.backups_policy
 }
 
 locals {
@@ -52,12 +53,13 @@ locals {
     }
   }]
 
-  # A dump holds every user's data: no other role reads one, however broad its rights.
+  # A dump holds every user's data: no other role reads one or lifts its lock, however broad its
+  # rights. Never give another role the right to change this policy.
   backups_policy = [{
-    Sid       = "OnlyAdminReads"
+    Sid       = "OnlyAdminReadsOrUnlocks"
     Effect    = "Deny"
     Principal = "*"
-    Action    = local.read_files
+    Action    = concat(local.read_files, ["s3:BypassGovernanceRetention"])
     Resource  = "arn:aws:s3:::${local.backups_bucket}/*"
     Condition = {
       ArnNotEquals = {

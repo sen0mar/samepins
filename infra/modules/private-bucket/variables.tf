@@ -16,7 +16,7 @@ variable "policy_statements" {
 }
 
 variable "lock" {
-  description = "Object Lock: new files can't be deleted or overwritten for `days`. GOVERNANCE: AdminRole can still override; COMPLIANCE: nobody can. Needs `versioning`. Can never be switched off on a bucket."
+  description = "Object Lock: new files can't be deleted or overwritten for `days`. GOVERNANCE: a role with s3:BypassGovernanceRetention can still override; COMPLIANCE: nobody can. Needs `versioning`. Can never be switched off on a bucket."
   type        = object({ mode = string, days = number })
   default     = null
 
@@ -26,8 +26,8 @@ variable "lock" {
   }
 }
 
-variable "delete_files_after_days" {
-  description = "Delete every file this many days after it was written. Null: keep files."
-  type        = number
+variable "delete_files" {
+  description = "Delete files this many days after they were written, only in `folder` (for example `incoming/`) if one is given. Null: keep files."
+  type        = object({ after_days = number, folder = optional(string) })
   default     = null
 }
