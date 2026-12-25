@@ -38,4 +38,9 @@ resource "aws_wafv2_web_acl" "flood" {
     metric_name                = "samepins-flood"
     sampled_requests_enabled   = true
   }
+
+  # Switching off: CloudFront must let go of it before AWS agrees to delete it.
+  lifecycle {
+    create_before_destroy = true
+  }
 }

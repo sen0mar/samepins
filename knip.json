@@ -3,7 +3,7 @@
   "ignoreBinaries": ["pipx"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.mjs", ".claude/skills/**/*.{js,mjs}"]
+      "entry": ["scripts/*.mjs", ".claude/skills/**/*.{js,mjs}", "infra/**/*.{js,mjs}"]
     },
     "packages/config": {
       "ignore": ["test/fixtures/**"],

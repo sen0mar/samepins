@@ -14,7 +14,7 @@ locals {
   address_rules = [
     {
       path                     = "/api/*"
-      origin                   = "server"
+      origin                   = "server-api"
       methods                  = local.all_methods
       cache_policy_id          = local.managed_policies.caching_disabled
       origin_request_policy_id = aws_cloudfront_origin_request_policy.api.id
@@ -59,22 +59,27 @@ resource "aws_cloudfront_distribution" "main" {
   # Europe and North America: buyers are in the EU. Everyone else is served from there.
   price_class = "PriceClass_100"
 
-  origin {
-    origin_id           = "server"
-    domain_name         = aws_route53_record.origin.name
-    connection_attempts = 2
-    connection_timeout  = 4
+  # The server, twice: a page gives up sooner than an API call, to show "back soon".
+  dynamic "origin" {
+    for_each = { server-api = 30, server-pages = 10 }
 
-    custom_origin_config {
-      http_port                = 80
-      https_port               = 443
-      origin_protocol_policy   = "https-only"
-      origin_ssl_protocols     = ["TLSv1.2"]
-      origin_keepalive_timeout = 60
-      origin_read_timeout      = 30
+    content {
+      origin_id           = origin.key
+      domain_name         = aws_route53_record.origin.name
+      connection_attempts = 2
+      connection_timeout  = 4
 
-      origin_mtls_config {
-        client_certificate_arn = data.aws_acm_certificate.origin_client.arn
+      custom_origin_config {
+        http_port                = 80
+        https_port               = 443
+        origin_protocol_policy   = "https-only"
+        origin_ssl_protocols     = ["TLSv1.2"]
+        origin_keepalive_timeout = 60
+        origin_read_timeout      = origin.value
+
+        origin_mtls_config {
+          client_certificate_arn = data.aws_acm_certificate.origin_client.arn
+        }
       }
     }
   }
@@ -102,7 +107,7 @@ resource "aws_cloudfront_distribution" "main" {
     }
   }
 
-  # CloudFront only does this for GET and HEAD, so never for the API.
+  # Only for pages. /api/* goes straight to the server, so its errors reach the app as they are.
   origin_group {
     origin_id = "server-or-back-soon"
 
@@ -111,7 +116,7 @@ resource "aws_cloudfront_distribution" "main" {
     }
 
     member {
-      origin_id = "server"
+      origin_id = "server-pages"
     }
 
     member {

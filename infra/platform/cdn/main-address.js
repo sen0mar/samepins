@@ -16,11 +16,12 @@ function handler(event) {
 
 // CloudFront hands the query over already split, still encoded.
 function toQuery(querystring) {
-  const pairs = Object.keys(querystring).flatMap((name) => {
+  const pairs = Object.keys(querystring).reduce((all, name) => {
     const field = querystring[name];
+    const values = field.multiValue || [field];
 
-    return (field.multiValue || [field]).map((item) => `${name}=${item.value}`);
-  });
+    return all.concat(values.map((item) => `${name}=${item.value}`));
+  }, []);
 
   return pairs.length > 0 ? `?${pairs.join('&')}` : '';
 }
