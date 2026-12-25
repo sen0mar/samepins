@@ -1,0 +1,173 @@
+# Temporary (step 2.6): proves that a pod gets its own AWS role, that another pod is refused it, and
+# that pods may finish when the server stops. Removed once shown on the real server.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pod-role-check
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: allowed
+  namespace: pod-role-check
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: other
+  namespace: pod-role-check
+automountServiceAccountToken: false
+---
+# Both Jobs ask for the same role. AWS learns a new server's keys after a moment, hence the wait.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: check
+  namespace: pod-role-check
+data:
+  check.sh: |
+    # Usage: check.sh <text the answer must contain>
+    for try in $(seq 40); do
+      answer=$(aws sts get-caller-identity --query Arn --output text 2>&1)
+      echo "$(date -u +%T) try $try: $answer"
+      case $answer in *"$1"*) echo "OK: as expected"; exit 0 ;; esac
+      sleep 10
+    done
+    echo "FAILED: never got: $1"
+    exit 1
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: allowed
+  namespace: pod-role-check
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: allowed
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: check
+          image: public.ecr.aws/aws-cli/aws-cli:2.38.0
+          command: [sh, /check/check.sh, 'assumed-role/pod-role-check/']
+          env:
+            - { name: HOME, value: /tmp }
+            - { name: AWS_REGION, value: eu-west-1 }
+            - { name: AWS_ROLE_ARN, value: 'arn:aws:iam::226618802506:role/pod-role-check' }
+            - { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 192Mi }
+          volumeMounts:
+            - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
+            - { name: check, mountPath: /check, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: aws-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
+        - name: check
+          configMap: { name: check }
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: refused
+  namespace: pod-role-check
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: other
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: check
+          image: public.ecr.aws/aws-cli/aws-cli:2.38.0
+          command: [sh, /check/check.sh, 'AccessDenied']
+          env:
+            - { name: HOME, value: /tmp }
+            - { name: AWS_REGION, value: eu-west-1 }
+            - { name: AWS_ROLE_ARN, value: 'arn:aws:iam::226618802506:role/pod-role-check' }
+            - { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 192Mi }
+          volumeMounts:
+            - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
+            - { name: check, mountPath: /check, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: aws-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
+        - name: check
+          configMap: { name: check }
+        - name: tmp
+          emptyDir: {}
+---
+# Takes 10 s to stop, like a database closing its files.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slow-stop
+  namespace: pod-role-check
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: slow-stop }
+  template:
+    metadata:
+      labels: { app: slow-stop }
+    spec:
+      serviceAccountName: other
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: slow-stop
+          image: public.ecr.aws/aws-cli/aws-cli:2.38.0
+          command:
+            - sh
+            - -c
+            - |
+              trap 'echo "$(date -u +%T) asked to stop"; sleep 10; echo "$(date -u +%T) stopped cleanly"; exit 0' TERM
+              echo "$(date -u +%T) started"
+              while true; do sleep 1; done
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
