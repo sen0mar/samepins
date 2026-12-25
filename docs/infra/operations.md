@@ -3,7 +3,7 @@
 ## Storage & data durability
 
 - **Servers are disposable, data is not.** Rebuilt from code: EC2, k3s, everything in it, network. Kept separately: S3 (photos, site, backups), ECR, SSM, Route 53, and the database's own EBS disk.
-- Replacing the server → the new one attaches the same DB disk (same AZ only; other AZ via snapshot → new volume).
+- Replacing the server → the new one attaches the same DB disk (same AZ only; other AZ via snapshot → new volume). Done about once a month for security updates: `infra/README.md` "Update the server".
 - At Stage 2 the data is copied into RDS once; after that the DB is independent of any architecture.
 
 ## Incident runbook (site down under load)

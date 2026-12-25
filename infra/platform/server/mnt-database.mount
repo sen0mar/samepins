@@ -1,0 +1,15 @@
+# Mounts the database disk at every start (multi-user.target), and when it is plugged into a
+# running server (.device): Terraform attaches it after the server's first start. Found by its
+# label, so a disk restored from a snapshot works too. Nothing here formats it: a new, empty disk
+# is prepared once by hand (infra/README.md "The database disk").
+[Unit]
+Description=Samepins database disk
+
+[Mount]
+What=/dev/disk/by-label/samepins-db
+Where=/mnt/database
+Type=ext4
+Options=noatime,nodev,nosuid,noexec
+
+[Install]
+WantedBy=multi-user.target dev-disk-by\x2dlabel-samepins\x2ddb.device
