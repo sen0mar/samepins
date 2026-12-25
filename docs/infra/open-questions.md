@@ -2,7 +2,7 @@
 
 ## Open questions
 
-- Are Route 53 hosted zones allowed on the free plan? Check at sign-up; fallback: DNS at Namecheap until upgrade. *(Verify at setup.)*
+- ~~Are Route 53 hosted zones allowed on the free plan? Check at sign-up; fallback: DNS at Namecheap until upgrade. *(Verify at setup.)*~~ → **Yes** (25 Dec 2026): the zone `samepins.com` was created on the free plan, paid by the credits ($0.50/month).
 - Is 2 GB RAM enough in practice? Measure; swap as buffer; t4g.medium as fix. *(Verify while coding; merged with the `web` pod RAM check below.)* **First measurement (22 Dec 2026, step 1.6, k3d on the laptop, empty database, after 750 requests):** api 55–56 MiB × 2, web 43 MiB, Postgres 52 MiB, k3s system pods (Traefik, CoreDNS, metrics-server, local-path) 74 MiB: 283 MiB of pods; the whole k3s node ~1.06 GiB (k3s itself and the page cache included). Not yet Flux, External Secrets, Alloy, cert-manager, pg-boss, real data or real traffic, so still open. The `k3d` CI job prints the pods' memory on every PR (`deploy/k3d/report.sh`).
 - Exact Savings Plan discount for t4g: check in the console before buying. *(Verify before buying.)*
 - ~~iPhone HEIC photos~~ → resolved in tech stack: converted to JPEG in the browser (iOS Safari does it; `heic-to` for desktop `.heic`). Still to test: does iOS keep the GPS location?
