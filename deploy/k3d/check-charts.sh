@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Lets Flux install the charts we take from the internet, exactly as on the server. Run after
-# deploy/k3d/check-flux.sh.
+# deploy/k3d/check-flux.sh. The objects that use them are only a trial run: nothing calls AWS.
 set -euo pipefail
 
-charts=(cert-manager)
+charts=(cert-manager external-secrets)
+# The folders with objects of the kinds these charts bring.
+uses=(secret-store)
 
 for chart in "${charts[@]}"; do
   kubectl apply --server-side --filename "deploy/$chart" >/dev/null
@@ -15,6 +17,10 @@ for chart in "${charts[@]}"; do
     kubectl get pods,events --namespace "$chart"
     exit 1
   fi
+done
+
+for use in "${uses[@]}"; do
+  kubectl apply --server-side --dry-run=server --filename "deploy/$use"
 done
 
 for chart in "${charts[@]}"; do kubectl get pods --namespace "$chart"; done
