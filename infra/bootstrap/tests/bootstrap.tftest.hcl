@@ -55,6 +55,16 @@ run "each_github_role_trusts_only_its_own_jobs" {
   }
 }
 
+run "environments_only_count_on_main" {
+  assert {
+    condition = alltrue([
+      for role in aws_iam_role.github :
+      try(jsondecode(role.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:ref"], "") == "refs/heads/main"
+    ])
+    error_message = "GitHub creates a missing Environment without protection, so AWS must check the branch too."
+  }
+}
+
 run "pull_requests_only_count_when_the_owner_starts_them" {
   assert {
     condition = alltrue(flatten([
@@ -80,11 +90,18 @@ run "roles_have_no_more_rights_than_needed_today" {
   }
 
   assert {
-    condition = anytrue([
+    condition = jsonencode([
       for s in jsondecode(aws_iam_policy.deny_secret_values.policy).Statement :
-      s.Effect == "Deny" && contains(s.Action, "ssm:GetParameter") && contains(s.Action, "ssm:GetParametersByPath")
+      [s.Effect, sort(s.Action), try(s.NotResource, ""), try(s.Resource, "")]
+      ]) == jsonencode([
+      [
+        "Deny",
+        ["ssm:GetParameter", "ssm:GetParameterHistory", "ssm:GetParameters", "ssm:GetParametersByPath"],
+        "arn:aws:ssm:*::parameter/aws/*", "",
+      ],
+      ["Deny", ["secretsmanager:BatchGetSecretValue", "secretsmanager:GetSecretValue"], "", "*"],
     ])
-    error_message = "SSM values must be denied."
+    error_message = "Every way to read an SSM or Secrets Manager value must be denied."
   }
 }
 
@@ -111,5 +128,10 @@ run "state_bucket_keeps_old_versions" {
   assert {
     condition     = module.state_bucket.name == "samepins-tfstate"
     error_message = "The bucket must be the one the backend block names."
+  }
+
+  assert {
+    condition     = try(module.state_bucket.versioning.keep_old_versions_days, 0) == 90
+    error_message = "Old states are kept for 90 days, to put a broken one back."
   }
 }

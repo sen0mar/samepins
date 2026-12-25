@@ -6,7 +6,7 @@ locals {
   github_subject  = "repo:sen0mar@${local.github_owner_id}/samepins@1505161514"
   github_claims   = "token.actions.githubusercontent.com"
 
-  # Which jobs may use each role: `environments` = jobs of these GitHub Environments;
+  # Which jobs may use each role: `environments` = jobs of these GitHub Environments, on main;
   # `pull_requests` = jobs of a PR.
   github_roles = {
     gh-deploy   = { environments = ["build"], pull_requests = false }
@@ -31,6 +31,7 @@ resource "aws_iam_role" "github" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat(
+      # The branch is checked here too: GitHub creates a missing Environment without protection.
       [{
         Sid       = "OwnEnvironments"
         Effect    = "Allow"
@@ -39,6 +40,7 @@ resource "aws_iam_role" "github" {
         Condition = {
           StringEquals = {
             "${local.github_claims}:aud" = "sts.amazonaws.com"
+            "${local.github_claims}:ref" = "refs/heads/main"
             "${local.github_claims}:sub" = [for e in each.value.environments : "${local.github_subject}:environment:${e}"]
           }
         }
