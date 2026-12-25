@@ -1,0 +1,51 @@
+# Let's Encrypt, with an account made by cert-manager. The user accepted its terms on 25 Dec 2026,
+# without an email address: Let's Encrypt no longer sends warnings.
+# To try something out, use its test server, which has no strict limits:
+# https://acme-staging-v02.api.letsencrypt.org/directory
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account
+    solvers:
+      # Proves the names are ours with a DNS record: port 80 is closed.
+      - dns01:
+          route53:
+            region: eu-west-1
+            # Without it cert-manager looks for the zone, which its role may not do.
+            hostedZoneID: Z0390437BGLQ891N9V7O
+            role: arn:aws:iam::226618802506:role/cert-manager
+            auth:
+              kubernetes:
+                serviceAccountRef:
+                  name: cert-manager
+---
+# cert-manager may ask for a token of its own service account only, to show to AWS.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: own-aws-token
+  namespace: cert-manager
+rules:
+  - apiGroups: ['']
+    resources: [serviceaccounts/token]
+    resourceNames: [cert-manager]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: own-aws-token
+  namespace: cert-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: own-aws-token
+subjects:
+  - kind: ServiceAccount
+    name: cert-manager
+    namespace: cert-manager

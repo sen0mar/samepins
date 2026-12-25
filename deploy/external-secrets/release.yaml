@@ -17,7 +17,7 @@ spec:
   # Only the newest version is supported; this one is tested with Kubernetes 1.37 (25 Dec 2026).
   ref:
     tag: 3.0.0
-    # What the tag meant when we chose it: a changed one is refused. `helm pull` prints it.
+    # Flux follows this, not the tag, so nobody can swap the chart: change both. `helm pull` prints it.
     digest: sha256:5dd124b65ae97d5196aab684427b79ee55d513036839d7e44a940d95c3ef3f86
   interval: 12h
 ---

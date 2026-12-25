@@ -92,7 +92,7 @@ The new server keeps its address, name and database disk, but its cluster starts
 
 ### After a replacement
 
-Wait about 3 minutes (rehearsed on 25 Dec 2026: everything was back 90 seconds after the server started), start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
+Wait about 5 minutes (rehearsed on 25 Dec 2026: Flux was back 90 seconds after the server started; the certificate needs about 2 minutes more), start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
 
 1. Flux runs and has applied `main`: every line says `True`.
 
@@ -107,7 +107,8 @@ Wait about 3 minutes (rehearsed on 25 Dec 2026: everything was back 90 seconds a
    ```
 
 3. Every pod is `Running` or `Completed`: `kubectl get pods --all-namespaces`.
-4. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
+4. The new certificate is there, `READY` is `True`: `kubectl get certificate --all-namespaces`. Until then visitors see "back soon".
+5. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
 
 If one of the first two failed, look in `/var/log/cloud-init-output.log`, then repair it by hand. First the keys, then Flux:
 
@@ -142,7 +143,8 @@ Every visitor comes in through CloudFront. Which address goes where, and what ma
 CloudFront calls the server under **two names**: `origin.samepins.com` for pages, and `samepins.com` for `/api/*`, which gets the visitor's own headers. Traefik's settings are in `deploy/traefik/`; `deploy/k3d/check-traefik.sh` proves them on every PR.
 
 - **Client certificate:** required and verified (`RequireAndVerifyClientCert`, trusting `deploy/traefik/origin-client-ca.crt`) in Traefik's **default** TLS option, never per name. Traefik picks TLS options by name, so a name without the check would let any AWS customer's CloudFront in, and nothing would look broken. If the trusted file is missing, Traefik refuses everyone.
-- **Server certificate:** it must be valid for both names, or CloudFront answers 502.
+- **Server certificate:** it must be valid for both names, or CloudFront answers 502. cert-manager gets it from Let's Encrypt and renews it by itself, 30 days before its end (`deploy/certificate/`). See it with `kubectl get certificate --all-namespaces`.
+- **A new server asks for a new certificate.** Let's Encrypt gives at most 5 in 7 days for the same names, and no exceptions: don't replace the server more than 4 times a week, or the site stays on "back soon" until the limit moves.
 - **The visitor's address:** the last entry of `X-Forwarded-For` that CloudFront wrote. Traefik believes it because only our CloudFront passes the check. The other headers a visitor could use to pretend something are removed.
 - **No app:** Traefik answers 503, not 404, so CloudFront shows the "back soon" page.
 
