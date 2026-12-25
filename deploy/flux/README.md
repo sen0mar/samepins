@@ -26,6 +26,46 @@ Rules:
 
 Test on the laptop: `deploy/k3d/up.sh`, then `deploy/k3d/check-flux.sh`. CI does the same on every PR.
 
+## Give a pod an AWS role
+
+No key is stored anywhere (IRSA). Kubernetes gives the pod a signed token that says "namespace X, service account Y" and expires; AWS checks it against our public keys, and lends the role that trusts exactly that pair.
+
+1. **The role**, in `infra/platform/pod-roles.tf`, with only the rights the pod needs:
+
+   ```hcl
+   module "example_role" {
+     source = "../modules/pod-role"
+
+     name             = "example"
+     cluster_identity = local.cluster_identity
+     namespace        = "prod"
+     service_account  = "example"
+     statements       = [{ Effect = "Allow", Action = "s3:PutObject", Resource = "arn:aws:s3:::example/*" }]
+   }
+   ```
+
+2. **The pod**, with that service account and these settings. AWS's libraries find them by themselves:
+
+   ```yaml
+   spec:
+     serviceAccountName: example
+     containers:
+       - name: example
+         env:
+           - { name: AWS_REGION, value: eu-west-1 }
+           - { name: AWS_ROLE_ARN, value: 'arn:aws:iam::226618802506:role/example' }
+           - { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
+         volumeMounts:
+           - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
+     volumes:
+       - name: aws-token
+         projected:
+           sources:
+             - serviceAccountToken: { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
+   ```
+
+The region is needed because pods can't ask the server for it. AWS's "pod identity webhook" would add these lines by itself, but it is one more pod on a 2 GB server (decided 25 Dec 2026). Some programs, like External Secrets and cert-manager, can ask for the token themselves: look in their docs first.
+
 ## See what Flux is doing
 
 With the cluster reachable (`infra/README.md` "Reach the server and the cluster"):
