@@ -54,7 +54,8 @@ locals {
   }]
 
   # A dump holds every user's data: no other role reads one or lifts its lock, however broad its
-  # rights. Never give another role the right to change this policy.
+  # rights. No other role may change this policy: apply such a change from the
+  # laptop (docs/infra/ci-cd.md "Workflows").
   backups_policy = [{
     Sid       = "OnlyAdminReadsOrUnlocks"
     Effect    = "Deny"
