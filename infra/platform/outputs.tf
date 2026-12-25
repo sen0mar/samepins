@@ -18,3 +18,11 @@ output "cluster_identity_url" {
   description = "Must serve the cluster's public keys before pods can have AWS roles."
   value       = local.cluster_identity_url
 }
+
+output "cdn" {
+  value = {
+    distribution_id  = aws_cloudfront_distribution.main.id
+    distribution_arn = aws_cloudfront_distribution.main.arn
+    address          = aws_cloudfront_distribution.main.domain_name
+  }
+}

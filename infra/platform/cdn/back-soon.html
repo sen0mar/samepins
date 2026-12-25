@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Back soon · Samepins</title>
+    <style>
+      /* Colours: design/tokens.css, copied because this page must load nothing else. */
+      :root {
+        color-scheme: light dark;
+        --background: #faf7f2;
+        --foreground: #16131f;
+        --muted: #5e5869;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #110f17;
+          --foreground: #f4f1fa;
+          --muted: #aba4b8;
+        }
+      }
+
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        place-content: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .brand {
+        margin: 0;
+        font-weight: 700;
+      }
+
+      h1 {
+        margin: 0.5rem 0;
+        font-size: clamp(2.25rem, 8vw, 3.5rem);
+        line-height: 1.1;
+      }
+
+      .message {
+        max-width: 26rem;
+        margin: 0 auto;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">Samepins</p>
+      <h1>Back soon</h1>
+      <p class="message">
+        We're taking a short break. Your account and your guides are safe. Please try again in a few
+        minutes.
+      </p>
+    </main>
+  </body>
+</html>
