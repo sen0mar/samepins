@@ -162,7 +162,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <text class="bs" x="354" y="436" text-anchor="middle">resize · blur · remove GPS</text>
 <rect class="b " x="264" y="326" width="180" height="50" rx="6"/>
 <text class="bt" x="354" y="348" text-anchor="middle">S3 · frontend</text>
-<text class="bs" x="354" y="364" text-anchor="middle">JS/CSS files + back-soon page</text>
+<text class="bs" x="354" y="364" text-anchor="middle">JS/CSS files + cluster keys</text>
 <rect class="b " x="264" y="490" width="180" height="50" rx="6"/>
 <text class="bt" x="354" y="512" text-anchor="middle">ECR</text>
 <text class="bs" x="354" y="528" text-anchor="middle">Docker images</text>
@@ -449,11 +449,11 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <p><b>Why build pages on the server.</b> A plain React site sends Google an empty page and fills it in with JavaScript. Google indexes that badly, and shared links show no preview. Guide pages must be found on Google, so they need real HTML. This was decided in the tech-stack thread.</p>
 <p><b>Two kinds of pages.</b> Public pages (home, guides, seller profiles, in each language) are the same for every visitor, so CloudFront may keep them; anything personal (your name, “bought” badges) is filled in by the browser afterwards. Private pages (the guide editor, your account, checkout) are never kept and run in the browser only.</p>
 <p><b>Keeping pages fresh.</b> When a seller publishes or edits a guide, our app tells CloudFront to drop that page's copy (free for the first 1,000 a month). If our server is down, CloudFront keeps serving the copies it has.</p>
-<p><b>Only through CloudFront.</b> CloudFront reaches our server at <code>origin.samepins.com</code>, for pages and for API calls. The firewall only accepts CloudFront's addresses, and CloudFront adds a secret header that Traefik checks, so nobody can skip CloudFront and reach the server directly.</p>
+<p><b>Only through CloudFront.</b> CloudFront reaches our server at <code>origin.samepins.com</code>, for pages and for API calls. The firewall only accepts CloudFront's addresses, and our CloudFront shows a certificate that only it has, which Traefik checks. So nobody can skip CloudFront and reach the server directly.</p>
 <p><b>The API goes through CloudFront too.</b> Calls to <code>samepins.com/api/…</code> are passed straight to our app and never kept. That gives the API the visitor's country (purchases are EU-only), keeps the website and API on one address (a simple login cookie, no extra browser security rules), hides the server's address, and puts the API under AWS's free flood protection. One thing to get right: every request now seems to come from CloudFront, so limits like “10 sign-in tries per visitor” use the visitor's real address, which CloudFront passes along.</p>
 <p><b>How it's locked.</b> The S3 folder is private, and only CloudFront has the key. The HTTPS certificate is free from AWS. One quirk: CloudFront's certificate must be created in AWS's US region (Virginia). Terraform takes care of that.</p>
 <p><b>Why files still come from S3.</b> Serving them from our server would eat its small memory and bandwidth, and it would be slower for visitors far from Ireland. Traffic from our server to CloudFront is free.</p>
-<p><b>Cost.</b> We use CloudFront's pay-as-you-go plan. Every month, 1 TB of traffic and 10 million requests are free, forever: about 125,000–250,000 visits, API calls included. After that, each extra million requests costs about $1.20. An alarm warns us at 5 million requests in a month, and urgently at 8 million.</p> <p><b>If bots flood the site.</b> A Terraform switch (<code>enable_waf</code>, off by default) turns on AWS's web firewall to block them. It costs about $5–7 a month, only while it's on.</p>
+<p><b>Cost.</b> We use CloudFront's pay-as-you-go plan. Every month, 1 TB of traffic and 10 million requests are free, forever: about 125,000–250,000 visits, API calls included. After that, each extra million requests costs about $1.20. An alarm warns us when a week is on pace for 5 million requests a month, and urgently for 8 million.</p> <p><b>If bots flood the site.</b> A Terraform switch (<code>enable_waf</code>, off by default) turns on AWS's web firewall to block them. It costs about $5–7 a month, only while it's on.</p>
 <p><b>Plan B.</b> If the web app turns out to need too much memory, guide pages can instead be built once, when they're published, and stored in S3.</p>
 <p><b>Later.</b> Nothing to change until traffic is very large.</p>
 </div>
@@ -559,7 +559,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <li><b>Health checks.</b> Kubernetes regularly asks each copy “are you OK?”. A copy that doesn't answer gets no visitors and is restarted.</li>
 <li><b>Gentle updates.</b> New versions replace the copies one at a time, so publishing code never takes the site down.</li>
 <li><b>A safety rule</b> <span class="ex">(PodDisruptionBudget)</span>: maintenance may never stop both copies at once.</li>
-<li><b>Old copies and a “back soon” page.</b> If the server stops answering, CloudFront keeps serving the public pages it already has, and shows a friendly page from S3 for the rest. Switching to a backup like this is called “failover”.</li>
+<li><b>Old copies and a “back soon” page.</b> If the server stops answering, CloudFront keeps serving the public pages it already has, and shows a friendly page from a tiny function (AWS Lambda) for the rest. Switching to a backup like this is called “failover”.</li>
 </ul>
 <p><b>The full setup, switched on only for demos.</b> We write the bigger-company version in Terraform too: a load balancer, 2 servers in 2 different AWS buildings, and health checks. It stays switched off (<code>enable_ha = false</code>). For an interview or a demo video: switch it on, delete a server live, show that the site keeps working, switch it off. AWS charges by the hour, so a demo costs a few cents (about €0.10–0.15 an hour).</p>
 <p><b>Written down.</b> A short note in the project's README explains the decision: “No load balancer yet, because with one server it costs money and protects nothing. It becomes permanent at Stage 3.” Knowing when <em>not</em> to add something impresses experienced engineers.</p>

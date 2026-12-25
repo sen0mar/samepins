@@ -30,7 +30,7 @@
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
 | Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: $10 spent, $20 spent, or forecast > $20 (25 Dec 2026) | warning |
-| CloudFront requests | > 5M this month (warning), > 8M (urgent) | warning / urgent |
+| CloudFront requests | > 5M this month (warning), > 8M (urgent): in Grafana. Until then, and as an early warning, CloudWatch emails when 7 days are on pace for it (25 Dec 2026, `security.md` "Detection & audit") | warning / urgent |
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
 - **Limits:** Alloy ~100–150 MB RAM; 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.

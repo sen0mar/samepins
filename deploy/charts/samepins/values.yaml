@@ -49,7 +49,8 @@ jobs:
 
 ingress:
   className: traefik
-  # Empty = any host (k3d). Prod: the origin hostname CloudFront calls.
+  # Empty = any host: k3d, and prod, where CloudFront asks for pages as origin.samepins.com and for
+  # the API as samepins.com (infra/platform/cdn-rules.tf).
   host: ''
 
 # Where the ingress controller runs: only it may open connections to web and the API's port 3000.
