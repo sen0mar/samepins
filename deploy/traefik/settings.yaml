@@ -1,0 +1,38 @@
+# Added to the settings k3s gives Traefik. Its chart: https://github.com/traefik/traefik-helm-chart
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+spec:
+  valuesContent: |
+    ports:
+      # Port 80 is closed. A second door inside the cluster would skip the certificate check.
+      web: null
+      websecure:
+        # Whoever gets past the certificate check is our CloudFront, so what it says about the
+        # visitor is true. Its addresses change, so they can't be listed here.
+        forwardedHeaders:
+          insecure: true
+        http:
+          middlewares: [kube-system-visitor-headers@kubernetescrd]
+
+    service:
+      spec:
+        # Keeps the caller's address instead of replacing it with the server's.
+        externalTrafficPolicy: Local
+
+    providers:
+      kubernetesCRD:
+        # A second "default" elsewhere would cancel ours, and with it the certificate check.
+        defaultTLSResourcesNamespace: kube-system
+
+    core:
+      # Two conflicting TLS settings for one name: close that name instead of loosening it.
+      strictTLSOptions: true
+
+    global:
+      checkNewVersion: false
+
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+      limits: { memory: 128Mi }

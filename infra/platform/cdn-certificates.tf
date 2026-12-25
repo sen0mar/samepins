@@ -40,8 +40,8 @@ resource "aws_acm_certificate_validation" "site" {
 
 # The certificate CloudFront shows to the server, to prove it is ours and not another AWS
 # customer's. Made by origin-certificate.sh, which never keeps its private key; the server checks
-# it against cdn/origin-client-ca.crt. A new one has a new name, so it is only used once this line
-# says so (infra/README.md "Renew CloudFront's certificate for the server").
+# it against deploy/traefik/origin-client-ca.crt. A new one has a new name, so it is only used once
+# this line says so (infra/README.md "Renew CloudFront's certificate for the server").
 data "aws_acm_certificate" "origin_client" {
   region = "us-east-1"
 

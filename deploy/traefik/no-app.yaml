@@ -1,0 +1,27 @@
+# Answers 503 where no app answers. Traefik's own answer would be 404, which CloudFront shows as it
+# is; on a 503 it shows the "back soon" page (infra/platform/cdn.tf).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: no-app
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: PathPrefix(`/`)
+      # The lowest: any route of the app wins.
+      priority: 1
+      services:
+        - name: no-app
+          port: 80
+---
+# On purpose without any pod behind it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: no-app
+spec:
+  selector:
+    samepins.com/no-app: 'true'
+  ports:
+    - port: 80

@@ -8,7 +8,7 @@
 set -euo pipefail
 
 name="cloudfront-${1:?usage: origin-certificate.sh <year-month>}.samepins.com"
-trusted="$(cd "$(dirname "$0")" && pwd)/cdn/origin-client-ca.crt"
+trusted="$(cd "$(dirname "$0")/../../deploy/traefik" && pwd)/origin-client-ca.crt"
 aws=(aws --profile samepins-admin --region us-east-1)
 
 existing=$("${aws[@]}" acm list-certificates --includes keyTypes=EC_prime256v1 \

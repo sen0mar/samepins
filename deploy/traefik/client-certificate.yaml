@@ -1,0 +1,21 @@
+# The name "default" makes both apply to every name. Never set TLS options per name: a name without
+# the check would let in any AWS customer's CloudFront, and nothing would look broken.
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: default
+spec:
+  minVersion: VersionTLS12
+  clientAuth:
+    clientAuthType: RequireAndVerifyClientCert
+    secretNames: [cloudfront-signer]
+---
+# What Traefik shows to CloudFront: our Let's Encrypt certificate (deploy/certificate/). Until it
+# exists, Traefik shows one it made itself, which CloudFront refuses.
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+spec:
+  defaultCertificate:
+    secretName: server-certificate
