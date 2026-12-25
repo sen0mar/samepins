@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Runs once, on a new server's first start. Its log: /var/log/cloud-init-output.log
-# Every download is checked against the checksum written here.
+# Runs once, on a new server's first start: installs k3s, publishes the cluster's public keys, and
+# starts Flux, which installs everything else. Its log: /var/log/cloud-init-output.log
+# Usage: setup.sh <S3 address for the public keys>
+# Every program it downloads is checked against the checksum written here.
 set -euo pipefail
+
+KEYS_ADDRESS=$1
+cd /opt/samepins
 
 # The same version as deploy/k3d/up.sh and the kubectl in .github/workflows/ci.yml.
 K3S_VERSION=v1.37.4+k3s1
@@ -10,6 +15,9 @@ K3S_INSTALLER_SHA256=ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78
 ECR_HELPER_VERSION=v1.37.1
 ECR_HELPER_SHA256=594994e2369af0b0c860b8cbf4c00ed77f6eed5e3789a188b40d71a016b4191a
 
+# The branch Flux reads, so this trusts nothing more than Flux itself does.
+REPO=https://codeload.github.com/sen0mar/samepins/tar.gz/refs/heads/main
+
 HELPERS=/var/lib/rancher/credentialprovider/bin
 
 # download <address> <checksum> <file>
@@ -17,6 +25,30 @@ download() {
   curl --fail --silent --show-error --location --retry 10 --retry-all-errors --output "$3" "$1"
   echo "$2  $3" | sha256sum --check
   chmod 0755 "$3"
+}
+
+# retry <command>: until it works, for 5 minutes at most.
+retry() {
+  for _ in $(seq 60); do
+    "$@" && return
+    sleep 5
+  done
+
+  echo "Gave up on: $*" >&2
+  return 1
+}
+
+# AWS reads these keys to recognise our pods. The cluster only ever shows the public half; `jq`
+# keeps just the fields a public key has, so nothing else could slip through.
+publish_keys() {
+  k3s kubectl get --raw /openid/v1/jwks |
+    jq --exit-status '{keys: [.keys[] | {use, kty, kid, alg, n, e}]} | select(.keys != [])' >jwks.json &&
+    aws s3 cp jwks.json "$KEYS_ADDRESS" --region eu-west-1 --content-type application/json
+}
+
+# The first try always fails halfway: Flux's own kinds are only known once it has run.
+start_flux() {
+  k3s kubectl apply --server-side --kustomize repo/deploy/flux/system
 }
 
 # We come in through SSM, never SSH. Masked, because cloud-init starts a disabled one at every boot.
@@ -42,3 +74,10 @@ download "https://raw.githubusercontent.com/k3s-io/k3s/$release/install.sh" \
   "$K3S_INSTALLER_SHA256" /opt/samepins/install-k3s.sh
 
 INSTALL_K3S_SKIP_DOWNLOAD=true /opt/samepins/install-k3s.sh
+
+retry publish_keys
+
+curl --fail --silent --show-error --location --retry 10 --retry-all-errors --output repo.tar.gz "$REPO"
+mkdir -p repo
+tar --extract --gzip --file repo.tar.gz --strip-components=1 --directory repo
+retry start_flux

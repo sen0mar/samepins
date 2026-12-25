@@ -63,10 +63,31 @@ resource "aws_iam_role_policy" "pull_images" {
   })
 }
 
+# A new server has new signing keys, and publishes the public half itself (server/setup.sh). Whoever
+# controls the server already holds the private half, so this right gives them little more.
+resource "aws_iam_role_policy" "publish_keys" {
+  name = "publish-keys"
+  role = aws_iam_role.server.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "s3:PutObject"
+      Resource = "arn:aws:s3:::${local.site_bucket}/${local.cluster_keys_file}"
+    }]
+  })
+}
+
 # A policy added to this role by hand is removed by the next apply.
 resource "aws_iam_role_policies_exclusive" "server" {
-  role_name    = aws_iam_role.server.name
-  policy_names = [aws_iam_role_policy.sessions.name, aws_iam_role_policy.pull_images.name]
+  role_name = aws_iam_role.server.name
+
+  policy_names = [
+    aws_iam_role_policy.sessions.name,
+    aws_iam_role_policy.pull_images.name,
+    aws_iam_role_policy.publish_keys.name,
+  ]
 }
 
 resource "aws_iam_role_policy_attachments_exclusive" "server" {

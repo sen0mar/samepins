@@ -2,10 +2,6 @@
 # Anyone with read access to the account can read all of it, so it holds no secret: k3s makes its
 # own keys on the server. Changing anything here replaces the server.
 locals {
-  # Where AWS will read the cluster's public keys, to recognise our pods (served by CloudFront
-  # from the site bucket). Tokens carry this address, so it is set from the first start.
-  cluster_identity_url = "https://${local.domain}/cluster-identity"
-
   k3s_config = {
     # Always the same, so a new server still matches the database's volume, which names its node.
     "node-name" = "samepins"
@@ -18,7 +14,7 @@ locals {
 
     "kube-apiserver-arg" = [
       "service-account-issuer=${local.cluster_identity_url}",
-      "service-account-jwks-uri=${local.cluster_identity_url}/jwks.json",
+      "service-account-jwks-uri=https://${local.domain}/${local.cluster_keys_file}",
     ]
   }
 
@@ -62,6 +58,6 @@ locals {
       { path = "/opt/samepins/setup.sh", content = file("${path.module}/server/setup.sh"), permissions = "0755" },
     ]
 
-    runcmd = [["/opt/samepins/setup.sh"]]
+    runcmd = [["/opt/samepins/setup.sh", "s3://${local.site_bucket}/${local.cluster_keys_file}"]]
   }
 }

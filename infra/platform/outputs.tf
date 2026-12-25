@@ -15,7 +15,7 @@ output "network" {
 }
 
 output "cluster_identity_url" {
-  description = "Must serve the cluster's public keys before pods can have AWS roles."
+  description = "Where AWS reads the cluster's public keys."
   value       = local.cluster_identity_url
 }
 

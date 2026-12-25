@@ -72,6 +72,7 @@ resource "aws_instance" "server" {
     aws_vpc_security_group_egress_rule.https,
     aws_iam_role_policy.sessions,
     aws_iam_role_policy.pull_images,
+    aws_iam_role_policy.publish_keys,
   ]
 }
 
