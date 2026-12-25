@@ -82,10 +82,53 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
 3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update `aws_cloudwatch_metric_alarm.recover` (it names the server). Stop if it touches anything else.
+4. Merge the PR first: the new server reads `main`. Then apply, and do the checks below.
+
+To rehearse it without a new image: add `-replace=aws_instance.server` to `plan`.
 
 **Terraform reports success even when the server's setup failed.** If the cluster doesn't answer after about 5 minutes, read `/var/log/cloud-init-output.log` in a shell on the server, fix the cause, and replace the server again. Never run `setup.sh` a second time by hand: it is written for an empty server.
 
-The new server keeps its address, name and database disk, but the cluster starts empty, with new keys. Changing the k3s version or anything in `first-boot.tf` or `server/` replaces the server too.
+The new server keeps its address, name and database disk, but its cluster starts empty, with new signing keys. It repairs both by itself (`server/setup.sh`, decided 25 Dec 2026): it publishes the new public keys to `https://samepins.com/cluster-identity/jwks.json`, so AWS recognises our pods again, and starts Flux, which installs everything else from `main`. Changing the k3s version or anything in `first-boot.tf` or `server/` replaces the server too.
+
+### After a replacement
+
+Wait about 3 minutes, start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
+
+1. Flux runs and has applied `main`: every line says `True`.
+
+   ```bash
+   kubectl get gitrepositories,kustomizations --namespace flux-system
+   ```
+
+2. The published keys are the new ones: this prints nothing.
+
+   ```bash
+   diff <(kubectl get --raw /openid/v1/jwks | jq '.keys[].kid') <(curl -s https://samepins.com/cluster-identity/jwks.json | jq '.keys[].kid')
+   ```
+
+3. Every pod is `Running` or `Completed`: `kubectl get pods --all-namespaces`.
+4. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
+
+If one of the first two failed, look in `/var/log/cloud-init-output.log`, then repair it by hand. First the keys, then Flux:
+
+```bash
+kubectl get --raw /openid/v1/jwks | aws s3 cp - s3://samepins-site/cluster-identity/jwks.json --content-type application/json --profile samepins-admin
+```
+
+```bash
+kubectl apply --server-side --kustomize deploy/flux/system
+```
+
+The second one must run twice on an empty cluster: the first time, it only teaches the cluster what Flux's own objects are. Run it from an up-to-date `main`.
+
+### After a break-in
+
+If someone may have controlled the server, a new one is not enough: AWS credentials copied from it work for up to about 6 hours more, and could publish their own signing keys. So, in this order (never rehearsed):
+
+1. Stop the server in the EC2 console: it can't fetch new credentials any more.
+2. In the IAM console, open the role `k3s-node` and choose "Revoke active sessions": every credential handed out until now is refused.
+3. Replace only the server: `plan` with `-replace=aws_instance.server -target=aws_instance.server -target=aws_volume_attachment.database`. A normal `apply` would lift the block of step 2, so wait 6 hours before the next one.
+4. Do the checks above. The published keys must be exactly the new server's.
 
 ## CloudFront
 
