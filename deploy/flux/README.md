@@ -2,7 +2,7 @@
 
 Flux is a robot inside the cluster (GitOps). Every minute it reads this repo's `main` branch, and makes the cluster match these files. So a merged PR is the deployment, and nobody changes the cluster by hand: Flux puts its files back within 10 minutes.
 
-It reads the public repo over HTTPS, without any key, and can't write to it. Inside the cluster it may do everything, so **whoever can merge to `main` controls the cluster**: the branch protection is part of its security.
+It reads the public repo over HTTPS, without any key, and can't write to it. Inside the cluster it may do everything, so **whoever can merge to `main` controls the cluster**: the branch protection is part of its security. Who merges what: `docs/infra/ci-cd.md` "Release PR".
 
 | Path | What it is |
 |---|---|

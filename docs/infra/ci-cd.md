@@ -31,7 +31,7 @@
 
 - `main` is protected, so CI never pushes to it. After each build on `main`, a **GitHub App** (bot) opens or updates one PR, "release: <short SHA>", that changes only `deploy/releases/prod.yaml`: image tags and Lambda versions. A GitHub App token is needed because PRs opened with the default workflow token don't trigger the required checks.
 - Several merges to `main` before a release: the PR just points to the newest build.
-- **Merging the release PR approves the prod deploy. The user merges it; agents never do.** Later option: auto-merge for full continuous deployment.
+- **Merging the release PR approves the prod deploy of the app. The user merges it; agents never do.** The rest of the cluster (Flux itself and the pieces in `deploy/flux/`) changes as soon as any PR touching it is merged, and agents merge those like every other PR, once every check is green, also after launch (decided 25 Dec 2026). The checks are then the only guard, so `deploy/k3d/check-flux.sh` must cover what is added there. Later option: auto-merge for full continuous deployment.
 
 ## Deploy order
 
