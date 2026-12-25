@@ -8,7 +8,7 @@
 set -euo pipefail
 
 CLUSTER=samepins
-NAMESPACE=samepins
+NAMESPACE=prod
 DATABASE=samepins
 TAG=${TAG:-dev-$(date +%Y%m%d%H%M%S)}
 HTTP_PORT=${HTTP_PORT:-8080}
@@ -51,16 +51,8 @@ if ! import_images; then
   import_images || { echo "ERROR: still not in the cluster:" $(missing_images) >&2; exit 1; }
 fi
 
-# Pod Security "restricted" for every pod in the namespace (docs/infra/security.md "Kubernetes").
-kubectl apply -f - <<YAML
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: $NAMESPACE
-  labels:
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/warn: restricted
-YAML
+# The same closed namespace as in prod: strict pods, no traffic unless a chart opens it.
+kubectl apply --server-side --force-conflicts --filename deploy/flux/pieces/prod.yaml
 
 # Random throwaway passwords, kept across reruns (the database already has them). Hex, so they
 # need no escaping in a URL. Prod gets this Secret from SSM through External Secrets.

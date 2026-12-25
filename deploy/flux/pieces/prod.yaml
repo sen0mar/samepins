@@ -1,0 +1,52 @@
+# The closed room the app runs in (docs/infra/security.md "Kubernetes"). The throwaway cluster uses
+# this same file (deploy/k3d/up.sh).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    # Pods must be non-root and without special powers, or the cluster refuses them.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+  annotations:
+    # The database lives here: never delete it because a file moved.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+---
+# Nobody talks to anybody, in or out. Each chart opens only what its own pods need.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+  namespace: prod
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# Except asking for addresses: nothing works without the cluster's DNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: prod
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# RBAC: our pods have no rights in the cluster, so they don't get a key to it either.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: prod
+automountServiceAccountToken: false

@@ -1,7 +1,9 @@
 {{- /*
-Who may open connections to which pod (docs/infra/security.md "Kubernetes"). A pod selected by a
-policy accepts only what a policy allows: the ingress controller reaches web and the API's port
-3000, web reaches the API, the Jobs accept nothing. Postgres has its own policy (its chart).
+Who may talk to whom (docs/infra/security.md "Kubernetes"). The namespace closes everything except
+DNS (deploy/flux/pieces/prod.yaml); this opens what each pod needs: the ingress controller reaches
+web and the API's port 3000, web reaches the API and nothing else, only the API goes out to the
+internet, the Jobs accept nothing. Who reaches Postgres is in its own chart: Helm runs the Jobs
+before it creates the policies below.
 */ -}}
 {{- $controller := dict "namespaceSelector" (dict "matchLabels" (dict "kubernetes.io/metadata.name" .Values.ingressController.namespace)) "podSelector" (dict "matchLabels" .Values.ingressController.podLabels) }}
 apiVersion: networking.k8s.io/v1
@@ -12,9 +14,14 @@ metadata:
 spec:
   podSelector:
     matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "web") | nindent 6 }}
-  policyTypes: [Ingress]
+  policyTypes: [Ingress, Egress]
   ingress:
     - from: [{{ $controller | toJson }}]
+      ports: [{ port: http }]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "api") | nindent 14 }}
       ports: [{ port: http }]
 ---
 apiVersion: networking.k8s.io/v1
@@ -25,13 +32,20 @@ metadata:
 spec:
   podSelector:
     matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "api") | nindent 6 }}
-  policyTypes: [Ingress]
+  policyTypes: [Ingress, Egress]
   ingress:
     - from:
         - {{ $controller | toJson }}
         - podSelector:
             matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "web") | nindent 14 }}
       ports: [{ port: http }]
+  egress:
+    # AWS, Stripe… on the internet, never a private address (the cluster's controls, the server).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+      ports: [{ port: 443 }]
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
