@@ -1,0 +1,15 @@
+# Our settings for Traefik. On a new server Flux may be earlier than Traefik's own kinds: it retries.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: traefik
+  namespace: flux-system
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: samepins
+  path: ./deploy/traefik
+  interval: 10m
+  retryInterval: 30s
+  timeout: 3m
+  prune: true

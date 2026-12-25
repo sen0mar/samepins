@@ -25,7 +25,7 @@ Rules:
 - **Always set memory requests and limits,** and one replica: the server has 2 GB (`docs/infra/open-questions.md`).
 - Removing a file removes its piece from the cluster, data included. To keep an object, give it the annotation `kustomize.toolkit.fluxcd.io/prune: disabled`.
 
-Test on the laptop: `deploy/k3d/up.sh`, then `deploy/k3d/check-flux.sh`. CI does the same on every PR.
+Test on the laptop: `deploy/k3d/up.sh`, then every `deploy/k3d/check-*.sh`. CI does the same on every PR.
 
 ## Give a pod an AWS role
 

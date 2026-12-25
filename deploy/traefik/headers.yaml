@@ -1,0 +1,16 @@
+# CloudFront passes on whatever a visitor sends to /api, so these would be the visitor's own claims.
+# X-Forwarded-For stays: CloudFront adds the real address at its end.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: visitor-headers
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
+      # Empty: removed.
+      X-Forwarded-Host: ''
+      X-Forwarded-Port: ''
+      X-Forwarded-Prefix: ''
+      X-Forwarded-Server: ''
+      X-Real-Ip: ''

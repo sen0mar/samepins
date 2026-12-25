@@ -139,10 +139,12 @@ Every visitor comes in through CloudFront. Which address goes where, and what ma
 
 ### What Traefik must do
 
-CloudFront calls the server under **two names**: `origin.samepins.com` for pages, and `samepins.com` for `/api/*`, which gets the visitor's own headers.
+CloudFront calls the server under **two names**: `origin.samepins.com` for pages, and `samepins.com` for `/api/*`, which gets the visitor's own headers. Traefik's settings are in `deploy/traefik/`; `deploy/k3d/check-traefik.sh` proves them on every PR.
 
-- **Client certificate:** require and verify it (`RequireAndVerifyClientCert`, trusting `infra/platform/cdn/origin-client-ca.crt`) in Traefik's **default** TLS option, never per name. Traefik picks TLS options by name, so a name without the check would let any AWS customer's CloudFront in, and nothing would look broken. Test that both names refuse a caller without the certificate.
+- **Client certificate:** required and verified (`RequireAndVerifyClientCert`, trusting `deploy/traefik/origin-client-ca.crt`) in Traefik's **default** TLS option, never per name. Traefik picks TLS options by name, so a name without the check would let any AWS customer's CloudFront in, and nothing would look broken. If the trusted file is missing, Traefik refuses everyone.
 - **Server certificate:** it must be valid for both names, or CloudFront answers 502.
+- **The visitor's address:** the last entry of `X-Forwarded-For` that CloudFront wrote. Traefik believes it because only our CloudFront passes the check. The other headers a visitor could use to pretend something are removed.
+- **No app:** Traefik answers 503, not 404, so CloudFront shows the "back soon" page.
 
 ### Bot flood
 
@@ -152,10 +154,10 @@ The traffic alarm fired, or the site is slow under strange traffic: plan and app
 
 CloudFront proves to the server that it is ours with a certificate (`docs/infra/security.md` "Network"). It ends in **December 2036**. To replace it, without downtime:
 
-1. `infra/platform/origin-certificate.sh <year-month>` makes a new one in AWS, not used yet, and adds its signer to `infra/platform/cdn/origin-client-ca.crt`.
-2. Give Traefik the new file, so it accepts both.
+1. `infra/platform/origin-certificate.sh <year-month>` makes a new one in AWS, not used yet, and adds its signer to `deploy/traefik/origin-client-ca.crt`.
+2. Merge that file and wait until Flux has applied it (`deploy/flux/README.md` "See what Flux is doing"): Traefik then accepts both.
 3. Put the new name in `infra/platform/cdn-certificates.tf` and apply `platform`.
-4. Remove the old signer from the file, update Traefik, and delete the old certificate in AWS (Certificate Manager, us-east-1).
+4. Remove the old signer from the file, merge, and delete the old certificate in AWS (Certificate Manager, us-east-1).
 
 ## The database disk
 
