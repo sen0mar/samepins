@@ -61,9 +61,28 @@ run "external_secrets_only_reads_the_apps_settings" {
   }
 }
 
+run "the_backup_job_only_adds_dumps" {
+  assert {
+    condition = module.pod_role["backup"].access.statements == [{
+      Effect   = "Allow"
+      Action   = "s3:PutObject"
+      Resource = "arn:aws:s3:::samepins-backups/database/*"
+    }]
+    error_message = "Whoever breaks into the backup job must not read, delete or unlock a single dump."
+  }
+
+  assert {
+    condition = module.pod_role["backup"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:prod:backup"
+    }
+    error_message = "Only the backup job's own pod gets the role."
+  }
+}
+
 run "every_role_belongs_to_a_running_program" {
   assert {
-    condition     = toset(keys(module.pod_role)) == toset(["cert-manager", "external-secrets"])
+    condition     = toset(keys(module.pod_role)) == toset(["backup", "cert-manager", "external-secrets"])
     error_message = "One role per program that calls AWS, and none left from a test."
   }
 }

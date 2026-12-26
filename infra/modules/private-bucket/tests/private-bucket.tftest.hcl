@@ -108,3 +108,21 @@ run "deletes_only_the_asked_folder" {
     error_message = "Files outside the folder must be kept."
   }
 }
+
+run "stays_silent_about_new_files_by_default" {
+  assert {
+    condition     = length(aws_s3_bucket_notification.this) == 0
+    error_message = "Announcing new files is opt-in."
+  }
+}
+
+run "announces_new_files" {
+  variables {
+    announce_files = true
+  }
+
+  assert {
+    condition     = aws_s3_bucket_notification.this[0].eventbridge
+    error_message = "EventBridge must hear about each new file."
+  }
+}

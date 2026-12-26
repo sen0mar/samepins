@@ -170,3 +170,49 @@ run "no_bucket_gives_anyone_else_access" {
     error_message = "These buckets stay private: CloudFront is the only outside reader."
   }
 }
+
+run "new_backups_are_announced" {
+  assert {
+    condition     = module.backups.announces_files
+    error_message = "The missing-backup alarm (infra/platform/backup-alarm.tf) hears nothing without it."
+  }
+}
+
+run "database_disk_is_copied_every_day" {
+  assert {
+    condition = (
+      aws_dlm_lifecycle_policy.database.state == "ENABLED"
+      && aws_dlm_lifecycle_policy.database.policy_details[0].resource_types == tolist(["VOLUME"])
+      && aws_dlm_lifecycle_policy.database.policy_details[0].schedule[0].create_rule[0].interval == 24
+      && aws_dlm_lifecycle_policy.database.policy_details[0].schedule[0].retain_rule[0].count == 7
+    )
+    error_message = "One snapshot a day, the last 7 kept (docs/infra/decisions-platform.md \"Backups\")."
+  }
+
+  assert {
+    condition     = aws_dlm_lifecycle_policy.database.policy_details[0].target_tags == tomap({ Name = aws_ebs_volume.database.tags.Name })
+    error_message = "Only the database disk: the server's own disk holds nothing worth keeping."
+  }
+}
+
+run "the_snapshot_role_only_touches_the_database_disk" {
+  assert {
+    condition = jsonencode([
+      for s in jsondecode(aws_iam_role_policy.snapshots.policy).Statement : [s.Effect, s.Action, s.Resource, try(s.Condition, null)]
+      ]) == jsonencode([
+      ["Allow", ["ec2:DescribeSnapshots", "ec2:DescribeVolumes"], "*", null],
+      ["Allow", "ec2:CreateSnapshot", "arn:aws:ec2:eu-west-1:123456789012:volume/*", { StringEquals = { "aws:ResourceTag/Name" = "samepins-database" } }],
+      ["Allow", ["ec2:CreateSnapshot", "ec2:CreateTags"], "arn:aws:ec2:eu-west-1::snapshot/*", null],
+      ["Allow", "ec2:DeleteSnapshot", "arn:aws:ec2:eu-west-1::snapshot/*", { StringEquals = { "aws:ResourceTag/Name" = "samepins-database-daily" } }],
+    ])
+    error_message = "It copies the database disk and deletes its own daily copies, never the last copy of a deleted disk."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_iam_role.snapshots.assume_role_policy).Statement[0].Principal.Service == "dlm.amazonaws.com"
+      && jsondecode(aws_iam_role.snapshots.assume_role_policy).Statement[0].Condition.StringEquals["aws:SourceAccount"] == "123456789012"
+    )
+    error_message = "Only AWS's snapshot service uses it, for our account."
+  }
+}
