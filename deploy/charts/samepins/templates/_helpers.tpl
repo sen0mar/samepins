@@ -48,7 +48,7 @@ imagePullPolicy: {{ .root.Values.images.pullPolicy }}
 A Job that Helm runs around a release: one program of the API image, a few tries, then it counts as
 failed. It stays until the next one, for its logs.
 (dict "root" $ "name" … "entry" "x.js" "hook" "post-upgrade" "weight" 0 "env" "…YAML…"), and:
-"podLabels" (dict …); "awsRole" "arn:…", whose service account has the Job's name.
+"podLabels" (dict …); "retries" 0, if the program tries again by itself; "awsRole" "arn:…", whose service account has the Job's name.
 */}}
 {{- define "samepins.job" -}}
 {{- $job := dict "root" .root "component" .name -}}
@@ -62,7 +62,7 @@ metadata:
     helm.sh/hook-weight: {{ .weight | quote }}
     helm.sh/hook-delete-policy: before-hook-creation
 spec:
-  backoffLimit: 2
+  backoffLimit: {{ hasKey . "retries" | ternary .retries 2 }}
   activeDeadlineSeconds: 300
   template:
     metadata:

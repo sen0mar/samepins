@@ -16,17 +16,24 @@ function englishPaths(entries: RouteConfigEntry[], parent = ''): string[] {
   });
 }
 
+/** What CloudFront may hold for one page: also with a filter, as data, and translated. */
+function addressesOf(path: string): string[] {
+  const translated = LANGUAGES.filter((language) => language !== DEFAULT_LANGUAGE).map(
+    (language) => `/${language}${path === '/' ? '' : path}`,
+  );
+  const data = path === '/' ? '/_.data' : `${path}.data`;
+
+  return [path, data, `${path}?sort=price`, ...translated];
+}
+
 const isCleared = (path: string) =>
   CACHED_PAGE_PATHS.some((cleared) =>
     cleared.endsWith('*') ? path.startsWith(cleared.slice(0, -1)) : path === cleared,
   );
 
 describe('pages cleared from CloudFront after a release', () => {
-  it.each(englishPaths(routes))('%s is one of them, in every language', (path) => {
-    expect(isCleared(path)).toBe(true);
-    for (const language of LANGUAGES.filter((name) => name !== DEFAULT_LANGUAGE)) {
-      expect(isCleared(`/${language}${path === '/' ? '' : path}`)).toBe(true);
-    }
+  it.each(englishPaths(routes))('%s is one of them, in every form and language', (path) => {
+    for (const address of addressesOf(path)) expect(address).toSatisfy(isCleared);
   });
 
   it('never clears the files that stay valid for a year', () => {
