@@ -106,6 +106,34 @@ run "roles_have_no_more_rights_than_needed_today" {
   }
 }
 
+run "the_build_job_only_pushes_the_postgres_image" {
+  assert {
+    condition = jsonencode([
+      for s in jsondecode(aws_iam_role_policy.push_images.policy).Statement : [s.Effect, s.Action, s.Resource]
+      ]) == jsonencode([
+      ["Allow", "ecr:GetAuthorizationToken", "*"],
+      [
+        "Allow",
+        [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:CompleteLayerUpload",
+          "ecr:InitiateLayerUpload",
+          "ecr:PutImage",
+          "ecr:UploadLayerPart",
+        ],
+        ["arn:aws:ecr:eu-west-1:123456789012:repository/samepins/postgres"],
+      ],
+    ])
+    error_message = "It adds images to one registry: no deleting, and nothing outside ECR."
+  }
+
+  assert {
+    condition     = aws_iam_role_policy.push_images.role == "gh-deploy"
+    error_message = "Only build jobs on main push images."
+  }
+}
+
 run "one_budget_with_the_agreed_alerts" {
   assert {
     condition     = aws_budgets_budget.monthly.name == "samepins-monthly" && tonumber(aws_budgets_budget.monthly.limit_amount) == 20

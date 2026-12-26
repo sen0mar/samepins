@@ -1,0 +1,50 @@
+# Builds our Postgres image from main and puts it in ECR (docs/infra/ci-cd.md "Workflows"). Nothing
+# changes in the cluster: a PR must first put the new address in deploy/database/release.yaml.
+name: Postgres image
+
+on:
+  push:
+    branches: [main]
+    paths: ['deploy/postgres/**', '.github/workflows/postgres-image.yml']
+
+permissions:
+  contents: read
+
+concurrency: postgres-image
+
+jobs:
+  push:
+    name: build and push
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    # Only main may use it, and only its jobs get the role gh-deploy.
+    environment: build
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY: 226618802506.dkr.ecr.eu-west-1.amazonaws.com
+      IMAGE: 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # `release-`: ECR deletes every other image after 14 days (infra/data/registries.tf).
+      - run: echo "IMAGE_TAG=$IMAGE:release-$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      # No cache: the newest Debian fixes, and nothing a pull request could have left behind.
+      - run: docker build --pull --tag "$IMAGE_TAG" deploy/postgres
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_TAG }}
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::226618802506:role/gh-deploy
+          aws-region: eu-west-1
+      - run: aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+      - run: docker push "$IMAGE_TAG"
+      - name: Its address, for deploy/database/release.yaml
+        run: docker inspect --format '{{join .RepoDigests "\n"}}' "$IMAGE_TAG" | tee -a "$GITHUB_STEP_SUMMARY"
