@@ -1,0 +1,70 @@
+# Who hears about a failed release (docs/infra/ci-cd.md "Deploy order"). These objects live in
+# `prod`, next to their secrets (secrets.yaml): why, docs/infra/security.md "Kubernetes".
+
+# GitHub: a failed status on the released commit, which starts .github/workflows/rollback.yml.
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Provider
+metadata:
+  name: github
+  namespace: prod
+spec:
+  type: github
+  address: https://github.com/sen0mar/samepins
+  secretRef:
+    name: flux-github
+  # The status's name. rollback.yml only listens to this one.
+  commitStatusExpr: "'flux/release'"
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: failed-release-status
+  namespace: prod
+spec:
+  providerRef:
+    name: github
+  eventSeverity: error
+  # Not the HelmRelease: only this one knows the commit. Flux repeats it every minute, and GitHub's
+  # provider leaves out what the commit already says.
+  eventSources:
+    - kind: Kustomization
+      name: app
+      namespace: flux-system
+  # Only when Flux has given up on the release: normally it has then put the one before back. Not when
+  # it can't read GitHub for a moment. On a new server there is nothing to put back, so that needs two
+  # failed tries; the rollback PR says so.
+  inclusionList:
+    - 'stalled resources.*HelmRelease/flux-system/samepins'
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Provider
+metadata:
+  name: discord
+  namespace: prod
+spec:
+  type: discord
+  username: Samepins
+  # Its address is the secret: whoever knows it can write in the channel.
+  secretRef:
+    name: flux-discord
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: failed-release-message
+  namespace: prod
+spec:
+  providerRef:
+    name: discord
+  eventSeverity: error
+  # Flux says each step of a release once here: one message per failure, and one more if putting the
+  # previous release back fails too.
+  eventSources:
+    - kind: HelmRelease
+      name: samepins
+      namespace: flux-system
+  # Someone changed the app by hand: Flux repairs it, no release failed.
+  exclusionList:
+    - 'has drifted from the desired state'
+  eventMetadata:
+    summary: 'After a failed release Flux puts the previous one back by itself; then merge the rollback PR on GitHub. If this message says that the rollback failed, the app may be broken: look now.'

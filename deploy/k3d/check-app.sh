@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploys the app with Flux in the throwaway cluster, from a release file like prod's, and proves:
 # only the release decides what runs, a good release passes its smoke test, and a bad one is rolled
-# back without anybody's help (docs/infra/ci-cd.md "Deploy order"). Run after deploy/k3d/check-flux.sh,
+# back without anybody's help and reported (docs/infra/ci-cd.md "Deploy order"). Run after deploy/k3d/check-flux.sh,
 # last. Flux reads the commit from GitHub: on the laptop, push it first.
 set -euo pipefail
 
@@ -25,6 +25,8 @@ fi
 work=$(mktemp -d)
 failures=0
 
+. deploy/k3d/alerts.sh
+
 expect() {
   if [[ $3 =~ ^($2)$ ]]; then echo "  ✓ $1: $3"; else
     echo "  ✗ $1: should be $2, got '$3'"
@@ -46,6 +48,7 @@ running() { kubectl get deployment "$1" --namespace "$NAMESPACE" --output jsonpa
 
 # The laptop's version of the app comes back at the end, as up.sh installed it.
 cleanup() {
+  stop_alerts
   flux delete kustomization/app --ignore-not-found >/dev/null
   flux delete helmrelease/samepins --ignore-not-found >/dev/null
   flux delete "gitrepository/release-$COMMIT" --ignore-not-found >/dev/null
@@ -143,6 +146,8 @@ spec:
   egress: [{ to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }] }]
 YAML
 
+start_alerts
+
 echo "A first release whose smoke test fails:"
 apply_release "$no_answer"
 waited=$SECONDS
@@ -152,6 +157,8 @@ until [ -n "$(job smoke-test)" ] && [ "$(flux get helmrelease samepins --output 
 done
 expect "stays: there is nothing to go back to" 2 "$(kubectl get deployment api --namespace "$NAMESPACE" --output jsonpath='{.status.readyReplicas}')"
 generation_seen=$(flux get helmrelease samepins --output jsonpath='{.metadata.generation}')
+expect "Discord hears about it" 1 "$(wait_for_alert '.messages | length' 1)"
+expect "GitHub doesn't yet: Flux tries once more in 5 minutes" 0 "$(received '.statuses | length')"
 
 echo "A good release right after it, without waiting for the retry:"
 release "$good"
@@ -161,6 +168,7 @@ expect "runs exactly its api image" "$REGISTRY/samepins/api:$api" "$(running api
 expect "and its web image" "$REGISTRY/samepins/web:$web" "$(running web .image)"
 expect "after its migrations" '.*Complete.*' "$(job db-migrate)"
 expect "and passed its smoke test" '.*Complete.*' "$(job smoke-test)"
+expect "nobody is alerted" "1 0" "$(received '"\(.messages | length) \(.statuses | length)"')"
 
 echo "A release whose smoke test fails:"
 release "$no_answer"
@@ -171,13 +179,25 @@ expect "and the one before runs again" info "$(running api '.env[?(@.name=="LOG_
 told=$SECONDS
 until [ "$(whole_app)" = False ] || ((SECONDS - told > 60)); do sleep 1; done
 expect "and Flux says so for the whole app, soon" False "$(whole_app)"
+expect "GitHub gets a failed status on the released commit" "failure flux/release $COMMIT" \
+  "$(wait_for_alert '.statuses[] | "\(.state) \(.context) \(.sha)"' "failure flux/release $COMMIT")"
+expect "Discord gets one message" 2 "$(wait_for_alert '.messages | length' 2)"
+expect "which says what failed" '.*Helm test failed.*' "$(received '.messages[-1].attachments[0].text' | tr '\n' ' ')"
 
 echo "A release that can't clear CloudFront's pages (AWS doesn't know this cluster):"
 release "$no_cdn"
 expect "is refused" False "$(condition Ready)"
+expect "Discord hears about it" 3 "$(wait_for_alert '.messages | length' 3)"
 expect "because AWS said no" '.*(InvalidIdentityToken|AccessDenied).*' \
   "$(kubectl logs job/cdn-invalidation --namespace "$NAMESPACE" 2>/dev/null | grep -oE 'InvalidIdentityToken|AccessDenied' | head -1)"
 expect "and the one before runs again" info "$(running api '.env[?(@.name=="LOG_LEVEL")].value')"
+
+# Flux looks at the failed release again every minute (retryInterval); here, right now.
+asked=$(date +%s)
+flux annotate --overwrite kustomization app reconcile.fluxcd.io/requestedAt="$asked" >/dev/null
+flux wait kustomization/app --for=jsonpath='{.status.lastHandledReconcileAt}'="$asked" --timeout=60s >/dev/null
+sleep 5
+expect "and nobody is told the same thing twice" "3 1" "$(received '"\(.messages | length) \(.statuses | length)"')"
 
 echo "The next good release:"
 release '{"cdn":{"distributionId":""},"smokeTest":{"url":"'$INGRESS'"},"api":{"logLevel":"warn"}}'

@@ -23,7 +23,7 @@ A piece with more than a few objects keeps them in `deploy/<name>/`, like cert-m
 
 Rules:
 
-- **Flux's own objects live in the namespace `flux-system`,** the only one it looks at. Say where the result goes with `targetNamespace`.
+- **Flux's own objects live in the namespace `flux-system`,** the only one it looks at. Say where the result goes with `targetNamespace`. One exception: alerts (`Provider`, `Alert`) live in `prod`, next to their secrets (`docs/infra/security.md` "Kubernetes").
 - **A `HelmRelease` sets `driftDetection: { mode: enabled }`,** or Flux doesn't undo changes made by hand to what the chart installed.
 - **Always set memory requests and limits,** and one replica: the server has 2 GB (`docs/infra/open-questions.md`).
 - Removing a file removes its piece from the cluster, data included. To keep an object, give it the annotation `kustomize.toolkit.fluxcd.io/prune: disabled`.
@@ -98,6 +98,8 @@ A failed release is rolled back and not tried again (a failed first install: sta
 ```bash
 now=$(date +%s); kubectl annotate --overwrite helmrelease samepins --namespace flux-system reconcile.fluxcd.io/requestedAt="$now" reconcile.fluxcd.io/resetAt="$now"
 ```
+
+If it works now, close the rollback PR. The red mark on the commit stays, and if it fails again no new one comes: then start the rollback PR by hand (`docs/infra/ci-cd.md` "Rollback").
 
 ## Upgrade Flux
 
