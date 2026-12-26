@@ -1,0 +1,49 @@
+# What runs in prod. The release bot writes this file (scripts/release/propose-release.mjs):
+# merging its PR deploys the app, reverting that PR rolls it back. Don't edit it by hand.
+
+# The released commit. Flux refuses one that isn't on main. Each commit has its own name, so an old
+# chart never meets new images.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: release-a29c595d5acd375455c83866cfe91d0c6719a58a
+  namespace: flux-system
+spec:
+  url: https://github.com/sen0mar/samepins
+  ref:
+    branch: main
+    commit: a29c595d5acd375455c83866cfe91d0c6719a58a
+  interval: 1h
+  ignore: |
+    /*
+    !/deploy
+---
+# The app, as that commit describes it (deploy/app/), with the images built from it.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app
+  namespace: flux-system
+  annotations:
+    # The app keeps running if this file disappears.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  dependsOn:
+    - name: traefik
+    - name: secret-store
+    - name: database
+  sourceRef:
+    kind: GitRepository
+    name: release-a29c595d5acd375455c83866cfe91d0c6719a58a
+  path: ./deploy/app
+  postBuild:
+    substitute:
+      RELEASE_COMMIT: a29c595d5acd375455c83866cfe91d0c6719a58a
+      API_IMAGE_TAG: a29c595d5acd375455c83866cfe91d0c6719a58a@sha256:920c327536aa77dfa137288a6eb463f54ce18a2d17063fe3113705ff977a0b0b
+      WEB_IMAGE_TAG: a29c595d5acd375455c83866cfe91d0c6719a58a@sha256:d3826bd6a31fd99c983059ad1db84798b625fce441465637a268a32ad2f15f69
+  interval: 10m
+  retryInterval: 1m
+  timeout: 20m
+  prune: true
+  deletionPolicy: Orphan
+  wait: true
