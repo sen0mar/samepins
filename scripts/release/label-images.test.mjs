@@ -15,7 +15,7 @@ const input = { release, today: new Date('2027-01-15T23:30:00Z') };
 
 const option = (args, name) => args[args.indexOf(name) + 1];
 
-/** A small ECR: `images` maps `<app> <tag or digest>` to the image's tags. */
+/** A small ECR: `images` maps `<app> <tag or digest>` to the image's tags, or to null if it is gone. */
 const fakeEcr = (images = {}) => {
   const labelled = [];
 
@@ -24,16 +24,24 @@ const fakeEcr = (images = {}) => {
 
     if (args[1] === 'describe-images') {
       const id = option(args, '--image-ids').split('=')[1];
-      const tags = images[`${app} ${id}`] ?? (id.startsWith('sha256:') ? [commit] : null);
+      const known = images[`${app} ${id}`];
+      const tags = known === undefined && id.startsWith('sha256:') ? [commit] : known;
       if (!tags) throw Object.assign(new Error('failed'), { stderr: 'ImageNotFoundException' });
 
       return JSON.stringify({ imageDetails: [{ imageTags: tags }] });
     }
 
-    if (args[1] === 'batch-get-image')
+    if (args[1] === 'batch-get-image') {
+      if (!args.includes('--accepted-media-types')) throw new Error('ECR would choose the format');
+
       return JSON.stringify({
         images: [{ imageManifest: manifests[app], imageManifestMediaType: 'oci' }],
       });
+    }
+
+    // Like ECR: the manifest it gets must be the image it is told.
+    expect(digestOf(option(args, '--image-manifest'))).toBe(option(args, '--image-digest'));
+    expect(option(args, '--image-manifest-media-type')).toBe('oci');
 
     labelled.push(`${app} ${option(args, '--image-tag')} ${option(args, '--image-digest')}`);
 
@@ -86,6 +94,13 @@ describe('labelImages', () => {
     };
 
     expect(() => labelImages(input, run)).toThrow('Command failed');
+  });
+
+  it('says so when an image is gone: ECR deletes it 14 days after its build', () => {
+    const { labelled, run } = fakeEcr({ [`web ${digestOf(manifests.web)}`]: null });
+
+    expect(() => labelImages(input, run)).toThrow('is not in ECR any more');
+    expect(labelled).toEqual([]);
   });
 
   it('never labels something else than the released image', () => {

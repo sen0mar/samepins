@@ -1,13 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { fakeShell } from './fake-shell.mjs';
-import { publishRelease } from './publish-release.mjs';
+import { findPrevious, publishRelease } from './publish-release.mjs';
+import { RELEASE_FILE, formatRelease } from './release-file.mjs';
 
 const commit = 'b'.repeat(40);
 const previous = 'a'.repeat(40);
-const merged = 'c'.repeat(40);
-const input = { version: '2027.01.15-bbbbbbb', commit, previous, merged };
+const input = { version: '2027.01.15-bbbbbbb', commit, previous };
 
 const notFound = Object.assign(new Error('Command failed'), { stderr: 'release not found' });
+
+describe('findPrevious', () => {
+  const image = `${previous}@sha256:${'1'.repeat(64)}`;
+  const file = formatRelease({ commit: previous, api: image, web: image });
+
+  it('reads the commit that was released before this push', () => {
+    const { commands, run } = fakeShell({ 'git ls-tree': `${RELEASE_FILE}\n`, 'git show': file });
+
+    expect(findPrevious('d'.repeat(40), run)).toBe(previous);
+    expect(commands.at(-1)).toBe(`git show ${'d'.repeat(40)}:${RELEASE_FILE}`);
+  });
+
+  it('finds none before the first release', () => {
+    const { run } = fakeShell();
+
+    expect(findPrevious('d'.repeat(40), run)).toBeNull();
+  });
+});
 
 describe('publishRelease', () => {
   it('lists the commits since the release before', () => {
@@ -19,11 +37,11 @@ describe('publishRelease', () => {
     publishRelease(input, run);
 
     expect(commands).toContain(`git log --no-merges --format=- %s (%h) ${previous}..${commit}`);
-    expect(commands.at(-1)).toMatch(/^gh release create 2027\.01\.15-bbbbbbb --target c{40} /);
+    expect(commands.at(-1)).toMatch(/^gh release create 2027\.01\.15-bbbbbbb --target main /);
     expect(commands.at(-1)).toContain('- feat(web): add the map (1234567)');
   });
 
-  it('names the exact code, because its tag is on the merged release PR', () => {
+  it('names the exact code, because its tag is on the newest commit', () => {
     const { commands, run } = fakeShell({ 'gh release view': notFound });
 
     publishRelease(input, run);
