@@ -1,0 +1,115 @@
+# Builds what a release needs from main (docs/infra/ci-cd.md "Workflows"): signed api and web
+# images in ECR, the web app's JS and CSS in S3. Nothing live changes. "Run workflow" builds the
+# newest commit again, for a release PR whose images ECR has deleted.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    # What the images or the chart are made of. Never deploy/releases/: merging a release builds
+    # nothing.
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'design/**'
+      - 'deploy/charts/samepins/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.dockerignore'
+      - '.nvmrc'
+      - 'scripts/check-image.mjs'
+      - 'scripts/push-image.mjs'
+      - '.github/actions/*-image/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: build
+
+jobs:
+  # No AWS rights here: this job runs every build script and dependency.
+  images:
+    name: build (${{ matrix.app }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        app: [api, web]
+    env:
+      IMAGE: samepins/${{ matrix.app }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/app-image
+        with:
+          app: ${{ matrix.app }}
+          image: ${{ env.IMAGE }}
+      - uses: ./.github/actions/save-image
+        with:
+          name: ${{ matrix.app }}
+          image: ${{ env.IMAGE }}
+      # Out of the image itself, so the pages and their files always come from one build.
+      - if: matrix.app == 'web'
+        name: Take the JS and CSS out of the web image
+        run: docker cp "$(docker create "$IMAGE"):/app/build/client/assets" assets
+      - if: matrix.app == 'web'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets
+          path: assets
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: publish
+    needs: images
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    # Only main may use it, and only its jobs get the role gh-deploy.
+    environment: build
+    permissions:
+      contents: read
+      id-token: write # AWS's temporary keys, and cosign's signature without a key
+    env:
+      # A tag never moves, so a rebuild of the same commit gets its own.
+      TAG: ${{ github.event_name == 'workflow_dispatch' && format('{0}-{1}', github.sha, github.run_id) || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: assets
+          path: assets
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::226618802506:role/gh-deploy
+          aws-region: eu-west-1
+      - name: Check that this role can't replace or delete a file
+        run: |
+          refused() {
+            if answer=$(aws s3api "$@" --bucket samepins-site --key assets/rights-check 2>&1); then
+              echo "::error::AWS allowed $1"; exit 1
+            fi
+            grep AccessDenied <<< "$answer" || { echo "$answer"; exit 1; }
+          }
+          refused put-object
+          refused delete-object
+      # Before the images: a page never points at a file that isn't there yet. The names hold a hash
+      # of the content, so a file that exists is the same file. Source maps stay out (step 2.10).
+      - name: Upload the JS and CSS
+        run: >-
+          aws s3 cp assets s3://samepins-site/assets/ --recursive --no-overwrite --no-progress
+          --exclude '*.map' --cache-control 'public, max-age=31536000, immutable'
+      - uses: ./.github/actions/push-image
+        with:
+          name: api
+          tag: ${{ env.TAG }}
+      - uses: ./.github/actions/push-image
+        with:
+          name: web
+          tag: ${{ env.TAG }}
