@@ -1,0 +1,53 @@
+# Applies infra/ to AWS after a merge, one stack at a time, each after the owner's approval
+# (docs/infra/ci-cd.md "Terraform"). `bootstrap` is applied from the laptop: it holds the rights of
+# the role used here.
+#
+# "Run workflow" does the same for one stack: to undo a change made by hand, or to allow a plan that
+# deletes or replaces something.
+name: Terraform apply
+
+on:
+  push:
+    branches: [main]
+    paths: ['infra/**']
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: Which stack
+        type: choice
+        options: [data, platform]
+      allow_removal:
+        description: What the plan may delete or replace, exactly as the plan names it, with commas in between
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    name: data
+    if: github.event_name == 'push' || inputs.stack == 'data'
+    uses: ./.github/workflows/terraform-stack.yml
+    permissions: &permissions
+      contents: read
+      id-token: write
+    with:
+      stack: data
+      allow_removal: ${{ inputs.allow_removal || '' }}
+    secrets: &secrets
+      ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
+
+  # Uses what `data` holds, so not after a `data` that failed or wasn't approved.
+  platform:
+    name: platform
+    needs: data
+    if: >-
+      !cancelled() && needs.data.result != 'failure' && needs.data.result != 'cancelled' &&
+      (github.event_name == 'push' || inputs.stack == 'platform')
+    uses: ./.github/workflows/terraform-stack.yml
+    permissions: *permissions
+    with:
+      stack: platform
+      allow_removal: ${{ inputs.allow_removal || '' }}
+    secrets: *secrets
