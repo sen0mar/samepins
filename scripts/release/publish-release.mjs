@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { RELEASE_FILE, readRelease } from './release-file.mjs';
 import { readReleaseAt } from './release-history.mjs';
-import { orNull, runCommand } from './run-command.mjs';
+import { orNull, runCommand } from '../shared/run-command.mjs';
 
 function describeChanges({ commit, previous }, run) {
   if (!previous) return 'The first release: everything built so far.';

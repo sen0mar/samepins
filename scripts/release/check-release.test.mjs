@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkRelease } from './check-release.mjs';
-import { fakeShell } from './fake-shell.mjs';
+import { fakeShell } from '../shared/fake-shell.mjs';
 import { formatRelease } from './release-file.mjs';
 
 const commit = 'a'.repeat(40);

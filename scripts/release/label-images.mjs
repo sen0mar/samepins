@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { RELEASE_FILE, readRelease } from './release-file.mjs';
-import { orNull, runCommand } from './run-command.mjs';
+import { orNull, runCommand } from '../shared/run-command.mjs';
 
 const APPS = ['api', 'web'];
 const LABEL = 'release-';

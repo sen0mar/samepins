@@ -1,6 +1,6 @@
 // What was released when, from git's history of the release file. Needs git's full history.
 import { RELEASE_FILE, readRelease } from './release-file.mjs';
-import { runCommand } from './run-command.mjs';
+import { runCommand } from '../shared/run-command.mjs';
 
 /** The release in the file at `commit`, or null before the first one. */
 export function readReleaseAt(commit, run = runCommand) {
