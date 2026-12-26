@@ -1,0 +1,75 @@
+# After a release PR (or the revert of one) is merged: ECR must keep the released images, and GitHub
+# gets a Release with what changed (docs/infra/ci-cd.md "Workflows"). Flux does the deploy itself.
+# If this fails, run it again soon: ECR deletes images without the label 14 days after their build,
+# even while they run.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['deploy/releases/prod.yaml']
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  images:
+    name: label the images
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    # Only main may use it, and only its jobs get the role gh-release.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # AWS's temporary keys
+    outputs:
+      version: ${{ steps.label.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::226618802506:role/gh-release
+          aws-region: eu-west-1
+      - name: Check that this role can't delete an image, or touch Postgres's
+        run: |
+          refused() {
+            if answer=$(aws ecr "$@" --image-ids imageTag=rights-check 2>&1); then
+              echo "::error::AWS allowed $1"; exit 1
+            fi
+            grep AccessDenied <<< "$answer" || { echo "$answer"; exit 1; }
+          }
+          refused batch-delete-image --repository-name samepins/api
+          refused describe-images --repository-name samepins/postgres
+      - id: label
+        run: |
+          version=$(node scripts/release/label-images.mjs)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Released as \`$version\`" >> "$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: GitHub Release
+    needs: images
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the Release and its tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the commits since the release before
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/release/publish-release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.images.outputs.version }}
+          BEFORE: ${{ github.event.before }}

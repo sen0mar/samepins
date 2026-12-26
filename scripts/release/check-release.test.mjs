@@ -1,26 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { checkRelease } from './check-release.mjs';
+import { fakeShell } from './fake-shell.mjs';
 import { formatRelease } from './release-file.mjs';
 
 const commit = 'a'.repeat(40);
 const image = `${commit}@sha256:${'1'.repeat(64)}`;
 const file = formatRelease({ commit, api: image, web: image });
-
-/** Records every command; `answers` holds what a command prints, or the error it stops with. */
-const fakeShell = (answers = {}) => {
-  const commands = [];
-
-  const run = (command, args) => {
-    const line = [command, ...args].join(' ');
-    commands.push(line);
-    const answer = Object.entries(answers).find(([start]) => line.startsWith(start))?.[1] ?? '';
-    if (answer instanceof Error) throw answer;
-
-    return answer;
-  };
-
-  return { commands, run };
-};
 
 const onlyTheRelease = { 'git diff': 'deploy/releases/prod.yaml\n' };
 
