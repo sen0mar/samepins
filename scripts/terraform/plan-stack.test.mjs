@@ -25,6 +25,14 @@ describe('planStack', () => {
     ]);
   });
 
+  it('can take the lock, for a role that is about to apply', () => {
+    const { commands, run } = fakeShell(answers);
+
+    planStack('data', { ...options, lock: true }, run);
+
+    expect(commands[1]).toContain('-lock=true');
+  });
+
   it('answers what would change, with nothing private in the text', () => {
     const { run } = fakeShell(answers);
 
