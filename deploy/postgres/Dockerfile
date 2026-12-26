@@ -12,6 +12,9 @@ RUN apt-get update \
 
 COPY postgresql.conf /etc/postgresql/postgresql.conf
 
+# The nightly backup, and the way back (docs/database/operations.md "Backups, restore, RDS").
+COPY dump-database.sh upload-backup.sh restore-database.sh /usr/local/bin/
+
 # The image's postgres user, by number (Kubernetes' runAsNonRoot can only check a number).
 USER 999:999
 

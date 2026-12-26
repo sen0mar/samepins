@@ -21,10 +21,17 @@ const FAST_SETTINGS = [
 ];
 
 /**
- * Builds the image (cached after the first run) and starts one Postgres container per test
- * project, labelled so each project gets its own. It is reused between runs on the laptop.
+ * Starts one Postgres container per test project, labelled so each project gets its own. It is
+ * reused between runs on the laptop.
  */
 export async function startPostgres(project: string): Promise<StartedTestContainer> {
+  const container = await postgresContainer();
+
+  return container.withLabels({ 'dev.samepins.test-project': project }).withReuse().start();
+}
+
+/** Builds the image (cached after the first run) and prepares a container with an empty Postgres. */
+export async function postgresContainer(): Promise<GenericContainer> {
   const image = await GenericContainer.fromDockerfile(IMAGE_CONTEXT)
     .withCache(true)
     .build(IMAGE_NAME, { deleteOnExit: false });
@@ -46,8 +53,5 @@ export async function startPostgres(project: string): Promise<StartedTestContain
       timeout: 3000,
       retries: 60,
     })
-    .withWaitStrategy(Wait.forHealthCheck())
-    .withLabels({ 'dev.samepins.test-project': project })
-    .withReuse()
-    .start();
+    .withWaitStrategy(Wait.forHealthCheck());
 }
