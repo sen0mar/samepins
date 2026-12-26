@@ -28,4 +28,4 @@ spec:
     image:
       repository: 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/postgres
       # Printed by .github/workflows/postgres-image.yml. The checksum makes sure it is that very image.
-      tag: IMAGE_PENDING
+      tag: release-2026.12.26-beb97b9@sha256:734b83d33ab32a0a504e2d63fb740c065c97979b48f5a3ffcbb2ffbde63cc303
