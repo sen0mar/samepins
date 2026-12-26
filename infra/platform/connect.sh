@@ -17,10 +17,11 @@ server=$(aws ec2 describe-instances --query 'Reservations[].Instances[].Instance
 # SSM stops as soon as its input ends, before the answer arrives: `sleep` keeps it open.
 umask 077
 mkdir -p ~/.kube
+rm -f "$KUBECONFIG_FILE" # an old one must not stay in use when this fails
 if ! kubeconfig=$(aws ssm start-session --target "$server" --document-name AWS-StartInteractiveCommand \
   --parameters '{"command":["sudo cat /etc/rancher/k3s/k3s.yaml"]}' < <(sleep 60) |
-  node "$(dirname "$0")/cluster-keys.mjs"); then
-  echo "The cluster isn't ready yet: try again in a minute." >&2
+  node "$(dirname "$0")/cluster-keys.mjs") || [ -z "$kubeconfig" ]; then
+  echo "No usable cluster keys (reason above). Is the server new? Try again in a minute." >&2
   exit 1
 fi
 printf '%s\n' "$kubeconfig" >"$KUBECONFIG_FILE"
