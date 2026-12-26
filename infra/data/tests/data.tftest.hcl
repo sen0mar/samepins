@@ -129,9 +129,10 @@ run "read_only_roles_never_see_original_photos" {
       && jsonencode(try(s.Condition.ArnEquals["aws:PrincipalArn"], "")) == jsonencode([
         "arn:aws:iam::123456789012:role/ReadOnlyRole",
         "arn:aws:iam::123456789012:role/gh-tf-plan",
+        "arn:aws:iam::123456789012:role/gh-tf-apply",
       ])
     ])
-    error_message = "Original photos hold GPS positions: the read-only roles must not read them."
+    error_message = "Original photos hold GPS positions: the read-only and Terraform roles must not read them."
   }
 }
 
