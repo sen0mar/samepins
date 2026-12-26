@@ -1,4 +1,4 @@
-# Only the API and its Jobs reach Postgres, which itself calls nobody (docs/infra/security.md
+# Only the API, its Jobs and the nightly backup reach Postgres, which itself calls nobody (docs/infra/security.md
 # "Kubernetes").
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

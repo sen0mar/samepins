@@ -4,7 +4,8 @@ image:
   tag: dev
   pullPolicy: IfNotPresent
 
-# The Secret with the superuser password (key `postgres-password`). Never in values: created by
+# The Secret with the passwords of the superuser (key `postgres-password`) and of the nightly backup
+# (key `backup-password`). Never in values: created by
 # External Secrets from SSM in prod, by deploy/k3d/up.sh on k3d.
 existingSecret: samepins-db
 
@@ -23,7 +24,7 @@ resources:
   limits:
     memory: 512Mi
 
-# Only pods with this label may connect (the API and its Jobs): the NetworkPolicy.
+# Only pods with this label may connect (the API, its Jobs and the backup): the NetworkPolicy.
 clientLabel: samepins.com/postgres-client
 
 # The nightly dump (docs/database/operations.md "Backups, restore, RDS").

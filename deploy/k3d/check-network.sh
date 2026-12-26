@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Proves that prod's network is closed (docs/infra/security.md "Kubernetes"): only web and the
-# ingress reach the API, only the API reaches Postgres, only the API goes out, and weak pods are
+# ingress reach the API, only the API and the backup reach Postgres and go out, and weak pods are
 # refused. Run after deploy/k3d/up.sh (CI: the k3d job). The smoke test covers what must work.
 set -euo pipefail
 
@@ -65,7 +65,7 @@ wait
 
 echo "A stranger outside prod, free to try anything:"
 expect default "$CLUSTER_API" open "control, the network works"
-expect default "$POSTGRES" blocked "only the API reaches Postgres"
+expect default "$POSTGRES" blocked "only our own pods reach Postgres"
 expect default "$API" blocked "only web and the ingress reach the API"
 expect default "$WEB" blocked "only the ingress reaches web"
 
