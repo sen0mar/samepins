@@ -22,6 +22,10 @@ data:
 `;
 }
 
+export function readRelease() {
+  throw new Error('not implemented');
+}
+
 /** Reads a release file, and refuses one that isn't exactly what the bot would have written. */
 export function parseRelease(text) {
   const read = (key) => new RegExp(`^  ${key}: (.*)$`, 'm').exec(text)?.[1] ?? '';
