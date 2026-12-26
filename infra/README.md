@@ -186,7 +186,7 @@ for name in superuser owner app backup; do aws ssm put-parameter --profile samep
 
 ### Set up the database
 
-On a new, empty disk Postgres starts without our users and tables. With `connect.sh` running, `infra/platform/set-up-database.sh` creates them. It is safe to run again, and every app release does the same.
+On a new, empty disk Postgres starts without our users and tables. With `connect.sh` running, `infra/platform/set-up-database.sh` creates them, from an up-to-date `main`. It is safe to run again, and every app release does the same. It also gives Postgres the passwords that are in the cluster now, the superuser's included: run it after changing that one in SSM (External Secrets copies it within an hour).
 
 ## Restore the database
 
@@ -196,7 +196,7 @@ Two kinds of copy, made every night: a **dump** (the data in one file, S3, 30 da
 |---|---|
 | Data deleted or broken by a mistake, the disk works | the last good dump |
 | The disk is broken or gone | the newest snapshot: faster, and it holds everything |
-| Both the disk and its snapshots are gone | the last dump, on a new disk ("The database disk") |
+| The snapshots are gone or broken too | the last dump, on a new, empty disk |
 
 Both lose what happened since the copy, up to 24 hours. After either one: replay the Stripe events since then, and clean up orphan photos (`docs/database/operations.md` "Backups, restore, RDS").
 
@@ -215,8 +215,19 @@ Rehearsed on the laptop cluster on 26 Dec 2026. `connect.sh` runs in another ter
    ```
 
 2. Check it on the laptop first, without touching prod: `RESTORE_DUMP=~/restore.dump pnpm --filter @samepins/db exec vitest run src/backup/restore.test.ts`
-3. Stop the app, and Flux from starting it again: `kubectl patch helmrelease samepins --namespace flux-system --type merge --patch '{"spec":{"suspend":true}}'`, then `kubectl scale deployment api --namespace prod --replicas 0`. Visitors see "back soon".
-4. Put the broken database aside, don't delete it. If Postgres says it is in use, something is still connected.
+3. Stop Flux from repairing the app, then the app itself. Visitors see "back soon". Without `--field-manager`, Flux undoes the first command within 10 minutes and starts the app in the middle of the restore.
+
+   ```bash
+   kubectl patch helmrelease samepins --namespace flux-system --field-manager=flux-client-side-apply --type merge --patch '{"spec":{"suspend":true}}'
+   ```
+
+   ```bash
+   kubectl scale deployment api --namespace prod --replicas 0
+   ```
+
+   Before going on, this must print `true`: `kubectl get helmrelease samepins --namespace flux-system --output jsonpath='{.spec.suspend}'`
+
+4. Put the broken database aside, don't delete it (on a new, empty disk there is none: skip this step). If Postgres says it is in use, something is still connected.
 
    ```bash
    kubectl exec --namespace prod postgres-0 -- psql -U postgres -c 'ALTER DATABASE samepins RENAME TO samepins_old'
@@ -261,10 +272,10 @@ Rehearsed on the laptop cluster on 26 Dec 2026. `connect.sh` runs in another ter
 
    Then plan and apply `data`: it may only add tags and `final_snapshot` to the new disk.
 
-5. Plan `platform`: it must replace exactly one thing, `aws_volume_attachment.database`. Applying it stops the server, unplugs the old disk, then plugs in the new one. **Never plug in both:** they have the same label, `samepins-db`, and the server could mount the wrong one.
+5. Plan `platform`: it must replace exactly one thing, `aws_volume_attachment.database`, or only add it if the old disk no longer exists. Applying a replacement stops the server, unplugs the old disk, then plugs in the new one. **Never plug in both:** they have the same label, `samepins-db`, and the server could mount the wrong one.
 6. Start the server if it is still stopped: `aws ec2 start-instances --instance-ids <server>`. Then do the checks of "After a replacement".
 7. Postgres's log says "was interrupted" and repairs itself: normal here, the copy was made while it ran.
-8. If a database password changed since the snapshot, run `infra/platform/set-up-database.sh`.
+8. Run `infra/platform/set-up-database.sh`: it gives Postgres today's passwords, in case one changed since the snapshot.
 9. Keep `samepins-database-old` until everything is checked. It costs about $0.90 a month, and deleting it can't be undone.
 
 ## Backup missing
@@ -279,6 +290,10 @@ The email "samepins-backup-missing" means that S3 received no database dump for 
 4. Once it is fixed, don't wait for the night: `kubectl create job --namespace prod --from=cronjob/backup backup-by-hand`. A second email says it is fine again within about an hour.
 
 Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
+
+### On a new, empty disk
+
+**Written, never rehearsed.** When there is no good snapshot: rename the old disk if it still exists (step 2 above), take it out of the state with `state rm` (step 4) but import nothing, and apply `data`: it makes an empty disk. Then plan and apply `platform` (steps 5 and 6), prepare the disk ("The database disk"), and restore a dump.
 
 ## Rules
 

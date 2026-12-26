@@ -70,7 +70,8 @@ if ! kubectl get secret samepins-db --namespace "$NAMESPACE" >/dev/null 2>&1; th
 fi
 
 # Postgres on the same kind of disk as in prod: a folder that exists before Postgres does, here inside
-# this cluster's own container.
+# this cluster's own container. A cluster from before 26 Dec 2026 has another kind of disk, which can't
+# be changed: remove it first.
 node="k3d-$CLUSTER-server-0"
 docker exec "$node" sh -c 'mkdir -p /mnt/database/postgres && chown 999:999 /mnt/database/postgres && chmod 700 /mnt/database/postgres'
 sed "s/values: \[samepins\]/values: [$node]/" deploy/database/disk.yaml | kubectl apply --server-side --filename -
