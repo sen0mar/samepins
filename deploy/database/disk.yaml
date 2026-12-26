@@ -1,0 +1,36 @@
+# The database's own disk, plugged into the server by infra/platform/database-disk.tf. Everything
+# here can be removed and put back without touching the files on it: infra/README.md "The database disk".
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: database
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+# Nothing makes these volumes by itself: there is one disk, below.
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: database
+  annotations:
+    # Flux never removes it, even if this file moves or disappears.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: database
+  capacity: { storage: 10Gi }
+  accessModes: [ReadWriteOnce]
+  # The files stay, even if the claim is deleted.
+  persistentVolumeReclaimPolicy: Retain
+  # Only Postgres gets it (deploy/charts/postgres).
+  claimRef: { namespace: prod, name: data-postgres-0 }
+  local:
+    # Never /mnt/database itself: this folder only exists while the disk is mounted, so without the
+    # disk Postgres waits instead of starting empty.
+    path: /mnt/database/postgres
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - { key: kubernetes.io/hostname, operator: In, values: [samepins] }

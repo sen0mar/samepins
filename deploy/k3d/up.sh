@@ -69,6 +69,12 @@ if ! kubectl get secret samepins-db --namespace "$NAMESPACE" >/dev/null 2>&1; th
     --from-literal=backup-password="$backup" >/dev/null
 fi
 
+# Postgres on the same kind of disk as in prod: a folder that exists before Postgres does, here inside
+# this cluster's own container.
+node="k3d-$CLUSTER-server-0"
+docker exec "$node" sh -c 'mkdir -p /mnt/database/postgres && chown 999:999 /mnt/database/postgres && chmod 700 /mnt/database/postgres'
+sed "s/values: \[samepins\]/values: [$node]/" deploy/database/disk.yaml | kubectl apply --server-side --filename -
+
 helm upgrade --install postgres deploy/charts/postgres --namespace "$NAMESPACE" \
   --set image.tag="$TAG" --wait --timeout 5m
 helm upgrade --install samepins deploy/charts/samepins --namespace "$NAMESPACE" \

@@ -11,9 +11,8 @@ existingSecret: samepins-db
 
 storage:
   size: 10Gi
-  # Empty = the cluster's default class (k3d: local-path). Prod: the database's own disk
-  # (deploy/database/disk.yaml).
-  storageClassName: ''
+  # The database's own disk (deploy/database/disk.yaml).
+  storageClassName: database
 
 # docs/database/operations.md "Memory and config": request = limit, never the first evicted;
 # no CPU limit.

@@ -21,7 +21,11 @@ for chart in "${charts[@]}"; do
 done
 
 for use in "${uses[@]}"; do
-  kubectl apply --server-side --dry-run=server --filename "deploy/$use"
+  for file in "deploy/$use"/*.yaml; do
+    # up.sh already installed the disk for real, on this cluster's own server.
+    [ "$file" = deploy/database/disk.yaml ] ||
+      kubectl apply --server-side --dry-run=server --filename "$file"
+  done
 done
 
 for chart in "${charts[@]}"; do kubectl get pods --namespace "$chart"; done

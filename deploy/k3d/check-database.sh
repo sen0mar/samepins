@@ -6,6 +6,8 @@ set -euo pipefail
 
 NAMESPACE=prod
 failures=0
+values=$(mktemp)
+trap 'rm -f "$values"' EXIT
 
 sql() { kubectl exec --namespace "$NAMESPACE" postgres-0 -- psql -U postgres -tAc "$1"; }
 
@@ -25,7 +27,7 @@ expect "only Postgres's claim gets it" prod/data-postgres-0 "$(kubectl get persi
   --output jsonpath='{.spec.claimRef.namespace}/{.spec.claimRef.name}')"
 
 sql 'DROP TABLE IF EXISTS outlives; CREATE TABLE outlives AS SELECT 42 AS answer' >/dev/null
-helm get values postgres --namespace "$NAMESPACE" --output yaml >/tmp/postgres-values.yaml
+helm get values postgres --namespace "$NAMESPACE" --output yaml >"$values"
 helm uninstall postgres --namespace "$NAMESPACE" --wait >/dev/null
 kubectl wait pod/postgres-0 --namespace "$NAMESPACE" --for=delete --timeout=60s >/dev/null
 
@@ -33,7 +35,7 @@ echo "Postgres's whole installation was removed:"
 expect "its claim is still there" Bound \
   "$(kubectl get persistentvolumeclaim data-postgres-0 --namespace "$NAMESPACE" --output jsonpath='{.status.phase}')"
 
-helm install postgres deploy/charts/postgres --namespace "$NAMESPACE" --values /tmp/postgres-values.yaml \
+helm install postgres deploy/charts/postgres --namespace "$NAMESPACE" --values "$values" \
   --wait --timeout 3m >/dev/null
 
 echo "And installed again:"
