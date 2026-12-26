@@ -1,7 +1,7 @@
 {{- /*
 Who may talk to whom (docs/infra/security.md "Kubernetes"). The namespace closes everything except
 DNS (deploy/flux/pieces/prod.yaml); this opens what each pod needs: the ingress controller reaches
-web and the API's port 3000, web reaches the API and nothing else, only the API goes out to the
+web and the API's port 3000, web reaches the API and nothing else, of these pods only the API goes out to the
 internet, the Jobs accept nothing. Who reaches Postgres is in its own chart: Helm runs the Jobs
 before it creates the policies below.
 */ -}}

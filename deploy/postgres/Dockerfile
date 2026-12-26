@@ -6,11 +6,15 @@ FROM postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87
 
 # gosu only lets the entrypoint drop from root to postgres; we start as postgres, so it goes
 # (a Go binary that Trivy flags for its old Go standard library).
+# curl and the certificates it trusts send the nightly dump to S3.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends 'postgresql-18-postgis-3=3.7.*' \
+  && apt-get install -y --no-install-recommends 'postgresql-18-postgis-3=3.7.*' ca-certificates curl \
   && rm -rf /var/lib/apt/lists/* /usr/local/bin/gosu
 
 COPY postgresql.conf /etc/postgresql/postgresql.conf
+
+# The nightly backup, and the way back (docs/database/operations.md "Backups, restore, RDS").
+COPY dump-database.sh upload-backup.sh restore-database.sh /usr/local/bin/
 
 # The image's postgres user, by number (Kubernetes' runAsNonRoot can only check a number).
 USER 999:999

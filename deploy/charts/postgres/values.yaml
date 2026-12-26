@@ -4,13 +4,15 @@ image:
   tag: dev
   pullPolicy: IfNotPresent
 
-# The Secret with the superuser password (key `postgres-password`). Never in values: created by
+# The Secret with the passwords of the superuser (key `postgres-password`) and of the nightly backup
+# (key `backup-password`). Never in values: created by
 # External Secrets from SSM in prod, by deploy/k3d/up.sh on k3d.
 existingSecret: samepins-db
 
 storage:
   size: 10Gi
-  # Empty = the cluster's default class (k3d: local-path).
+  # Empty = the cluster's default class (k3d: local-path). Prod: the database's own disk
+  # (deploy/database/disk.yaml).
   storageClassName: ''
 
 # docs/database/operations.md "Memory and config": request = limit, never the first evicted;
@@ -22,5 +24,20 @@ resources:
   limits:
     memory: 512Mi
 
-# Only pods with this label may connect (the API and its Jobs): the NetworkPolicy.
+# Only pods with this label may connect (the API, its Jobs and the backup): the NetworkPolicy.
 clientLabel: samepins.com/postgres-client
+
+# The nightly dump (docs/database/operations.md "Backups, restore, RDS").
+backup:
+  # UTC. AWS copies the whole disk an hour later (infra/data/snapshots.tf).
+  schedule: '15 2 * * *'
+  database: samepins
+  bucket: samepins-backups
+  # May only add files to that bucket (infra/platform/pod-roles.tf).
+  roleArn: arn:aws:iam::226618802506:role/backup
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
