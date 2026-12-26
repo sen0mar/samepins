@@ -4,6 +4,7 @@
 // Run by .github/workflows/release.yml, with the settings read at the end; needs git's full history.
 import { readFileSync } from 'node:fs';
 import { RELEASE_FILE, readRelease } from './release-file.mjs';
+import { readReleaseAt } from './release-history.mjs';
 import { orNull, runCommand } from './run-command.mjs';
 
 function describeChanges({ commit, previous }, run) {
@@ -14,9 +15,7 @@ function describeChanges({ commit, previous }, run) {
 
 /** The commit released before this push to main (`before`: main's commit until then), if any. */
 export function findPrevious(before, run = runCommand) {
-  if (!run('git', ['ls-tree', '--name-only', before, RELEASE_FILE])) return null;
-
-  return readRelease(run('git', ['show', `${before}:${RELEASE_FILE}`])).commit;
+  return readReleaseAt(before, run)?.commit ?? null;
 }
 
 /**

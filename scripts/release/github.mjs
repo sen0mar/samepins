@@ -2,7 +2,7 @@
 // signs them for the bot, and the bot's branch moves to its new commit in one step.
 import { RELEASE_FILE, readRelease } from './release-file.mjs';
 
-export const RELEASE_BRANCH = 'release/prod';
+const RELEASE_BRANCH = 'release/prod';
 
 /** `get` answers null when the thing doesn't exist; every other refusal throws. */
 function apiClient({ repository, token, fetch }) {
@@ -31,19 +31,25 @@ function apiClient({ repository, token, fetch }) {
   };
 }
 
-export function githubRepository({ repository, token, fetch = globalThis.fetch }) {
+/** `branch`: the bot's own branch, with at most one open PR. */
+export function githubRepository({
+  repository,
+  token,
+  branch = RELEASE_BRANCH,
+  fetch = globalThis.fetch,
+}) {
   const api = apiClient({ repository, token, fetch });
   const [owner] = repository.split('/');
 
   return {
-    async readRelease(branch) {
-      const file = await api.get(`contents/${RELEASE_FILE}?ref=${encodeURIComponent(branch)}`);
+    async readRelease(ref) {
+      const file = await api.get(`contents/${RELEASE_FILE}?ref=${encodeURIComponent(ref)}`);
 
       return file && readRelease(Buffer.from(file.content, 'base64').toString('utf8'));
     },
 
     async findOpenPull() {
-      const head = encodeURIComponent(`${owner}:${RELEASE_BRANCH}`);
+      const head = encodeURIComponent(`${owner}:${branch}`);
       const pulls = await api.get(`pulls?state=open&base=main&head=${head}`);
 
       return pulls[0] ?? null;
@@ -70,16 +76,16 @@ export function githubRepository({ repository, token, fetch = globalThis.fetch }
     },
 
     async moveBranch(sha) {
-      const exists = await api.get(`git/ref/heads/${RELEASE_BRANCH}`);
+      const exists = await api.get(`git/ref/heads/${branch}`);
 
-      if (exists) await api.patch(`git/refs/heads/${RELEASE_BRANCH}`, { sha, force: true });
-      else await api.post('git/refs', { ref: `refs/heads/${RELEASE_BRANCH}`, sha });
+      if (exists) await api.patch(`git/refs/heads/${branch}`, { sha, force: true });
+      else await api.post('git/refs', { ref: `refs/heads/${branch}`, sha });
     },
 
     savePull(open, { title, body }) {
       return open
         ? api.patch(`pulls/${open.number}`, { title, body })
-        : api.post('pulls', { title, body, head: RELEASE_BRANCH, base: 'main' });
+        : api.post('pulls', { title, body, head: branch, base: 'main' });
     },
   };
 }
