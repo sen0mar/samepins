@@ -1,0 +1,103 @@
+# Every night: dump the database, then put the dump in S3 (docs/database/operations.md "Backups,
+# restore, RDS"). The programs are in the Postgres image (deploy/postgres/). Any error fails the job;
+# if no dump arrives in S3, an alarm sends an email (infra/platform/backup-alarm.tf).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+  labels: {{- include "postgres.backupLabels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  # The server was off at that time: still run it up to 6 hours later.
+  startingDeadlineSeconds: 21600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            {{- include "postgres.backupLabels" . | nindent 12 }}
+            {{ .Values.clientLabel }}: 'true'
+        spec:
+          serviceAccountName: backup
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              command: [bash, -euc]
+              args:
+                - |
+                  name=$(date -u +%Y-%m-%dT%H%M%SZ).dump
+                  dump-database.sh /backup/database.dump
+                  upload-backup.sh /backup/database.dump "$BUCKET" "database/$name"
+              env:
+                - { name: PGHOST, value: postgres }
+                - { name: PGUSER, value: rti_backup }
+                - { name: PGDATABASE, value: {{ .Values.backup.database }} }
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.existingSecret }}
+                      key: backup-password
+                - { name: BUCKET, value: {{ .Values.backup.bucket }} }
+                - { name: AWS_REGION, value: eu-west-1 }
+                - { name: AWS_ROLE_ARN, value: {{ .Values.backup.roleArn | quote }} }
+                - { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
+              volumeMounts:
+                - { name: dump, mountPath: /backup }
+                - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
+          volumes:
+            # On the server's own disk, gone with the pod.
+            - name: dump
+              emptyDir:
+                sizeLimit: 2Gi
+            - name: aws-token
+              projected:
+                sources:
+                  - serviceAccountToken: { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
+---
+# Its AWS role trusts exactly this name. No rights in the cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup
+  labels: {{- include "postgres.backupLabels" . | nindent 4 }}
+automountServiceAccountToken: false
+---
+# Out to AWS on the internet, never to a private address. The way to Postgres: networkpolicy.yaml.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backup
+  labels: {{- include "postgres.backupLabels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: backup
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+      ports: [{ port: 443 }]

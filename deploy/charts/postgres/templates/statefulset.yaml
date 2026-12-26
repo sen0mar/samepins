@@ -14,12 +14,15 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
-      # Pod Security "restricted": the image's postgres user (999), never root.
+      # All the time a stopping server gives its pods (infra/platform/first-boot.tf): a clean stop
+      # writes everything to the disk first.
+      terminationGracePeriodSeconds: 45
+      # Pod Security "restricted": the image's postgres user (999), never root. No `fsGroup`: it
+      # would open the data folder to a group, and the disk's folder already belongs to 999.
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
         runAsGroup: 999
-        fsGroup: 999
         seccompProfile:
           type: RuntimeDefault
       containers:
