@@ -6,13 +6,13 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
-  name: release-df89e8397bf51910750be33fb2363ee545aa30d4
+  name: release-a4d026e23494ac850ddad81cd64d7b9bf40c658b
   namespace: flux-system
 spec:
   url: https://github.com/sen0mar/samepins
   ref:
     branch: main
-    commit: df89e8397bf51910750be33fb2363ee545aa30d4
+    commit: a4d026e23494ac850ddad81cd64d7b9bf40c658b
   interval: 1h
   ignore: |
     /*
@@ -34,13 +34,13 @@ spec:
     - name: database
   sourceRef:
     kind: GitRepository
-    name: release-df89e8397bf51910750be33fb2363ee545aa30d4
+    name: release-a4d026e23494ac850ddad81cd64d7b9bf40c658b
   path: ./deploy/app
   postBuild:
     substitute:
-      RELEASE_COMMIT: df89e8397bf51910750be33fb2363ee545aa30d4
-      API_IMAGE_TAG: df89e8397bf51910750be33fb2363ee545aa30d4@sha256:2b1a95055473e43b100f7661c3a4cec9f6bd9bb2b1291ebd8161be06551a17da
-      WEB_IMAGE_TAG: df89e8397bf51910750be33fb2363ee545aa30d4@sha256:f91ef3d08708db8fa7da4a91700fcaa69116b6d74e3aff5780a1732a366731f5
+      RELEASE_COMMIT: a4d026e23494ac850ddad81cd64d7b9bf40c658b
+      API_IMAGE_TAG: a4d026e23494ac850ddad81cd64d7b9bf40c658b@sha256:83376ed8c8e802882d2e82e11f80083a6c3606766deb6a27ea4ea5b4dcd5cf98
+      WEB_IMAGE_TAG: a4d026e23494ac850ddad81cd64d7b9bf40c658b@sha256:136bb52ffeda9472f5eb53d19b01cc599c499dd20f2a2ac3740f93ecaaed7f24
   interval: 10m
   retryInterval: 1m
   timeout: 20m
