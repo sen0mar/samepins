@@ -140,9 +140,39 @@ run "the_limit_closes_every_way_to_the_backups" {
   assert {
     condition = alltrue([
       for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement :
-      s.Effect == "Deny" || s.Sid == "TheRolesOwnPoliciesDecide"
+      s.Effect == "Deny" || s.Sid == "OnlyThese"
     ])
     error_message = "A limit only takes away: nothing but its first line may allow."
+  }
+
+  assert {
+    condition = !anytrue(flatten([
+      for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement : [
+        for a in s.Action :
+        can(regex("^([*]|account:|autoscaling:|ebs:|organizations:|sso|dlm:[^GL]|sts:[^G]|ec2:([*]$|.*(Fleet|Image|Snapshot|Spot)))", a))
+      ] if s.Effect == "Allow"
+    ]))
+    error_message = "The limit must list what is possible, never whole services that reach the account, a snapshot or another role."
+  }
+
+  assert {
+    condition = alltrue([
+      for action in ["iam:CreateServiceLinkedRole", "s3:*AccessPoint*", "iam:DeleteRolePermissionsBoundary"] :
+      anytrue([
+        for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement :
+        contains(flatten([try(s.Action, [])]), action) && s.Effect == "Deny" && s.Resource == "*"
+      ])
+    ])
+    error_message = "A side door to the backups is open: AWS's own service roles, access points, or a role without the limit."
+  }
+
+  assert {
+    condition = anytrue([
+      for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement :
+      s.Effect == "Deny" && toset(flatten([try(s.Action, [])])) == toset(["ec2:CreateVolume", "ec2:RunInstances"])
+      && s.Resource == "arn:aws:ec2:*::snapshot/*"
+    ])
+    error_message = "No disk or server may be made from our own disk copies."
   }
 
   assert {
