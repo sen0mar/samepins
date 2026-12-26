@@ -24,15 +24,30 @@ resource "aws_cloudwatch_metric_alarm" "backup_missing" {
   alarm_name        = "samepins-backup-missing"
   alarm_description = "No database dump arrived in the last 26 hours. What to do: infra/README.md \"Backup missing\"."
 
-  namespace   = "AWS/Events"
-  metric_name = "Invocations"
-  dimensions  = { RuleName = aws_cloudwatch_event_rule.backup_arrived.name }
+  # AWS counts nothing when nothing arrives. Left as gaps, it would skip those hours and look further
+  # back, where it still finds the last dump: the alarm would be late. So each empty hour becomes 0.
+  metric_query {
+    id          = "hourly"
+    expression  = "FILL(arrived, 0)"
+    label       = "Dumps arrived"
+    return_data = true
+  }
 
-  # Bad when each of the last 26 hours went by without a dump. AWS sends no zeros, only silence.
-  statistic           = "Sum"
+  metric_query {
+    id = "arrived"
+
+    metric {
+      namespace   = "AWS/Events"
+      metric_name = "Invocations"
+      dimensions  = { RuleName = aws_cloudwatch_event_rule.backup_arrived.name }
+      stat        = "Sum"
+      period      = 3600
+    }
+  }
+
+  # Bad when each of the last 26 hours went by without a dump, also when there never was one.
   comparison_operator = "LessThanThreshold"
   threshold           = 1
-  period              = 3600
   evaluation_periods  = 26
   datapoints_to_alarm = 26
   treat_missing_data  = "breaching"

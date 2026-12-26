@@ -176,6 +176,8 @@ If the disk is ever missing, `/mnt/database` is an empty folder nobody can write
 
 ## Backup missing
 
+A new alert address must be confirmed first (AWS sends a link), or AWS drops the emails. The alarm only writes when its state changes, so the first "OK" email, after the first dump, is the proof that it works.
+
 The email "samepins-backup-missing" means that S3 received no database dump for 26 hours. With the cluster reachable:
 
 1. `kubectl get cronjob,jobs,pods --namespace prod`: did last night's job run, and how did it end?
