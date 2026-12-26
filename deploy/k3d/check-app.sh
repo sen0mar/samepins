@@ -9,10 +9,18 @@ NAMESPACE=prod
 REGISTRY=226618802506.dkr.ecr.eu-west-1.amazonaws.com
 NODE=k3d-samepins-server-0
 TAG=${TAG:-$(kubectl get deploy api --namespace "$NAMESPACE" --output jsonpath='{.spec.template.spec.containers[0].image}' | cut -d: -f2)}
-COMMIT=$(git rev-parse HEAD)
-# In CI, a PR's commit is only reachable through its own ref.
-REF=${GITHUB_REF:-refs/heads/$(git branch --show-current)}
 INGRESS=http://traefik.kube-system.svc
+
+# Like prod: a branch, and one commit on it. A PR's commit is on no branch here, and Flux can't read
+# the one CI runs on (the PR merged into main), so there it reads the PR's own last commit.
+if [[ ${GITHUB_REF:-} == refs/pull/* ]]; then
+  COMMIT=$(git rev-parse 'HEAD^2')
+  REF="{ \"name\": \"${GITHUB_REF%/merge}/head\" }"
+else
+  COMMIT=$(git rev-parse HEAD)
+  REF="{ \"branch\": \"${GITHUB_REF_NAME:-$(git branch --show-current)}\", \"commit\": \"$COMMIT\" }"
+fi
+
 work=$(mktemp -d)
 failures=0
 
@@ -85,9 +93,9 @@ finished() {
 # release <settings>: applies the release file, with what must differ here: a commit that isn't on
 # main yet, no pieces to wait for, no CloudFront. Then waits until Flux has finished with it.
 release() {
-  jq --arg ref "$REF" --arg patch "$(jq --null-input --argjson values "$1" '{
+  jq --argjson ref "$REF" --arg patch "$(jq --null-input --argjson values "$1" '{
       apiVersion: "helm.toolkit.fluxcd.io/v2", kind: "HelmRelease", metadata: { name: "samepins" }, spec: { values: $values }
-    }')" '.[] | if .kind == "GitRepository" then .spec.ref = { name: $ref }
+    }')" '.[] | if .kind == "GitRepository" then .spec.ref = $ref
       else del(.spec.dependsOn) | .spec.patches = [{ target: { kind: "HelmRelease" }, patch: $patch }] end' \
     "$work/prod.json" | kubectl apply --filename - >/dev/null
 
