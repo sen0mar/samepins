@@ -93,7 +93,7 @@ The other Jobs are `db-bootstrap`, `db-migrate` and `cdn-invalidation`. Each sta
 
 ## Try a failed release again
 
-A failed release is rolled back and not tried again. If the cause was outside (AWS or the internet was down), this tries the same one once more:
+A failed release is rolled back and not tried again (a failed first install: stays, and is tried once more). If the cause was outside (AWS or the internet was down), this tries the same one once more:
 
 ```bash
 now=$(date +%s); kubectl annotate --overwrite helmrelease samepins --namespace flux-system reconcile.fluxcd.io/requestedAt="$now" reconcile.fluxcd.io/resetAt="$now"

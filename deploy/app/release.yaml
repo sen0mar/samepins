@@ -30,7 +30,8 @@ spec:
   test:
     enable: true
   # The first one ever, or on a new server: there is nothing to go back to, so keep what is there and
-  # try again every 5 minutes (decided 26 Dec 2026).
+  # try once more after 5 minutes (decided 26 Dec 2026). Flux can't try forever here and also roll
+  # back upgrades: the second try already counts as one, and stops at "MissingRollbackTarget".
   install:
     strategy:
       name: RetryOnFailure
