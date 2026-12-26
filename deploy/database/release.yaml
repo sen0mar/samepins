@@ -1,0 +1,31 @@
+# Postgres and its nightly backup. A change of the chart only counts when its version goes up.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: postgres
+  namespace: flux-system
+  annotations:
+    # The database keeps running if this file moves or disappears.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  chart:
+    spec:
+      chart: ./deploy/charts/postgres
+      sourceRef: { kind: GitRepository, name: samepins }
+  releaseName: postgres
+  targetNamespace: prod
+  interval: 10m
+  timeout: 5m
+  driftDetection:
+    mode: enabled
+  install:
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    strategy:
+      name: RetryOnFailure
+  values:
+    image:
+      repository: 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/postgres
+      # Printed by .github/workflows/postgres-image.yml. The checksum makes sure it is that very image.
+      tag: release-2026.12.26-beb97b9@sha256:734b83d33ab32a0a504e2d63fb740c065c97979b48f5a3ffcbb2ffbde63cc303

@@ -6,6 +6,8 @@
 - Replacing the server → the new one attaches the same DB disk (same AZ only; other AZ via snapshot → new volume). Done about once a month for security updates: `infra/README.md` "Update the server". The new server starts Flux and publishes its keys by itself, so the cluster comes back without anyone.
 - At Stage 2 the data is copied into RDS once; after that the DB is independent of any architecture.
 
+- **Restoring the database** (from a dump or a disk snapshot), and what to do when a backup is missing: `infra/README.md`.
+
 ## Incident runbook (site down under load)
 
 Visitors see the "back soon" page automatically; alerts fire. Check Grafana, then:

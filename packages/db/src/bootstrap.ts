@@ -22,6 +22,8 @@ export async function bootstrapDatabase({
   passwords,
 }: BootstrapOptions): Promise<void> {
   await withClient(superuserUrl, async (client) => {
+    await hidePasswords(client);
+    await setOwnPassword(client, superuserUrl);
     await upsertRoles(client, passwords);
     await createDatabase(client, database);
   });
@@ -31,6 +33,23 @@ export async function bootstrapDatabase({
       await client.query(`CREATE EXTENSION IF NOT EXISTS ${extension}`);
     }
   });
+}
+
+/** Postgres would keep the statements below, passwords included, in its log and statistics. */
+async function hidePasswords(client: pg.Client): Promise<void> {
+  await client.query('SET log_min_duration_statement = -1');
+  await client.query("SET log_min_error_statement = 'panic'");
+  await client.query('SET pg_stat_statements.track_utility = off');
+}
+
+/**
+ * Makes the superuser's password the one in its address. They differ when a restored disk is older
+ * than the password; Postgres then still lets us in from its own pod (set-up-database.sh).
+ */
+async function setOwnPassword(client: pg.Client, superuserUrl: string): Promise<void> {
+  const password = client.escapeLiteral(decodeURIComponent(new URL(superuserUrl).password));
+
+  await client.query(`ALTER ROLE CURRENT_USER WITH PASSWORD ${password}`);
 }
 
 /** Creates each role, or resets its password if it exists; then the role settings. */
