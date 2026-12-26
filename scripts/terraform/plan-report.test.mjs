@@ -50,6 +50,14 @@ describe('describePlan', () => {
     ).not.toContain('from the laptop');
   });
 
+  it('never offers "Run workflow" for what the laptop must apply', () => {
+    const text = describePlan({ ...plan, stack: 'bootstrap', changed: ['a'], removed: ['a'] });
+
+    expect(text).toContain('**Deletes or replaces:** `a`');
+    expect(text).toContain('from the laptop');
+    expect(text).not.toContain('Run workflow');
+  });
+
   it('cannot be closed early by a plan that holds a code fence', () => {
     expect(describePlan({ ...plan, text: '````\n</details>' })).toContain('`````text\n');
   });

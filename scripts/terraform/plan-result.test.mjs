@@ -77,6 +77,14 @@ describe('the fingerprint of a plan', () => {
     expect(fingerprint(update({ after: { a: 1 } }), { output_changes: { x: 1 } })).not.toBe(first);
   });
 
+  it('changes with what is moved or imported, though neither changes the thing itself', () => {
+    const moved = (from) => fingerprint([{ ...change('b', ['no-op']), previous_address: from }]);
+    const imported = (id) => fingerprint([change('b', ['no-op'], { importing: { id } })]);
+
+    expect(moved('a')).not.toBe(moved('c'));
+    expect(imported('1')).not.toBe(imported('2'));
+  });
+
   // It is public, and an address could be guessed from it.
   it('does not depend on a sensitive value', () => {
     const to = (email) =>
