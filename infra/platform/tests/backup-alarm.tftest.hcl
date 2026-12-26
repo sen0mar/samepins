@@ -23,14 +23,23 @@ run "only_a_dump_that_arrived_counts" {
 run "alarms_after_26_hours_without_a_dump" {
   assert {
     condition = (
-      aws_cloudwatch_metric_alarm.backup_missing.period == 3600
-      && aws_cloudwatch_metric_alarm.backup_missing.evaluation_periods == 26
+      aws_cloudwatch_metric_alarm.backup_missing.evaluation_periods == 26
       && aws_cloudwatch_metric_alarm.backup_missing.datapoints_to_alarm == 26
       && aws_cloudwatch_metric_alarm.backup_missing.comparison_operator == "LessThanThreshold"
       && aws_cloudwatch_metric_alarm.backup_missing.threshold == 1
-      && aws_cloudwatch_metric_alarm.backup_missing.dimensions == tomap({ RuleName = aws_cloudwatch_event_rule.backup_arrived.name })
     )
     error_message = "docs/infra/monitoring.md: no successful backup in 26 h."
+  }
+
+  assert {
+    condition = anytrue([
+      for q in aws_cloudwatch_metric_alarm.backup_missing.metric_query :
+      q.id == "arrived" && try(q.metric[0].period == 3600 && q.metric[0].dimensions["RuleName"] == "samepins-backup-arrived", false)
+      ]) && anytrue([
+      for q in aws_cloudwatch_metric_alarm.backup_missing.metric_query :
+      q.return_data == true && q.expression == "FILL(arrived, 0)"
+    ])
+    error_message = "An hour without a dump must be a real zero: AWS skips empty hours and looks further back, so the alarm would be late."
   }
 
   assert {
