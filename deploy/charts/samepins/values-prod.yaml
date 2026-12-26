@@ -14,4 +14,6 @@ cdn:
 
 # Through CloudFront, the way visitors come in.
 smokeTest:
-  url: https://samepins.com
+  # BROKEN ON PURPOSE for one release (step 2.8c, 26 Dec 2026): nothing answers here, so the smoke
+  # test fails and Flux must roll back by itself. The very next PR puts https://samepins.com back.
+  url: http://127.0.0.1:9
