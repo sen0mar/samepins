@@ -19,7 +19,7 @@
 |---|---|---|
 | Site down | 2 failed checks in a row | urgent |
 | Error rate | > 5% for 5 min | urgent |
-| Backup missing (dead man's switch) | no successful backup in 26 h | urgent |
+| Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | > 80% for 15 min | warning |
 | Pod crash loop | repeated restarts | warning |

@@ -20,7 +20,8 @@
 | Web (SSR) pod | none | no AWS access; talks only to the API inside the cluster |
 | Map Lambda | `map-tiles` | read the world map file only |
 | Photo Lambda | `photo-processor` | read + delete `incoming/*`, write `photos/*`, send to the SQS queue |
-| Backup job | `backup` | **put** into backups bucket (no read/delete) |
+| Backup job | `backup` | **put** into the folder `database/` of the backups bucket (no read, delete or unlock) |
+| AWS's snapshot service | `disk-snapshots` | copy the database disk, and delete its own daily copies only (26 Dec 2026, `infra/data/snapshots.tf`) |
 | External Secrets | `external-secrets` | read SSM `/rti/prod/*`, one value at a time (no listing) |
 | cert-manager | `cert-manager` | create/delete the `_acme-challenge` TXT records of `samepins.com` and `origin.samepins.com` (DNS-01), nothing else in our zone |
 | "Back soon" Lambda | `back-soon` | nothing at all: it only returns a page (25 Dec 2026) |

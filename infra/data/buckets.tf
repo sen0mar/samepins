@@ -26,6 +26,7 @@ module "backups" {
   versioning        = { keep_old_versions_days = 1 }
   lock              = { mode = "GOVERNANCE", days = local.backup_days }
   delete_files      = { after_days = local.backup_days }
+  announce_files    = true
   policy_statements = local.backups_policy
 }
 

@@ -5,7 +5,7 @@ Everything we have on AWS, as code. One folder per stack, each with its own stat
 | Stack | Holds | Destroyed? |
 |---|---|---|
 | `bootstrap` | the state bucket, GitHub's access to AWS, what read-only roles may see, the budget | never |
-| `data` | the DNS zone, the buckets (photos, site, backups, audit log), the database disk, the image registries, the account's audit trail | never |
+| `data` | the DNS zone, the buckets (photos, site, backups, audit log), the database disk and its daily copies, the image registries, the account's audit trail | never |
 | `platform` | the network, the server with Kubernetes (k3s), its firewall and fixed address, CloudFront | yes, safely: the data is in `data` |
 
 `modules/` holds the building blocks the stacks share.
@@ -47,7 +47,7 @@ The other stacks work the same way: replace `bootstrap` with the stack's name.
 
 `bootstrap` needs the address that gets the budget alerts. It isn't committed: put it in `infra/bootstrap/terraform.tfvars` (git-ignored) as `budget_alert_email = "..."`.
 
-`platform` needs the address that gets the traffic alarms: `infra/platform/terraform.tfvars`, `alert_email = "..."`. AWS sends a confirmation link to a new address first.
+`platform` needs the address that gets the alarms: `infra/platform/terraform.tfvars`, `alert_email = "..."`. AWS sends a confirmation link to a new address first, one for the traffic alarms and one for the others.
 
 ## Reach the server and the cluster
 
@@ -173,6 +173,19 @@ It belongs to `data`; `platform` only plugs it in, and the server mounts it at `
 3. `findmnt /mnt/database && sudo install -d -o 999 -g 999 -m 700 /mnt/database/postgres`: the folder for Postgres, only once the disk is mounted.
 
 If the disk is ever missing, `/mnt/database` is an empty folder nobody can write to, so Postgres fails instead of starting empty on the system disk.
+
+## Backup missing
+
+A new alert address must be confirmed first (AWS sends a link), or AWS drops the emails. The alarm only writes when its state changes, so the first "OK" email, after the first dump, is the proof that it works.
+
+The email "samepins-backup-missing" means that S3 received no database dump for 26 hours. With the cluster reachable:
+
+1. `kubectl get cronjob,jobs,pods --namespace prod`: did last night's job run, and how did it end?
+2. `kubectl logs --namespace prod job/<its name>`: the last line says which step failed.
+3. No job at all, or Postgres isn't `Running`: check the disk with `findmnt /mnt/database`, in a shell on the server.
+4. Once it is fixed, don't wait for the night: `kubectl create job --namespace prod --from=cronjob/backup backup-by-hand`. A second email says it is fine again within about an hour.
+
+Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
 
 ## Rules
 
