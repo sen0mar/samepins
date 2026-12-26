@@ -35,12 +35,14 @@ function describeRelease({ release, released, builtAt, repository }) {
 A newer build on \`main\` updates this PR by itself. It only changes \`deploy/releases/prod.yaml\`.`;
 }
 
-/** Why there is nothing to propose, or null. The bot never goes back to an older commit. */
-async function findReasonToStop(release, known, github) {
-  for (const earlier of known) {
-    if (formatRelease(earlier) === formatRelease(release)) return 'already proposed or released';
+const isSame = (one, other) => one !== null && formatRelease(one) === formatRelease(other);
 
-    if (await github.isOlder(release.commit, earlier.commit))
+/** Why there is nothing to propose, or null. The bot never goes back to an older commit. */
+async function findReasonToStop(release, { released, proposed }, github) {
+  if (isSame(released, release)) return 'already released';
+
+  for (const earlier of [released, proposed]) {
+    if (earlier && (await github.isOlder(release.commit, earlier.commit)))
       return `older than ${earlier.commit}, which is already proposed or released`;
   }
 
@@ -48,17 +50,22 @@ async function findReasonToStop(release, known, github) {
 }
 
 export async function proposeRelease({ release, builtAt, repository }, github) {
+  if (Number.isNaN(builtAt.getTime())) throw new Error('the build date is missing');
+
   const open = await github.findOpenPull();
   const released = await github.readRelease('main');
   const proposed = open && (await github.readRelease(open.head.ref));
 
-  const reason = await findReasonToStop(release, [released, proposed].filter(Boolean), github);
+  const reason = await findReasonToStop(release, { released, proposed }, github);
   if (reason) return `Nothing to do: ${release.commit} is ${reason}.`;
 
   const title = `release: ${release.commit.slice(0, 7)}`;
   const body = describeRelease({ release, released, builtAt, repository });
 
-  await github.moveBranch(await github.commitRelease(formatRelease(release), title));
+  // The branch may already hold this release, from a run that stopped before the PR's text.
+  if (!isSame(proposed, release))
+    await github.moveBranch(await github.commitRelease(formatRelease(release), title));
+
   const pull = await github.savePull(open, { title, body });
 
   return `${open ? 'Updated' : 'Opened'} ${pull.html_url}`;

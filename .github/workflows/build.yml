@@ -159,7 +159,9 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: When this build started (ECR counts its 14 days from the build)
-        run: echo "BUILT_AT=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)" >> "$GITHUB_ENV"
+        run: |
+          built_at=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          echo "BUILT_AT=$built_at" >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ github.token }}
       # The bot, not the workflow's own token: a PR opened with that one runs no checks.
@@ -170,7 +172,8 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - run: node scripts/release/propose-release.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - shell: bash # with pipefail: a failing bot must fail the job
+        run: node scripts/release/propose-release.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           RELEASE_COMMIT: ${{ github.sha }}

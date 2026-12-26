@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Checks a release PR (docs/infra/ci-cd.md "Release PR"): the file holds a release and nothing
-// else, its commit is on main, and the chart of that commit renders with its images.
+// Checks a release PR (docs/infra/ci-cd.md "Release PR"): it changes only the release file, the
+// file holds a release and nothing else, its commit is on main, and the chart of that commit
+// renders with its images.
 // Run: node scripts/release/check-release.mjs   (needs git's full history and helm; CI: the
 // `k3d` job in ci.yml)
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { RELEASE_FILE, parseRelease } from './release-file.mjs';
@@ -13,6 +14,14 @@ const CHART = 'deploy/charts/samepins';
 
 function runCommand(command, args) {
   return execFileSync(command, args, { encoding: 'utf8' });
+}
+
+/** Merging a release deploys, so no other PR may carry one along. */
+function checkNothingElseChanges(run) {
+  const changed = run('git', ['diff', '--name-only', 'origin/main...HEAD']).trim();
+
+  if (changed !== RELEASE_FILE)
+    throw new Error(`a release PR changes only ${RELEASE_FILE}, this one:\n${changed}`);
 }
 
 function checkCommitIsOnMain(commit, run) {
@@ -36,6 +45,11 @@ function renderChart({ commit, api, web }, folder, run) {
 }
 
 export function checkRelease(text, run = runCommand) {
+  checkNothingElseChanges(run);
+
+  if (text === null)
+    throw new Error('the first release has none before it to go back to: fix it with a new one');
+
   const release = parseRelease(text);
   checkCommitIsOnMain(release.commit, run);
 
@@ -56,7 +70,9 @@ export function checkRelease(text, run = runCommand) {
 }
 
 if (import.meta.main) {
-  const { commit } = checkRelease(readFileSync(RELEASE_FILE, 'utf8'));
+  const { commit } = checkRelease(
+    existsSync(RELEASE_FILE) ? readFileSync(RELEASE_FILE, 'utf8') : null,
+  );
 
   console.info(`✓ ${commit} is on main, and its chart renders with its images`);
 }

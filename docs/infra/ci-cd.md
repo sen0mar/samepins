@@ -42,7 +42,7 @@
 - **Only a commit whose checks are green on `main`** (decided 26 Dec 2026): two PRs can each be green and break together, so the bot waits for `ci.yml` on `main`. With a red check there is no release PR for that commit.
 - **When its images have expired** (decided 26 Dec 2026; "Versions and image retention"): the PR says until which day it can be merged. After that, "Run workflow" on `build.yml` builds the newest commit again and updates the PR.
 - **What the bot does** (`scripts/release/`): one commit on top of `main`, on its branch `release/prod`, made through GitHub's API. It never goes back to an older commit than the one proposed or released, and never merges. GitHub has no "open but never merge" right: its two rights (Contents and Pull requests, write) would allow merging a green PR, so its key is only in the `build` Environment, for jobs from `main`.
-- **Checks on a release PR:** `scripts/release/check-release.mjs` in the `k3d` job (the file holds a release and nothing else, its commit is on `main`, that commit's chart passes Helm lint and renders with its images), plus the secrets scan and the docs map. The other jobs skip, and only when the PR changes nothing but that file.
+- **Checks on a release PR:** `scripts/release/check-release.mjs` in the `k3d` job (the PR changes only that file, which holds a release and nothing else; its commit is on `main`, that commit's chart passes Helm lint and renders with its images), plus the secrets scan and the docs map. The other jobs skip. A PR that changes the release **and** something else fails, so no ordinary PR can carry a deploy along.
 - **Merging the release PR approves the prod deploy of the app. The user merges it; agents never do.** The rest of the cluster (Flux itself and the pieces in `deploy/flux/`) changes as soon as any PR touching it is merged, and agents merge those like every other PR, once every check is green, also after launch (decided 25 Dec 2026). The checks are then the only guard, so the `deploy/k3d/check-*.sh` scripts must cover what is added there. Later option: auto-merge for full continuous deployment.
 
 ## Deploy order
@@ -67,6 +67,7 @@
 ## Rollback
 
 - **Normal path:** revert the release PR. `release.yml` moves the Lambda aliases back and Flux rolls the chart back (~2 min).
+- **The first release can't be reverted** (nothing to go back to; its check refuses it): fix it with a new release.
 - **Migrations are never undone** (fix forward). Expand → contract keeps the previous app version working with the new schema, so going back one release is always safe; going back further may not be.
 - Previous web assets stay in S3, previous Lambda versions stay published, previous images stay in ECR.
 
