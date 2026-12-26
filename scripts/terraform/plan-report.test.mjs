@@ -39,6 +39,9 @@ describe('describePlan', () => {
   it('says what stays for the laptop', () => {
     expect(describePlan({ ...plan, stack: 'bootstrap' })).toContain('from the laptop');
     expect(
+      describePlan({ ...plan, stack: 'data', changed: ['aws_iam_role_policy.snapshots'] }),
+    ).toContain('from the laptop');
+    expect(
       describePlan({
         ...plan,
         stack: 'data',

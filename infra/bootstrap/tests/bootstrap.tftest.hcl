@@ -37,7 +37,7 @@ run "each_github_role_trusts_only_its_own_jobs" {
       }) == jsonencode({
       gh-deploy   = ["repo:sen0mar@223242415/samepins@1505161514:environment:build"]
       gh-release  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:environment:release"]
-      gh-tf-plan  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:pull_request"]
+      gh-tf-plan  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:pull_request", "repo:sen0mar@223242415/samepins@1505161514:ref:refs/heads/main"]
       gh-tf-apply = ["repo:sen0mar@223242415/samepins@1505161514:environment:terraform"]
     })
     error_message = "A GitHub role trusts the wrong jobs (docs/infra/security.md \"GitHub OIDC trust\")."
@@ -80,13 +80,16 @@ run "pull_requests_only_count_when_the_owner_starts_them" {
 
 run "roles_have_no_more_rights_than_needed_today" {
   assert {
-    condition     = { for k, a in aws_iam_role_policy_attachment.read_only_access : k => a.policy_arn } == { gh-tf-plan = "arn:aws:iam::aws:policy/ReadOnlyAccess" }
-    error_message = "Only the plan role gets read access; the others get theirs from the step that uses them."
+    condition = { for k, a in aws_iam_role_policy_attachment.read_only_access : k => a.policy_arn } == {
+      gh-tf-apply = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      gh-tf-plan  = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+    }
+    error_message = "Only the two Terraform roles get read access; the others get theirs from the step that uses them."
   }
 
   assert {
-    condition     = toset([for a in aws_iam_role_policy_attachment.deny_secret_values : a.role]) == toset(["ReadOnlyRole", "gh-tf-plan"])
-    error_message = "Both read-only roles must be kept away from secret values."
+    condition     = toset([for a in aws_iam_role_policy_attachment.deny_secret_values : a.role]) == toset(["ReadOnlyRole", "gh-tf-apply", "gh-tf-plan"])
+    error_message = "Every role that reads the whole account must be kept away from secret values."
   }
 
   assert {
@@ -103,6 +106,71 @@ run "roles_have_no_more_rights_than_needed_today" {
       ["Deny", ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"], "", "*"],
     ])
     error_message = "Every way to read an SSM or Secrets Manager value, or what a command printed on the server, must be denied."
+  }
+}
+
+run "the_apply_role_is_limited" {
+  assert {
+    condition     = { for name, role in aws_iam_role.github : name => role.permissions_boundary if role.permissions_boundary != null } == { gh-tf-apply = aws_iam_policy.ci_limits.arn }
+    error_message = "gh-tf-apply must carry the limit that it can't lift."
+  }
+
+  assert {
+    condition     = aws_iam_role_policy.apply.role == "gh-tf-apply"
+    error_message = "Only gh-tf-apply changes AWS."
+  }
+
+  assert {
+    condition = !anytrue(flatten([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : [
+        for r in flatten([s.Resource]) : strcontains(r, "bootstrap")
+      ]
+    ]))
+    error_message = "It must not write bootstrap's state: that stack holds its own rights."
+  }
+
+  # AWS refuses a longer one. It doesn't count spaces, and there are none.
+  assert {
+    condition     = length(aws_iam_policy.ci_limits.policy) <= 6144
+    error_message = "The limit is too long for one AWS policy."
+  }
+}
+
+run "the_limit_closes_every_way_to_the_backups" {
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement :
+      s.Effect == "Deny" || s.Sid == "TheRolesOwnPoliciesDecide"
+    ])
+    error_message = "A limit only takes away: nothing but its first line may allow."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement :
+      !anytrue([for a in s.NotAction : startswith(a, "s3:GetObject")])
+      if s.Sid == "BackupsOnlyGetNewDumps"
+    ])
+    error_message = "Nothing that CI applies may read a backup, also not to copy it elsewhere (GetObjectVersionForReplication)."
+  }
+
+  assert {
+    condition = toset(one([
+      for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement : s.Action if s.Sid == "RolesCarryThisLimit"
+      ])) == toset([
+      "iam:AttachRolePolicy", "iam:CreateRole", "iam:PutRolePermissionsBoundary", "iam:PutRolePolicy", "iam:UpdateAssumeRolePolicy",
+    ])
+    error_message = "Every way to give a role rights must ask for the limit."
+  }
+
+  assert {
+    condition = alltrue([
+      for name in ["role/AdminRole", "role/ReadOnlyRole", "role/disk-snapshots", "role/gh-*", "policy/*", "user/*", "group/*"] :
+      contains(one([
+        for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement : s.Resource if s.Sid == "ProtectedIdentities"
+      ]), "arn:aws:iam::123456789012:${name}")
+    ])
+    error_message = "An identity that could lead to more rights isn't protected."
   }
 }
 
