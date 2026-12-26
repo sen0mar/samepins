@@ -107,3 +107,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 
   depends_on = [aws_s3_bucket_versioning.this]
 }
+
+resource "aws_s3_bucket_notification" "this" {
+  count  = var.announce_files ? 1 : 0
+  bucket = aws_s3_bucket.this.id
+
+  eventbridge = true
+}

@@ -1,5 +1,5 @@
 variable "alert_email" {
-  description = "Who gets the traffic alarms. Never committed: infra/README.md \"Settings\"."
+  description = "Who gets the alarms. Never committed: infra/README.md \"Settings\"."
   type        = string
   sensitive   = true
 }

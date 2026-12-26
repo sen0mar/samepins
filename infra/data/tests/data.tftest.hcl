@@ -4,6 +4,12 @@ mock_provider "aws" {
       account_id = "123456789012"
     }
   }
+
+  mock_resource "aws_iam_role" {
+    defaults = {
+      arn = "arn:aws:iam::123456789012:role/example"
+    }
+  }
 }
 
 run "backups_are_locked_for_30_days" {

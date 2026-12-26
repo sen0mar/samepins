@@ -22,3 +22,7 @@ output "policy_statements" {
   description = "The statements the bucket really has."
   value       = jsondecode(aws_s3_bucket_policy.this.policy).Statement
 }
+
+output "announces_files" {
+  value = length(aws_s3_bucket_notification.this) > 0
+}

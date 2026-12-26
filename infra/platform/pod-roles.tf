@@ -10,6 +10,17 @@ locals {
 
   # Role name => the pod it is for (namespace/service account), and what it may do.
   pod_roles = {
+    # The nightly dump (deploy/charts/postgres). It can't read, delete or unlock one, not even its own.
+    backup = {
+      pod = "prod/backup"
+
+      statements = [{
+        Effect   = "Allow"
+        Action   = "s3:PutObject"
+        Resource = "arn:aws:s3:::${local.backups_bucket}/${local.dumps}"
+      }]
+    }
+
     # Let's Encrypt asks for a record under these names, to prove that both are ours.
     cert-manager = {
       pod = "cert-manager/cert-manager"

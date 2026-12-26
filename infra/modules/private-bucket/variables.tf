@@ -31,3 +31,9 @@ variable "delete_files" {
   type        = object({ after_days = number, folder = optional(string) })
   default     = null
 }
+
+variable "announce_files" {
+  description = "Tell EventBridge about each new file, so other things can react to it."
+  type        = bool
+  default     = false
+}
