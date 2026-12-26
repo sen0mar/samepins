@@ -4,20 +4,16 @@
 // renders with its images.
 // Run: node scripts/release/check-release.mjs   (needs git's full history and helm; CI: the
 // `k3d` job in ci.yml)
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { RELEASE_FILE, parseRelease } from './release-file.mjs';
+import { runCommand } from './run-command.mjs';
 
 const CHART = 'deploy/charts/samepins';
 
 /** What Flux applies from the released commit. */
 const APP = 'deploy/app';
-
-function runCommand(command, args) {
-  return execFileSync(command, args, { encoding: 'utf8' });
-}
 
 /** Merging a release deploys, so no other PR may carry one along. */
 function checkNothingElseChanges(run) {
