@@ -11,15 +11,18 @@ server=$(aws ec2 describe-instances --query 'Reservations[].Instances[].Instance
   --filters Name=tag:Name,Values=samepins-server Name=instance-state-name,Values=running)
 [ -n "$server" ] || { echo "No running server found." >&2; exit 1; }
 
-# A new server has new keys, so the file is fetched every time. It gives full control of the
-# cluster: only you can read it, and it never goes through Run Command, which keeps its output.
+# A new server has new keys, so they are fetched every time. They give full control of the cluster:
+# only you can read the file, and they never go through Run Command, which keeps its output. The
+# server's own file is not used as it is: cluster-keys.mjs says why.
 # SSM stops as soon as its input ends, before the answer arrives: `sleep` keeps it open.
 umask 077
 mkdir -p ~/.kube
-kubeconfig=$(aws ssm start-session --target "$server" --document-name AWS-StartInteractiveCommand \
+if ! kubeconfig=$(aws ssm start-session --target "$server" --document-name AWS-StartInteractiveCommand \
   --parameters '{"command":["sudo cat /etc/rancher/k3s/k3s.yaml"]}' < <(sleep 60) |
-  tr -d '\r' | sed -n '/^apiVersion:/,/client-key-data:/p')
-[ -n "$kubeconfig" ] || { echo "The cluster isn't ready yet: try again in a minute." >&2; exit 1; }
+  node "$(dirname "$0")/cluster-keys.mjs"); then
+  echo "The cluster isn't ready yet: try again in a minute." >&2
+  exit 1
+fi
 printf '%s\n' "$kubeconfig" >"$KUBECONFIG_FILE"
 
 echo "Cluster keys saved in $KUBECONFIG_FILE"
