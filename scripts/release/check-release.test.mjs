@@ -36,7 +36,18 @@ describe('checkRelease', () => {
     expect(commands.find((line) => line.startsWith('git archive'))).toMatch(
       `${commit} deploy/charts/samepins`,
     );
-    expect(commands.filter((line) => line.startsWith('helm lint --strict'))).toHaveLength(1);
+
+    const helm = commands.filter((line) => line.startsWith('helm'));
+    expect(helm.map((line) => line.split(' ')[1])).toEqual(['lint', 'template']);
+  });
+
+  it("renders it with prod's settings, like Flux", () => {
+    const { commands, run } = fakeShell({ ...onlyTheRelease, 'helm template': rendered });
+
+    checkRelease(file, run);
+
+    for (const line of commands.filter((command) => command.startsWith('helm')))
+      expect(line).toMatch(/--values \S+\/deploy\/charts\/samepins\/values-prod\.yaml/);
   });
 
   it('refuses a PR that changes anything next to the release: its title could hide a deploy', () => {

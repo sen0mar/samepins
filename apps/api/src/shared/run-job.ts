@@ -13,7 +13,7 @@ export interface RunJobOptions {
 
 const ATTEMPTS = 10;
 
-// Errors of a database that isn't reachable yet: Postgres starting, or (k3s) the network policy
+// Errors of something that isn't reachable yet: Postgres starting, or (k3s) the network policy
 // admitting this new pod about a second after it starts.
 const NOT_REACHABLE = new Set([
   'ECONNREFUSED',
@@ -24,7 +24,7 @@ const NOT_REACHABLE = new Set([
 ]);
 
 /**
- * Runs a Kubernetes Job's work (which must be safe to rerun), retrying while the database can't
+ * Runs a Kubernetes Job's work (which must be safe to rerun), retrying while what it calls can't
  * be reached; a failure is logged and makes the process exit with 1.
  */
 export async function runJob(
@@ -45,10 +45,7 @@ export async function runJob(
         return;
       }
 
-      logger.warn(
-        { attempt, code: (error as { code: string }).code },
-        'database not reachable yet',
-      );
+      logger.warn({ attempt, code: (error as { code: string }).code }, 'not reachable yet');
       await sleep(retryDelayMs);
     }
   }

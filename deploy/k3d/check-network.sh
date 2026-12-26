@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Proves that prod's network is closed (docs/infra/security.md "Kubernetes"): only web and the
-# ingress reach the API, only the API and the backup reach Postgres and go out, and weak pods are
-# refused. Run after deploy/k3d/up.sh (CI: the k3d job). The smoke test covers what must work.
+# ingress reach the API, only the API and the backup reach Postgres, only they and the Jobs after a
+# release go out, and weak pods are refused. Run after deploy/k3d/up.sh (CI: the k3d job). The smoke test covers what must work.
 set -euo pipefail
 
 NAMESPACE=prod
@@ -44,14 +44,15 @@ expect() {
   fi
 }
 
-# stranger <namespace>: a pod without any label, like anything that gets into the cluster.
+# stranger <namespace> [label] [name]: a pod without our labels, like anything that gets into the
+# cluster; or with one, to stand in for a Job that isn't running now.
 stranger() {
-  kubectl run network-check --namespace "$1" --rm -i --restart=Never --quiet \
+  kubectl run "network-check${3:+-$3}" --namespace "$1" ${2:+--labels "$2"} --rm -i --restart=Never --quiet \
     --image "samepins/api:$TAG" --image-pull-policy=IfNotPresent --overrides '{"spec":{
       "securityContext":{"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},
-      "containers":[{"name":"network-check","image":"samepins/api:'"$TAG"'","command":["node","-e",'"$(node -p "JSON.stringify(process.argv[1])" "$PROBE")"',
+      "containers":[{"name":"network-check'"${3:+-$3}"'","image":"samepins/api:'"$TAG"'","command":["node","-e",'"$(node -p "JSON.stringify(process.argv[1])" "$PROBE")"',
         "'"$CLUSTER_API"'","'"$INTERNET"'","'"$POSTGRES"'","'"$API"'","'"$WEB"'"],
-        "securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}' >"$work/$1"
+        "securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}' >"$work/${3:-$1}"
 }
 
 # ours <app>: the same questions, from one of our own pods.
@@ -61,6 +62,7 @@ ours() {
 }
 
 stranger default & stranger prod & ours web & ours api &
+for job in smoke-test cdn-invalidation; do stranger prod "app.kubernetes.io/name=$job" "$job" & done
 wait
 
 echo "A stranger outside prod, free to try anything:"
@@ -84,6 +86,14 @@ echo "The API pod:"
 expect api "$POSTGRES" open "the API reaches Postgres"
 expect api "$INTERNET" open "the API calls AWS, Stripe…"
 expect api "$CLUSTER_API" blocked "the API never reaches the cluster's controls"
+
+for job in smoke-test cdn-invalidation; do
+  echo "The Job $job, after a release:"
+  expect "$job" "$INTERNET" open "it goes out"
+  for target in "$CLUSTER_API" "$POSTGRES" "$API" "$WEB"; do
+    expect "$job" "$target" blocked "and nowhere else"
+  done
+done
 
 echo "The Postgres pod:"
 # It has no Node, so bash opens the connection. The same line reaches Postgres itself, as a control.

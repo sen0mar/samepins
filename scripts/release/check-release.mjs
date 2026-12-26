@@ -35,13 +35,16 @@ function checkCommitIsOnMain(commit, run) {
 function renderChart({ commit, api, web }, folder, run) {
   const archive = path.join(folder, 'chart.tar');
   const chart = path.join(folder, CHART);
-  const images = ['--set-string', `images.api.tag=${api},images.web.tag=${web}`];
+  const settings = [
+    ...['--values', path.join(chart, 'values-prod.yaml')],
+    ...['--set-string', `images.api.tag=${api},images.web.tag=${web}`],
+  ];
 
   run('git', ['archive', '--output', archive, commit, CHART]);
   run('tar', ['-xf', archive, '-C', folder]);
-  run('helm', ['lint', '--strict', chart, ...images]);
+  run('helm', ['lint', '--strict', chart, ...settings]);
 
-  return run('helm', ['template', 'samepins', chart, ...images]);
+  return run('helm', ['template', 'samepins', chart, ...settings]);
 }
 
 export function checkRelease(text, run = runCommand) {

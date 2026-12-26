@@ -1,3 +1,5 @@
+# Prod's own settings are in values-prod.yaml, on top of these.
+#
 # Image tags = the git SHA in prod (docs/infra/ci-cd.md "Versions and image retention").
 images:
   api:
@@ -46,6 +48,13 @@ jobs:
       memory: 96Mi
     limits:
       memory: 192Mi
+
+# After each release; empty = that Job doesn't exist (only prod has a CloudFront: values-prod.yaml).
+cdn:
+  distributionId: ''
+  invalidationRoleArn: ''
+smokeTest:
+  url: ''
 
 ingress:
   className: traefik

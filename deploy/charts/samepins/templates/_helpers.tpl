@@ -43,3 +43,72 @@ imagePullPolicy: {{ .root.Values.images.pullPolicy }}
       name: {{ .root.Values.database.existingSecret }}
       key: {{ .key }}
 {{- end }}
+
+{{/*
+A Job that Helm runs around a release: one program of the API image, a few tries, then it counts as
+failed. It stays until the next one, for its logs.
+(dict "root" $ "name" … "entry" "x.js" "hook" "post-upgrade" "weight" 0 "env" "…YAML…"), and:
+"podLabels" (dict …); "retries" 0, if the program tries again by itself; "awsRole" "arn:…", whose service account has the Job's name.
+*/}}
+{{- define "samepins.job" -}}
+{{- $job := dict "root" .root "component" .name -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .name }}
+  labels: {{- include "samepins.labels" $job | nindent 4 }}
+  annotations:
+    helm.sh/hook: {{ .hook }}
+    helm.sh/hook-weight: {{ .weight | quote }}
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: {{ hasKey . "retries" | ternary .retries 2 }}
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        {{- include "samepins.labels" $job | nindent 8 }}
+        {{- with .podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "samepins.podSecurity" . | nindent 6 }}
+      {{- if .awsRole }}
+      serviceAccountName: {{ .name }}
+      {{- end }}
+      restartPolicy: Never
+      containers:
+        - name: {{ .name }}
+          {{- include "samepins.image" (dict "root" .root "image" .root.Values.images.api) | nindent 10 }}
+          {{- include "samepins.containerSecurity" . | nindent 10 }}
+          command: [node, --enable-source-maps, dist/{{ .entry }}]
+          env:
+            {{- .env | nindent 12 }}
+            {{- if .awsRole }}
+            - { name: AWS_REGION, value: eu-west-1 }
+            - { name: AWS_ROLE_ARN, value: {{ .awsRole | quote }} }
+            - { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
+            {{- end }}
+          resources: {{- toYaml .root.Values.jobs.resources | nindent 12 }}
+          {{- if .awsRole }}
+          volumeMounts:
+            - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
+          {{- end }}
+      {{- if .awsRole }}
+      # How a pod gets an AWS role: deploy/flux/README.md.
+      volumes:
+        - name: aws-token
+          projected:
+            sources:
+              - serviceAccountToken: { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
+      {{- end }}
+{{- end }}
+
+{{/* Out to the internet on 443, never to a private address (the cluster's controls, the server). */}}
+{{- define "samepins.internetEgress" -}}
+- to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+  ports: [{ port: 443 }]
+{{- end }}

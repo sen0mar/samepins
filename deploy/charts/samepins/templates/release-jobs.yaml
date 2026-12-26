@@ -1,0 +1,35 @@
+{{- /*
+After the new pods run (docs/infra/ci-cd.md "Deploy order"): CloudFront forgets the old pages, also
+after a rollback; then Helm's test visits the site like a visitor. If either fails, Flux puts the
+previous release back. Off without their settings: only prod has a CloudFront (values-prod.yaml).
+*/ -}}
+{{- if .Values.cdn.distributionId }}
+{{- $env := printf "- name: CDN_DISTRIBUTION_ID\n  value: %s" .Values.cdn.distributionId }}
+{{ include "samepins.job" (dict "root" $ "name" "cdn-invalidation" "entry" "clear-pages.js" "hook" "post-install,post-upgrade,post-rollback" "weight" 0 "env" $env "awsRole" .Values.cdn.invalidationRoleArn) }}
+---
+# Its AWS role trusts exactly this name. No rights in the cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cdn-invalidation
+  labels: {{- include "samepins.labels" (dict "root" $ "component" "cdn-invalidation") | nindent 4 }}
+automountServiceAccountToken: false
+---
+{{- end }}
+{{- if .Values.smokeTest.url }}
+{{ include "samepins.job" (dict "root" $ "name" "smoke-test" "entry" "smoke-test.js" "hook" "test" "weight" 0 "retries" 0 "env" (printf "- name: SITE_URL\n  value: %s" .Values.smokeTest.url)) }}
+---
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: release-jobs
+  labels: {{- include "samepins.labels" (dict "root" $ "component" "release-jobs") | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [cdn-invalidation, smoke-test]
+  policyTypes: [Ingress, Egress]
+  egress: {{- include "samepins.internetEgress" . | nindent 4 }}

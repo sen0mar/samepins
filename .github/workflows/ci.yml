@@ -298,7 +298,9 @@ jobs:
         env:
           TRIVY_IGNOREFILE: deploy/.trivyignore.yaml
       - if: steps.changes.outputs.changed
-        run: helm lint --strict deploy/charts/*
+        run: |
+          helm lint --strict deploy/charts/*
+          helm lint --strict deploy/charts/samepins --values deploy/charts/samepins/values-prod.yaml
       - if: steps.changes.outputs.changed
         run: deploy/k3d/up.sh
       - if: steps.changes.outputs.changed
