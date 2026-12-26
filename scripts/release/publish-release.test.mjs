@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fakeShell } from './fake-shell.mjs';
+import { fakeShell } from '../shared/fake-shell.mjs';
 import { findPrevious, publishRelease } from './publish-release.mjs';
 import { RELEASE_FILE, formatRelease } from './release-file.mjs';
 

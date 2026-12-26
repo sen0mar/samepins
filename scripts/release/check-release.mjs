@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { RELEASE_FILE, parseRelease } from './release-file.mjs';
-import { runCommand } from './run-command.mjs';
+import { runCommand } from '../shared/run-command.mjs';
 
 const CHART = 'deploy/charts/samepins';
 

@@ -1,38 +1,12 @@
 // The few GitHub calls the release bot makes. Commits go through the API, not `git push`: GitHub
 // signs them for the bot, and the bot's branch moves to its new commit in one step.
+import { githubApi } from '../shared/github-api.mjs';
 import { RELEASE_FILE, readRelease } from './release-file.mjs';
 
 const RELEASE_BRANCH = 'release/prod';
 
 /** The status Flux puts on a released commit that failed (deploy/alerts/failed-release.yaml). */
 const RELEASE_STATUS = 'flux/release';
-
-/** `get` answers null when the thing doesn't exist; every other refusal throws. */
-function apiClient({ repository, token, fetch }) {
-  const call = async (method, path, body) => {
-    const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, {
-      method,
-      headers: {
-        accept: 'application/vnd.github+json',
-        authorization: `Bearer ${token}`,
-        'x-github-api-version': '2022-11-28',
-      },
-      ...(body && { body: JSON.stringify(body) }),
-    });
-
-    if (method === 'GET' && response.status === 404) return null;
-    if (!response.ok)
-      throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
-
-    return response.json();
-  };
-
-  return {
-    get: (path) => call('GET', path),
-    post: (path, body) => call('POST', path, body),
-    patch: (path, body) => call('PATCH', path, body),
-  };
-}
 
 /** `branch`: the bot's own branch, with at most one open PR. */
 export function githubRepository({
@@ -41,7 +15,7 @@ export function githubRepository({
   branch = RELEASE_BRANCH,
   fetch = globalThis.fetch,
 }) {
-  const api = apiClient({ repository, token, fetch });
+  const api = githubApi({ repository, token, fetch });
   const [owner] = repository.split('/');
 
   return {
