@@ -192,8 +192,11 @@ expect "because AWS said no" '.*(InvalidIdentityToken|AccessDenied).*' \
   "$(kubectl logs job/cdn-invalidation --namespace "$NAMESPACE" 2>/dev/null | grep -oE 'InvalidIdentityToken|AccessDenied' | head -1)"
 expect "and the one before runs again" info "$(running api '.env[?(@.name=="LOG_LEVEL")].value')"
 
-# Flux looks at the failed release again every minute (retryInterval).
-sleep 65
+# Flux looks at the failed release again every minute (retryInterval); here, right now.
+asked=$(date +%s)
+flux annotate --overwrite kustomization app reconcile.fluxcd.io/requestedAt="$asked" >/dev/null
+flux wait kustomization/app --for=jsonpath='{.status.lastHandledReconcileAt}'="$asked" --timeout=60s >/dev/null
+sleep 5
 expect "and nobody is told the same thing twice" "3 1" "$(received '"\(.messages | length) \(.statuses | length)"')"
 
 echo "The next good release:"

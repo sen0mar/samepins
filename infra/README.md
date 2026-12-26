@@ -302,6 +302,31 @@ The email "samepins-backup-missing" means that S3 received no database dump for 
 
 Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
 
+## Alerts of a failed release
+
+When a release fails, Flux writes a failed status on GitHub and a message in Discord (`docs/infra/ci-cd.md` "Deploy order"). Both secrets are in SSM, under `/rti/prod/flux/`; External Secrets copies them into the cluster within an hour (`deploy/alerts/secrets.yaml`).
+
+**The GitHub App `samepins-flux`** may only write commit statuses on this repo. Replace its key once a year, or at once if someone may have seen it:
+
+1. On its page (GitHub → Settings → Developer settings → GitHub Apps → `samepins-flux`), "Generate a private key": a `.pem` file lands in Downloads.
+2. Store it. This prints the new version number:
+
+   ```bash
+   aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/flux/github-app-key --type SecureString --overwrite --value "$(cat ~/Downloads/samepins-flux.*.private-key.pem)" --query Version
+   ```
+
+3. Wait an hour, or ask for it now: `kubectl annotate --overwrite externalsecret flux-github --namespace prod force-sync="$(date +%s)"`. Then delete the old key on the App's page, and the file.
+
+A new App also needs its two numbers in `deploy/alerts/secrets.yaml`, and its name in `.github/workflows/rollback.yml`.
+
+**The Discord address:** whoever has it can write in the channel. To replace it, delete the webhook in Discord (Server Settings → Integrations → Webhooks), make a new one, and store its address:
+
+```bash
+read -rs "address?Paste the webhook address, then Enter: "; aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/flux/discord-address --type SecureString --overwrite --value "$address" --query Version; unset address
+```
+
+**No alert arrived?** What Flux tried to send, and why it failed: `kubectl logs deployment/notification-controller --namespace flux-system`.
+
 ## Check an image's signature
 
 Proves that an image was built by our workflow on `main`, and by nothing else. Needs `cosign` (`brew install cosign`) and Docker running. For the Postgres image, use its address and `postgres-image.yml`.

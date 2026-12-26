@@ -44,3 +44,14 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: --feature-gates=CancelHealthCheckOnNewRevision=true
+
+  # Only this one also looks outside its own namespace: its alerts live in `prod`, next to their
+  # secrets (deploy/alerts/).
+  - target: { kind: Deployment, name: notification-controller }
+    patch: |
+      - op: test
+        path: /spec/template/spec/containers/0/args/0
+        value: --watch-all-namespaces=false
+      - op: replace
+        path: /spec/template/spec/containers/0/args/0
+        value: --watch-all-namespaces=true

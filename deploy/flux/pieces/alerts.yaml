@@ -1,0 +1,18 @@
+# Tells GitHub and Discord when a release fails (deploy/alerts/).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: alerts
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: secret-store
+  sourceRef:
+    kind: GitRepository
+    name: samepins
+  path: ./deploy/alerts
+  interval: 10m
+  retryInterval: 1m
+  timeout: 3m
+  prune: true
+  wait: true
