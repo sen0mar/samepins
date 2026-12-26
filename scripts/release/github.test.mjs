@@ -7,7 +7,7 @@ const image = `${commit}@sha256:${'1'.repeat(64)}`;
 const release = { commit, api: image, web: image };
 
 /** Answers each `METHOD path` from a table (404 when it isn't there) and records what was sent. */
-const connect = (answers) => {
+const connect = (answers, options = {}) => {
   const sent = [];
 
   const fetch = (url, { method, body }) => {
@@ -18,7 +18,10 @@ const connect = (answers) => {
     return Promise.resolve(Response.json(answer ?? {}, { status: answer ? 200 : 404 }));
   };
 
-  return { sent, github: githubRepository({ repository: 'owner/repo', token: 'token', fetch }) };
+  return {
+    sent,
+    github: githubRepository({ repository: 'owner/repo', token: 'token', fetch, ...options }),
+  };
 };
 
 describe('githubRepository', () => {
@@ -96,6 +99,21 @@ describe('githubRepository', () => {
     expect(await github.isOlder('old', 'new')).toBe(true);
     expect(await github.isOlder('new', 'old')).toBe(false);
     expect(await github.findOpenPull()).toEqual({ number: 7 });
+  });
+
+  it('keeps a rollback on its own branch, next to an open release PR', async () => {
+    const { github, sent } = connect(
+      { 'POST git/refs': { ok: true }, 'POST pulls': { ok: true } },
+      { branch: 'rollback/prod' },
+    );
+
+    await github.moveBranch('new');
+    await github.savePull(null, {});
+
+    expect(sent).toEqual([
+      ['POST git/refs', { ref: 'refs/heads/rollback/prod', sha: 'new' }],
+      ['POST pulls', { head: 'rollback/prod', base: 'main' }],
+    ]);
   });
 
   it('stops on a refusal instead of guessing', async () => {
