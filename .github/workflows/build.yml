@@ -1,6 +1,7 @@
 # Builds what a release needs from main (docs/infra/ci-cd.md "Workflows"): signed api and web
-# images in ECR, the web app's JS and CSS in S3. Nothing live changes. "Run workflow" builds the
-# newest commit again, for a release PR whose images ECR has deleted.
+# images in ECR, the web app's JS and CSS in S3. Then the release bot opens or updates the release
+# PR. Nothing live changes until the user merges that PR. "Run workflow" builds the newest commit
+# again, for a release PR whose images ECR has deleted.
 name: Build
 
 on:
@@ -20,6 +21,7 @@ on:
       - '.nvmrc'
       - 'scripts/check-image.mjs'
       - 'scripts/push-image.mjs'
+      - 'scripts/release/**'
       - '.github/actions/*-image/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
@@ -74,6 +76,9 @@ jobs:
     permissions:
       contents: read
       id-token: write # AWS's temporary keys, and cosign's signature without a key
+    outputs:
+      api: ${{ env.TAG }}@${{ steps.api.outputs.digest }}
+      web: ${{ env.TAG }}@${{ steps.web.outputs.digest }}
     env:
       # A tag never moves, so a rebuild of the same commit gets its own.
       TAG: ${{ github.event_name == 'workflow_dispatch' && format('{0}-{1}', github.sha, github.run_id) || github.sha }}
@@ -105,11 +110,72 @@ jobs:
         run: >-
           aws s3 cp assets s3://samepins-site/assets/ --recursive --no-overwrite --no-progress
           --exclude '*.map' --cache-control 'public, max-age=31536000, immutable'
-      - uses: ./.github/actions/push-image
+      - id: api
+        uses: ./.github/actions/push-image
         with:
           name: api
           tag: ${{ env.TAG }}
-      - uses: ./.github/actions/push-image
+      - id: web
+        uses: ./.github/actions/push-image
         with:
           name: web
           tag: ${{ env.TAG }}
+
+  # A release may only name a commit whose own checks passed on main.
+  checks:
+    name: wait for the checks
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    permissions:
+      actions: read
+    steps:
+      - run: |
+          until [[ "$result" == completed* ]]; do
+            sleep 20
+            result=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --limit 1 \
+              --json status,conclusion --jq '.[] | "\(.status) \(.conclusion)"') || result=
+          done
+          echo "ci.yml: $result"
+          [ "$result" = 'completed success' ]
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+
+  release-pr:
+    name: release PR
+    needs: [publish, checks]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    # Holds the release bot's key.
+    environment: build
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: When this build started (ECR counts its 14 days from the build)
+        run: |
+          built_at=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          echo "BUILT_AT=$built_at" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # The bot, not the workflow's own token: a PR opened with that one runs no checks.
+      - id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - shell: bash # with pipefail: a failing bot must fail the job
+        run: node scripts/release/propose-release.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          RELEASE_COMMIT: ${{ github.sha }}
+          API_TAG: ${{ needs.publish.outputs.api }}
+          WEB_TAG: ${{ needs.publish.outputs.web }}

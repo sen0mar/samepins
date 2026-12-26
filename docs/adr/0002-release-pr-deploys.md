@@ -1,7 +1,7 @@
 # 0002: Deploys go through a release PR, checked by a Helm smoke test
 
 - **Date:** 21 Dec 2026
-- **Status:** accepted
+- **Status:** accepted; refined on 26 Dec 2026 (a release names one exact commit, for the images and the chart): `infra/ci-cd.md` "Release PR"
 
 ## Context
 Flux deploys from git, so a new image tag must be committed. `main` is protected: nothing merges without passing checks. The k8s API is private, so CI cannot see when a rollout finishes, clear CloudFront's HTML cache afterwards or test the result.

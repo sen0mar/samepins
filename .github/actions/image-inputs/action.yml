@@ -1,7 +1,8 @@
 name: Image inputs changed?
 description: >-
   On a PR, whether it changes anything the images or the charts are built from (needs a checkout
-  with fetch-depth 0); always true on main. Jobs skip their steps, not themselves, so they stay
+  with fetch-depth 0); always true on main. A release (deploy/releases/prod.yaml) only names
+  what is built. Jobs skip their steps, not themselves, so they stay
   usable as required checks.
 
 outputs:
@@ -17,7 +18,7 @@ runs:
       env:
         BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       run: |
-        if [ -z "$BASE" ] || git diff --name-only "$BASE...HEAD" | grep -qE \
+        if [ -z "$BASE" ] || git diff --name-only "$BASE...HEAD" -- ':!deploy/releases/prod.yaml' | grep -qE \
           '^(apps|packages|lambdas|deploy|design|\.github)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.dockerignore|scripts/check-image\.mjs)$'
         then echo "changed=true" >> "$GITHUB_OUTPUT"
         fi
