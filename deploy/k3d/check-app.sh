@@ -31,6 +31,7 @@ condition() {
     'select(.status.observedGeneration == .metadata.generation) | .status.conditions[]? | select(.type == $type) | .status' || true
 }
 
+whole_app() { flux get kustomization app --output jsonpath='{.status.conditions[?(@.type=="Ready")].status}'; }
 job() { kubectl get job "$1" --namespace "$NAMESPACE" --output jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true; }
 running() { kubectl get deployment "$1" --namespace "$NAMESPACE" --output jsonpath="{.spec.template.spec.containers[0]$2}"; }
 
@@ -109,7 +110,7 @@ release() {
 }
 
 good='{"cdn":{"distributionId":""},"smokeTest":{"url":"'$INGRESS'"}}'
-no_answer='{"cdn":{"distributionId":""},"smokeTest":{"url":"http://127.0.0.1:9"},"api":{"logLevel":"debug"}}'
+no_answer='{"cdn":{"distributionId":""},"smokeTest":{"url":"http://127.0.0.1:9","attempts":2},"api":{"logLevel":"debug"}}'
 no_cdn='{"smokeTest":{"url":"'$INGRESS'"},"api":{"logLevel":"debug"}}'
 
 helm get values samepins --namespace "$NAMESPACE" --output yaml >"$work/values.yaml"
@@ -143,11 +144,15 @@ expect "is refused" False "$(condition Ready)"
 expect "after a real test" '.*Failed.*' "$(job smoke-test)"
 expect "and the one before runs again" info "$(running api '.env[?(@.name=="LOG_LEVEL")].value')"
 
+told=$SECONDS
+until [ "$(whole_app)" = False ] || ((SECONDS - told > 60)); do sleep 1; done
+expect "and Flux says so for the whole app, soon" False "$(whole_app)"
+
 echo "A release that can't clear CloudFront's pages (AWS doesn't know this cluster):"
 release "$no_cdn"
 expect "is refused" False "$(condition Ready)"
 expect "because AWS said no" '.*(InvalidIdentityToken|AccessDenied).*' \
-  "$(kubectl logs job/cdn-invalidation --namespace "$NAMESPACE" | grep -oE 'InvalidIdentityToken|AccessDenied' | head -1)"
+  "$(kubectl logs job/cdn-invalidation --namespace "$NAMESPACE" 2>/dev/null | grep -oE 'InvalidIdentityToken|AccessDenied' | head -1)"
 expect "and the one before runs again" info "$(running api '.env[?(@.name=="LOG_LEVEL")].value')"
 
 echo "The next good release:"
