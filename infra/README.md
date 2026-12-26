@@ -172,7 +172,100 @@ It belongs to `data`; `platform` only plugs it in, and the server mounts it at `
 2. `sudo mkfs.ext4 -L samepins-db /dev/nvme1n1`: it then mounts by itself.
 3. `findmnt /mnt/database && sudo install -d -o 999 -g 999 -m 700 /mnt/database/postgres`: the folder for Postgres, only once the disk is mounted.
 
-If the disk is ever missing, `/mnt/database` is an empty folder nobody can write to, so Postgres fails instead of starting empty on the system disk.
+If the disk is ever missing, `/mnt/database` is an empty folder nobody can write to, so Postgres waits instead of starting empty on the system disk.
+
+Flux installs Postgres on it (`deploy/database/`). Removing those files, or Postgres itself, never removes the data: `deploy/k3d/check-database.sh` proves it on every PR. If the claim `data-postgres-0` was deleted by hand, the volume stays "Released" and Postgres "Pending": `kubectl delete persistentvolume database`, and Flux puts it back within 10 minutes. The files aren't touched.
+
+### Database passwords
+
+Four random passwords in SSM, under `/rti/prod/database/`. Nobody needs to see them. For a brand-new account only (it refuses to replace an existing one):
+
+```bash
+for name in superuser owner app backup; do aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name "/rti/prod/database/$name-password" --type SecureString --value "$(openssl rand -hex 24)" --query Version; done
+```
+
+### Set up the database
+
+On a new, empty disk Postgres starts without our users and tables. With `connect.sh` running, `infra/platform/set-up-database.sh` creates them. It is safe to run again, and every app release does the same.
+
+## Restore the database
+
+Two kinds of copy, made every night: a **dump** (the data in one file, S3, 30 days) and a **snapshot** (the whole disk, 7 days).
+
+| What happened | Use |
+|---|---|
+| Data deleted or broken by a mistake, the disk works | the last good dump |
+| The disk is broken or gone | the newest snapshot: faster, and it holds everything |
+| Both the disk and its snapshots are gone | the last dump, on a new disk ("The database disk") |
+
+Both lose what happened since the copy, up to 24 hours. After either one: replay the Stripe events since then, and clean up orphan photos (`docs/database/operations.md` "Backups, restore, RDS").
+
+### From a dump
+
+Rehearsed on the laptop cluster on 26 Dec 2026. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
+
+1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
+
+   ```bash
+   aws s3 ls s3://samepins-backups/database/ --profile samepins-readonly
+   ```
+
+   ```bash
+   aws s3 cp s3://samepins-backups/database/<name>.dump ~/restore.dump --profile samepins-admin
+   ```
+
+2. Check it on the laptop first, without touching prod: `RESTORE_DUMP=~/restore.dump pnpm --filter @samepins/db exec vitest run src/backup/restore.test.ts`
+3. Stop the app, and Flux from starting it again: `kubectl patch helmrelease samepins --namespace flux-system --type merge --patch '{"spec":{"suspend":true}}'`, then `kubectl scale deployment api --namespace prod --replicas 0`. Visitors see "back soon".
+4. Put the broken database aside, don't delete it. If Postgres says it is in use, something is still connected.
+
+   ```bash
+   kubectl exec --namespace prod postgres-0 -- psql -U postgres -c 'ALTER DATABASE samepins RENAME TO samepins_old'
+   ```
+
+5. Make an empty one with its users: `infra/platform/set-up-database.sh --empty`
+6. Restore. After an error nothing is restored: fix the cause and run it again.
+
+   ```bash
+   kubectl exec -i --namespace prod postgres-0 -- sh -c 'cat >/tmp/restore.dump' <~/restore.dump
+   ```
+
+   ```bash
+   kubectl exec --namespace prod postgres-0 -- env PGUSER=postgres PGDATABASE=samepins restore-database.sh /tmp/restore.dump
+   ```
+
+7. `infra/platform/set-up-database.sh`: applies the migrations made since the dump, if any.
+8. Start the app: the command of step 3 with `false`, then `kubectl scale deployment api --namespace prod --replicas 2`.
+9. Delete the dump on the laptop and in the pod (`/tmp/restore.dump`). Drop `samepins_old` only when everything is checked: it can't be undone.
+
+### From a snapshot
+
+**Written, never rehearsed.** All as admin; every `aws` command needs `--profile samepins-admin --region eu-west-1`. The new disk replaces the old one in three places: its name tag, the state of `data`, and the server.
+
+1. Find the newest: `aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Name,Values=samepins-database-daily --query 'Snapshots[].[StartTime,SnapshotId,State]'`
+2. Rename the old disk **first**, if it still exists. `platform` finds the disk by the name `samepins-database`, and stops if there are two: `aws ec2 create-tags --resources <old volume> --tags Key=Name,Value=samepins-database-old`
+3. Make the new disk, in the server's zone. Any other zone would make Terraform replace the network too.
+
+   ```bash
+   aws ec2 create-volume --snapshot-id <snapshot> --availability-zone eu-west-1a --volume-type gp3 --encrypted --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=samepins-database}]'
+   ```
+
+4. Tell Terraform. Never add `snapshot_id` to the code: Terraform would want to delete the old disk, and `prevent_destroy` refuses that. Instead, swap the disk in the state of `data` (these two change nothing on AWS), with the credentials of "Run a stack":
+
+   ```bash
+   terraform -chdir=infra/data state rm aws_ebs_volume.database
+   ```
+
+   ```bash
+   terraform -chdir=infra/data import aws_ebs_volume.database <new volume>
+   ```
+
+   Then plan and apply `data`: it may only add tags and `final_snapshot` to the new disk.
+
+5. Plan `platform`: it must replace exactly one thing, `aws_volume_attachment.database`. Applying it stops the server, unplugs the old disk, then plugs in the new one. **Never plug in both:** they have the same label, `samepins-db`, and the server could mount the wrong one.
+6. Start the server if it is still stopped: `aws ec2 start-instances --instance-ids <server>`. Then do the checks of "After a replacement".
+7. Postgres's log says "was interrupted" and repairs itself: normal here, the copy was made while it ran.
+8. If a database password changed since the snapshot, run `infra/platform/set-up-database.sh`.
+9. Keep `samepins-database-old` until everything is checked. It costs about $0.90 a month, and deleting it can't be undone.
 
 ## Backup missing
 
