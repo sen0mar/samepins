@@ -39,7 +39,7 @@ Read the plan, then apply exactly that plan with the admin role:
 )
 ```
 
-Tests need no AWS account: `infra/test.sh`.
+Tests need no AWS account: `infra/test.sh`. A PR shows the plan of all three stacks as a comment, so a plan on the laptop is only for trying things out.
 
 The other stacks work the same way: replace `bootstrap` with the stack's name.
 
@@ -48,6 +48,8 @@ The other stacks work the same way: replace `bootstrap` with the stack's name.
 `bootstrap` needs the address that gets the budget alerts. It isn't committed: put it in `infra/bootstrap/terraform.tfvars` (git-ignored) as `budget_alert_email = "..."`.
 
 `platform` needs the address that gets the alarms: `infra/platform/terraform.tfvars`, `alert_email = "..."`. AWS sends a confirmation link to a new address first, one for the traffic alarms and one for the others.
+
+GitHub needs both too, for the plans on PRs: they are the repository secrets `BUDGET_ALERT_EMAIL` and `ALERT_EMAIL` (GitHub → Settings → Secrets and variables → Actions). Change an address in both places, or the next plan undoes it.
 
 ## Reach the server and the cluster
 
