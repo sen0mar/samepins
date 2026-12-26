@@ -16,7 +16,7 @@ export interface RunningApi {
 /** Starts the public and ops listeners; `stop()` drains them and closes the pool. */
 export async function startApi(config: Config): Promise<RunningApi> {
   const logger = createLogger(config.LOG_LEVEL);
-  const pool = createPool(config.DATABASE_URL);
+  const pool = createPool(config.DATABASE_URL, logger);
   const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
   const { app, opsApp } = createApp({ logger, health });
 

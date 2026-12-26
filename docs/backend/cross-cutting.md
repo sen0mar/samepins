@@ -24,6 +24,7 @@
 
 **Health and shutdown:**
 - `live`: the process answers (no dependencies). `ready`: DB ping (cached 5 s) and not shutting down. `startupProbe` for slow starts. Public `/api/health` (uptime checks through CloudFront).
+- **Database restart:** the API keeps running. `ready` fails until the database answers again, and the pool reconnects by itself (`shared/db.ts`, 26 Dec 2026).
 - **SIGTERM:** readiness → failing; wait ~5 s (endpoints leave Traefik); `server.close()` + close idle keep-alive connections; stop SQS polling (finish in-flight messages); `boss.stop({ graceful: true })`; close the pg pool; exit. `terminationGracePeriodSeconds: 30`. Unfinished jobs are retried by pg-boss; unfinished SQS messages reappear after the visibility timeout.
 
 **OWASP Top 10:2025 checklist:**
