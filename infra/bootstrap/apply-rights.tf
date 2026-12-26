@@ -1,12 +1,6 @@
 # What gh-tf-apply may do, after the owner's approval (docs/infra/ci-cd.md "Terraform"): read like
 # the plan role, and change what the stacks data and platform hold. A new AWS service in a stack
-# needs a line here first, applied from the laptop. What it may never do: apply-limits.tf.
-locals {
-  managed_services = [
-    "access-analyzer", "acm", "cloudfront", "cloudwatch", "ec2", "ecr",
-    "events", "lambda", "logs", "route53", "sns", "wafv2",
-  ]
-}
+# needs a line in apply-limits.tf first, applied from the laptop.
 
 resource "aws_iam_role_policy" "apply" {
   name = "apply"
@@ -18,7 +12,7 @@ resource "aws_iam_role_policy" "apply" {
       {
         Sid      = "Services"
         Effect   = "Allow"
-        Action   = [for service in local.managed_services : "${service}:*"]
+        Action   = local.managed_actions
         Resource = "*"
       },
       {

@@ -1,9 +1,33 @@
 # What nothing that GitHub applies may ever do: the apply role itself, and every role it makes or
 # changes (docs/infra/security.md "Machines"). A permissions boundary: it gives no right, it only
 # takes away. Without it, whoever may write IAM roles could write one with more rights than their own.
+#
+# It lists what is possible, not what is forbidden: AWS has hundreds of services, and one of them
+# would always be forgotten (joining someone else's organization would hand over the whole account).
+# So a role that needs a new service needs a line here first, applied from the laptop.
 locals {
   account_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}"
   limits_arn  = "${local.account_arn}:policy/ci-limits"
+
+  # What the stacks data and platform are made of: also the rights of gh-tf-apply (apply-rights.tf).
+  managed_actions = concat(
+    [
+      for service in ["access-analyzer", "acm", "cloudfront", "cloudwatch", "ecr", "events", "lambda", "logs", "route53", "sns", "wafv2"] :
+      "${service}:*"
+    ],
+    [for action in local.server_actions : "ec2:${action}"],
+  )
+
+  # The network and the server. Left out on purpose: everything about snapshots and images, and the
+  # other ways to start a server (Spot, fleets), which could start one with a copy of the database.
+  server_actions = [
+    "*Address", "*InternetGateway", "*NetworkInterface*", "*Route", "*RouteTable*",
+    "*SecurityGroup*", "*Subnet", "*Tags", "*Vpc", "Describe*", "Get*",
+    "ModifyAddressAttribute", "ModifySubnetAttribute", "ModifyVpcAttribute",
+    "*IamInstanceProfile*", "ModifyInstance*", "RebootInstances", "RunInstances", "StartInstances",
+    "StopInstances", "TerminateInstances",
+    "AttachVolume", "CreateVolume", "DetachVolume", "ModifyVolume",
+  ]
 
   # Changed from the laptop only. Not in any stack: AdminRole, ReadOnlyRole and the users.
   protected_identities = [
@@ -30,10 +54,20 @@ resource "aws_iam_policy" "ci_limits" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
+      # Only what the stacks hold, and what our pods and server do. No other service, and no other
+      # role: sts allows nothing but asking "who am I?".
       {
-        Sid      = "TheRolesOwnPoliciesDecide"
-        Effect   = "Allow"
-        Action   = "*"
+        Sid    = "OnlyThese"
+        Effect = "Allow"
+        Action = concat(local.managed_actions, [
+          "cloudtrail:Describe*", "cloudtrail:Get*", "cloudtrail:List*",
+          "dlm:Get*", "dlm:List*",
+          "iam:*InstanceProfile*", "iam:*OpenIDConnectProvider*", "iam:*Role*",
+          "iam:Get*", "iam:List*", "iam:Simulate*",
+          "s3:*",
+          "ssm:GetParameter*", "ssm:UpdateInstanceInformation", "ssmmessages:*",
+          "sts:GetCallerIdentity",
+        ])
         Resource = "*"
       },
 
@@ -45,31 +79,11 @@ resource "aws_iam_policy" "ci_limits" {
         Resource  = ["arn:aws:s3:::samepins-backups", "arn:aws:s3:::samepins-backups/*"]
       },
       {
-        Sid    = "DiskCopiesClosed"
-        Effect = "Deny"
-        Action = [
-          "dlm:Create*", "dlm:Delete*", "dlm:Update*",
-          "ebs:*",
-          "ec2:*Snapshot", "ec2:*SnapshotAttribute", "ec2:*SnapshotTier", "ec2:CreateSnapshots",
-          "ec2:CreateImage", "ec2:DeleteVolume", "ec2:RegisterImage",
-        ]
-        Resource = "*"
-      },
-      {
         Sid       = "NoDiskFromOurCopies"
         Effect    = "Deny"
         Action    = ["ec2:CreateVolume", "ec2:RunInstances"]
         Resource  = "arn:aws:ec2:*::snapshot/*"
         Condition = { StringEquals = { "ec2:Owner" = data.aws_caller_identity.current.account_id } }
-      },
-      {
-        Sid    = "AuditLogClosed"
-        Effect = "Deny"
-        Action = [
-          "cloudtrail:Create*", "cloudtrail:Delete*", "cloudtrail:Put*",
-          "cloudtrail:Stop*", "cloudtrail:Update*",
-        ]
-        Resource = "*"
       },
       {
         Sid       = "AuditFilesClosed"
@@ -88,6 +102,15 @@ resource "aws_iam_policy" "ci_limits" {
         Effect   = "Deny"
         Action   = ["s3:PutObject", "s3:DeleteObject"]
         Resource = "arn:aws:s3:::samepins-tfstate/bootstrap.*"
+      },
+
+      # A request through an access point names that instead of the bucket, so the lines above might
+      # not see it.
+      {
+        Sid      = "NoSideDoorToBuckets"
+        Effect   = "Deny"
+        Action   = "s3:*AccessPoint*"
+        Resource = "*"
       },
 
       # No way to more rights: not by changing or borrowing these, nor by making a role without this limit.
@@ -116,10 +139,12 @@ resource "aws_iam_policy" "ci_limits" {
         Action   = "iam:DeleteRolePermissionsBoundary"
         Resource = "*"
       },
+
+      # AWS makes these for its own services, with rights this limit doesn't cover.
       {
-        Sid      = "NoLongContracts"
+        Sid      = "NoRolesForAwsServices"
         Effect   = "Deny"
-        Action   = "ec2:Purchase*"
+        Action   = "iam:CreateServiceLinkedRole"
         Resource = "*"
       },
     ]
