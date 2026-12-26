@@ -31,8 +31,10 @@ Changes marked 💻 in the comment are applied from the laptop after the merge (
 
 - *Deletes or replaces something:* if the plan is right, Actions → "Terraform apply" → "Run workflow": choose the stack and give the names exactly as the plan shows them, with commas in between.
 - *The plan changed since it was approved:* something moved in between. "Re-run all jobs", and read the new plan.
-- *Newer code on `main`:* approve the newest run instead.
-- *The backups run:* re-run the job after 04:30 UTC.
+- *Newer code on `main`:* approve the newest run instead. If it can't be approved yet, reject the older one that still waits.
+- *The backups run* (or soon will, from 01:15 UTC): re-run the job after 04:30 UTC.
+
+**When `data` stops, `platform` isn't applied either.** Once `data` is right, start "Terraform apply" with "Run workflow" for `platform` too.
 
 **It failed halfway.** Terraform keeps what it did in the state: fix the cause, then "Re-run all jobs". If the job was killed, its lock stays: `terraform force-unlock <ID>` from the laptop, as admin, once you are sure nothing runs.
 
