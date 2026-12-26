@@ -106,7 +106,7 @@ run "roles_have_no_more_rights_than_needed_today" {
   }
 }
 
-run "the_build_job_only_pushes_the_postgres_image" {
+run "the_build_job_only_adds_images_and_assets" {
   assert {
     condition = jsonencode([
       for s in jsondecode(aws_iam_role_policy.push_images.policy).Statement : [s.Effect, s.Action, s.Resource]
@@ -122,15 +122,26 @@ run "the_build_job_only_pushes_the_postgres_image" {
           "ecr:PutImage",
           "ecr:UploadLayerPart",
         ],
-        ["arn:aws:ecr:eu-west-1:123456789012:repository/samepins/postgres"],
+        [
+          "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/api",
+          "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/postgres",
+          "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/web",
+        ],
       ],
     ])
-    error_message = "It adds images to one registry: no deleting, and nothing outside ECR."
+    error_message = "It adds images to our three registries, and deletes nothing."
   }
 
   assert {
-    condition     = aws_iam_role_policy.push_images.role == "gh-deploy"
-    error_message = "Only build jobs on main push images."
+    condition = jsonencode([
+      for s in jsondecode(aws_iam_role_policy.upload_assets.policy).Statement : [s.Effect, s.Action, s.Resource]
+    ]) == jsonencode([["Allow", "s3:PutObject", "arn:aws:s3:::samepins-site/assets/*"]])
+    error_message = "It adds files to assets/ only: no deleting, no listing, and never the cluster's public keys next to it."
+  }
+
+  assert {
+    condition     = toset([aws_iam_role_policy.push_images.role, aws_iam_role_policy.upload_assets.role]) == toset(["gh-deploy"])
+    error_message = "Only build jobs on main add images and assets."
   }
 }
 
