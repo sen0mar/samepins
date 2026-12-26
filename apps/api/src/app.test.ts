@@ -8,12 +8,14 @@ import { createApp } from './app';
 import { createHealthService } from './modules/health';
 import { createPool, pingDatabase, type Pool } from './shared/db';
 
+const silent = pino({ level: 'silent' });
+
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 function buildApp(pool: Pool) {
   const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
 
-  return { health, ...createApp({ logger: pino({ level: 'silent' }), health }) };
+  return { health, ...createApp({ logger: silent, health }) };
 }
 
 describe('the API app', () => {
@@ -23,7 +25,7 @@ describe('the API app', () => {
 
   beforeAll(async () => {
     database = await createTestDatabase();
-    pool = createPool(database.urlFor(ROLES.app));
+    pool = createPool(database.urlFor(ROLES.app), silent);
     built = buildApp(pool);
   });
 
@@ -52,7 +54,7 @@ describe('the API app', () => {
     });
 
     it('answers 503 with a problem when the database is unreachable', async () => {
-      const deadPool = createPool('postgres://nobody:x@127.0.0.1:1/none');
+      const deadPool = createPool('postgres://nobody:x@127.0.0.1:1/none', silent);
       const { app } = buildApp(deadPool);
 
       const response = await request(app).get('/api/health');
