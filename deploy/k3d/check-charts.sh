@@ -6,7 +6,7 @@ set -euo pipefail
 
 charts=(cert-manager external-secrets)
 # The folders with objects of the kinds these charts bring.
-uses=(certificate secret-store database)
+uses=(certificate secret-store database alerts)
 
 for chart in "${charts[@]}"; do
   kubectl apply --server-side --filename "deploy/$chart" >/dev/null
