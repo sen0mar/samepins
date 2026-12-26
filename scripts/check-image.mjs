@@ -2,7 +2,7 @@
 // Checks a built app image against the image rules (docs/tech-stack/practices.md "Docker & local
 // dev"): arm64, a non-root numeric user, under 100 MB compressed, and it starts and answers its
 // probe on a read-only filesystem with every Linux capability dropped.
-// Run: node scripts/check-image.mjs <api|web> <image>   (CI: the `images` job in ci.yml)
+// Run: node scripts/check-image.mjs <api|web> <image>   (CI: .github/actions/app-image)
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
