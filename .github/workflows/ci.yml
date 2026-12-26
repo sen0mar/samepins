@@ -274,6 +274,8 @@ jobs:
           push: false
           cache-from: type=gha,scope=postgres
           cache-to: type=gha,scope=postgres,mode=max
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: 'false' # as in the action app-image
       # The same Trivy rules as the app images (docs/infra/ci-cd.md "Supply chain").
       - if: steps.changes.outputs.changed
         name: Trivy on the Postgres image
