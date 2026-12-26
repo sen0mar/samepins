@@ -1,6 +1,6 @@
 # Flux: what runs in the cluster
 
-Flux is a robot inside the cluster (GitOps). Every minute it reads this repo's `main` branch, and makes the cluster match these files. So a merged PR is the deployment, and nobody changes the cluster by hand: Flux puts its files back within 10 minutes.
+Flux is a robot inside the cluster (GitOps). Every minute it reads this repo's `main` branch, and makes the cluster match these files. So a merged PR is the deployment, except for our app: that one only changes when a release PR is merged. Nobody changes the cluster by hand: Flux puts its files back within 10 minutes.
 
 It reads the public repo over HTTPS, without any key, and can't write to it. Inside the cluster it may do everything, so **whoever can merge to `main` controls the cluster**: the branch protection is part of its security. Who merges what: `docs/infra/ci-cd.md` "Release PR".
 
@@ -8,6 +8,7 @@ It reads the public repo over HTTPS, without any key, and can't write to it. Ins
 |---|---|
 | `system/` | Flux itself. `components.yaml` is generated: never edit it. Our changes (memory limits, security) are in `kustomization.yaml`; what Flux reads is in `sync.yaml` |
 | `pieces/` | what Flux runs: **one file per piece** (cert-manager, the app…) |
+| `../releases/`, `../app/` | our app: which commit runs, and how Flux deploys it. The piece `release` applies the first, from `main`; the second is read from the released commit (`docs/infra/ci-cd.md` "Release PR") |
 | `generate.sh` | writes `components.yaml` |
 
 ## Add a piece
@@ -76,6 +77,26 @@ kubectl get gitrepositories,kustomizations,helmreleases --namespace flux-system
 
 ```bash
 kubectl annotate --overwrite gitrepository samepins --namespace flux-system reconcile.fluxcd.io/requestedAt="$(date)"
+```
+
+The app is the exception: the revision of the Kustomization `app` and the HelmRelease `samepins` is the released commit. What happened to a release, and why it failed:
+
+```bash
+kubectl describe helmrelease samepins --namespace flux-system
+```
+
+```bash
+kubectl logs job/smoke-test --namespace prod
+```
+
+The other Jobs are `db-bootstrap`, `db-migrate` and `cdn-invalidation`. Each stays until the next release or rollback replaces it, so after a rollback `cdn-invalidation` is the rollback's.
+
+## Try a failed release again
+
+A failed release is rolled back and not tried again (a failed first install: stays, and is tried once more). If the cause was outside (AWS or the internet was down), this tries the same one once more:
+
+```bash
+now=$(date +%s); kubectl annotate --overwrite helmrelease samepins --namespace flux-system reconcile.fluxcd.io/requestedAt="$now" reconcile.fluxcd.io/resetAt="$now"
 ```
 
 ## Upgrade Flux

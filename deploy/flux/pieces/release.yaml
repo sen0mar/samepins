@@ -1,0 +1,22 @@
+# The app. This piece only applies the release file (deploy/releases/prod.yaml), which names one
+# commit; everything about the app comes from that commit. So merging an ordinary PR changes nothing
+# in the live app. Never add settings for the app here: they would skip the release PR
+# (deploy/k3d/check-app.sh refuses them).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: release
+  namespace: flux-system
+  annotations:
+    # The app keeps running if this file moves or disappears.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: samepins
+  path: ./deploy/releases
+  interval: 10m
+  retryInterval: 1m
+  timeout: 3m
+  prune: true
+  deletionPolicy: Orphan

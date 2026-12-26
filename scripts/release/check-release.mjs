@@ -12,6 +12,9 @@ import { RELEASE_FILE, parseRelease } from './release-file.mjs';
 
 const CHART = 'deploy/charts/samepins';
 
+/** What Flux applies from the released commit. */
+const APP = 'deploy/app';
+
 function runCommand(command, args) {
   return execFileSync(command, args, { encoding: 'utf8' });
 }
@@ -40,7 +43,8 @@ function renderChart({ commit, api, web }, folder, run) {
     ...['--set-string', `images.api.tag=${api},images.web.tag=${web}`],
   ];
 
-  run('git', ['archive', '--output', archive, commit, CHART]);
+  // git stops if the commit lacks one of them.
+  run('git', ['archive', '--output', archive, commit, APP, CHART]);
   run('tar', ['-xf', archive, '-C', folder]);
   run('helm', ['lint', '--strict', chart, ...settings]);
 

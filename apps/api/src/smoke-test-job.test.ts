@@ -80,6 +80,12 @@ describe('checkSite', () => {
 });
 
 describe('runSmokeTestJob', () => {
+  it('tries as often as it is told', async () => {
+    const env = { SITE_URL: 'http://127.0.0.1:9', ATTEMPTS: '1' };
+
+    await expect(runSmokeTestJob(env, logger)).rejects.toThrow(/\/api\/health/);
+  });
+
   it('needs the address of the site', async () => {
     await expect(runSmokeTestJob({}, logger)).rejects.toThrow(/SITE_URL/);
   });

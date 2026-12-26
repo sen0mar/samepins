@@ -34,7 +34,7 @@ describe('checkRelease', () => {
 
     expect(commands).toContain(`git merge-base --is-ancestor ${commit} origin/main`);
     expect(commands.find((line) => line.startsWith('git archive'))).toMatch(
-      `${commit} deploy/charts/samepins`,
+      `${commit} deploy/app deploy/charts/samepins`,
     );
 
     const helm = commands.filter((line) => line.startsWith('helm'));

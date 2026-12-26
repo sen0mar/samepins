@@ -11,16 +11,16 @@ apply 2>/dev/null || { kubectl wait --for=condition=Established --timeout=60s cr
 
 kubectl rollout status deployment --namespace flux-system --timeout=180s
 
-# The same way Flux reads the folder: every file in it. Namespaces first, for real: a trial run
+# The same way Flux reads the folder: every file in it, subfolders too. Namespaces first, for real: a trial run
 # refuses objects whose namespace doesn't exist.
 if compgen -G 'deploy/flux/pieces/*.yaml' >/dev/null; then
-  kubectl apply --dry-run=client --output json --filename deploy/flux/pieces |
+  kubectl apply --dry-run=client --output json --recursive --filename deploy/flux/pieces |
     jq --raw-output '(.items // [.])[] | select(.kind == "Namespace") | .metadata.name' |
     while read -r name; do
       kubectl get namespace "$name" >/dev/null 2>&1 || kubectl create namespace "$name"
     done
 
-  kubectl apply --dry-run=server --filename deploy/flux/pieces
+  kubectl apply --dry-run=server --recursive --filename deploy/flux/pieces
 fi
 
 kubectl top pods --namespace flux-system 2>/dev/null || true

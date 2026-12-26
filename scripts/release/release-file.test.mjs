@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRelease, parseRelease } from './release-file.mjs';
+import { formatRelease, parseRelease, readRelease } from './release-file.mjs';
 
 const commit = 'a'.repeat(40);
 const digest = `sha256:${'1'.repeat(64)}`;
@@ -26,5 +26,24 @@ describe('release file', () => {
 
   it('refuses anything next to the release', () => {
     expect(() => parseRelease(`${formatRelease(release)}  EXTRA: value\n`)).toThrow('more than');
+  });
+
+  it('makes Flux read that one commit, and only if it is on main', () => {
+    const file = formatRelease(release);
+
+    expect(file).toContain(`  ref:\n    branch: main\n    commit: ${commit}\n`);
+    expect(file.match(new RegExp(`name: release-${commit}`, 'g'))).toHaveLength(2);
+  });
+});
+
+describe('readRelease', () => {
+  it('reads what an older version of the bot wrote: its open PR must not stop the new one', () => {
+    const old = `data:\n  RELEASE_COMMIT: ${commit}\n  API_IMAGE_TAG: ${release.api}\n  WEB_IMAGE_TAG: ${release.web}\n`;
+
+    expect(readRelease(old)).toEqual(release);
+  });
+
+  it('refuses a file without a release', () => {
+    expect(() => readRelease('kind: ConfigMap\n')).toThrow('RELEASE_COMMIT');
   });
 });

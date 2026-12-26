@@ -202,7 +202,7 @@ Both lose what happened since the copy, up to 24 hours. After either one: replay
 
 ### From a dump
 
-Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`. Until the app is on the server (step 2.8), skip steps 3 and 8.
+Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`. Before the first release there is no app on the server: skip steps 3 and 8.
 
 1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
 

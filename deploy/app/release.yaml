@@ -1,0 +1,47 @@
+# How the app is deployed. Flux reads this file from the released commit, not from main: a change
+# here is live with the next release (docs/infra/ci-cd.md "Release PR"). The ${…} come from
+# deploy/releases/prod.yaml.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: samepins
+  namespace: flux-system
+  annotations:
+    # The app keeps running if this file moves or disappears.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  chart:
+    spec:
+      chart: ./deploy/charts/samepins
+      sourceRef: { kind: GitRepository, name: 'release-${RELEASE_COMMIT}' }
+      # The chart is as new as its commit, whatever its version says.
+      reconcileStrategy: Revision
+      valuesFiles:
+        - ./deploy/charts/samepins/values.yaml
+        - ./deploy/charts/samepins/values-prod.yaml
+  releaseName: samepins
+  targetNamespace: prod
+  interval: 10m
+  # For each step: all migrations, all new pods, the smoke test…
+  timeout: 6m
+  driftDetection:
+    mode: enabled
+  # The smoke test. If it fails, the deploy has failed.
+  test:
+    enable: true
+  # The first one ever, or on a new server: there is nothing to go back to, so keep what is there and
+  # try once more after 5 minutes (decided 26 Dec 2026). Flux can't try forever here and also roll
+  # back upgrades: the second try already counts as one, and stops at "MissingRollbackTarget".
+  install:
+    strategy:
+      name: RetryOnFailure
+  # One try. Then the previous release comes back, and stays until the release file changes.
+  upgrade:
+    remediation:
+      retries: 0
+      remediateLastFailure: true
+      strategy: rollback
+  values:
+    images:
+      api: { tag: '${API_IMAGE_TAG}' }
+      web: { tag: '${WEB_IMAGE_TAG}' }

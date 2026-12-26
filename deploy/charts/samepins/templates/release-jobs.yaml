@@ -17,7 +17,7 @@ automountServiceAccountToken: false
 ---
 {{- end }}
 {{- if .Values.smokeTest.url }}
-{{ include "samepins.job" (dict "root" $ "name" "smoke-test" "entry" "smoke-test.js" "hook" "test" "weight" 0 "retries" 0 "env" (printf "- name: SITE_URL\n  value: %s" .Values.smokeTest.url)) }}
+{{ include "samepins.job" (dict "root" $ "name" "smoke-test" "entry" "smoke-test.js" "hook" "test" "weight" 0 "retries" 0 "env" (printf "- name: SITE_URL\n  value: %s\n- name: ATTEMPTS\n  value: %q" .Values.smokeTest.url (toString .Values.smokeTest.attempts))) }}
 ---
 {{- end }}
 apiVersion: networking.k8s.io/v1

@@ -220,7 +220,7 @@ jobs:
     name: k3d
     needs: images
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       TAG: ${{ github.sha }}
       SKIP_BUILD: '1'
@@ -323,6 +323,8 @@ jobs:
         run: deploy/k3d/check-charts.sh
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-traefik.sh
+      - if: steps.changes.outputs.changed
+        run: deploy/k3d/check-app.sh
       - if: always() && steps.changes.outputs.changed
         name: Pod memory and state (docs/infra/open-questions.md "Is 2 GB RAM enough")
         run: deploy/k3d/report.sh

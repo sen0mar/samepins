@@ -55,6 +55,8 @@ cdn:
   invalidationRoleArn: ''
 smokeTest:
   url: ''
+  # 5 seconds apart, for each check: a minute, then Flux rolls back.
+  attempts: 12
 
 ingress:
   className: traefik

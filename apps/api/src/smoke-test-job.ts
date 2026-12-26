@@ -4,7 +4,11 @@ import type { Logger } from 'pino';
 import { z } from 'zod';
 import { parseEnv, type Env } from './shared/config';
 
-const jobEnvSchema = z.object({ SITE_URL: z.url({ protocol: /^https?$/ }) });
+const jobEnvSchema = z.object({
+  SITE_URL: z.url({ protocol: /^https?$/ }),
+  /** 5 seconds apart, for each check. */
+  ATTEMPTS: z.coerce.number().int().min(1).default(12),
+});
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -13,7 +17,7 @@ const SCRIPT = /\/assets\/[\w.-]+\.js/;
 export interface CheckSiteOptions {
   siteUrl: string;
   logger: Logger;
-  attempts?: number;
+  attempts: number;
   retryDelayMs?: number;
   fetch?: typeof globalThis.fetch;
 }
@@ -53,7 +57,7 @@ async function checkHomePage(read: Read): Promise<void> {
  * in can need some seconds. Guides, map tiles and photos join when they exist.
  */
 export async function checkSite(options: CheckSiteOptions): Promise<void> {
-  const { logger, attempts = 12, retryDelayMs = 5000 } = options;
+  const { logger, attempts, retryDelayMs = 5000 } = options;
   const read = siteReader(options);
 
   const checks = { [getHealth.path]: checkApi, '/': checkHomePage };
@@ -91,7 +95,7 @@ function describe(error: unknown): string {
 
 /** The Helm test after each deploy (docs/infra/ci-cd.md "Deploy order"): if it fails, Flux rolls back. */
 export async function runSmokeTestJob(env: Env, logger: Logger): Promise<void> {
-  const { SITE_URL } = parseEnv(jobEnvSchema, env);
+  const { SITE_URL, ATTEMPTS } = parseEnv(jobEnvSchema, env);
 
-  await checkSite({ siteUrl: SITE_URL, logger });
+  await checkSite({ siteUrl: SITE_URL, attempts: ATTEMPTS, logger });
 }

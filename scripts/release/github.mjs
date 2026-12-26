@@ -1,6 +1,6 @@
 // The few GitHub calls the release bot makes. Commits go through the API, not `git push`: GitHub
 // signs them for the bot, and the bot's branch moves to its new commit in one step.
-import { RELEASE_FILE, parseRelease } from './release-file.mjs';
+import { RELEASE_FILE, readRelease } from './release-file.mjs';
 
 export const RELEASE_BRANCH = 'release/prod';
 
@@ -39,7 +39,7 @@ export function githubRepository({ repository, token, fetch = globalThis.fetch }
     async readRelease(branch) {
       const file = await api.get(`contents/${RELEASE_FILE}?ref=${encodeURIComponent(branch)}`);
 
-      return file && parseRelease(Buffer.from(file.content, 'base64').toString('utf8'));
+      return file && readRelease(Buffer.from(file.content, 'base64').toString('utf8'));
     },
 
     async findOpenPull() {
