@@ -290,6 +290,8 @@ jobs:
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-network.sh
       - if: steps.changes.outputs.changed
+        run: deploy/k3d/check-backup.sh
+      - if: steps.changes.outputs.changed
         run: deploy/k3d/check-flux.sh
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-charts.sh
