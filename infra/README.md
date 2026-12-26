@@ -302,6 +302,24 @@ The email "samepins-backup-missing" means that S3 received no database dump for 
 
 Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
 
+## Check an image's signature
+
+Proves that an image was built by our workflow on `main`, and by nothing else. Needs `cosign` (`brew install cosign`) and Docker running. For the Postgres image, use its address and `postgres-image.yml`.
+
+1. Sign in to ECR:
+
+   ```bash
+   aws ecr get-login-password --profile samepins-readonly --region eu-west-1 | docker login --username AWS --password-stdin 226618802506.dkr.ecr.eu-west-1.amazonaws.com
+   ```
+
+2. Check the signature (a `deploy/releases/prod.yaml` tag works too; `web` or `api`):
+
+   ```bash
+   cosign verify --certificate-identity https://github.com/sen0mar/samepins/.github/workflows/build.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/web:<tag>
+   ```
+
+3. Its SBOM (what is inside): `cosign verify-attestation --type spdxjson` with the same options. The list is in the answer's `payload`, in base64.
+
 ## Rules
 
 - **No secret ever goes into the state.** The read-only roles can read it. Create SSM parameters by hand, or with Terraform's write-only arguments.
