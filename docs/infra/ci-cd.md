@@ -53,7 +53,7 @@
 4. Flux applies the `HelmRelease`:
    1. `pre-upgrade` Job: migrations (`database/operations.md` "Migrations (zero downtime with 2 API replicas)"). Postgres is its own `HelmRelease`, which the app's `dependsOn`.
    2. API (`maxSurge: 0`) and `web` roll. Helm doesn't order them; that's safe because `/api/v1` changes are additive only.
-   3. `post-upgrade` Jobs: demo seed; **CloudFront invalidation** of HTML paths (wildcards per route group, never `/assets/*`, `/photos/*` or `/tiles/*`), run under the API's pod role, which may already invalidate. The invalidation Job also runs on `post-rollback`. Each wildcard counts as one of the 1,000 free paths a month; the Job adds its count to the API's "paths invalidated this month" metric, so the alert at 800 covers both (`backend/overview.md`).
+   3. `post-upgrade` Jobs: demo seed; **CloudFront invalidation** of HTML paths (wildcards per route group, never `/assets/*`, `/photos/*` or `/tiles/*`), run under ~~the API's pod role, which may already invalidate~~ → its own role, `cdn-invalidation` (decided 26 Dec 2026, `security.md` "Machines"). The invalidation Job also runs on `post-rollback`. Each wildcard counts as one of the 1,000 free paths a month; the Job adds its count to the API's "paths invalidated this month" metric, so the alert at 800 covers both (`backend/overview.md`).
    4. **Helm test = smoke test** through CloudFront: home page, a public guide page, `/api/health`, a map tile, a signed photo URL.
 5. A failed rollout or smoke test: Flux remediation **rolls the Helm release back automatically**, alerts Discord, sets a failed commit status, and `rollback.yml` opens the revert PR.
 

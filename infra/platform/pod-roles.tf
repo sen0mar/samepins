@@ -21,6 +21,17 @@ locals {
       }]
     }
 
+    # After a release or a rollback, the pages CloudFront still holds are old (deploy/charts/samepins).
+    cdn-invalidation = {
+      pod = "prod/cdn-invalidation"
+
+      statements = [{
+        Effect   = "Allow"
+        Action   = ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]
+        Resource = aws_cloudfront_distribution.main.arn
+      }]
+    }
+
     # Let's Encrypt asks for a record under these names, to prove that both are ours.
     cert-manager = {
       pod = "cert-manager/cert-manager"

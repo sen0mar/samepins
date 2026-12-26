@@ -21,8 +21,7 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-# gh-release and gh-tf-apply start with no rights at all: each gets them from the
-# step that first uses it.
+# gh-tf-apply starts with no rights at all: it gets them from the step that first uses it.
 resource "aws_iam_role" "github" {
   for_each = local.github_roles
 
