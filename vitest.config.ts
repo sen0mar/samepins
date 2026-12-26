@@ -11,6 +11,8 @@ export default defineConfig({
       { test: { name: 'skills', include: ['.claude/skills/**/*.test.mjs'] } },
       // Code that runs inside CloudFront, and its "back soon" page.
       { test: { name: 'infra', include: ['infra/**/*.test.mjs'] } },
+      // Scripts that CI runs.
+      { test: { name: 'scripts', include: ['scripts/**/*.test.mjs'] } },
     ],
     coverage: {
       provider: 'v8',
