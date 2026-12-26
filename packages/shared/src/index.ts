@@ -3,5 +3,6 @@ import './zod-config';
 
 export { ERROR_CODES, type ErrorCode } from './constants/error-codes';
 export { DEFAULT_LANGUAGE, LANGUAGES, languageSchema, type Language } from './constants/languages';
+export { CACHED_PAGE_PATHS } from './constants/page-paths';
 export * from './contracts';
 export { problemSchema, type Problem } from './schemas/problem';

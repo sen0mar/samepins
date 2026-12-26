@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-cloudfront": "catalog:",
     "@samepins/db": "workspace:*",
     "@samepins/shared": "workspace:*",
     "@scalar/express-api-reference": "catalog:",
