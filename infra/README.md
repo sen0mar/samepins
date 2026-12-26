@@ -16,7 +16,33 @@ Everything we have on AWS, as code. One folder per stack, each with its own stat
 - **Apply:** makes the changes of a plan.
 - **State:** Terraform's memory of what it built, a file per stack in the S3 bucket `samepins-tfstate`. A lock file next to it stops two runs at once.
 
+## Change something
+
+GitHub applies `data` and `platform` (why, and what stays on the laptop: `docs/infra/ci-cd.md` "Terraform"):
+
+1. Open a PR. Its comment shows the plan of every stack: read it like code.
+2. Merge it. On GitHub, Actions → "Terraform apply" shows the run: `plan` is made again from `main`.
+3. **You** approve: open the run, read the plan on its page, then "Review deployments" → tick `terraform` → "Approve and deploy". Nothing to change means nothing to approve. If both stacks change, each asks once, `data` first.
+4. The run is green once AWS matches the code.
+
+Changes marked 💻 in the comment are applied from the laptop after the merge ("Run a stack").
+
+**It stopped, and nothing was applied.** The red job says why:
+
+- *Deletes or replaces something:* if the plan is right, Actions → "Terraform apply" → "Run workflow": choose the stack and give the names exactly as the plan shows them, with commas in between.
+- *The plan changed since it was approved:* something moved in between. "Re-run all jobs", and read the new plan.
+- *Newer code on `main`:* approve the newest run instead. If it can't be approved yet, reject the older one that still waits.
+- *The backups run* (or soon will, from 01:15 UTC): re-run the job after 04:30 UTC.
+
+**When `data` stops, `platform` isn't applied either.** Once `data` is right, start "Terraform apply" with "Run workflow" for `platform` too.
+
+**It failed halfway.** Terraform keeps what it did in the state: fix the cause, then "Re-run all jobs". If the job was killed, its lock stays: `terraform force-unlock <ID>` from the laptop, as admin, once you are sure nothing runs.
+
+**An issue "AWS differs from the code"** comes from the nightly check, and says what to do. The check runs from GitHub's schedule at 05:17 UTC, or by hand: Actions → Nightly → "Run workflow".
+
 ## Run a stack
+
+From the laptop: `bootstrap`, the backups, the audit log, and emergencies when GitHub is down.
 
 Sign in once a day with `aws login --profile samepins` (your own user, not root). Terraform can't use the `samepins-readonly` and `samepins-admin` profiles itself (it doesn't support a role on top of `aws login` yet, 25 Dec 2026), so each command block hands it the role's temporary credentials. The parentheses keep them out of the rest of your terminal.
 
@@ -32,7 +58,7 @@ Plan with the read-only role, which can't take the lock:
 
 **If `init` complains about the lock file, stop:** the state asks for a provider that isn't in our code. GitHub's apply role can write the states of `data` and `platform`, so a hijacked job could plant a program there that would run on your laptop with `AdminRole`. Only leave out `-lockfile=readonly` when you change a provider version yourself ("Rules").
 
-Read the plan, then apply exactly that plan with the admin role:
+Read the plan, then, from an up-to-date `main`, apply exactly that plan with the admin role:
 
 ```bash
 (
@@ -86,9 +112,9 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
 3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update `aws_cloudwatch_metric_alarm.recover` (it names the server). Stop if it touches anything else.
-4. Merge the PR first: the new server reads `main`. Then apply, and do the checks below.
+4. Merge the PR. The run on `main` stops, because it would replace the server: start it by hand with those two names ("Change something"), approve, and do the checks below.
 
-To rehearse it without a new image: add `-replace=aws_instance.server` to `plan`.
+To rehearse it without a new image: from the laptop, add `-replace=aws_instance.server` to `plan`.
 
 **Terraform reports success even when the server's setup failed.** If the cluster doesn't answer after about 5 minutes, read `/var/log/cloud-init-output.log` in a shell on the server, fix the cause, and replace the server again. Never run `setup.sh` a second time by hand: it is written for an empty server.
 
@@ -361,7 +387,7 @@ Proves that an image was built by our workflow on `main`, and by nothing else. N
 
 The state bucket can't hold the state that creates it, so the first apply keeps its state on the laptop and then moves it.
 
-0. By hand, before Terraform: the IAM user, `ReadOnlyRole`, `AdminRole` (`docs/infra/security.md` "People") and the budget `samepins-monthly`, or remove the `import` block in `budget.tf`. Put the new account ID in `.github/workflows/terraform.yml`. In GitHub, create the Environments `build`, `release`, `nightly` and `terraform`, limited to `main`, with a required reviewer on `terraform`.
+0. By hand, before Terraform: the IAM user, `ReadOnlyRole`, `AdminRole` (`docs/infra/security.md` "People") and the budget `samepins-monthly`, or remove the `import` block in `budget.tf`. Put the new account ID in `.github/workflows/` (`terraform.yml`, `terraform-stack.yml`, `nightly.yml`). In GitHub, create the Environments `build`, `release`, `nightly` and `terraform`, limited to `main`, with a required reviewer on `terraform` and no bypass for admins. Add the two repository secrets ("Settings").
 
 1. In `infra/bootstrap`, create `backend_override.tf` (git-ignored) with `terraform { backend "local" {} }`. Then `init`, `plan` and `apply`.
 2. Delete `backend_override.tf` and run `terraform init -migrate-state` as admin: it copies the state into the bucket.

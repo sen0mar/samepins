@@ -13,13 +13,13 @@ function describeSize({ hasChanges, changed }) {
   return `${changed.length} ${changed.length === 1 ? 'change' : 'changes'}`;
 }
 
-/** What happens after the merge, when GitHub doesn't simply apply it after the approval. */
+/** How it gets applied, when that isn't simply by GitHub after the approval. */
 function describeNextStep(plan) {
   if (findLaptopOnly(plan).length > 0)
-    return '💻 Applied from the laptop after the merge, not by GitHub (`infra/README.md` "Run a stack").';
+    return '💻 Applied from the laptop, not by GitHub (`infra/README.md` "Run a stack").';
 
   return plan.removed.length > 0
-    ? 'After the merge this waits until someone starts "Terraform apply" with "Run workflow" and names exactly what may be deleted or replaced.'
+    ? 'GitHub applies this only when someone starts "Terraform apply" with "Run workflow" and names exactly what may be deleted or replaced.'
     : null;
 }
 

@@ -25,6 +25,14 @@ describe('planStack', () => {
     ]);
   });
 
+  it('can take the lock, for a role that is about to apply', () => {
+    const { commands, run } = fakeShell(answers);
+
+    planStack('data', { ...options, lock: true }, run);
+
+    expect(commands[1]).toContain('-lock=true');
+  });
+
   it('answers what would change, with nothing private in the text', () => {
     const { run } = fakeShell(answers);
 
@@ -33,6 +41,13 @@ describe('planStack', () => {
       hasChanges: true,
       text: 'sends to (hidden) and (hidden)',
     });
+  });
+
+  it('never repeats a plan in an error: as JSON it holds every value in clear', () => {
+    const error = Object.assign(new Error('Command failed'), { stdout: 'a value', stderr: 'why' });
+    const { run } = fakeShell({ 'terraform -chdir=infra/data show -json': error });
+
+    expect(() => planStack('data', options, run)).toThrow(/^data: terraform show failed\nwhy$/);
   });
 
   it('hides private values in an error too', () => {
