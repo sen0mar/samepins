@@ -1,0 +1,85 @@
+// The few GitHub calls the release bot makes. Commits go through the API, not `git push`: GitHub
+// signs them for the bot, and the bot's branch moves to its new commit in one step.
+import { RELEASE_FILE, parseRelease } from './release-file.mjs';
+
+export const RELEASE_BRANCH = 'release/prod';
+
+/** `get` answers null when the thing doesn't exist; every other refusal throws. */
+function apiClient({ repository, token, fetch }) {
+  const call = async (method, path, body) => {
+    const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, {
+      method,
+      headers: {
+        accept: 'application/vnd.github+json',
+        authorization: `Bearer ${token}`,
+        'x-github-api-version': '2022-11-28',
+      },
+      ...(body && { body: JSON.stringify(body) }),
+    });
+
+    if (method === 'GET' && response.status === 404) return null;
+    if (!response.ok)
+      throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
+
+    return response.json();
+  };
+
+  return {
+    get: (path) => call('GET', path),
+    post: (path, body) => call('POST', path, body),
+    patch: (path, body) => call('PATCH', path, body),
+  };
+}
+
+export function githubRepository({ repository, token, fetch = globalThis.fetch }) {
+  const api = apiClient({ repository, token, fetch });
+  const [owner] = repository.split('/');
+
+  return {
+    async readRelease(branch) {
+      const file = await api.get(`contents/${RELEASE_FILE}?ref=${encodeURIComponent(branch)}`);
+
+      return file && parseRelease(Buffer.from(file.content, 'base64').toString('utf8'));
+    },
+
+    async findOpenPull() {
+      const head = encodeURIComponent(`${owner}:${RELEASE_BRANCH}`);
+      const pulls = await api.get(`pulls?state=open&base=main&head=${head}`);
+
+      return pulls[0] ?? null;
+    },
+
+    async isOlder(commit, than) {
+      const { status } = await api.get(`compare/${than}...${commit}`);
+
+      return status === 'behind';
+    },
+
+    /** One commit on top of today's `main` that changes only the release file. */
+    async commitRelease(content, message) {
+      const main = (await api.get('git/ref/heads/main')).object.sha;
+      const { tree: mainTree } = await api.get(`git/commits/${main}`);
+
+      const tree = await api.post('git/trees', {
+        base_tree: mainTree.sha,
+        tree: [{ path: RELEASE_FILE, mode: '100644', type: 'blob', content }],
+      });
+      const commit = await api.post('git/commits', { message, tree: tree.sha, parents: [main] });
+
+      return commit.sha;
+    },
+
+    async moveBranch(sha) {
+      const exists = await api.get(`git/ref/heads/${RELEASE_BRANCH}`);
+
+      if (exists) await api.patch(`git/refs/heads/${RELEASE_BRANCH}`, { sha, force: true });
+      else await api.post('git/refs', { ref: `refs/heads/${RELEASE_BRANCH}`, sha });
+    },
+
+    savePull(open, { title, body }) {
+      return open
+        ? api.patch(`pulls/${open.number}`, { title, body })
+        : api.post('pulls', { title, body, head: RELEASE_BRANCH, base: 'main' });
+    },
+  };
+}
