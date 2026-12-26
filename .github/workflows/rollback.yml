@@ -1,0 +1,56 @@
+# After a failed release (docs/infra/ci-cd.md "Rollback"): Flux has already put the previous one back
+# in the cluster, and marks the failed commit on GitHub. This opens the PR that puts it back in git.
+# It never merges.
+#
+# Anyone who may write statuses can start this, so a status is only a hint: the script opens a PR
+# only if that commit is the one released now, and takes everything else from main's history.
+#
+# "Run workflow" does the same by hand, for when no status comes: GitHub hears about a commit only once.
+name: Rollback
+
+on:
+  status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rollback-pr:
+    name: rollback PR
+    # Only Flux's own App, with the name of deploy/alerts/failed-release.yaml.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.state == 'failure' && github.event.context == 'flux/release' &&
+      github.event.sender.login == 'samepins-flux[bot]')
+    concurrency: rollback
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    # Holds the release bot's key, for jobs from main only.
+    environment: build
+    permissions:
+      contents: read
+      statuses: read # did the release before fail too?
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0 # which release came before
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # The bot, not the workflow's own token: a PR opened with that one runs no checks.
+      - id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - shell: bash # with pipefail: a failing script must fail the job
+        run: node scripts/release/propose-rollback.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          STATUS_TOKEN: ${{ github.token }}
+          FAILED_COMMIT: ${{ github.event.sha }}
