@@ -1,7 +1,7 @@
 # What build jobs on main may do in our image registries (docs/infra/security.md "Machines"): add
-# images, never delete or replace one. The app's images join with build.yml.
+# images, with their signatures and SBOMs, never delete or replace one.
 locals {
-  pushed_images = ["postgres"]
+  pushed_images = ["api", "postgres", "web"]
 }
 
 resource "aws_iam_role_policy" "push_images" {
