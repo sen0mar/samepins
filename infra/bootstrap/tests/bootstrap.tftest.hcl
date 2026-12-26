@@ -140,6 +140,13 @@ run "the_build_job_only_adds_images_and_assets" {
   }
 
   assert {
+    condition = jsonencode([
+      for s in jsondecode(aws_iam_role_policy.upload_assets.policy).Statement : try(s.Condition, {})
+    ]) == jsonencode([{ Null = { "s3:if-none-match" = "false" } }])
+    error_message = "It never replaces a file: visitors' browsers already run the ones that are there."
+  }
+
+  assert {
     condition     = toset([aws_iam_role_policy.push_images.role, aws_iam_role_policy.upload_assets.role]) == toset(["gh-deploy"])
     error_message = "Only build jobs on main add images and assets."
   }
