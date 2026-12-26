@@ -22,27 +22,46 @@ const fakeShell = (answers = {}) => {
   return { commands, run };
 };
 
+const onlyTheRelease = { 'git diff': 'deploy/releases/prod.yaml\n' };
+
 const rendered = `image: registry/samepins/api:${image}\nimage: registry/samepins/web:${image}\n`;
 
 describe('checkRelease', () => {
   it('lints and renders the chart of the commit it releases, not the one on main', () => {
-    const { commands, run } = fakeShell({ 'helm template': rendered });
+    const { commands, run } = fakeShell({ ...onlyTheRelease, 'helm template': rendered });
 
     checkRelease(file, run);
 
-    expect(commands[0]).toBe(`git merge-base --is-ancestor ${commit} origin/main`);
-    expect(commands[1]).toMatch(`${commit} deploy/charts/samepins`);
+    expect(commands).toContain(`git merge-base --is-ancestor ${commit} origin/main`);
+    expect(commands.find((line) => line.startsWith('git archive'))).toMatch(
+      `${commit} deploy/charts/samepins`,
+    );
     expect(commands.filter((line) => line.startsWith('helm lint --strict'))).toHaveLength(1);
   });
 
+  it('refuses a PR that changes anything next to the release: its title could hide a deploy', () => {
+    const { run } = fakeShell({ 'git diff': 'apps/web/app/root.tsx\ndeploy/releases/prod.yaml\n' });
+
+    expect(() => checkRelease(file, run)).toThrow('changes only');
+  });
+
+  it('refuses to remove the release', () => {
+    const { run } = fakeShell(onlyTheRelease);
+
+    expect(() => checkRelease(null, run)).toThrow('first release');
+  });
+
   it('refuses a commit that is not on main', () => {
-    const { run } = fakeShell({ 'git merge-base': new Error('exit code 1') });
+    const { run } = fakeShell({ ...onlyTheRelease, 'git merge-base': new Error('exit code 1') });
 
     expect(() => checkRelease(file, run)).toThrow('is not on main');
   });
 
   it('refuses a chart that does not use both images', () => {
-    const { run } = fakeShell({ 'helm template': `image: registry/samepins/api:${image}\n` });
+    const { run } = fakeShell({
+      ...onlyTheRelease,
+      'helm template': `image: registry/samepins/api:${image}\n`,
+    });
 
     expect(() => checkRelease(file, run)).toThrow('samepins/web');
   });

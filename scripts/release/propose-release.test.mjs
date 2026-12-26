@@ -80,11 +80,26 @@ describe('proposeRelease', () => {
     expect(github.saved).toEqual([]);
   });
 
-  it('does nothing when the release is already proposed', async () => {
+  it('does nothing when the release is already in prod', async () => {
+    const github = fakeGithub({ released: releaseOf('b') });
+
+    expect(await proposeRelease(inputFor(releaseOf('b')), github)).toContain('already released');
+    expect(github.saved).toEqual([]);
+  });
+
+  it('finishes a run that moved the branch but stopped before the PR text', async () => {
     const github = fakeGithub({ proposed: releaseOf('b') });
 
-    expect(await proposeRelease(inputFor(releaseOf('b')), github)).toContain('already proposed');
-    expect(github.saved).toEqual([]);
+    expect(await proposeRelease(inputFor(releaseOf('b')), github)).toBe('Updated the PR');
+
+    expect(github.branch()).toBeNull();
+    expect(github.saved).toMatchObject([{ number: 7, title: 'release: bbbbbbb' }]);
+  });
+
+  it('refuses to guess when the build started', async () => {
+    const input = { ...inputFor(releaseOf('a')), builtAt: new Date('') };
+
+    await expect(proposeRelease(input, fakeGithub())).rejects.toThrow('build date');
   });
 
   it('says until when the images exist, with the same number of days as ECR', async () => {
