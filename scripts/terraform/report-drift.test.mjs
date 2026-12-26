@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { reportDrift } from './report-drift.mjs';
 
 const bot = { login: 'github-actions[bot]' };
+const ours = { number: 7, user: bot, body: 'AWS differs\n<!-- terraform-drift -->' };
 
 const fakeApi = (issues) => {
   const sent = [];
@@ -25,16 +26,17 @@ describe('reportDrift', () => {
     expect(issue.labels).toEqual(['terraform-drift']);
     expect(issue.body).toContain('PLAN');
     expect(issue.body).toContain('https://run');
+    expect(issue.body).toContain('<!-- terraform-drift -->');
   });
 
   it('updates the open issue instead of opening another', async () => {
-    const sent = await report({ drift: true }, [{ number: 7, user: bot }]);
+    const sent = await report({ drift: true }, [ours]);
 
     expect(sent).toEqual([['PATCH', 'issues/7', { body: expect.stringContaining('PLAN') }]]);
   });
 
   it('closes the issue once AWS matches the code again', async () => {
-    const sent = await report({ drift: false }, [{ number: 7, user: bot }]);
+    const sent = await report({ drift: false }, [ours]);
 
     expect(sent).toEqual([
       ['POST', 'issues/7/comments', { body: expect.stringContaining('https://run') }],
@@ -47,8 +49,12 @@ describe('reportDrift', () => {
   });
 
   it("never changes someone else's issue", async () => {
-    const sent = await report({ drift: false }, [{ number: 7, user: { login: 'jane' } }]);
+    const others = [
+      { ...ours, user: { login: 'jane' } },
+      { ...ours, body: 'about something else' },
+      { ...ours, body: null },
+    ];
 
-    expect(sent).toEqual([]);
+    for (const issue of others) expect(await report({ drift: false }, [issue])).toEqual([]);
   });
 });

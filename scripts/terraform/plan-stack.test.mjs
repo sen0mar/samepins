@@ -43,6 +43,13 @@ describe('planStack', () => {
     });
   });
 
+  it('never repeats a plan in an error: as JSON it holds every value in clear', () => {
+    const error = Object.assign(new Error('Command failed'), { stdout: 'a value', stderr: 'why' });
+    const { run } = fakeShell({ 'terraform -chdir=infra/data show -json': error });
+
+    expect(() => planStack('data', options, run)).toThrow(/^data: terraform show failed\nwhy$/);
+  });
+
   it('hides private values in an error too', () => {
     const error = Object.assign(new Error('Command failed'), {
       stderr: 'Error: jane@example.com is not confirmed',

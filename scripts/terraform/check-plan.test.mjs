@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { findReasonToStop, isBackupTime } from './check-plan.mjs';
+import { findReasonToStop, isBackupTime, LONGEST_READABLE } from './check-plan.mjs';
 
-const plan = { stack: 'platform', changed: ['a', 'b'], removed: [] };
+const plan = { stack: 'platform', changed: ['a', 'b'], removed: [], text: 'the plan' };
 
 describe('findReasonToStop', () => {
   it('lets a plan through that only adds and changes', () => {
@@ -32,11 +32,20 @@ describe('findReasonToStop', () => {
   });
 });
 
+describe('findReasonToStop, for a plan too long to show in full', () => {
+  it('stops, because nobody can approve what they cannot read', () => {
+    expect(findReasonToStop({ ...plan, text: 'x'.repeat(LONGEST_READABLE) }, [])).toBeNull();
+    expect(findReasonToStop({ ...plan, text: 'x'.repeat(LONGEST_READABLE + 1) }, [])).toContain(
+      'too long',
+    );
+  });
+});
+
 describe('isBackupTime', () => {
   const at = (time) => isBackupTime(new Date(`2027-01-15T${time}Z`));
 
-  it('is from 02:00 to 04:30 UTC', () => {
-    expect([at('01:59:59'), at('02:00:00'), at('04:29:59'), at('04:30:00')]).toEqual([
+  it('starts early enough for the longest apply to end before 02:00, and ends at 04:30 UTC', () => {
+    expect([at('01:14:59'), at('01:15:00'), at('04:29:59'), at('04:30:00')]).toEqual([
       false,
       true,
       true,
