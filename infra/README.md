@@ -202,7 +202,7 @@ Both lose what happened since the copy, up to 24 hours. After either one: replay
 
 ### From a dump
 
-Rehearsed on the laptop cluster on 26 Dec 2026. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
+Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
 
 1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
 
@@ -278,6 +278,10 @@ Rehearsed on the laptop cluster on 26 Dec 2026. `connect.sh` runs in another ter
 8. Run `infra/platform/set-up-database.sh`: it gives Postgres today's passwords, in case one changed since the snapshot.
 9. Keep `samepins-database-old` until everything is checked. It costs about $0.90 a month, and deleting it can't be undone.
 
+### On a new, empty disk
+
+**Written, never rehearsed.** When there is no good snapshot: rename the old disk if it still exists (step 2 above), take it out of the state with `state rm` (step 4) but import nothing, and apply `data`: it makes an empty disk. Then plan and apply `platform` (steps 5 and 6), prepare the disk ("The database disk"), and restore a dump.
+
 ## Backup missing
 
 A new alert address must be confirmed first (AWS sends a link), or AWS drops the emails. The alarm only writes when its state changes, so the first "OK" email, after the first dump, is the proof that it works.
@@ -290,10 +294,6 @@ The email "samepins-backup-missing" means that S3 received no database dump for 
 4. Once it is fixed, don't wait for the night: `kubectl create job --namespace prod --from=cronjob/backup backup-by-hand`. A second email says it is fine again within about an hour.
 
 Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
-
-### On a new, empty disk
-
-**Written, never rehearsed.** When there is no good snapshot: rename the old disk if it still exists (step 2 above), take it out of the state with `state rm` (step 4) but import nothing, and apply `data`: it makes an empty disk. Then plan and apply `platform` (steps 5 and 6), prepare the disk ("The database disk"), and restore a dump.
 
 ## Rules
 
