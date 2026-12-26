@@ -1,5 +1,7 @@
 import { createTestDatabase, testServer, type TestDatabase } from '@samepins/test-utils';
+import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { bootstrapDatabase } from './bootstrap';
 import { ROLES } from './roles';
 import { setupDatabase } from './setup';
 
@@ -63,6 +65,46 @@ describe('a bootstrapped and migrated database', () => {
     const rows = await database.query(ROLES.owner, 'SELECT hash FROM drizzle.__drizzle_migrations');
 
     expect(rows.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the passwords', () => {
+  it('leave no trace in the slow-query dashboard', async () => {
+    const database = await createTestDatabase();
+    const seen = await database.query(
+      'postgres',
+      "SELECT query FROM pg_stat_statements WHERE query ~* 'role.*password'",
+    );
+    await database.drop();
+
+    expect(seen).toEqual([]);
+  });
+
+  it("make the superuser's own match its address: a restored disk may hold an older one", async () => {
+    const server = testServer();
+    const database = `test_superuser_${String(Date.now())}`;
+    const { password } = server;
+    const stored = async () => {
+      const client = new pg.Client({ connectionString: server.superuserUrl });
+      await client.connect();
+      const { rows } = await client.query<{ rolpassword: string }>(
+        "SELECT rolpassword FROM pg_authid WHERE rolname = 'postgres'",
+      );
+      await client.end();
+
+      return rows[0]?.rolpassword;
+    };
+    const before = await stored();
+
+    await bootstrapDatabase({
+      superuserUrl: server.superuserUrl,
+      database,
+      passwords: { owner: password, app: password, backup: password },
+    });
+
+    // Postgres salts each password it stores, so setting the same one again still shows.
+    expect(await stored()).not.toBe(before);
+    await server.dropDatabase(database);
   });
 });
 
