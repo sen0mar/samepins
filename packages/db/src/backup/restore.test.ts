@@ -89,8 +89,8 @@ afterAll(async () => {
 describe('a dump that went wrong', () => {
   const dumpExists = async () => (await lost.run(['test', '-e', DUMP])).exitCode === 0;
 
-  it('fails and leaves no file when Postgres refuses the password', async () => {
-    const { exitCode } = await dump({ PGPASSWORD: 'wrong' });
+  it('fails and leaves no file when Postgres refuses', async () => {
+    const { exitCode } = await dump({ PGDATABASE: 'missing' });
 
     expect(exitCode).not.toBe(0);
     expect(await dumpExists()).toBe(false);
