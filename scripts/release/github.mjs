@@ -4,6 +4,9 @@ import { RELEASE_FILE, readRelease } from './release-file.mjs';
 
 const RELEASE_BRANCH = 'release/prod';
 
+/** The status Flux puts on a released commit that failed (deploy/alerts/failed-release.yaml). */
+const RELEASE_STATUS = 'flux/release';
+
 /** `get` answers null when the thing doesn't exist; every other refusal throws. */
 function apiClient({ repository, token, fetch }) {
   const call = async (method, path, body) => {
@@ -59,6 +62,15 @@ export function githubRepository({
       const { status } = await api.get(`compare/${than}...${commit}`);
 
       return status === 'behind';
+    },
+
+    /** Whether a release of this commit ever failed, even if it worked later. */
+    async hasFailed(commit) {
+      const statuses = await api.get(`commits/${commit}/statuses?per_page=100`);
+
+      return statuses.some(
+        ({ context, state }) => context === RELEASE_STATUS && state === 'failure',
+      );
     },
 
     /** One commit on top of today's `main` that changes only the release file. */

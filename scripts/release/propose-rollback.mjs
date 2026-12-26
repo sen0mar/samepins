@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// After a failed release Flux has put the previous one back in the cluster; this opens the PR that
-// puts it back in git (docs/infra/ci-cd.md "Rollback"). It never merges: that is the user's.
+// After a failed release, opens the PR that puts the previous one back in git: Flux has already done
+// so in the cluster (docs/infra/ci-cd.md "Rollback"). It never merges: that is the user's.
 // Run by .github/workflows/rollback.yml, with the settings read at the end; needs git's full history.
 import { githubRepository } from './github.mjs';
 import { formatRelease } from './release-file.mjs';
@@ -9,9 +9,10 @@ import { readReleases } from './release-history.mjs';
 const ROLLBACK_BRANCH = 'rollback/prod';
 
 function describeRollback({ released, previous }) {
-  return `**The release of ${released.commit} failed, and Flux put ${previous.commit} back by itself.** This PR makes git say the same. Only the owner merges it, never an agent.
+  return `**The release of ${released.commit} failed.** Flux normally puts ${previous.commit} back by itself, and this PR makes git say the same. Only the owner merges it, never an agent.
 
-- **Merging it** deploys the previous release once more: the same images and chart as the ones that run now.
+- **Merging it** deploys ${previous.commit} once more: normally the same images and chart as the ones that run now.
+- **Look first** if the server is new: there was nothing to go back to, so the failed release is still there, and merging this deploys the older one.
 - **An open release PR** will conflict afterwards: run the \`release PR\` job of its build again. Merge that one only when it holds a fix.
 - **Don't merge this** if the failed release was tried again and works now (\`deploy/flux/README.md\` "Try a failed release again"): close it.
 
@@ -32,19 +33,21 @@ export async function proposeRollback({ failed, released, previous }, github) {
   const reason = findReasonToStop({ failed, released, previous });
   if (reason) return `Nothing to do: ${reason}.`;
 
-  if (await github.isOlder(released.commit, previous.commit))
+  // Two failures in a row: what runs now is an older release, and git's history can't say which.
+  if (await github.hasFailed(previous.commit))
     throw new Error(
-      `${released.commit} was itself a rollback from ${previous.commit}, and failed too: a person must look`,
+      `${released.commit} failed, and ${previous.commit} before it failed once too: a person must choose what to put back`,
     );
 
   const content = formatRelease(previous);
+  const title = `revert: release ${released.commit.slice(0, 7)}, back to ${previous.commit.slice(0, 7)}`;
   const open = await github.findOpenPull();
   const proposed = open && (await github.readRelease(open.head.ref));
 
-  if (proposed && formatRelease(proposed) === content)
+  // Another title is an earlier failure: that PR conflicts by now, so it moves on top of main.
+  if (proposed && open.title === title && formatRelease(proposed) === content)
     return `Nothing to do: already in the open PR, ${open.html_url}.`;
 
-  const title = `revert: release ${released.commit.slice(0, 7)}, back to ${previous.commit.slice(0, 7)}`;
   const body = describeRollback({ released, previous });
 
   await github.moveBranch(await github.commitRelease(content, title));
@@ -54,11 +57,22 @@ export async function proposeRollback({ failed, released, previous }, github) {
 }
 
 if (import.meta.main) {
-  const { GITHUB_REPOSITORY, GH_TOKEN, FAILED_COMMIT } = process.env;
+  const { GITHUB_REPOSITORY, GITHUB_EVENT_NAME, GH_TOKEN, STATUS_TOKEN, FAILED_COMMIT } =
+    process.env;
+  const releases = readReleases();
 
+  // Started by hand: the person says that the release on main failed.
+  const byHand = GITHUB_EVENT_NAME === 'workflow_dispatch';
+  const failed = byHand ? releases.released.commit : FAILED_COMMIT;
+
+  const connect = (token) =>
+    githubRepository({ repository: GITHUB_REPOSITORY, token, branch: ROLLBACK_BRANCH });
+
+  // The bot may not read statuses; the workflow's own token may.
+  const { hasFailed } = connect(STATUS_TOKEN);
   const result = await proposeRollback(
-    { failed: FAILED_COMMIT, ...readReleases() },
-    githubRepository({ repository: GITHUB_REPOSITORY, token: GH_TOKEN, branch: ROLLBACK_BRANCH }),
+    { failed, ...releases },
+    { ...connect(GH_TOKEN), hasFailed },
   );
 
   console.info(result);

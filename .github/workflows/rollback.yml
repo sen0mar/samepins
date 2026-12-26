@@ -4,26 +4,33 @@
 #
 # Anyone who may write statuses can start this, so a status is only a hint: the script opens a PR
 # only if that commit is the one released now, and takes everything else from main's history.
+#
+# "Run workflow" does the same by hand, for when no status comes: GitHub hears about a commit only once.
 name: Rollback
 
-on: status
+on:
+  status:
+  workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency: rollback
 
 jobs:
   rollback-pr:
     name: rollback PR
     # Only Flux's own App, with the name of deploy/alerts/failed-release.yaml.
     if: >-
-      github.event.state == 'failure' && github.event.context == 'flux/release' &&
-      github.event.sender.login == 'samepins-flux[bot]'
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.state == 'failure' && github.event.context == 'flux/release' &&
+      github.event.sender.login == 'samepins-flux[bot]')
+    concurrency: rollback
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     # Holds the release bot's key, for jobs from main only.
     environment: build
+    permissions:
+      contents: read
+      statuses: read # did the release before fail too?
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,4 +52,5 @@ jobs:
         run: node scripts/release/propose-rollback.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
+          STATUS_TOKEN: ${{ github.token }}
           FAILED_COMMIT: ${{ github.event.sha }}
