@@ -80,9 +80,28 @@ run "the_backup_job_only_adds_dumps" {
   }
 }
 
+run "the_page_clearing_job_only_clears_pages_of_our_cdn" {
+  assert {
+    condition = module.pod_role["cdn-invalidation"].access.statements == [{
+      Effect   = "Allow"
+      Action   = ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]
+      Resource = "arn:aws:cloudfront::123456789012:distribution/E1EXAMPLE"
+    }]
+    error_message = "It clears pages of our own CloudFront and sees when that is done: it changes no setting."
+  }
+
+  assert {
+    condition = module.pod_role["cdn-invalidation"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:prod:cdn-invalidation"
+    }
+    error_message = "Only the page-clearing job's own pod gets the role."
+  }
+}
+
 run "every_role_belongs_to_a_running_program" {
   assert {
-    condition     = toset(keys(module.pod_role)) == toset(["backup", "cert-manager", "external-secrets"])
+    condition     = toset(keys(module.pod_role)) == toset(["backup", "cdn-invalidation", "cert-manager", "external-secrets"])
     error_message = "One role per program that calls AWS, and none left from a test."
   }
 }

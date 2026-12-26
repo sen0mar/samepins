@@ -152,6 +152,27 @@ run "the_build_job_only_adds_images_and_assets" {
   }
 }
 
+run "the_release_job_only_labels_app_images" {
+  assert {
+    condition = jsonencode([
+      for s in jsondecode(aws_iam_role_policy.label_images.policy).Statement : [s.Effect, s.Action, s.Resource]
+      ]) == jsonencode([[
+        "Allow",
+        ["ecr:BatchGetImage", "ecr:DescribeImages", "ecr:PutImage"],
+        [
+          "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/api",
+          "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/web",
+        ],
+    ]])
+    error_message = "It gives a second label to an app image that is there: no uploading, no deleting, not Postgres."
+  }
+
+  assert {
+    condition     = aws_iam_role_policy.label_images.role == "gh-release"
+    error_message = "Only release jobs on main label images."
+  }
+}
+
 run "one_budget_with_the_agreed_alerts" {
   assert {
     condition     = aws_budgets_budget.monthly.name == "samepins-monthly" && tonumber(aws_budgets_budget.monthly.limit_amount) == 20
