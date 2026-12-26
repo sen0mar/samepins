@@ -23,6 +23,7 @@ on:
       - 'scripts/check-image.mjs'
       - 'scripts/push-image.mjs'
       - 'scripts/release/**'
+      - 'scripts/shared/**'
       - '.github/actions/*-image/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:

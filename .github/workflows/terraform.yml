@@ -1,8 +1,8 @@
 # Checks on infra/, and what a PR would change on AWS, as a comment (docs/infra/ci-cd.md "Workflows").
 # Nothing here can change AWS.
 #
-# `terraform` is one of main's required checks, so this runs on every PR; on one that doesn't touch
-# infra/ the other jobs skip, and it is green within seconds.
+# `terraform` is made to be a required check on main, so this runs on every PR; on one that doesn't
+# touch infra/ the other jobs skip, and it is green within seconds.
 name: Terraform
 
 on:
@@ -140,7 +140,7 @@ jobs:
       - name: The other roles refuse a pull request
         run: infra/check-refused-roles.sh gh-deploy gh-release gh-tf-apply
 
-  # The required check. GitHub counts a skipped job as passed, so this one always runs and looks.
+  # The one to require. GitHub counts a skipped job as passed, so this one always runs and looks.
   terraform:
     name: terraform
     needs: [changes, check, plan, aws-access]
@@ -153,5 +153,5 @@ jobs:
       - if: needs.changes.outputs.infra == 'true' && needs.changes.outputs.aws != 'true'
         run: >-
           echo '::notice title=No plan on this PR::GitHub gives PRs from forks and Dependabot no
-          access to AWS. After the merge, the plan is on the "Terraform apply" run, and nothing
-          changes until it is approved.'
+          access to AWS. Merging changes nothing on AWS: someone reads the plan first, then approves
+          it.'

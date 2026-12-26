@@ -666,7 +666,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <p><b>Rules we add, so the project is team-ready from the start.</b></p>
 <ul>
 <li><b>Every change goes through a pull request.</b> The robot posts Terraform's preview (the “plan”) as a comment, so the reviewer sees exactly what will change in AWS before saying yes.</li>
-<li><b>Only the robot changes AWS,</b> after the pull request is merged and someone clicks “Approve”. Developers' laptops can preview, not apply. <code>AdminRole</code> stays for emergencies.</li>
+<li><b>Only the robot changes AWS,</b> after the pull request is merged and someone clicks “Approve”. Developers' laptops can preview, not apply. A few things stay with the owner's laptop: the robot's own rights, the backups and the audit log, so a hijacked robot can't reach them. <code>AdminRole</code> is for those and for emergencies.</li>
 <li><b>One change at a time.</b> GitHub Actions queues the robot's runs, and the lock is a second safety net.</li>
 <li><b>Same versions for everyone.</b> Terraform and its AWS plugin are pinned to exact versions, and the file recording them (<code>.terraform.lock.hcl</code>) is saved in Git.</li>
 <li><b>Automatic checks on each pull request:</b> formatting, common mistakes (tflint) and security problems (Trivy, which we already use for containers).</li>

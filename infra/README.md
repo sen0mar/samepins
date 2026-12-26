@@ -39,7 +39,7 @@ Read the plan, then apply exactly that plan with the admin role:
 )
 ```
 
-Tests need no AWS account: `infra/test.sh`. A PR shows the plan of all three stacks as a comment, so a plan on the laptop is only for trying things out.
+Tests need no AWS account: `infra/test.sh`. A PR shows the plan of all three stacks as a comment, so you only need one on the laptop to try something out, or to apply from there.
 
 The other stacks work the same way: replace `bootstrap` with the stack's name.
 
