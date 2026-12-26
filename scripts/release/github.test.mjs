@@ -116,6 +116,19 @@ describe('githubRepository', () => {
     ]);
   });
 
+  it('knows which release Flux marked as failed, also after a later mark', async () => {
+    const { github } = connect({
+      'GET commits/bad/statuses?per_page=100': [
+        { context: 'flux/release', state: 'success' },
+        { context: 'flux/release', state: 'failure' },
+      ],
+      'GET commits/good/statuses?per_page=100': [{ context: 'other', state: 'failure' }],
+    });
+
+    expect(await github.hasFailed('bad')).toBe(true);
+    expect(await github.hasFailed('good')).toBe(false);
+  });
+
   it('stops on a refusal instead of guessing', async () => {
     const { github } = connect({});
 

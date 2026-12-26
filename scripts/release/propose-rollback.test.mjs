@@ -9,16 +9,23 @@ const releaseOf = (letter) => {
   return { commit, api: image, web: image };
 };
 
-/** A repository in memory: commits are single letters, and later letters are newer. */
-const fakeGithub = ({ proposed = null } = {}) => {
+const backToA = 'revert: release bbbbbbb, back to aaaaaaa';
+
+/** A repository in memory. `failures`: the commits, as letters, that Flux marked as failed. */
+const fakeGithub = ({ proposed = null, title = backToA, failures = ['b'] } = {}) => {
   const saved = [];
-  const open = proposed && { number: 7, html_url: 'the open PR', head: { ref: 'rollback/prod' } };
+  const open = proposed && {
+    number: 7,
+    html_url: 'the open PR',
+    title,
+    head: { ref: 'rollback/prod' },
+  };
 
   return {
     saved,
     findOpenPull: () => Promise.resolve(open),
     readRelease: () => Promise.resolve(proposed),
-    isOlder: (commit, than) => Promise.resolve(commit < than),
+    hasFailed: (commit) => Promise.resolve(failures.includes(commit[0])),
     commitRelease: (content) => Promise.resolve(content),
     moveBranch: (commit) => {
       saved.push({ branch: commit });
@@ -44,7 +51,7 @@ describe('proposeRollback', () => {
 
     expect(github.saved).toMatchObject([
       { branch: formatRelease(releaseOf('a')) },
-      { number: undefined, title: 'revert: release bbbbbbb, back to aaaaaaa' },
+      { number: undefined, title: backToA },
     ]);
     expect(github.saved[1].body).toContain('Only the owner merges it');
   });
@@ -61,6 +68,14 @@ describe('proposeRollback', () => {
 
     expect(await proposeRollback(input, github)).toBe('Updated the PR');
     expect(github.saved[1]).toMatchObject({ number: 7 });
+  });
+
+  it('moves an open PR of an earlier failure on top of main: it conflicts by now', async () => {
+    const title = 'revert: release 9999999, back to aaaaaaa';
+    const github = fakeGithub({ proposed: releaseOf('a'), title });
+
+    expect(await proposeRollback(input, github)).toBe('Updated the PR');
+    expect(github.saved[1]).toMatchObject({ number: 7, title: backToA });
   });
 
   it.each([
@@ -81,15 +96,16 @@ describe('proposeRollback', () => {
     expect(github.saved).toEqual([]);
   });
 
-  it('asks for a person when the release that came back fails too, instead of going forward', async () => {
-    const github = fakeGithub();
-    const backAgain = {
-      failed: 'a'.repeat(40),
-      released: releaseOf('a'),
-      previous: releaseOf('b'),
-    };
+  it.each([
+    ['a second failed release in a row', 'c', 'b'],
+    ['a release that came back and fails too', 'a', 'b'],
+  ])('never puts a failed release back, but asks for a person: %s', async (_, now, before) => {
+    const github = fakeGithub({ failures: [now, before] });
+    const releases = { released: releaseOf(now), previous: releaseOf(before) };
 
-    await expect(proposeRollback(backAgain, github)).rejects.toThrow('a person');
+    await expect(
+      proposeRollback({ failed: releases.released.commit, ...releases }, github),
+    ).rejects.toThrow('a person');
     expect(github.saved).toEqual([]);
   });
 });
