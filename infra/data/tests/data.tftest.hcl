@@ -41,11 +41,25 @@ run "only_the_admin_role_reads_or_unlocks_backups" {
     condition = anytrue([
       for s in module.backups.policy_statements :
       s.Effect == "Deny" && s.Principal == "*"
-      && jsonencode(s.Action) == jsonencode(["s3:GetObject", "s3:GetObjectVersion", "s3:BypassGovernanceRetention"])
+      && jsonencode(s.Action) == jsonencode(["s3:GetObject", "s3:GetObjectVersion", "s3:BypassGovernanceRetention", "s3:GetObjectVersionForReplication"])
       && s.Resource == "arn:aws:s3:::samepins-backups/*"
       && try(s.Condition.ArnNotEquals["aws:PrincipalArn"], "") == "arn:aws:iam::123456789012:role/AdminRole"
     ])
-    error_message = "Everyone except AdminRole must be refused reading a backup or lifting its lock."
+    error_message = "Everyone except AdminRole must be refused reading a backup, copying it elsewhere or lifting its lock."
+  }
+
+  assert {
+    condition = anytrue([
+      for s in module.backups.policy_statements :
+      s.Effect == "Deny" && s.Principal == "*"
+      && length(setsubtract([
+        "s3:DeleteBucketPolicy", "s3:PutBucketObjectLockConfiguration", "s3:PutBucketPolicy",
+        "s3:PutLifecycleConfiguration", "s3:PutReplicationConfiguration",
+      ], flatten([s.Action]))) == 0
+      && s.Resource == "arn:aws:s3:::samepins-backups"
+      && try(s.Condition.ArnNotEquals["aws:PrincipalArn"], "") == "arn:aws:iam::123456789012:role/AdminRole"
+    ])
+    error_message = "Everyone except AdminRole must be refused changing the rules that protect the backups."
   }
 }
 
