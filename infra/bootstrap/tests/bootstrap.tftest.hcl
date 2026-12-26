@@ -164,12 +164,12 @@ run "the_release_job_only_labels_app_images" {
           "arn:aws:ecr:eu-west-1:123456789012:repository/samepins/web",
         ],
     ]])
-    error_message = "It gives a second label to an app image that is there: no uploading, no deleting, not Postgres."
+    error_message = "It adds labels to app images: no uploading of layers, no deleting, not Postgres."
   }
 
   assert {
     condition     = aws_iam_role_policy.label_images.role == "gh-release"
-    error_message = "Only release jobs on main label images."
+    error_message = "Only gh-release (release and nightly jobs on main) labels images."
   }
 }
 
