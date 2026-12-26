@@ -15,6 +15,7 @@ INGRESS=http://traefik.kube-system.svc
 # the one CI runs on (the PR merged into main), so there it reads the PR's own last commit.
 if [[ ${GITHUB_REF:-} == refs/pull/* ]]; then
   COMMIT=$(git rev-parse 'HEAD^2')
+  git cat-file -e "$COMMIT:deploy/app/release.yaml" || { echo "This PR is too old for this check: update its branch from main."; exit 1; }
   REF="{ \"name\": \"${GITHUB_REF%/merge}/head\" }"
 else
   COMMIT=$(git rev-parse HEAD)
@@ -55,15 +56,15 @@ cleanup() {
 }
 
 echo "Only a release changes the app:"
-kubectl create --dry-run=client --output json --filename deploy/flux/pieces | jq --slurp '[.[] | .items[]? // .]' >"$work/pieces.json"
+kubectl create --dry-run=client --output json --recursive --filename deploy/flux/pieces | jq --slurp '[.[] | .items[]? // .]' >"$work/pieces.json"
 expect "one piece reads the release file" release \
   "$(jq --raw-output '.[] | select(.spec.path? | tostring | test("releases")) | .metadata.name' "$work/pieces.json" | paste -sd, -)"
 expect "it adds nothing of its own" deletionPolicy,interval,path,prune,retryInterval,sourceRef,timeout \
   "$(jq --raw-output '.[] | select(.metadata.name == "release") | .spec | keys | join(",")' "$work/pieces.json")"
 expect "nothing else that main applies installs the app" "" \
-  "$(grep -rlE 'charts/samepins|deploy/app' deploy --include='*.yaml' | grep -vE '^deploy/(app|charts|releases)/' || true)"
-expect "the folder holds the release and nothing else" "README.md|README.md,prod.yaml" \
-  "$(git ls-files deploy/releases | xargs -n 1 basename | paste -sd, -)"
+  "$(grep -rlE 'charts/samepins|deploy/app' deploy --include='*.yaml' --include='*.yml' | grep -vE '^deploy/(app|charts|releases)/' || true)"
+expect "the folder holds the release and nothing else" "deploy/releases/README.md(,deploy/releases/prod.yaml)?" \
+  "$(git ls-files deploy/releases | paste -sd, -)"
 
 # The images of this cluster, under the names prod uses. The checksum is the image's own.
 for app in api web; do
@@ -90,16 +91,21 @@ finished() {
     [[ "$(condition Ready)" == True || "$(condition Stalled)" == True ]]
 }
 
-# release <settings>: applies the release file, with what must differ here: a commit that isn't on
-# main yet, no pieces to wait for, no CloudFront. Then waits until Flux has finished with it.
-release() {
+# apply_release <settings>: applies the release file, with what must differ here: a commit that isn't
+# on main yet, no pieces to wait for, no CloudFront.
+apply_release() {
   jq --argjson ref "$REF" --arg patch "$(jq --null-input --argjson values "$1" '{
       apiVersion: "helm.toolkit.fluxcd.io/v2", kind: "HelmRelease", metadata: { name: "samepins" }, spec: { values: $values }
     }')" '.[] | if .kind == "GitRepository" then .spec.ref = $ref
       else del(.spec.dependsOn) | .spec.patches = [{ target: { kind: "HelmRelease" }, patch: $patch }] end' \
     "$work/prod.json" | kubectl apply --filename - >/dev/null
+}
 
+# release <settings>: applies it, then waits until Flux has finished with it.
+release() {
   local before=$SECONDS broken=
+  apply_release "$1"
+
   until finished; do
     # A file Flux can't use never gets better: stop at once.
     broken=$(flux get kustomization app --output json |
@@ -137,7 +143,17 @@ spec:
   egress: [{ to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }] }]
 YAML
 
-echo "The first release:"
+echo "A first release whose smoke test fails:"
+apply_release "$no_answer"
+waited=$SECONDS
+until [ -n "$(job smoke-test)" ] && [ "$(flux get helmrelease samepins --output jsonpath='{.status.conditions[?(@.type=="TestSuccess")].status}')" = False ]; do
+  if ((SECONDS - waited > 120)); then echo "  ✗ its smoke test didn't end within 2 minutes"; exit 1; fi
+  sleep 1
+done
+expect "stays: there is nothing to go back to" 2 "$(kubectl get deployment api --namespace "$NAMESPACE" --output jsonpath='{.status.readyReplicas}')"
+generation_seen=$(flux get helmrelease samepins --output jsonpath='{.metadata.generation}')
+
+echo "A good release right after it, without waiting for the retry:"
 release "$good"
 expect "comes from this very commit" ".*$COMMIT.*" "$(flux get "gitrepository/release-$COMMIT" --output jsonpath='{.status.artifact.revision}')"
 expect "is installed" True "$(condition Ready)"
