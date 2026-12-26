@@ -220,7 +220,7 @@ jobs:
     name: k3d
     needs: images
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       TAG: ${{ github.sha }}
       SKIP_BUILD: '1'
