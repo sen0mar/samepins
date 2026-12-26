@@ -67,6 +67,7 @@
 ## Rollback
 
 - **Normal path:** revert the release PR. `release.yml` moves the Lambda aliases back and Flux rolls the chart back (~2 min).
+- **An open release PR conflicts after a rollback** (both change `deploy/releases/prod.yaml`): re-run the `release PR` job of its build, or wait for the next build. The bot then puts it on top of today's `main`.
 - **The first release can't be reverted** (nothing to go back to; its check refuses it): fix it with a new release.
 - **Migrations are never undone** (fix forward). Expand → contract keeps the previous app version working with the new schema, so going back one release is always safe; going back further may not be.
 - Previous web assets stay in S3, previous Lambda versions stay published, previous images stay in ECR.

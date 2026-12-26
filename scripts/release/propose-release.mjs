@@ -35,11 +35,9 @@ function describeRelease({ release, released, builtAt, repository }) {
 A newer build on \`main\` updates this PR by itself. It only changes \`deploy/releases/prod.yaml\`.`;
 }
 
-const isSame = (one, other) => one !== null && formatRelease(one) === formatRelease(other);
-
 /** Why there is nothing to propose, or null. The bot never goes back to an older commit. */
 async function findReasonToStop(release, { released, proposed }, github) {
-  if (isSame(released, release)) return 'already released';
+  if (released && formatRelease(released) === formatRelease(release)) return 'already released';
 
   for (const earlier of [released, proposed]) {
     if (earlier && (await github.isOlder(release.commit, earlier.commit)))
@@ -62,10 +60,8 @@ export async function proposeRelease({ release, builtAt, repository }, github) {
   const title = `release: ${release.commit.slice(0, 7)}`;
   const body = describeRelease({ release, released, builtAt, repository });
 
-  // The branch may already hold this release, from a run that stopped before the PR's text.
-  if (!isSame(proposed, release))
-    await github.moveBranch(await github.commitRelease(formatRelease(release), title));
-
+  // Also when the PR already holds this release: a new commit on today's `main` ends a conflict.
+  await github.moveBranch(await github.commitRelease(formatRelease(release), title));
   const pull = await github.savePull(open, { title, body });
 
   return `${open ? 'Updated' : 'Opened'} ${pull.html_url}`;
