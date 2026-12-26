@@ -7,12 +7,12 @@ locals {
   github_claims   = "token.actions.githubusercontent.com"
 
   # Which jobs may use each role: `environments` = jobs of these GitHub Environments, on main;
-  # `pull_requests` = jobs of a PR.
+  # `main` = any other job on main; `pull_requests` = jobs of a PR.
   github_roles = {
-    gh-deploy   = { environments = ["build"], pull_requests = false }
-    gh-release  = { environments = ["nightly", "release"], pull_requests = false }
-    gh-tf-plan  = { environments = ["nightly"], pull_requests = true }
-    gh-tf-apply = { environments = ["terraform"], pull_requests = false }
+    gh-deploy   = { environments = ["build"], main = false, pull_requests = false }
+    gh-release  = { environments = ["nightly", "release"], main = false, pull_requests = false }
+    gh-tf-plan  = { environments = ["nightly"], main = true, pull_requests = true }
+    gh-tf-apply = { environments = ["terraform"], main = false, pull_requests = false }
   }
 }
 
@@ -21,11 +21,12 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-# gh-tf-apply starts with no rights at all: it gets them from the step that first uses it.
 resource "aws_iam_role" "github" {
   for_each = local.github_roles
 
   name = each.key
+
+  permissions_boundary = each.key == "gh-tf-apply" ? aws_iam_policy.ci_limits.arn : null
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -40,7 +41,10 @@ resource "aws_iam_role" "github" {
           StringEquals = {
             "${local.github_claims}:aud" = "sts.amazonaws.com"
             "${local.github_claims}:ref" = "refs/heads/main"
-            "${local.github_claims}:sub" = [for e in each.value.environments : "${local.github_subject}:environment:${e}"]
+            "${local.github_claims}:sub" = concat(
+              [for e in each.value.environments : "${local.github_subject}:environment:${e}"],
+              each.value.main ? ["${local.github_subject}:ref:refs/heads/main"] : [],
+            )
           }
         }
       }],

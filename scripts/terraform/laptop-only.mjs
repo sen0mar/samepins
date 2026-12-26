@@ -7,8 +7,15 @@ const LAPTOP_ONLY = {
   // GitHub's own rights.
   bootstrap: [EVERYTHING],
 
-  // The backups, and the record of who did what.
-  data: ['module.backups.', 'module.audit.', 'aws_cloudtrail.'],
+  // The backups (dumps and daily disk copies), and the record of who did what.
+  data: [
+    'module.backups.',
+    'aws_dlm_lifecycle_policy.',
+    'aws_iam_role.snapshots',
+    'aws_iam_role_policy.snapshots',
+    'module.audit.',
+    'aws_cloudtrail.',
+  ],
 };
 
 /** The addresses among `changed` that only the laptop may apply. */

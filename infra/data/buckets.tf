@@ -76,19 +76,36 @@ locals {
     }
   }]
 
-  # A dump holds every user's data: no other role reads one or lifts its lock, however broad its
-  # rights. No other role may change this policy: apply such a change from the
-  # laptop (docs/infra/ci-cd.md "Terraform").
-  backups_policy = [{
-    Sid       = "OnlyAdminReadsOrUnlocks"
-    Effect    = "Deny"
-    Principal = "*"
-    Action    = concat(local.read_files, ["s3:BypassGovernanceRetention"])
-    Resource  = "arn:aws:s3:::${local.backups_bucket}/*"
-    Condition = {
-      ArnNotEquals = {
-        "aws:PrincipalArn" = "arn:aws:iam::${local.account_id}:role/AdminRole"
-      }
-    }
-  }]
+  only_admin = {
+    ArnNotEquals = { "aws:PrincipalArn" = "arn:aws:iam::${local.account_id}:role/AdminRole" }
+  }
+
+  # A dump holds every user's data: no other role reads one, copies it to another bucket or lifts its
+  # lock, however broad its rights. And no other role changes the settings that ensure this, so such
+  # a change is applied from the laptop (docs/infra/ci-cd.md "Terraform").
+  backups_policy = [
+    {
+      Sid       = "OnlyAdminReadsOrUnlocks"
+      Effect    = "Deny"
+      Principal = "*"
+      Action    = concat(local.read_files, ["s3:BypassGovernanceRetention", "s3:GetObjectVersionForReplication"])
+      Resource  = "arn:aws:s3:::${local.backups_bucket}/*"
+      Condition = local.only_admin
+    },
+    {
+      Sid       = "OnlyAdminChangesTheRules"
+      Effect    = "Deny"
+      Principal = "*"
+      Action = [
+        "s3:DeleteBucket",
+        "s3:DeleteBucketPolicy",
+        "s3:PutBucketObjectLockConfiguration",
+        "s3:PutBucketPolicy",
+        "s3:PutLifecycleConfiguration",
+        "s3:PutReplicationConfiguration",
+      ]
+      Resource  = "arn:aws:s3:::${local.backups_bucket}"
+      Condition = local.only_admin
+    },
+  ]
 }
