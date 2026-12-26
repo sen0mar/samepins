@@ -36,6 +36,8 @@ runs:
         no-cache: ${{ inputs.cache != 'true' }}
         cache-from: ${{ inputs.cache == 'true' && format('type=gha,scope={0}', inputs.app) || '' }}
         cache-to: ${{ inputs.cache == 'true' && format('type=gha,scope={0},mode=max', inputs.app) || '' }}
+      env:
+        DOCKER_BUILD_RECORD_UPLOAD: 'false' # or each build leaves a file on GitHub for 90 days
 
     - shell: bash
       run: node scripts/check-image.mjs "$APP" "$IMAGE"
