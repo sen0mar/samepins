@@ -176,6 +176,14 @@ run "the_limit_closes_every_way_to_the_backups" {
   }
 
   assert {
+    condition = length([
+      for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement : s.Sid
+      if s.Effect == "Deny" && toset(flatten([try(s.Action, [])])) == toset(["ec2:CreateTags", "ec2:DeleteTags"])
+    ]) == 2
+    error_message = "Without its name tag, AWS would quietly stop copying the database disk every night."
+  }
+
+  assert {
     condition = alltrue([
       for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement :
       !anytrue([for a in s.NotAction : startswith(a, "s3:GetObject")])
