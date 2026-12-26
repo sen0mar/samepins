@@ -7,12 +7,13 @@ name: Build
 on:
   push:
     branches: [main]
-    # What the images or the chart are made of. Never deploy/releases/: merging a release builds
+    # What the images, the chart or its settings are made of. Never deploy/releases/: merging a release builds
     # nothing.
     paths:
       - 'apps/**'
       - 'packages/**'
       - 'design/**'
+      - 'deploy/app/**'
       - 'deploy/charts/samepins/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
