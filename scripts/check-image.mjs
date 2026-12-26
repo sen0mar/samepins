@@ -23,6 +23,8 @@ const APPS = {
       'dist/server.js',
       'dist/migrate.js',
       'dist/bootstrap.js',
+      'dist/clear-pages.js',
+      'dist/smoke-test.js',
       'migrations/0000_extensions.sql',
     ],
   },
