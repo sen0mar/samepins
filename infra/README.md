@@ -131,7 +131,7 @@ If someone may have controlled the server, a new one is not enough: AWS credenti
 3. Replace only the server: `plan` with `-replace=aws_instance.server -target=aws_instance.server -target=aws_volume_attachment.database`. A normal `apply` would lift the block of step 2, so wait 6 hours before the next one.
 4. Do the checks above. The published keys must be exactly the new server's.
 5. Do step 2 again for every pod role (`infra/platform/pod-roles.tf`). Not earlier: until the new keys are published, the old ones could still ask for new credentials.
-6. Change every secret under `/rti/prod/` in SSM, at its source first (Stripe, Google…): the server could read them all.
+6. Change every secret under `/rti/prod/` in SSM, at its source first (Stripe, Google…): the server could read them all. For the database passwords, Postgres must learn the new ones too: once External Secrets has copied them (up to an hour), run `infra/platform/set-up-database.sh`. Until then the nightly dump can't sign in.
 7. Revoke the old certificate at Let's Encrypt (its number is on https://crt.sh): its private key was on the server.
 
 ## CloudFront
@@ -202,7 +202,7 @@ Both lose what happened since the copy, up to 24 hours. After either one: replay
 
 ### From a dump
 
-Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
+Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`. Until the app is on the server (step 2.8), skip steps 3 and 8.
 
 1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
 
@@ -280,7 +280,14 @@ Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed s
 
 ### On a new, empty disk
 
-**Written, never rehearsed.** When there is no good snapshot: rename the old disk if it still exists (step 2 above), take it out of the state with `state rm` (step 4) but import nothing, and apply `data`: it makes an empty disk. Then plan and apply `platform` (steps 5 and 6), prepare the disk ("The database disk"), and restore a dump.
+**Written, never rehearsed.** For when there is no good snapshot. The first four steps are those of "From a snapshot", as admin too, with the same profile and region.
+
+1. Rename the old disk if it still exists (its step 2).
+2. Take it out of the state with `state rm` (its step 4), but import nothing. Apply `data`: it makes an empty disk.
+3. Plan and apply `platform` (its step 5).
+4. Start the server (its step 6). The checks of the disk and of Postgres fail for now: Postgres waits for a prepared disk.
+5. Prepare the disk ("The database disk"). Now those checks must pass.
+6. Restore a dump ("From a dump").
 
 ## Backup missing
 
