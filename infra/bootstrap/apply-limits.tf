@@ -104,6 +104,21 @@ resource "aws_iam_policy" "ci_limits" {
         Resource = "arn:aws:s3:::samepins-tfstate/bootstrap.*"
       },
 
+      # AWS finds the disk to copy every night by its name tag.
+      {
+        Sid       = "DatabaseDiskKeepsItsTags"
+        Effect    = "Deny"
+        Action    = ["ec2:CreateTags", "ec2:DeleteTags"]
+        Resource  = "arn:aws:ec2:*:*:volume/*"
+        Condition = { StringEquals = { "aws:ResourceTag/Name" = "samepins-database" } }
+      },
+      {
+        Sid      = "DiskCopiesKeepTheirTags"
+        Effect   = "Deny"
+        Action   = ["ec2:CreateTags", "ec2:DeleteTags"]
+        Resource = "arn:aws:ec2:*::snapshot/*"
+      },
+
       # A request through an access point names that instead of the bucket, so the lines above might
       # not see it.
       {
