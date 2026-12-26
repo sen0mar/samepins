@@ -291,14 +291,14 @@ Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed s
 
 ## Backup missing
 
-A new alert address must be confirmed first (AWS sends a link), or AWS drops the emails. The alarm only writes when its state changes, so the first "OK" email, after the first dump, is the proof that it works.
+A new alert address must be confirmed first (AWS sends a link), or AWS drops the emails. The alarm only writes when its state changes, so the first "OK" email, after the first dump, is the proof that it works (seen on 26 Dec 2026).
 
 The email "samepins-backup-missing" means that S3 received no database dump for 26 hours. With the cluster reachable:
 
 1. `kubectl get cronjob,jobs,pods --namespace prod`: did last night's job run, and how did it end?
 2. `kubectl logs --namespace prod job/<its name>`: the last line says which step failed.
 3. No job at all, or Postgres isn't `Running`: check the disk with `findmnt /mnt/database`, in a shell on the server.
-4. Once it is fixed, don't wait for the night: `kubectl create job --namespace prod --from=cronjob/backup backup-by-hand`. A second email says it is fine again within about an hour.
+4. Once it is fixed, don't wait for the night: `kubectl create job --namespace prod --from=cronjob/backup backup-by-hand`. A second email says it is fine again within about two hours: the alarm checks once an hour and only counts hours that are over.
 
 Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
 
