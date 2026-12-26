@@ -304,7 +304,7 @@ Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samep
 
 ## Alerts of a failed release
 
-When a release fails, Flux writes a failed status on GitHub and a message in Discord (`docs/infra/ci-cd.md` "Deploy order"). Both secrets are in SSM, under `/rti/prod/flux/`; External Secrets copies them into the cluster within an hour (`deploy/alerts/secrets.yaml`).
+When a release fails, Flux writes a message in Discord and a failed status on GitHub (`docs/infra/ci-cd.md` "Deploy order"). Both secrets are in SSM, under `/rti/prod/flux/`; External Secrets copies them into the cluster within an hour (`deploy/alerts/secrets.yaml`).
 
 **The GitHub App `samepins-flux`** may only write commit statuses on this repo. Replace its key once a year, or at once if someone may have seen it:
 

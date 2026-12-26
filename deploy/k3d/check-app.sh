@@ -158,7 +158,7 @@ done
 expect "stays: there is nothing to go back to" 2 "$(kubectl get deployment api --namespace "$NAMESPACE" --output jsonpath='{.status.readyReplicas}')"
 generation_seen=$(flux get helmrelease samepins --output jsonpath='{.metadata.generation}')
 expect "Discord hears about it" 1 "$(wait_for_alert '.messages | length' 1)"
-expect "GitHub doesn't: there is nothing to put back" 0 "$(received '.statuses | length')"
+expect "GitHub doesn't yet: Flux tries once more in 5 minutes" 0 "$(received '.statuses | length')"
 
 echo "A good release right after it, without waiting for the retry:"
 release "$good"

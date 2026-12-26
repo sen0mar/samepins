@@ -99,6 +99,8 @@ A failed release is rolled back and not tried again (a failed first install: sta
 now=$(date +%s); kubectl annotate --overwrite helmrelease samepins --namespace flux-system reconcile.fluxcd.io/requestedAt="$now" reconcile.fluxcd.io/resetAt="$now"
 ```
 
+If it works now, close the rollback PR. The red mark on the commit stays, and if it fails again no new one comes: then start the rollback PR by hand (`docs/infra/ci-cd.md` "Rollback").
+
 ## Upgrade Flux
 
 Change the version and the checksum in `generate.sh`, run it, and open a PR. After the merge, Flux replaces itself.

@@ -30,8 +30,9 @@ spec:
     - kind: Kustomization
       name: app
       namespace: flux-system
-  # Only when Flux has given up on the release and put the one before back. Not when it can't read
-  # GitHub for a moment, or when a first install fails (there is nothing to put back).
+  # Only when Flux has given up on the release: normally it has then put the one before back. Not when
+  # it can't read GitHub for a moment. On a new server there is nothing to put back, so that needs two
+  # failed tries; the rollback PR says so.
   inclusionList:
     - 'stalled resources.*HelmRelease/flux-system/samepins'
 ---
@@ -56,7 +57,8 @@ spec:
   providerRef:
     name: discord
   eventSeverity: error
-  # Flux says each step of a release once here, so there is one message per failure.
+  # Flux says each step of a release once here: one message per failure, and one more if putting the
+  # previous release back fails too.
   eventSources:
     - kind: HelmRelease
       name: samepins
@@ -65,4 +67,4 @@ spec:
   exclusionList:
     - 'has drifted from the desired state'
   eventMetadata:
-    summary: 'A release failed. If there was one before it, Flux puts that one back by itself: then merge the rollback PR on GitHub.'
+    summary: 'After a failed release Flux puts the previous one back by itself; then merge the rollback PR on GitHub. If this message says that the rollback failed, the app may be broken: look now.'
