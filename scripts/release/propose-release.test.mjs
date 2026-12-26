@@ -87,12 +87,12 @@ describe('proposeRelease', () => {
     expect(github.saved).toEqual([]);
   });
 
-  it('finishes a run that moved the branch but stopped before the PR text', async () => {
+  it('puts the same release on top of main again: a rollback made the PR conflict', async () => {
     const github = fakeGithub({ proposed: releaseOf('b') });
 
     expect(await proposeRelease(inputFor(releaseOf('b')), github)).toBe('Updated the PR');
 
-    expect(github.branch()).toBeNull();
+    expect(github.branch()).toBe(formatRelease(releaseOf('b')));
     expect(github.saved).toMatchObject([{ number: 7, title: 'release: bbbbbbb' }]);
   });
 
