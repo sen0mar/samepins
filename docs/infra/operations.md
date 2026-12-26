@@ -10,7 +10,9 @@
 
 ## Incident runbook (site down under load)
 
-Visitors see the "back soon" page automatically; alerts fire. Check Grafana, then:
+**What visitors see** (tested on the real site, 26 Dec 2026, website stopped for 14 minutes): a page that CloudFront still has stays visible, also long after its cache time (`stale-if-error`, a day for the home page). A page it doesn't have shows "back soon" (503). Each CloudFront location has its own copies, so both happen at once. `/api` answers with an error. A normal restart of the server takes the API away for about a minute.
+
+Alerts fire. Check Grafana, then:
 
 | Symptom | Cause | Fix | Time |
 |---|---|---|---|
@@ -19,7 +21,7 @@ Visitors see the "back soon" page automatically; alerts fire. Check Grafana, the
 | Pods OOMKilled | Out of memory | Bigger instance type (one Terraform line; disk + IP kept) | ~5 min |
 | Still not enough | One machine too small | `worker_count = 1`, more API replicas | ~10 min |
 | DB slow | Queries | Indexes; raise CloudFront cache times for public pages | hours |
-| `web` pod OOMKilled / slow | SSR memory | CloudFront keeps serving cached pages (`stale-if-error`); raise its memory limit, or switch guide pages to publish-time pre-rendering | ~5 min |
+| `web` pod OOMKilled / slow | SSR memory | CloudFront keeps serving the pages it has (above); raise its memory limit, or switch guide pages to publish-time pre-rendering | ~5 min |
 
 - **Don't enable the `ha` module in an emergency**: until the DB is on RDS, a second server still depends on the first one's database, and big changes mid-outage add risk.
 - Scale back down after the spike (hourly billing). If users stay: RDS (Stage 2), then `ha` for good (Stage 3).
