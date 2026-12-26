@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { isSignedWith } from './signature';
 
 /** A request the fake received. */
 export interface FakeAwsRequest {
@@ -14,14 +15,16 @@ export interface FakeAws {
   /** Its address as seen from a test container. */
   containerUrl: string;
   requests: FakeAwsRequest[];
-  /** From now on, S3 answers every upload with this status. */
+  /** From now on, S3 answers every well-signed upload with this status (others: always 403). */
   answerUploadsWith: (status: number) => void;
   stop: () => Promise<void>;
 }
 
+const SECRET_KEY = 'fake/secret+key=';
+
 const CREDENTIALS = `<AssumeRoleWithWebIdentityResponse><AssumeRoleWithWebIdentityResult><Credentials>
   <AccessKeyId>FAKEKEY</AccessKeyId>
-  <SecretAccessKey>fake/secret+key=</SecretAccessKey>
+  <SecretAccessKey>${SECRET_KEY}</SecretAccessKey>
   <SessionToken>fake/session+token==</SessionToken>
 </Credentials></AssumeRoleWithWebIdentityResult></AssumeRoleWithWebIdentityResponse>`;
 
@@ -32,10 +35,11 @@ export async function startFakeAws(): Promise<FakeAws> {
   const server = createServer((request, response) => {
     void readBody(request).then((body) => {
       const { method = '', url = '', headers } = request;
-      requests.push({ method, path: url, headers, body });
+      const received = { method, path: url, headers, body };
+      requests.push(received);
 
       if (method === 'POST') response.end(CREDENTIALS);
-      else response.writeHead(uploadStatus).end();
+      else response.writeHead(isSignedWith(SECRET_KEY, received) ? uploadStatus : 403).end();
     });
   });
 

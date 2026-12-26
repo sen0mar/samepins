@@ -14,7 +14,7 @@ const CONTENT = 'a dump\n';
 let server: OwnPostgres;
 let aws: FakeAws;
 
-const upload = (file = '/tmp/test.dump') =>
+const upload = (file = '/tmp/test.dump', env: Record<string, string> = {}) =>
   server.run(['upload-backup.sh', file, 'samepins-backups', 'database/test.dump'], {
     AWS_REGION: 'eu-west-1',
     AWS_ROLE_ARN: 'arn:aws:iam::123456789012:role/backup',
@@ -22,6 +22,7 @@ const upload = (file = '/tmp/test.dump') =>
     AWS_ENDPOINT_URL_STS: aws.containerUrl,
     AWS_ENDPOINT_URL_S3: aws.containerUrl,
     UPLOAD_RETRIES: '1',
+    ...env,
   });
 
 beforeAll(async () => {
@@ -67,9 +68,6 @@ describe('upload-backup.sh', () => {
       headers: {
         'x-amz-security-token': 'fake/session+token==',
         'x-amz-checksum-sha256': createHash('sha256').update(CONTENT).digest('base64'),
-        authorization: expect.stringMatching(
-          /^AWS4-HMAC-SHA256 Credential=FAKEKEY\/\d{8}\/eu-west-1\/s3\/aws4_request/,
-        ) as string,
       },
     });
     expect(aws.requests[1]?.body.toString()).toBe(CONTENT);
@@ -84,6 +82,26 @@ describe('upload-backup.sh', () => {
   it('fails without calling S3 when there is no file', async () => {
     expect((await upload('/tmp/missing.dump')).exitCode).not.toBe(0);
     expect(aws.requests.filter(({ method }) => method === 'PUT')).toHaveLength(0);
+  });
+
+  it('never shows a credential in the list of running programs', async () => {
+    const recordingCurl = '#!/bin/bash\necho "$@" >>/tmp/arguments\nexec /usr/bin/curl "$@"\n';
+    await server.run([
+      'bash',
+      '-c',
+      `mkdir -p /tmp/bin && printf '%s' "$1" >/tmp/bin/curl && chmod +x /tmp/bin/curl`,
+      '_',
+      recordingCurl,
+    ]);
+
+    const { exitCode } = await upload('/tmp/test.dump', {
+      PATH: '/tmp/bin:/usr/local/bin:/usr/bin:/bin',
+    });
+    const { output } = await server.run(['cat', '/tmp/arguments']);
+
+    expect(exitCode).toBe(0);
+    expect(output).toContain('--upload-file');
+    expect(output).not.toMatch(/FAKEKEY|secret|session\+token|pod\.token/);
   });
 
   it('never prints a credential', async () => {
