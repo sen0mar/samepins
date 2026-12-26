@@ -106,7 +106,7 @@ Wait about 5 minutes (rehearsed on 25 Dec 2026: Flux was back 90 seconds after t
    diff <(kubectl get --raw /openid/v1/jwks | jq '.keys[].kid') <(curl -s https://samepins.com/cluster-identity/jwks.json | jq '.keys[].kid')
    ```
 
-3. Every pod is `Running` or `Completed`: `kubectl get pods --all-namespaces`.
+3. Every pod is `Running` or `Completed`: `kubectl get pods --all-namespaces`. After a normal restart, the pods from before stay listed as `Completed` or `Error`: harmless, each has a new one.
 4. The new certificate is there, `READY` is `True`: `kubectl get certificate --all-namespaces`. Until then visitors see "back soon".
 5. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
 
@@ -202,7 +202,7 @@ Both lose what happened since the copy, up to 24 hours. After either one: replay
 
 ### From a dump
 
-Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`. Before the first release there is no app on the server: skip steps 3 and 8.
+Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
 
 1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
 
