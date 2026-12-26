@@ -71,6 +71,7 @@ locals {
         "aws:PrincipalArn" = [
           "arn:aws:iam::${local.account_id}:role/ReadOnlyRole",
           "arn:aws:iam::${local.account_id}:role/gh-tf-plan",
+          "arn:aws:iam::${local.account_id}:role/gh-tf-apply",
         ]
       }
     }
