@@ -1,10 +1,12 @@
-# Checks on every PR that touches infra/ (docs/infra/ci-cd.md "Workflows"). For now they need no
-# rights to change AWS: `apply` still runs on the owner's laptop (infra/README.md).
+# Checks on infra/, and what a PR would change on AWS, as a comment (docs/infra/ci-cd.md "Workflows").
+# Nothing here can change AWS.
+#
+# `terraform` is one of main's required checks, so this runs on every PR; on one that doesn't touch
+# infra/ the other jobs skip, and it is green within seconds.
 name: Terraform
 
 on:
   pull_request:
-    paths: ['infra/**', '.github/workflows/terraform.yml']
 
 permissions:
   contents: read
@@ -13,9 +15,39 @@ concurrency:
   group: terraform-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ROLE_PREFIX: arn:aws:iam::226618802506:role
+
 jobs:
+  changes:
+    name: terraform changes
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      infra: ${{ steps.diff.outputs.infra }}
+      aws: ${{ steps.access.outputs.aws }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # compares with the PR's base branch
+          persist-credentials: false
+      - id: diff
+        run: |
+          if git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- infra scripts/terraform scripts/shared '.github/workflows/terraform*'
+          then echo 'infra=false' >> "$GITHUB_OUTPUT"
+          else echo 'infra=true' >> "$GITHUB_OUTPUT"
+          fi
+      # GitHub gives a PR from a fork or from Dependabot no AWS token and none of our settings.
+      - id: access
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]'
+        run: echo 'aws=true' >> "$GITHUB_OUTPUT"
+
   check:
     name: terraform check
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
@@ -26,6 +58,13 @@ jobs:
         with:
           terraform_version: 1.17.3
       - run: terraform fmt -check -recursive infra
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
+      - run: tflint --init --config="$PWD/infra/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # downloads the AWS rules; without it, GitHub limits that
+      - run: tflint --recursive --chdir=infra --config="$PWD/infra/.tflint.hcl"
       - run: infra/test.sh
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -35,20 +74,60 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
 
+  # Reads AWS with a role that can't change it. All three stacks each time: they share modules, and
+  # an empty plan is quick.
+  plan:
+    name: terraform plan
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' && needs.changes.outputs.aws == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write # the comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false # it would print every plan, as JSON too, in the public log
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ env.ROLE_PREFIX }}/gh-tf-plan
+          aws-region: eu-west-1
+      - name: Plan the three stacks
+        shell: bash # with pipefail: a failing script must fail the job
+        run: |
+          {
+            echo "## Terraform plan for \`${COMMIT:0:7}\`"
+            echo
+            node scripts/terraform/plan-stacks.mjs bootstrap data platform
+          } | tee plan.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+          TF_VAR_budget_alert_email: ${{ secrets.BUDGET_ALERT_EMAIL }}
+      - run: node scripts/terraform/comment-plan.mjs plan.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+
   # Proves the GitHub → AWS trust: a PR gets the plan role without any stored key, and no other.
-  # GitHub gives forks and Dependabot no token, so their PRs skip this job.
   aws-access:
     name: aws access
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' && needs.changes.outputs.aws == 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     permissions:
       contents: read
       id-token: write
-    env:
-      ROLE_PREFIX: arn:aws:iam::226618802506:role
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,3 +139,19 @@ jobs:
       - run: aws sts get-caller-identity --query Arn
       - name: The other roles refuse a pull request
         run: infra/check-refused-roles.sh gh-deploy gh-release gh-tf-apply
+
+  # The required check. GitHub counts a skipped job as passed, so this one always runs and looks.
+  terraform:
+    name: terraform
+    needs: [changes, check, plan, aws-access]
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - if: needs.changes.outputs.infra == 'true' && needs.changes.outputs.aws != 'true'
+        run: >-
+          echo '::notice title=No plan on this PR::GitHub gives PRs from forks and Dependabot no
+          access to AWS. After the merge, the plan is on the "Terraform apply" run, and nothing
+          changes until it is approved.'
