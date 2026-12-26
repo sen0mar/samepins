@@ -4,7 +4,7 @@ import { databaseUrl, superuserUrl } from './connection';
 import { postgresContainer, TEST_PASSWORD } from './postgres-container';
 
 /** How a program in the container ended. */
-export interface ProgramResult {
+interface ProgramResult {
   exitCode: number;
   output: string;
 }
