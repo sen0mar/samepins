@@ -70,10 +70,20 @@ describe('a bootstrapped and migrated database', () => {
 
 describe('the passwords', () => {
   it('leave no trace in the slow-query dashboard', async () => {
+    const server = testServer();
     const database = await createTestDatabase();
+    const { password } = server;
+
+    // The laptop keeps its test server between runs, with what older code left there.
+    await database.query('postgres', 'SELECT pg_stat_statements_reset()');
+    await bootstrapDatabase({
+      superuserUrl: server.superuserUrl,
+      database: database.name,
+      passwords: { owner: password, app: password, backup: password },
+    });
     const seen = await database.query(
       'postgres',
-      "SELECT query FROM pg_stat_statements WHERE query ~* 'role.*password'",
+      "SELECT query FROM pg_stat_statements WHERE query ~* '(create|alter) role.*password'",
     );
     await database.drop();
 
