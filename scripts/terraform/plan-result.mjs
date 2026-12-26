@@ -17,6 +17,11 @@ function hideSensitive(value, marks) {
   );
 }
 
+/** Also what only moves in the state, or joins it: Terraform calls that `no-op`. */
+const isTouched = ({ previous_address, change }) =>
+  Boolean(previous_address || change.importing) ||
+  change.actions.some((action) => !NOT_A_CHANGE.includes(action));
+
 /** A change without its sensitive values: a fingerprint is public, and an address can be guessed. */
 const publicPart = (change) => ({
   ...change,
@@ -35,14 +40,13 @@ function fingerprintOf(resources, outputs) {
 
 /**
  * `changed` and `removed` are addresses; removed things (deleted, replaced, forgotten) are in both.
- * Two plans with the same `fingerprint` do the same.
+ * Two plans with the same `fingerprint` do the same, except that it can't tell one sensitive value
+ * from another.
  */
 export function readPlan({ applyable, resource_changes = [], output_changes = {} }) {
   if (typeof applyable !== 'boolean') throw new Error('the plan does not say if it is applyable');
 
-  const resources = resource_changes.filter(
-    ({ change }) => !change.actions.every((action) => NOT_A_CHANGE.includes(action)),
-  );
+  const resources = resource_changes.filter(isTouched);
   const removed = resources.filter(({ change }) =>
     change.actions.some((action) => REMOVES.includes(action)),
   );

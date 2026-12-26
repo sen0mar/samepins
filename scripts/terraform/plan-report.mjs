@@ -13,20 +13,21 @@ function describeSize({ hasChanges, changed }) {
   return `${changed.length} ${changed.length === 1 ? 'change' : 'changes'}`;
 }
 
-function describeWarnings(plan) {
-  const warnings = [];
-
-  if (plan.removed.length > 0)
-    warnings.push(
-      `⚠️ **Deletes or replaces:** ${list(plan.removed)}. After the merge this waits until someone starts "Terraform apply" with "Run workflow" and names exactly these.`,
-    );
-
+/** What happens after the merge, when GitHub doesn't simply apply it after the approval. */
+function describeNextStep(plan) {
   if (findLaptopOnly(plan).length > 0)
-    warnings.push(
-      '💻 Applied from the laptop after the merge, not by GitHub (`infra/README.md` "Run a stack").',
-    );
+    return '💻 Applied from the laptop after the merge, not by GitHub (`infra/README.md` "Run a stack").';
 
-  return warnings;
+  return plan.removed.length > 0
+    ? 'After the merge this waits until someone starts "Terraform apply" with "Run workflow" and names exactly what may be deleted or replaced.'
+    : null;
+}
+
+function describeWarnings(plan) {
+  const removed =
+    plan.removed.length > 0 ? `⚠️ **Deletes or replaces:** ${list(plan.removed)}` : null;
+
+  return [removed, describeNextStep(plan)].filter(Boolean);
 }
 
 /** A fence longer than any in the plan, so the plan can't end it. */
