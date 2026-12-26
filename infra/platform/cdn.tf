@@ -43,6 +43,8 @@ locals {
     },
   ]
 
+  # For the tests.
+  # tflint-ignore: terraform_unused_declarations
   behaviors = { for b in aws_cloudfront_distribution.main.ordered_cache_behavior : b.path_pattern => b }
 }
 
