@@ -10,7 +10,7 @@
 
 ## Incident runbook (site down under load)
 
-**What visitors see** (tested on the real site, 26 Dec 2026, website stopped for 14 minutes): a page that CloudFront still has stays visible, also long after its cache time (`stale-if-error`, a day for the home page). A page it doesn't have shows "back soon" (503). Each CloudFront location has its own copies, so both happen at once. `/api` answers with an error. A normal restart of the server takes the API away for about a minute.
+**What visitors see** (tested on the real site, 26 Dec 2026: only the `web` pod stopped for 14 minutes, then a restart of the server): a page that CloudFront still has stays visible, also long after its cache time (`stale-if-error`, a day for the home page). A page it doesn't have shows "back soon" (503). Each CloudFront location has its own copies, so both happen at once. `/api` keeps working when only `web` is down; it answers with an error when the API or the server is. A normal restart of the server takes the API away for about a minute.
 
 Alerts fire. Check Grafana, then:
 
