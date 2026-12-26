@@ -8,19 +8,25 @@ import { githubApi } from '../shared/github-api.mjs';
 const LABEL = 'terraform-drift';
 const AUTHOR = 'github-actions[bot]';
 
+/** Hidden in the issue, to find it again: a label can be missing or removed. */
+const MARK = '<!-- terraform-drift -->';
+
 const describe = ({ body, runUrl }) => `AWS differs from the code on \`main\` ([run](${runUrl})).
 
 - **Changed by hand, and it should stay?** Put it in the code with a PR.
 - **Changed by hand by mistake?** Actions → "Terraform apply" → "Run workflow" puts the code's version back, after the approval.
 - **Merged but never applied?** The same. What is marked 💻 is applied from the laptop.
+- **Was an apply running at that moment?** Then this may be only that: the next check tells.
 
 This issue closes by itself when both match again.
 
-${body}`;
+${body}
+
+${MARK}`;
 
 export async function reportDrift({ drift, body, runUrl }, api) {
-  const issues = await api.get(`issues?state=open&labels=${LABEL}&per_page=100`);
-  const open = issues.find(({ user }) => user.login === AUTHOR);
+  const issues = await api.get('issues?state=open&per_page=100');
+  const open = issues.find(({ user, body: old }) => user.login === AUTHOR && old?.includes(MARK));
   const text = describe({ body, runUrl });
 
   if (drift && open) return api.patch(`issues/${open.number}`, { body: text });

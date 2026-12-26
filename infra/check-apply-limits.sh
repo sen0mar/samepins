@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Fails if gh-tf-apply could do one of the things it must never do (docs/infra/security.md
-# "Machines"). Runs before each apply, signed in as that role. Really tries, so each attempt is one
-# that does no harm if AWS lets it through.
+# "Machines"). A sample: the simulator checked them all. Runs before each apply, signed in as that
+# role. Really tries, so each attempt is one that does no harm if AWS lets it through: at worst it
+# leaves the unusable role `must-fail`, or a tag of that name on gh-tf-apply, to delete by hand.
 set -euo pipefail
 
-account=$(aws sts get-caller-identity --query Account --output text)
+# Another role would be refused as well, and prove nothing.
+me=$(aws sts get-caller-identity --query Arn --output text)
+if [[ $me != arn:aws:sts::*:assumed-role/gh-tf-apply/* ]]; then
+  echo '::error::not signed in as gh-tf-apply'
+  exit 1
+fi
+
+account=$(cut -d: -f5 <<<"$me")
 roles=arn:aws:iam::$account:role
 
 # Usage: refused <what it is> <command>...

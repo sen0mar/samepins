@@ -22,10 +22,13 @@ function hasNewerCode(stack, run) {
 }
 
 export function applyStack(input, run = runCommand) {
-  const { stack, approved, allowed, now, folder, privateValues } = input;
+  const { stack, approved, allowed, clock, print, folder, privateValues } = input;
   const plan = () => planStack(stack, { folder, privateValues, lock: true }, run);
 
-  stopIf(isBackupTime(now), 'the backups run until 04:30 UTC: re-run this job after that');
+  const stopForBackups = () =>
+    stopIf(isBackupTime(clock()), 'too close to the backups: re-run this job after 04:30 UTC');
+
+  stopForBackups();
   stopIf(
     hasNewerCode(stack, run),
     `main has newer code for ${stack}: approve the run of the newest commit instead`,
@@ -39,23 +42,22 @@ export function applyStack(input, run = runCommand) {
   const reason = findReasonToStop(today, allowed);
   stopIf(reason, reason);
 
+  stopForBackups();
   const terraform = terraformIn(stack, privateValues, run);
   const output = terraform('apply', '-input=false', '-no-color', `${folder}/${stack}.tfplan`);
+  print(redact(output, privateValues));
 
   stopIf(plan().hasChanges, `applied, but AWS still differs from the code of ${stack}`);
-
-  return redact(output, privateValues);
 }
 
 if (import.meta.main) {
-  const output = applyStack({
+  applyStack({
     stack: process.argv[2],
     approved: process.env.APPROVED_PLAN,
     allowed: readAllowed(),
-    now: new Date(),
+    clock: () => new Date(),
+    print: (output) => console.info(`\`\`\`text\n${output}\n\`\`\``),
     folder: temporaryFolder(),
     privateValues: readPrivateValues(),
   });
-
-  console.info(`\`\`\`text\n${output}\n\`\`\``);
 }

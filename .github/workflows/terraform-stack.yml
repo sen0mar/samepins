@@ -63,10 +63,13 @@ jobs:
     name: apply
     needs: plan
     if: needs.plan.outputs.changes == 'true'
-    # One apply at a time, for all stacks. A newer run takes the place of one that is still waiting.
-    concurrency: terraform-apply
+    # One apply at a time, for all stacks. The others wait their turn: by default GitHub would cancel
+    # a waiting run when a newer one comes, even one for another stack.
+    concurrency:
+      group: terraform-apply
+      queue: max
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    timeout-minutes: 45 # check-plan.mjs counts on it, to be done before the backups
     environment: terraform
     permissions:
       contents: read
