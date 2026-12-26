@@ -12,20 +12,24 @@ function describeChanges({ commit, previous }, run) {
   return run('git', [...['log', '--no-merges', '--format=- %s (%h)'], `${previous}..${commit}`]);
 }
 
-export function publishRelease({ version, commit, previous }, run = runCommand) {
+/**
+ * The tag goes on `merged`, main's newest commit: GitHub's default token may not tag a commit whose
+ * workflow files differ from main's, and the released code (`commit`) is always a little older.
+ */
+export function publishRelease({ version, commit, previous, merged }, run = runCommand) {
   const existing = orNull(() => run('gh', ['release', 'view', version]), 'release not found');
   if (existing !== null) return `${version} already exists: a rollback, or a repeated run`;
 
-  const notes = describeChanges({ commit, previous }, run);
+  const notes = `Code: ${commit}\n\n${describeChanges({ commit, previous }, run)}`;
 
   return run('gh', [
-    ...['release', 'create', version, '--target', commit],
+    ...['release', 'create', version, '--target', merged],
     ...['--title', version, '--notes', notes],
   ]);
 }
 
 if (import.meta.main) {
-  const { VERSION, BEFORE } = process.env;
+  const { VERSION, BEFORE, MERGED } = process.env;
   const { commit } = readRelease(readFileSync(RELEASE_FILE, 'utf8'));
 
   // The release file as it was on main before this push; the first release has none.
@@ -33,5 +37,5 @@ if (import.meta.main) {
     ? readRelease(runCommand('git', ['show', `${BEFORE}:${RELEASE_FILE}`])).commit
     : null;
 
-  console.info(publishRelease({ version: VERSION, commit, previous: before }));
+  console.info(publishRelease({ version: VERSION, commit, previous: before, merged: MERGED }));
 }

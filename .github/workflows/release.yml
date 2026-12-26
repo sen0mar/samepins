@@ -73,3 +73,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.images.outputs.version }}
           BEFORE: ${{ github.event.before }}
+          MERGED: ${{ github.sha }}
