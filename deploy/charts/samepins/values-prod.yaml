@@ -1,0 +1,17 @@
+# Prod's settings, on top of values.yaml. They are part of the chart on purpose: a release takes the
+# whole chart from its own commit, so a change here is live with the next release, not before
+# (docs/infra/ci-cd.md "Release PR"). The image tags come from the release file.
+images:
+  api:
+    repository: 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/api
+  web:
+    repository: 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/web
+
+# Output `cdn` of infra/platform; the role: infra/platform/pod-roles.tf.
+cdn:
+  distributionId: E31HDJLU7GMXBD
+  invalidationRoleArn: arn:aws:iam::226618802506:role/cdn-invalidation
+
+# Through CloudFront, the way visitors come in.
+smokeTest:
+  url: https://samepins.com
