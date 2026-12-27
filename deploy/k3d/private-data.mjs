@@ -9,8 +9,8 @@ const secrets = [
   '"lat":48.8583',
   '"longitude": -2.2944',
   'postgres://owner:hunter2@db',
-  'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl',
   // Split, or the secrets scan takes them for real ones.
+  ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0In0', 'c2lnbmF0dXJl'].join('.'),
   ['sk', 'live', 'madeup0123456789'].join('_'),
   ['whsec', 'madeup0123456789'].join('_'),
   `Bearer ${'madeup-token-0123456789'}`,

@@ -11,6 +11,14 @@ metadata:
   namespace: monitoring-check
   labels: { app: receivers }
 spec:
+  automountServiceAccountToken: false
+  securityContext:
+    {
+      runAsNonRoot: true,
+      runAsUser: 10001,
+      fsGroup: 10001,
+      seccompProfile: { type: RuntimeDefault },
+    }
   containers:
     - name: prometheus
       image: prom/prometheus:v3.17.0
@@ -18,10 +26,25 @@ spec:
         [--config.file=/dev/null, --storage.tsdb.path=/tmp/data, --web.enable-remote-write-receiver]
       ports: [{ containerPort: 9090 }]
       readinessProbe: { httpGet: { path: /-/ready, port: 9090 } }
+      securityContext:
+        {
+          allowPrivilegeEscalation: false,
+          readOnlyRootFilesystem: true,
+          capabilities: { drop: [ALL] },
+        }
+      volumeMounts: [{ name: data, mountPath: /tmp }]
     - name: loki
       image: grafana/loki:3.6.24
       ports: [{ containerPort: 3100 }]
       readinessProbe: { httpGet: { path: /ready, port: 3100 } }
+      securityContext:
+        {
+          allowPrivilegeEscalation: false,
+          readOnlyRootFilesystem: true,
+          capabilities: { drop: [ALL] },
+        }
+      volumeMounts: [{ name: logs, mountPath: /loki }, { name: logs, mountPath: /tmp }]
+  volumes: [{ name: data, emptyDir: {} }, { name: logs, emptyDir: {} }]
 ---
 apiVersion: v1
 kind: Service
