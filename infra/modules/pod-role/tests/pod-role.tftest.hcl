@@ -5,6 +5,7 @@ variables {
   cluster_identity = { arn = "arn:aws:iam::123456789012:oidc-provider/samepins.com/cluster-identity", url = "samepins.com/cluster-identity" }
   namespace        = "shop"
   service_account  = "till"
+  limit            = "arn:aws:iam::123456789012:policy/example"
 }
 
 run "only_one_exact_pod_identity_is_trusted" {
@@ -21,6 +22,13 @@ run "only_one_exact_pod_identity_is_trusted" {
       }
     }]
     error_message = "One namespace, one service account, tokens made for AWS, compared exactly. Nothing else."
+  }
+}
+
+run "a_role_carries_the_limit" {
+  assert {
+    condition     = aws_iam_role.this.permissions_boundary == "arn:aws:iam::123456789012:policy/example"
+    error_message = "Without the limit, GitHub can't create or change the role."
   }
 }
 
