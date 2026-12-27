@@ -32,7 +32,8 @@ resource "aws_lambda_function" "back_soon" {
 
 # No rights at all, not even writing logs: it only returns a page.
 resource "aws_iam_role" "back_soon" {
-  name = "back-soon"
+  name                 = "back-soon"
+  permissions_boundary = local.role_limit
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

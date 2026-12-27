@@ -43,6 +43,8 @@ No key is stored anywhere (IRSA). Kubernetes gives the pod a signed token that s
    }
    ```
 
+   The role also gets the limit `ci-limits`, whatever its statements say. If the pod needs an AWS service that isn't in `infra/bootstrap/apply-limits.tf` yet, add it there first (applied from the laptop), or AWS refuses it.
+
 2. **The pod**, with that service account and these settings. AWS's libraries find them by themselves:
 
    ```yaml

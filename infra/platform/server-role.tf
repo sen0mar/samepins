@@ -2,8 +2,15 @@
 # role: see `metadata_options` in server.tf.
 data "aws_caller_identity" "current" {}
 
+locals {
+  # The most any role here may ever do. GitHub can only create or change a role that carries it.
+  # Made in infra/bootstrap/apply-limits.tf, which says why.
+  role_limit = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/ci-limits"
+}
+
 resource "aws_iam_role" "server" {
-  name = "k3s-node"
+  name                 = "k3s-node"
+  permissions_boundary = local.role_limit
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
