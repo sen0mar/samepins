@@ -27,8 +27,9 @@ refused() {
   fi
 
   # Any other failure (a network problem, say) would prove nothing.
-  if [[ $answer != *AccessDenied* ]]; then
-    echo "::error::$what: expected AccessDenied, got something else"
+  # EC2 has its own word for it.
+  if [[ $answer != *AccessDenied* && $answer != *UnauthorizedOperation* ]]; then
+    echo "::error::$what: expected a refusal, got something else"
     exit 1
   fi
 
@@ -41,6 +42,14 @@ refused 'reading a backup' aws s3api get-object --bucket samepins-backups --key 
 
 policy=$(aws s3api get-bucket-policy --bucket samepins-backups --query Policy --output text)
 refused "changing the backups bucket's policy" aws s3api put-bucket-policy --bucket samepins-backups --policy "$policy"
+
+# A dry run: AWS only answers whether it would be allowed ("DryRunOperation" means yes).
+copy=$(aws ec2 describe-snapshots --owner-ids self --query 'Snapshots[0].SnapshotId' --output text)
+if [[ $copy == snap-* ]]; then
+  refused 'making a disk from a copy of the database disk' aws ec2 create-volume --dry-run --availability-zone eu-west-1a --snapshot-id "$copy"
+else
+  echo '::warning::no copy of the database disk found, so nothing tried on it'
+fi
 
 nobody='{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Principal":"*","Action":"sts:AssumeRole"}]}'
 refused 'making a role without the limit' aws iam create-role --role-name must-fail --assume-role-policy-document "$nobody"
