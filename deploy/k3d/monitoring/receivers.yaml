@@ -35,6 +35,13 @@ spec:
       volumeMounts: [{ name: data, mountPath: /tmp }]
     - name: loki
       image: grafana/loki:3.6.24
+      # Without the last two, a search misses lines that are a few hours old.
+      args:
+        [
+          -config.file=/etc/loki/local-config.yaml,
+          -ingester.max-chunk-age=48h,
+          -querier.query-ingesters-within=0,
+        ]
       ports: [{ containerPort: 3100 }]
       readinessProbe: { httpGet: { path: /ready, port: 3100 } }
       securityContext:

@@ -69,10 +69,13 @@ fi
 echo "The numbers arrive:"
 for query in node_memory_MemAvailable_bytes node_pressure_memory_waiting_seconds_total node_load1 \
   'container_memory_working_set_bytes{namespace="prod",container="postgres"}' \
-  'container_start_time_seconds{namespace="prod",container="postgres"}' \
-  'container_fs_usage_bytes' 'container_fs_limit_bytes'; do
+  'container_start_time_seconds{namespace="prod",container="postgres"}'; do
   if [ -n "$(wait_for metric "$query")" ]; then ok "$query"; else wrong "$query: nothing arrived"; fi
 done
+# Alloy keeps the kinds of disk an AWS server has. A CI machine may have none of them.
+node=$(kubectl get nodes --output jsonpath='{.items[0].metadata.name}')
+disks=$(kubectl get --raw "/api/v1/nodes/$node/proxy/metrics/cadvisor" | grep -cE '^container_fs_limit_bytes\{.*device="/dev/(nvme|vd|sd|xvd).*,id="/",' || true)
+if ((disks)); then expect "all $disks disks" "$disks" "$(wait_for metric 'count(container_fs_limit_bytes)')"; else echo "  - this machine has no disk like the server's"; fi
 expect "cert-manager answers" 1 "$(wait_for metric 'up{job="cert-manager"}')"
 
 expect "each source answers" "cert-manager disks integrations/unix kubelet" "$(receiver 9090 '/api/v1/query?query=up==1' | jq --raw-output '[.data.result[].metric.job] | unique | join(" ")')"
