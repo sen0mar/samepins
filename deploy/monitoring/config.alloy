@@ -185,9 +185,20 @@ loki.process "private" {
     }
   }
 
-  // The same from our API: Drizzle adds the values to its error.
+  // The same in our API's errors, written as JSON: Drizzle adds the values to the message, up to
+  // where the stack trace goes on, and to a list; Postgres adds the row.
   stage.replace {
-    expression = "\\bparams: ((?:[^\"\\\\]|\\\\.)+)"
+    expression = "params: ((?:[^\"\\\\]|\\\\.)*?)(?:\\\\n    at |\"|$)"
+    replace    = "<values>"
+  }
+
+  stage.replace {
+    expression = "\"params\":(\\[(?:[^\"\\[\\]]|\"(?:[^\"\\\\]|\\\\.)*\"|\\[(?:[^\"\\[\\]]|\"(?:[^\"\\\\]|\\\\.)*\")*\\])*\\])"
+    replace    = "\"<values>\""
+  }
+
+  stage.replace {
+    expression = "\"(?:detail|where)\":\"((?:[^\"\\\\]|\\\\.)+)\""
     replace    = "<values>"
   }
 

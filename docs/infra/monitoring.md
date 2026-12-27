@@ -25,7 +25,7 @@
 | Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | ~~> 80%~~ → less than 100 MB available for 15 min (decided 27 Dec 2026: at rest the server already uses about 85%, so the old alert would never stop) | warning |
-| Pod crash loop | ~~repeated restarts~~ → Kubernetes made it wait before a new start 3 times in an hour, so about 3 restarts (27 Dec 2026) | warning |
+| Pod crash loop | ~~repeated restarts~~ → 3 in an hour. Two alerts: one for a pod that dies at once (Kubernetes makes it wait before each new start), one for a pod that runs a while first (27 Dec 2026) | warning |
 | CPU credits | balance ~~near 0~~ → under 75 for 15 min: the email leaves about half an hour at full speed. Built (27 Dec 2026, `infra/platform/server.tf`) as a CloudWatch alarm that emails, so it needs neither the server nor Grafana | warning |
 | Disk | > 80% for 15 min (27 Dec 2026) | warning |
 | TLS certificate | expires < 14 days (27 Dec 2026) | warning |

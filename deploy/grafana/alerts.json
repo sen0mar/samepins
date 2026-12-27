@@ -61,7 +61,7 @@
   },
   {
     "id": "crash-loop",
-    "title": "A pod keeps restarting",
+    "title": "A pod can't start",
     "urgent": false,
     "source": "logs",
     "query": "sum by (namespace, name) (count_over_time({job=\"events\"} |= `reason=BackOff` |= `restarting failed container` | logfmt name [1h]))",
@@ -70,6 +70,18 @@
     },
     "for": "1m",
     "message": "{{ $labels.name }} in {{ $labels.namespace }} restarted at least three times in the last hour. Read why in its logs, on the Overview dashboard."
+  },
+  {
+    "id": "pod-restarts",
+    "title": "A pod keeps restarting",
+    "urgent": false,
+    "source": "metrics",
+    "query": "max by (namespace, pod, container) (changes(container_start_time_seconds[1h]))",
+    "fires": {
+      "above": 2
+    },
+    "for": "1m",
+    "message": "{{ $labels.container }} in {{ $labels.namespace }} runs for a while, then stops: at least three times in the last hour. Often it needs more memory than its limit. Read why in its logs, on the Overview dashboard."
   },
   {
     "id": "certificate-expiring",

@@ -70,6 +70,7 @@ describe('our alerts (docs/infra/monitoring.md)', () => {
       'nightly-missing',
       'no-logs',
       'nothing-arrives',
+      'pod-restarts',
       'release-not-applied',
     ]);
   });
