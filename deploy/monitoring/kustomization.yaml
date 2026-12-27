@@ -1,0 +1,17 @@
+# Alloy: sends the server's numbers and the logs to Grafana Cloud (docs/infra/monitoring.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - alloy.yaml
+  - rights.yaml
+  - network.yaml
+  - secrets.yaml
+
+# Their names end with a checksum of the file, so a change restarts Alloy.
+configMapGenerator:
+  - name: alloy
+    namespace: prod
+    files: [config.alloy]
+  - name: grafana
+    namespace: prod
+    envs: [grafana.env]

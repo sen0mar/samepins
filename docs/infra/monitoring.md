@@ -4,28 +4,33 @@
 
 | Layer | Tool | Cost |
 |---|---|---|
-| Uptime (outside-in, site + a public guide page + `/api/health`, all through CloudFront, every 1–5 min) | UptimeRobot or Grafana Synthetic Monitoring | free |
-| Metrics | Grafana Alloy → Grafana Cloud (10k series, 14 days) | free |
-| Logs (structured JSON via `pino`, request IDs, no secrets/PII) | Alloy → Grafana Cloud Loki (50 GB/mo) | free |
+| Uptime (outside-in, site + a public guide page + `/api/health`, all through CloudFront, every 1–5 min) | ~~UptimeRobot or Grafana Synthetic Monitoring~~ → **UptimeRobot** (decided 27 Dec 2026: its free plan allows commercial sites, and rings the phone for "down" and "back up"), every 5 min: the home page and `/api/health`; a guide page joins when it exists. Set up by hand | free |
+| Metrics | Grafana Alloy → Grafana Cloud, in France (10k series, 14 days) | free |
+| Logs (structured JSON via `pino`, request IDs, no secrets/PII) | Alloy → Grafana Cloud Loki (50 GB/mo, 14 days) | free |
 | Errors (React + Node, with stack traces) | Sentry | free plan |
 | Traces (step 2) | OpenTelemetry → Grafana Cloud Tempo | free |
 | AWS level | CloudWatch alarms (status check → auto-recovery, CPU credits, photo-Lambda failed queue, SES bounce rate), Budgets, CloudTrail, GuardDuty | free / optional |
 
 - **Measured:** server (CPU, memory, disk, CPU credits), k8s (restarts, OOMKills, failed deploys), API RED metrics (rate, errors, p95 duration), Postgres (connections, slow queries, size), business (signups, guides, sales, revenue).
-- **Dashboards:** Overview, Server & cluster, Database, Business.
-- **Alerts** — urgent → phone push (Discord/Telegram), warnings → email:
+- **Dashboards:** Overview (built 27 Dec 2026), Server & cluster, Database, Business.
+- **As code** (27 Dec 2026): `deploy/monitoring/` is Alloy, `deploy/grafana/` the dashboard and the alerts. A merge that changes the second sends them to Grafana (`.github/workflows/grafana.yml`), over what is there: a change made in Grafana itself is lost. By hand, because they hold addresses: the contact points `Discord` and `Email`, and UptimeRobot (`infra/README.md` "Monitoring").
+- **Alerts** — urgent → phone push (~~Discord/Telegram~~ → Discord; "site down" comes from UptimeRobot's own app), warnings → email. Built so far: the rows marked 27 Dec 2026; the rest is step 9.1:
 
 | Alert | Trigger | Urgency |
 |---|---|---|
-| Site down | 2 failed checks in a row | urgent |
+| Site down | ~~2 failed checks in a row~~ → a failed check that fails again up to 3 times, from other places, within seconds (27 Dec 2026: that is how UptimeRobot works) | urgent |
+| Database down | Postgres isn't running, or the server runs without the database disk, for 5 min (27 Dec 2026) | urgent |
+| Release not applied | for 30 min Flux couldn't apply the released version, or couldn't read GitHub, so a merged release may never start (27 Dec 2026) | urgent |
 | Error rate | > 5% for 5 min | urgent |
 | Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
 | Slow API | p95 > 1 s for 10 min | warning |
-| Memory | > 80% for 15 min | warning |
-| Pod crash loop | repeated restarts | warning |
+| Memory | ~~> 80%~~ → less than 100 MB available for 15 min (decided 27 Dec 2026: at rest the server already uses about 85%, so the old alert would never stop) | warning |
+| Pod crash loop | ~~repeated restarts~~ → 3 in an hour. Two alerts: one for a pod that dies at once (Kubernetes makes it wait before each new start), one for a pod that runs a while first (27 Dec 2026) | warning |
 | CPU credits | balance ~~near 0~~ → under 75 for 15 min: the email leaves about half an hour at full speed. Built (27 Dec 2026, `infra/platform/server.tf`) as a CloudWatch alarm that emails, so it needs neither the server nor Grafana | warning |
-| Disk | > 80% | warning |
-| TLS certificate | expires < 14 days | warning |
+| Disk | > 80% for 15 min (27 Dec 2026) | warning |
+| TLS certificate | expires < 14 days (27 Dec 2026) | warning |
+| No numbers, no logs | two alerts: one of Alloy's four sources of numbers, or all logs, silent for 10 min. The other Grafana alerts are then partly blind (27 Dec 2026) | warning |
+| Nightly check missing | GitHub didn't run `nightly.yml` for 30 h: each run tells Grafana "I ran" (decided 27 Dec 2026; its first scheduled night never started) | warning |
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
@@ -33,4 +38,5 @@
 | CloudFront requests | > 5M this month (warning), > 8M (urgent): in Grafana. Until then, and as an early warning, CloudWatch emails when 7 days are on pace for it (25 Dec 2026, `security.md` "Detection & audit") | warning / urgent |
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
-- **Limits:** Alloy ~100–150 MB RAM; 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.
+- **Private data:** our code must not log it (`backend/cross-cutting.md` "Logging"). As a last net, Alloy takes out email and IP addresses, positions, passwords, tokens and the values of failed or slow database queries before anything leaves (`deploy/monitoring/config.alloy`). A name or a street in another log line has no shape it could recognise; `deploy/k3d/check-monitoring.sh` tries each on every PR.
+- **Limits:** Alloy ~100–150 MB RAM (hard limit 150; about 200 series in use); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.

@@ -3,3 +3,6 @@
 
 # "EC_prime256v1" is the public name of a kind of key, in an `aws acm list-certificates` filter.
 e7d77ac1920426637516f55af468db2c5f4e6d61:infra/platform/origin-certificate.sh:generic-api-key:14
+
+# A made-up sign-in token ({"sub":"1234"}, signed "signature"), to test that Alloy removes them.
+72dae9a412764fec633e3d4d47e99d922cada097:deploy/k3d/monitoring/private-data.js:jwt:12

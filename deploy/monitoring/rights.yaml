@@ -1,0 +1,67 @@
+# What Alloy may do in the cluster: read which pods there are, their logs and their events, in the
+# namespaces it watches, and read the server's numbers. No secrets, no settings, no changes, and not the right
+# `nodes/proxy`, which would let it run commands in every pod.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alloy
+  namespace: prod
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: alloy-server-numbers
+rules:
+  - { apiGroups: [''], resources: [nodes/metrics], verbs: [get] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: alloy-server-numbers
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-server-numbers }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: prod }
+---
+# A list of rights that counts for nothing by itself: the bindings below lend it in one namespace each.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: alloy-logs
+rules:
+  - { apiGroups: [''], resources: [pods, events], verbs: [get, list, watch] }
+  - { apiGroups: [''], resources: [pods/log], verbs: [get] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: alloy-logs, namespace: prod }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-logs }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: prod }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: alloy-logs, namespace: flux-system }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-logs }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: prod }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: alloy-logs, namespace: kube-system }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-logs }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: prod }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: alloy-logs, namespace: cert-manager }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-logs }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: prod }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: alloy-logs, namespace: external-secrets }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: alloy-logs }
+subjects:
+  - { kind: ServiceAccount, name: alloy, namespace: prod }

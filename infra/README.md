@@ -359,6 +359,31 @@ read -rs "address?Paste the webhook address, then Enter: "; aws ssm put-paramete
 
 **No alert arrived?** What Flux tried to send, and why it failed: `kubectl logs deployment/notification-controller --namespace flux-system`.
 
+## Monitoring
+
+What is watched, and which alert goes where: `docs/infra/monitoring.md`. The dashboard: <https://sincerelarch2535.grafana.net/d/overview>.
+
+- **Change an alert or the dashboard:** edit `deploy/grafana/` and merge. GitHub sends it to Grafana. An alert in `alerts.json` is `urgent` (phone) or not (email).
+- **Send another number or log:** `deploy/monitoring/config.alloy`. Then `deploy/k3d/check-monitoring.sh` on the laptop cluster.
+
+**Three keys, each good for one year.** Nothing says when one is about to expire, but an email comes once it has:
+
+| Key | Made in | Kept in | Without it |
+|---|---|---|---|
+| `alloy`: `metrics:write`, `logs:write` | grafana.com → Access Policies | SSM `/rti/prod/grafana/alloy-token` | no numbers and logs: "No numbers from the server" |
+| `nightly`: `logs:write` | grafana.com → Access Policies | GitHub Environment `nightly`, `GRAFANA_LOGS_TOKEN` | the nightly run turns red, and "The nightly check didn't run" |
+| `github`: a service account, role Editor | Grafana → Administration → Service accounts | GitHub Environment `grafana`, `GRAFANA_TOKEN` | the workflow "Grafana" turns red |
+
+To replace the first (a new token on the same policy, then delete the old one):
+
+```bash
+read -rs "token?Paste the alloy token, then Enter: "; aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/grafana/alloy-token --type SecureString --overwrite --value "$token" --query Version; unset token
+```
+
+External Secrets copies it within an hour, but Alloy reads it only when it starts: `kubectl rollout restart deployment/alloy --namespace prod`.
+
+**By hand, so they are gone if the account is:** the contact points `Discord` and `Email` in Grafana (the alerts use exactly these names), and in UptimeRobot two monitors, `https://samepins.com` and `https://samepins.com/api/health`, every 5 minutes, with push and email. The second one matters most: CloudFront can keep showing the home page while the server is down.
+
 ## Check an image's signature
 
 Proves that an image was built by our workflow on `main`, and by nothing else. Needs `cosign` (`brew install cosign`) and Docker running. For the Postgres image, use its address and `postgres-image.yml`.

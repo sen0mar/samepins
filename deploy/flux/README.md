@@ -21,6 +21,8 @@ Add `pieces/<name>.yaml`: Flux picks up every file in the folder. It holds eithe
 
 A piece with more than a few objects keeps them in `deploy/<name>/`, like cert-manager. Add a chart from the internet to `charts` in `deploy/k3d/check-charts.sh`, and a folder that uses its kinds to `uses`: otherwise CI never tries them.
 
+A piece that sends or receives data outside, like `monitoring`, gets a check of its own (`deploy/k3d/check-monitoring.sh`).
+
 Rules:
 
 - **Flux's own objects live in the namespace `flux-system`,** the only one it looks at. Say where the result goes with `targetNamespace`. One exception: alerts (`Provider`, `Alert`) live in `prod`, next to their secrets (`docs/infra/security.md` "Kubernetes").

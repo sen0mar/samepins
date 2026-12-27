@@ -1,0 +1,259 @@
+// What Alloy collects and what it leaves out. Every number kept here counts toward Grafana's
+// 10,000 free series, so each source lists what it keeps.
+
+logging {
+  level  = "warn"
+  format = "json"
+}
+
+// --- Numbers: the server, its pods, the certificate. Once a minute.
+
+// The server's own counters. A pod sees the whole machine's in /proc, so this needs no access to
+// the server's files.
+prometheus.exporter.unix "server" {
+  set_collectors = ["cpu", "loadavg", "meminfo", "pressure", "vmstat"]
+}
+
+prometheus.scrape "server" {
+  targets         = prometheus.exporter.unix.server.targets
+  job_name        = "server"
+  scrape_interval = "1m"
+  forward_to      = [prometheus.relabel.keep.receiver]
+}
+
+// Kubernetes' agent on the server: memory, CPU and start time of each container.
+prometheus.scrape "kubelet" {
+  targets           = [{"__address__" = sys.env("SERVER_IP") + ":10250"}]
+  metrics_path      = "/metrics/resource"
+  job_name          = "kubelet"
+  scheme            = "https"
+  bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+  scrape_interval   = "1m"
+  forward_to        = [prometheus.relabel.keep.receiver]
+
+  tls_config {
+    ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+  }
+}
+
+// The same agent: how full the disks are.
+prometheus.scrape "disks" {
+  targets           = [{"__address__" = sys.env("SERVER_IP") + ":10250"}]
+  metrics_path      = "/metrics/cadvisor"
+  job_name          = "disks"
+  scheme            = "https"
+  bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+  scrape_interval   = "1m"
+  forward_to        = [prometheus.relabel.disks.receiver]
+
+  tls_config {
+    ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+  }
+}
+
+// When the server's certificate expires.
+prometheus.scrape "cert_manager" {
+  targets         = [{"__address__" = "cert-manager.cert-manager.svc.cluster.local:9402"}]
+  job_name        = "cert-manager"
+  scrape_interval = "1m"
+  forward_to      = [prometheus.relabel.keep.receiver]
+}
+
+// `cadvisor` repeats the disks for every container, and the numbers `resource` already gives. Only
+// the whole server's disks (id "/") stay, and only real ones.
+prometheus.relabel "disks" {
+  forward_to = [prometheus.relabel.keep.receiver]
+
+  rule {
+    source_labels = ["__name__", "id", "device"]
+    regex         = "container_fs_(usage|limit)_bytes;/;/dev/(nvme|vd|sd|xvd).+"
+    target_label  = "disk"
+    replacement   = "yes"
+  }
+
+  rule {
+    source_labels = ["__name__", "disk"]
+    regex         = "container_.+;"
+    action        = "drop"
+  }
+
+  rule {
+    regex  = "disk|id|name|image"
+    action = "labeldrop"
+  }
+}
+
+prometheus.relabel "keep" {
+  forward_to = [prometheus.remote_write.grafana.receiver]
+
+  rule {
+    source_labels = ["__name__"]
+    action        = "keep"
+    regex         = "up" +
+      "|node_(cpu_seconds_total|load1|vmstat_(pswpin|pswpout|pgmajfault|oom_kill))" +
+      "|node_memory_(MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree)_bytes" +
+      "|node_pressure_(cpu|io|memory)_waiting_seconds_total" +
+      "|container_(memory_working_set_bytes|swap_usage_bytes|cpu_usage_seconds_total|start_time_seconds)" +
+      "|container_fs_(usage|limit)_bytes" +
+      "|certmanager_certificate_(expiration_timestamp_seconds|ready_status)"
+  }
+}
+
+prometheus.remote_write "grafana" {
+  endpoint {
+    url = sys.env("METRICS_URL")
+
+    basic_auth {
+      username = sys.env("METRICS_USER")
+      password = sys.env("GRAFANA_TOKEN")
+    }
+
+    // One sender is plenty for a few hundred series, and saves memory.
+    queue_config {
+      max_shards           = 1
+      capacity             = 2000
+      max_samples_per_send = 500
+    }
+  }
+
+  wal {
+    truncate_frequency = "30m"
+    max_keepalive_time = "2h"
+  }
+}
+
+// --- Logs: every pod of these namespaces, read through Kubernetes and not from the server's files.
+
+discovery.kubernetes "pods" {
+  role = "pod"
+
+  namespaces {
+    names = ["prod", "flux-system", "kube-system", "cert-manager", "external-secrets"]
+  }
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.private.receiver]
+}
+
+// What happens to the pods: starts, failed checks, "back-off" when one keeps crashing.
+loki.source.kubernetes_events "pods" {
+  job_name   = "events"
+  namespaces = ["prod", "flux-system", "kube-system", "cert-manager", "external-secrets"]
+  forward_to = [loki.process.private.receiver]
+}
+
+// The last net, not the first: our code must not log private data at all
+// (docs/backend/cross-cutting.md "Logging"). deploy/k3d/check-monitoring.sh tries each rule.
+loki.process "private" {
+  forward_to = [loki.write.grafana.receiver]
+
+  // After a long outage, old lines would arrive all at once.
+  stage.drop {
+    older_than          = "24h"
+    drop_counter_reason = "too old"
+  }
+
+  // Under a slow or refused query, Postgres writes its values. The rest of a long query is on lines
+  // of its own, which start with a tab.
+  stage.match {
+    selector = "{container=\"postgres\"}"
+
+    stage.drop {
+      expression          = "^\\t|(?:DETAIL|STATEMENT|CONTEXT|QUERY):  "
+      drop_counter_reason = "values of a query"
+    }
+  }
+
+  // The same in our API's errors, written as JSON: Drizzle adds the values to the message, up to
+  // where the stack trace goes on, and to a list; Postgres adds the row.
+  stage.replace {
+    expression = "params: ((?:[^\"\\\\]|\\\\.)*?)(?:\\\\n    at |\"|$)"
+    replace    = "<values>"
+  }
+
+  stage.replace {
+    expression = "\"params\":(\\[(?:[^\"\\[\\]]|\"(?:[^\"\\\\]|\\\\.)*\"|\\[(?:[^\"\\[\\]]|\"(?:[^\"\\\\]|\\\\.)*\")*\\])*\\])"
+    replace    = "\"<values>\""
+  }
+
+  stage.replace {
+    expression = "\"(?:detail|where)\":\"((?:[^\"\\\\]|\\\\.)+)\""
+    replace    = "<values>"
+  }
+
+  // Keys and passwords.
+  stage.replace {
+    expression = "://([^/\\s:@]+:[^/\\s@]+)@"
+    replace    = "<password>"
+  }
+
+  stage.replace {
+    expression = "(?i)bearer\\s+([\\w.~+/=-]+)"
+    replace    = "<token>"
+  }
+
+  stage.replace {
+    expression = "(eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]*|\\b(?:sk|rk|pk)_(?:live|test)_\\w+|\\bwhsec_\\w+|\\bgh[a-z]_\\w+|\\bglc_[\\w=]+|\\bAKIA\\w{16})"
+    replace    = "<token>"
+  }
+
+  // Email addresses, also as they look in a web address.
+  stage.replace {
+    expression = "((?:[\\w.+-]|%[0-9a-fA-F]{2})+(?:@|%40)[\\w-]+(?:\\.[\\w-]+)+)"
+    replace    = "<email>"
+  }
+
+  // IP addresses, IPv4 then IPv6.
+  stage.replace {
+    expression = "(\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b)"
+    replace    = "<ip>"
+  }
+
+  stage.replace {
+    expression = "(\\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\\b|\\b(?:[0-9a-fA-F]{1,4}:){1,6}(?::[0-9a-fA-F]{1,4}){1,6}\\b)"
+    replace    = "<ip>"
+  }
+
+  // Positions: "lat": 48.85, or two numbers with three decimals or more.
+  stage.replace {
+    expression = "(?i)\"(?:lat|latitude|lng|lon|longitude)\\\\?\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)"
+    replace    = "\"<position>\""
+  }
+
+  stage.replace {
+    expression = "(-?\\d{1,3}\\.\\d{3,}\\s*,\\s*-?\\d{1,3}\\.\\d{3,})"
+    replace    = "<position>"
+  }
+}
+
+loki.write "grafana" {
+  endpoint {
+    url = sys.env("LOGS_URL")
+
+    basic_auth {
+      username = sys.env("LOGS_USER")
+      password = sys.env("GRAFANA_TOKEN")
+    }
+  }
+}

@@ -1,0 +1,74 @@
+# One small pod, with a hard limit: if Alloy grows too big, only Alloy restarts.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alloy
+  namespace: prod
+  labels: { app.kubernetes.io/name: alloy }
+spec:
+  replicas: 1
+  # Two at once would send everything twice, and need the memory twice.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: alloy }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: alloy }
+    spec:
+      serviceAccountName: alloy
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 473
+        runAsGroup: 473
+        fsGroup: 473
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: alloy
+          # 1.23.0, the newest on 27 Dec 2026.
+          image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+          args:
+            - run
+            - /etc/alloy/config.alloy
+            - --storage.path=/var/lib/alloy/data
+            # Only Kubernetes' health check gets here (network.yaml).
+            - --server.http.listen-addr=0.0.0.0:12345
+            - --server.http.disable-support-bundle
+            - --disable-reporting
+          envFrom:
+            - configMapRef: { name: grafana }
+          env:
+            - name: GRAFANA_TOKEN
+              valueFrom: { secretKeyRef: { name: grafana, key: token } }
+            - name: SERVER_IP
+              valueFrom: { fieldRef: { fieldPath: status.hostIP } }
+            # Go tidies up its memory before the limit below would stop it.
+            - { name: GOMEMLIMIT, value: 120MiB }
+          ports:
+            - { name: http, containerPort: 12345 }
+          readinessProbe:
+            httpGet: { path: /-/ready, port: http }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /-/healthy, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 20m, memory: 100Mi }
+            limits: { memory: 150Mi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/alloy, readOnly: true }
+            - { name: data, mountPath: /var/lib/alloy/data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: config
+          configMap: { name: alloy }
+        # What it couldn't send yet, for when Grafana is unreachable. Gone with the pod.
+        - name: data
+          emptyDir: { sizeLimit: 500Mi }
+        - name: tmp
+          emptyDir: { sizeLimit: 50Mi }
