@@ -5,10 +5,13 @@ const secrets = [
   '2001:db8:85a3::8a2e:370:7334',
   'marie.dupont+trips@example.com',
   'jean%40example.org',
+  'anna.rossi%2Btrips%40example.com',
   '48.858370, 2.294481',
   '"lat":48.8583',
   '"longitude": -2.2944',
   'postgres://owner:hunter2@db',
+  // A database error of Drizzle, with the values that were sent.
+  String.raw`params: Rue Exemple 5,say \"hi\",Lyon`,
   // Split, or the secrets scan takes them for real ones.
   ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0In0', 'c2lnbmF0dXJl'].join('.'),
   ['sk', 'live', 'madeup0123456789'].join('_'),
