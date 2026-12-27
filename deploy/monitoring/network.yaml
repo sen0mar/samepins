@@ -1,0 +1,28 @@
+# prod is closed by default (deploy/flux/pieces/prod.yaml). Nobody reaches Alloy; it goes out to
+# Grafana, to Kubernetes, and to cert-manager for the certificate's date.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alloy
+  namespace: prod
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alloy }
+  policyTypes: [Ingress, Egress]
+  egress:
+    # Grafana Cloud: the internet, not our own network.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+      ports: [{ protocol: TCP, port: 443 }]
+    # Kubernetes itself (logs) and its agent on the server (numbers): both only answer with a key.
+    - ports:
+        - { protocol: TCP, port: 6443 }
+        - { protocol: TCP, port: 10250 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: cert-manager }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: cert-manager }
+      ports: [{ protocol: TCP, port: 9402 }]
