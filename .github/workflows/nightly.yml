@@ -47,3 +47,12 @@ jobs:
         env:
           DRIFT: ${{ steps.plan.outputs.changes }}
           GH_TOKEN: ${{ github.token }}
+      # "I ran", also when a check failed: GitHub reports a failure itself, but not a night it skipped.
+      # Grafana emails after 30 hours without this line (`nightly-missing` in deploy/grafana/alerts.json).
+      - name: Tell Grafana that this ran
+        if: ${{ !cancelled() }}
+        run: |
+          . deploy/monitoring/grafana.env
+          curl -sS --fail --user "$LOGS_USER:$TOKEN" --json "{\"streams\":[{\"stream\":{\"job\":\"nightly\"},\"values\":[[\"$(date +%s%N)\",\"ran\"]]}]}" "$LOGS_URL"
+        env:
+          TOKEN: ${{ secrets.GRAFANA_LOGS_TOKEN }}
