@@ -94,3 +94,24 @@ resource "aws_cloudwatch_metric_alarm" "recover" {
 
   alarm_actions = ["arn:aws:automate:eu-west-1:ec2:recover"]
 }
+
+# The server may use the full CPU only while it has credits; without them it runs at a fifth of its
+# speed. At full speed it burns about 96 an hour, so the email leaves about half an hour. A new
+# server starts with none and sends one email in its first hours.
+resource "aws_cloudwatch_metric_alarm" "cpu_credits" {
+  alarm_name        = "samepins-cpu-credits"
+  alarm_description = "Few CPU credits left: without them the server slows down. What to do: docs/infra/operations.md \"Incident runbook\". Normal in the first hours of a new server."
+
+  namespace   = "AWS/EC2"
+  metric_name = "CPUCreditBalance"
+  dimensions  = { InstanceId = aws_instance.server.id }
+
+  statistic           = "Minimum"
+  comparison_operator = "LessThanThreshold"
+  threshold           = 75
+  period              = 300
+  evaluation_periods  = 3
+
+  alarm_actions = [aws_sns_topic.alerts.arn]
+  ok_actions    = [aws_sns_topic.alerts.arn]
+}
