@@ -1,0 +1,23 @@
+# Alloy exactly as in prod, except where it sends to: a small Prometheus and Loki in this cluster
+# stand in for Grafana Cloud, so deploy/k3d/check-monitoring.sh can ask them what arrived.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../monitoring
+  - receivers.yaml
+
+configMapGenerator:
+  - name: grafana
+    namespace: prod
+    behavior: merge
+    literals:
+      - METRICS_URL=http://receivers.monitoring-check:9090/api/v1/write
+      - LOGS_URL=http://receivers.monitoring-check:3100/loki/api/v1/push
+
+patches:
+  # AWS isn't reachable here: the check makes this secret itself.
+  - patch: |
+      $patch: delete
+      apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      metadata: { name: grafana, namespace: prod }

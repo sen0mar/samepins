@@ -1,0 +1,48 @@
+# Stand-ins for Grafana Cloud (kustomization.yaml). They keep everything in the pod: gone with it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring-check
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: receivers
+  namespace: monitoring-check
+  labels: { app: receivers }
+spec:
+  containers:
+    - name: prometheus
+      image: prom/prometheus:v3.17.0
+      args:
+        [--config.file=/dev/null, --storage.tsdb.path=/tmp/data, --web.enable-remote-write-receiver]
+      ports: [{ containerPort: 9090 }]
+      readinessProbe: { httpGet: { path: /-/ready, port: 9090 } }
+    - name: loki
+      image: grafana/loki:3.6.24
+      ports: [{ containerPort: 3100 }]
+      readinessProbe: { httpGet: { path: /ready, port: 3100 } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: receivers
+  namespace: monitoring-check
+spec:
+  selector: { app: receivers }
+  ports:
+    - { name: prometheus, port: 9090 }
+    - { name: loki, port: 3100 }
+---
+# prod's network is closed: Alloy may only reach the internet there.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alloy-to-receivers
+  namespace: prod
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/name: alloy } }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring-check } } }]
