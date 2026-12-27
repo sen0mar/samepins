@@ -108,7 +108,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_credits" {
 
   statistic           = "Minimum"
   comparison_operator = "LessThanThreshold"
-  threshold           = 0
+  threshold           = 50
   period              = 300
   evaluation_periods  = 3
 

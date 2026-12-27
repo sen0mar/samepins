@@ -23,7 +23,7 @@
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | > 80% for 15 min | warning |
 | Pod crash loop | repeated restarts | warning |
-| CPU credits | balance near 0 | warning |
+| CPU credits | balance ~~near 0~~ → under 50 for 15 min, about half an hour at full speed. Built (27 Dec 2026, `infra/platform/server.tf`) as a CloudWatch alarm that emails, so it needs neither the server nor Grafana | warning |
 | Disk | > 80% | warning |
 | TLS certificate | expires < 14 days | warning |
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |

@@ -111,7 +111,7 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
-3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update `aws_cloudwatch_metric_alarm.recover` (it names the server). Stop if it touches anything else.
+3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update the two alarms that name the server, `aws_cloudwatch_metric_alarm.recover` and `aws_cloudwatch_metric_alarm.cpu_credits`. Stop if it touches anything else.
 4. Merge the PR. The run on `main` stops, because it would replace the server: start it by hand with those two names ("Change something"), approve, and do the checks below.
 
 To rehearse it without a new image: from the laptop, add `-replace=aws_instance.server` to `plan`.
@@ -139,6 +139,8 @@ Wait about 5 minutes (rehearsed on 25 Dec 2026: Flux was back 90 seconds after t
 3. Every pod is `Running` or `Completed`: `kubectl get pods --all-namespaces`. After a normal restart, the pods from before stay listed as `Completed` or `Error`: harmless, each has a new one.
 4. The new certificate is there, `READY` is `True`: `kubectl get certificate --all-namespaces`. Until then visitors see "back soon".
 5. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
+
+An email "samepins-cpu-credits" is normal: a new server starts without CPU credits and needs about 5 hours to earn 50. A second email says when it is fine.
 
 If one of the first two failed, look in `/var/log/cloud-init-output.log`, then repair it by hand. First the keys, then Flux:
 
