@@ -21,15 +21,26 @@ prometheus.scrape "server" {
   forward_to      = [prometheus.relabel.keep.receiver]
 }
 
-// Kubernetes' agent on the server: memory, CPU and start time of each container (`resource`), and
-// how full the disks are (`cadvisor`).
+// Kubernetes' agent on the server: memory, CPU and start time of each container.
 prometheus.scrape "kubelet" {
-  targets = [
-    {"__address__" = sys.env("SERVER_IP") + ":10250", "__metrics_path__" = "/metrics/resource"},
-    {"__address__" = sys.env("SERVER_IP") + ":10250", "__metrics_path__" = "/metrics/cadvisor"},
-  ]
-
+  targets           = [{"__address__" = sys.env("SERVER_IP") + ":10250"}]
+  metrics_path      = "/metrics/resource"
   job_name          = "kubelet"
+  scheme            = "https"
+  bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+  scrape_interval   = "1m"
+  forward_to        = [prometheus.relabel.keep.receiver]
+
+  tls_config {
+    ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+  }
+}
+
+// The same agent: how full the disks are.
+prometheus.scrape "disks" {
+  targets           = [{"__address__" = sys.env("SERVER_IP") + ":10250"}]
+  metrics_path      = "/metrics/cadvisor"
+  job_name          = "disks"
   scheme            = "https"
   bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
   scrape_interval   = "1m"
@@ -48,8 +59,8 @@ prometheus.scrape "cert_manager" {
   forward_to      = [prometheus.relabel.keep.receiver]
 }
 
-// `cadvisor` repeats the disks for every container. Only the whole server's count (id "/"), and only
-// real disks.
+// `cadvisor` repeats the disks for every container, and the numbers `resource` already gives. Only
+// the whole server's disks (id "/") stay, and only real ones.
 prometheus.relabel "disks" {
   forward_to = [prometheus.relabel.keep.receiver]
 
@@ -62,7 +73,7 @@ prometheus.relabel "disks" {
 
   rule {
     source_labels = ["__name__", "disk"]
-    regex         = "container_fs_.+;"
+    regex         = "container_.+;"
     action        = "drop"
   }
 
@@ -145,6 +156,13 @@ loki.source.kubernetes "pods" {
   forward_to = [loki.process.private.receiver]
 }
 
+// What happens to the pods: starts, failed checks, "back-off" when one keeps crashing.
+loki.source.kubernetes_events "pods" {
+  job_name   = "events"
+  namespaces = ["prod", "flux-system", "kube-system", "cert-manager", "external-secrets"]
+  forward_to = [loki.process.private.receiver]
+}
+
 // The last net, not the first: our code must not log private data at all
 // (docs/backend/cross-cutting.md "Logging"). deploy/k3d/check-monitoring.sh tries each rule.
 loki.process "private" {
@@ -154,6 +172,23 @@ loki.process "private" {
   stage.drop {
     older_than          = "24h"
     drop_counter_reason = "too old"
+  }
+
+  // Under a slow or refused query, Postgres writes its values. The rest of a long query is on lines
+  // of its own, which start with a tab.
+  stage.match {
+    selector = "{container=\"postgres\"}"
+
+    stage.drop {
+      expression          = "^\\t|(?:DETAIL|STATEMENT|CONTEXT|QUERY):  "
+      drop_counter_reason = "values of a query"
+    }
+  }
+
+  // The same from our API: Drizzle adds the values to its error.
+  stage.replace {
+    expression = "\\bparams: ((?:[^\"\\\\]|\\\\.)+)"
+    replace    = "<values>"
   }
 
   // Keys and passwords.
@@ -174,7 +209,7 @@ loki.process "private" {
 
   // Email addresses, also as they look in a web address.
   stage.replace {
-    expression = "([\\w.+-]+(?:@|%40)[\\w-]+(?:\\.[\\w-]+)+)"
+    expression = "((?:[\\w.+-]|%[0-9a-fA-F]{2})+(?:@|%40)[\\w-]+(?:\\.[\\w-]+)+)"
     replace    = "<email>"
   }
 

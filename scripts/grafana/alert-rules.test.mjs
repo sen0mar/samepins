@@ -68,6 +68,7 @@ describe('our alerts (docs/infra/monitoring.md)', () => {
       'github-unreachable',
       'memory-low',
       'nightly-missing',
+      'no-logs',
       'nothing-arrives',
       'release-not-applied',
     ]);

@@ -25,11 +25,11 @@
 | Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | ~~> 80%~~ → less than 100 MB available for 15 min (decided 27 Dec 2026: at rest the server already uses about 85%, so the old alert would never stop) | warning |
-| Pod crash loop | ~~repeated restarts~~ → 3 restarts in 30 min (27 Dec 2026) | warning |
+| Pod crash loop | ~~repeated restarts~~ → Kubernetes made it wait before a new start 3 times in an hour, so about 3 restarts (27 Dec 2026) | warning |
 | CPU credits | balance ~~near 0~~ → under 75 for 15 min: the email leaves about half an hour at full speed. Built (27 Dec 2026, `infra/platform/server.tf`) as a CloudWatch alarm that emails, so it needs neither the server nor Grafana | warning |
 | Disk | > 80% for 15 min (27 Dec 2026) | warning |
 | TLS certificate | expires < 14 days (27 Dec 2026) | warning |
-| No numbers | nothing arrived from the server for 10 min: the other Grafana alerts are blind (27 Dec 2026) | warning |
+| No numbers, no logs | two alerts: one of Alloy's four sources of numbers, or all logs, silent for 10 min. The other Grafana alerts are then partly blind (27 Dec 2026) | warning |
 | Nightly check missing | GitHub didn't run `nightly.yml` for 30 h: each run tells Grafana "I ran" (decided 27 Dec 2026; its first scheduled night never started) | warning |
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |
 | Emails bouncing | SES bounce rate rising | warning |
@@ -38,5 +38,5 @@
 | CloudFront requests | > 5M this month (warning), > 8M (urgent): in Grafana. Until then, and as an early warning, CloudWatch emails when 7 days are on pace for it (25 Dec 2026, `security.md` "Detection & audit") | warning / urgent |
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
-- **Private data:** our code must not log it (`backend/cross-cutting.md` "Logging"). As a last net, Alloy takes out email and IP addresses, positions, passwords and tokens before anything leaves (`deploy/monitoring/config.alloy`); `deploy/k3d/check-monitoring.sh` tries each on every PR.
-- **Limits:** Alloy ~100–150 MB RAM (hard limit 150; about 270 series in use); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.
+- **Private data:** our code must not log it (`backend/cross-cutting.md` "Logging"). As a last net, Alloy takes out email and IP addresses, positions, passwords, tokens and the values of failed or slow database queries before anything leaves (`deploy/monitoring/config.alloy`). A name or a street in another log line has no shape it could recognise; `deploy/k3d/check-monitoring.sh` tries each on every PR.
+- **Limits:** Alloy ~100–150 MB RAM (hard limit 150; about 200 series in use); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.

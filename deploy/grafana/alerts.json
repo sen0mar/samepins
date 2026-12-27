@@ -4,8 +4,10 @@
     "title": "Database down, or its disk is missing",
     "urgent": true,
     "source": "metrics",
-    "query": "((count(container_fs_limit_bytes > 5e9) or vector(0)) >= bool 2) * ((count(container_start_time_seconds{namespace=\"prod\",container=\"postgres\"}) or vector(0)) >= bool 1) and on() (min(up{job=\"kubelet\"}) == 1)",
-    "fires": { "below": 1 },
+    "query": "((count(container_fs_limit_bytes > 5e9) or vector(0)) >= bool 2) * ((count(container_start_time_seconds{namespace=\"prod\",container=\"postgres\"}) or vector(0)) >= bool 1) and on() (min(up{job=~\"kubelet|disks\"}) == 1)",
+    "fires": {
+      "below": 1
+    },
     "for": "5m",
     "message": "Postgres isn't running, or the server started without the database disk. Check `findmnt /mnt/database` in a shell on the server, then infra/README.md \"The database disk\"."
   },
@@ -14,8 +16,10 @@
     "title": "Release not applied",
     "urgent": true,
     "source": "logs",
-    "query": "(sum(count_over_time({namespace=\"flux-system\"} |= `Reconciliation finished` |= `\"controller\":\"kustomization\"` |= `\"name\":\"app\"` [30m])) or vector(0)) and on() (sum(count_over_time({namespace=~\".+\"}[10m])) > 0)",
-    "fires": { "below": 1 },
+    "query": "(count(sum by (piece) (count_over_time({namespace=\"flux-system\"} |= `Reconciliation finished` |= `\"controller\":\"kustomization\"` | regexp `\"name\":\"(?P<piece>app|release)\"` | piece != \"\" [30m]))) or vector(0)) and on() (sum(count_over_time({namespace=~\".+\"}[10m])) > 0)",
+    "fires": {
+      "below": 2
+    },
     "for": "1m",
     "message": "For 30 minutes the server hasn't been able to apply the released version: a merged release may never have started. The site keeps the version it has. deploy/flux/README.md \"See what Flux is doing\" says how to find out why."
   },
@@ -25,7 +29,9 @@
     "urgent": true,
     "source": "logs",
     "query": "(sum(count_over_time({namespace=\"flux-system\"} |~ `no changes since last|stored artifact` |= `\"GitRepository\":{\"name\":\"samepins\"` [30m])) or vector(0)) and on() (sum(count_over_time({namespace=~\".+\"}[10m])) > 0)",
-    "fires": { "below": 1 },
+    "fires": {
+      "below": 1
+    },
     "for": "1m",
     "message": "For 30 minutes Flux hasn't read our repo, so a merged release or fix doesn't start. Look at githubstatus.com first, then deploy/flux/README.md \"See what Flux is doing\"."
   },
@@ -35,7 +41,9 @@
     "urgent": false,
     "source": "metrics",
     "query": "node_memory_MemAvailable_bytes / 1048576",
-    "fires": { "below": 100 },
+    "fires": {
+      "below": 100
+    },
     "for": "15m",
     "message": "Less than 100 MB available for 15 minutes: the site may get slow. docs/infra/operations.md \"Incident runbook\"."
   },
@@ -45,7 +53,9 @@
     "urgent": false,
     "source": "metrics",
     "query": "max by (device) (container_fs_usage_bytes / container_fs_limit_bytes)",
-    "fires": { "above": 0.8 },
+    "fires": {
+      "above": 0.8
+    },
     "for": "15m",
     "message": "{{ $labels.device }} is more than 80% full. The 10 GB one is the database, the 16 GB one the server (images and logs)."
   },
@@ -53,11 +63,13 @@
     "id": "crash-loop",
     "title": "A pod keeps restarting",
     "urgent": false,
-    "source": "metrics",
-    "query": "max by (namespace, pod, container) (changes(container_start_time_seconds[30m]))",
-    "fires": { "above": 2 },
+    "source": "logs",
+    "query": "sum by (namespace, name) (count_over_time({job=\"events\"} |= `reason=BackOff` |= `restarting failed container` | logfmt name [1h]))",
+    "fires": {
+      "above": 2
+    },
     "for": "1m",
-    "message": "{{ $labels.container }} in {{ $labels.namespace }} restarted at least three times in 30 minutes. Read why in its logs, on the Overview dashboard."
+    "message": "{{ $labels.name }} in {{ $labels.namespace }} restarted at least three times in the last hour. Read why in its logs, on the Overview dashboard."
   },
   {
     "id": "certificate-expiring",
@@ -65,7 +77,9 @@
     "urgent": false,
     "source": "metrics",
     "query": "min by (name) ((certmanager_certificate_expiration_timestamp_seconds - time()) / 86400)",
-    "fires": { "below": 14 },
+    "fires": {
+      "below": 14
+    },
     "for": "1h",
     "message": "Less than 14 days left. It should renew itself 30 days before, so something is wrong; once it expires the whole site stops. See `kubectl describe certificate server --namespace kube-system`."
   },
@@ -74,10 +88,24 @@
     "title": "No numbers from the server",
     "urgent": false,
     "source": "metrics",
-    "query": "count(up == 1) or vector(0)",
-    "fires": { "below": 1 },
+    "query": "count(min by (job) (up) == 1) or vector(0)",
+    "fires": {
+      "below": 4
+    },
     "for": "10m",
-    "message": "For 10 minutes nothing has arrived from the server, so the other alerts here are blind. If the site is up, Alloy has stopped: `kubectl logs deployment/alloy --namespace prod`."
+    "message": "For 10 minutes at least one of Alloy's four sources (server, kubelet, disks, cert-manager) has sent nothing, so some alerts here are blind. If the site is up, look at Alloy: `kubectl logs deployment/alloy --namespace prod`."
+  },
+  {
+    "id": "no-logs",
+    "title": "No logs from the server",
+    "urgent": false,
+    "source": "logs",
+    "query": "sum(count_over_time({namespace=~\".+\"}[10m])) or vector(0)",
+    "fires": {
+      "below": 1
+    },
+    "for": "10m",
+    "message": "No log line has arrived for 20 minutes, so the alerts on releases, GitHub and crashing pods are blind. Look at Alloy: `kubectl logs deployment/alloy --namespace prod`."
   },
   {
     "id": "nightly-missing",
@@ -85,7 +113,9 @@
     "urgent": false,
     "source": "logs",
     "query": "sum(count_over_time({job=\"nightly\"}[30h])) or vector(0)",
-    "fires": { "below": 1 },
+    "fires": {
+      "below": 1
+    },
     "for": "1m",
     "message": "GitHub hasn't run the nightly Terraform check for 30 hours. Start it by hand: Actions, \"Nightly\", \"Run workflow\". After 60 days without activity GitHub switches schedules off: the same page switches them on."
   }

@@ -1,5 +1,5 @@
-# What Alloy may do in the cluster: read which pods there are and their logs, in the namespaces it
-# watches, and read the server's numbers. No secrets, no settings, no changes, and not the right
+# What Alloy may do in the cluster: read which pods there are, their logs and their events, in the
+# namespaces it watches, and read the server's numbers. No secrets, no settings, no changes, and not the right
 # `nodes/proxy`, which would let it run commands in every pod.
 apiVersion: v1
 kind: ServiceAccount
@@ -28,7 +28,7 @@ kind: ClusterRole
 metadata:
   name: alloy-logs
 rules:
-  - { apiGroups: [''], resources: [pods], verbs: [get, list, watch] }
+  - { apiGroups: [''], resources: [pods, events], verbs: [get, list, watch] }
   - { apiGroups: [''], resources: [pods/log], verbs: [get] }
 ---
 apiVersion: rbac.authorization.k8s.io/v1
