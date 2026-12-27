@@ -175,6 +175,33 @@ run "server_recovers_when_its_hardware_fails" {
   }
 }
 
+run "warns_before_the_cpu_credits_run_out" {
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.cpu_credits.namespace == "AWS/EC2"
+      && aws_cloudwatch_metric_alarm.cpu_credits.metric_name == "CPUCreditBalance"
+      && aws_cloudwatch_metric_alarm.cpu_credits.dimensions["InstanceId"] == aws_instance.server.id
+    )
+    error_message = "Watch the credits of our own server."
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.cpu_credits.comparison_operator == "LessThanThreshold"
+      && aws_cloudwatch_metric_alarm.cpu_credits.threshold == 50
+    )
+    error_message = "At full speed 50 credits last about half an hour: enough time to act before the server slows down."
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.cpu_credits.alarm_actions == toset([aws_sns_topic.alerts.arn])
+      && aws_cloudwatch_metric_alarm.cpu_credits.ok_actions == toset([aws_sns_topic.alerts.arn])
+    )
+    error_message = "An email when they run low, and when it is fine again."
+  }
+}
+
 run "origin_points_to_the_fixed_address" {
   assert {
     condition     = aws_route53_record.origin.name == "origin.samepins.com" && aws_route53_record.origin.type == "A" && aws_route53_record.origin.ttl == 60
