@@ -6,8 +6,12 @@ import { PassThrough } from 'node:stream';
 import { renderToPipeableStream, type RenderToPipeableStreamOptions } from 'react-dom/server';
 import { ServerRouter, type EntryContext, type RouterContextProvider } from 'react-router';
 import { NonceContext, nonceRouterContext } from './lib/csp';
+import { logServerError } from './lib/server/log-error.server';
 
 export const streamTimeout = 5_000;
+
+/** React Router calls this for every error on the server. */
+export const handleError = logServerError;
 
 // eslint-disable-next-line max-params, soft/max-params -- React Router calls the entry with these five arguments
 export default function handleRequest(
