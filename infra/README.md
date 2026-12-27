@@ -379,7 +379,7 @@ Proves that an image was built by our workflow on `main`, and by nothing else. N
 
 - **No secret ever goes into the state.** The read-only roles can read it. Create SSM parameters by hand, or with Terraform's write-only arguments.
 - **Apply a saved plan of `platform` from the folder that made it:** the plan only names the "back soon" zip file, which `plan` writes in `infra/platform/.terraform/`.
-- **A role in `data` or `platform` must carry the limit `ci-limits`** (`permissions_boundary`) before GitHub can create it or change its rights. Not `disk-snapshots`: the laptop applies that one. A role that needs a new AWS service needs a line in `infra/bootstrap/apply-limits.tf` first, applied from the laptop. Why: `docs/infra/security.md` "Machines".
+- **A role in `data` or `platform` must carry the limit `ci-limits`** (`permissions_boundary`) before GitHub can create it or change its rights. Not `disk-snapshots`: the laptop applies that one. A role that needs a new AWS service or action needs a line in `infra/bootstrap/apply-limits.tf` first, applied from the laptop. Why: `docs/infra/security.md` "Machines".
 - A resource with `prevent_destroy` makes Terraform refuse any plan that would delete it.
 - After changing a provider version, refresh the lock file for the laptop and CI: `terraform providers lock -platform=darwin_arm64 -platform=linux_arm64 -platform=linux_amd64`.
 

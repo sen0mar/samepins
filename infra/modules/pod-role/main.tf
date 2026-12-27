@@ -2,7 +2,8 @@
 # token naming its namespace and service account; AWS checks it and lends the role for an hour.
 # The pod's side: deploy/flux/README.md "Give a pod an AWS role".
 resource "aws_iam_role" "this" {
-  name = var.name
+  name                 = var.name
+  permissions_boundary = var.limit
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

@@ -28,6 +28,11 @@ variable "service_account" {
   }
 }
 
+variable "limit" {
+  description = "ARN of the policy with the most this role may ever do, whatever its statements say."
+  type        = string
+}
+
 variable "statements" {
   description = "What the role may do, as IAM policy statements. Empty: nothing."
   type        = any

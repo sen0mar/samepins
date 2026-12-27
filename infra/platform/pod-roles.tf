@@ -85,5 +85,6 @@ module "pod_role" {
   cluster_identity = local.cluster_identity
   namespace        = split("/", each.value.pod)[0]
   service_account  = split("/", each.value.pod)[1]
+  limit            = local.role_limit
   statements       = each.value.statements
 }

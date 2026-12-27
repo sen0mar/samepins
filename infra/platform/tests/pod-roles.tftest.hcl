@@ -99,6 +99,18 @@ run "the_page_clearing_job_only_clears_pages_of_our_cdn" {
   }
 }
 
+run "every_role_carries_the_limit" {
+  assert {
+    condition = alltrue([
+      for limit in concat(
+        [for role in module.pod_role : role.access.limit],
+        [aws_iam_role.server.permissions_boundary, aws_iam_role.back_soon.permissions_boundary],
+      ) : limit == "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/ci-limits"
+    ])
+    error_message = "Without the limit, GitHub can't create or change a role (infra/bootstrap/apply-limits.tf)."
+  }
+}
+
 run "every_role_belongs_to_a_running_program" {
   assert {
     condition     = toset(keys(module.pod_role)) == toset(["backup", "cdn-invalidation", "cert-manager", "external-secrets"])
