@@ -188,9 +188,12 @@ run "warns_before_the_cpu_credits_run_out" {
   assert {
     condition = (
       aws_cloudwatch_metric_alarm.cpu_credits.comparison_operator == "LessThanThreshold"
-      && aws_cloudwatch_metric_alarm.cpu_credits.threshold == 50
+      && aws_cloudwatch_metric_alarm.cpu_credits.threshold == 75
+      && aws_cloudwatch_metric_alarm.cpu_credits.statistic == "Minimum"
+      && aws_cloudwatch_metric_alarm.cpu_credits.period == 300
+      && aws_cloudwatch_metric_alarm.cpu_credits.evaluation_periods == 3
     )
-    error_message = "At full speed 50 credits last about half an hour: enough time to act before the server slows down."
+    error_message = "Under 75 for 15 minutes: the email then leaves about half an hour at full speed."
   }
 
   assert {

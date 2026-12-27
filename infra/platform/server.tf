@@ -96,7 +96,8 @@ resource "aws_cloudwatch_metric_alarm" "recover" {
 }
 
 # The server may use the full CPU only while it has credits; without them it runs at a fifth of its
-# speed. At full speed it burns about 96 an hour. A new server starts with none, so it sends one
+# speed. At full speed it burns about 96 an hour, so when the email comes, about half an hour is left.
+# A new server starts with none, so it sends one
 # email in its first hours.
 resource "aws_cloudwatch_metric_alarm" "cpu_credits" {
   alarm_name        = "samepins-cpu-credits"
@@ -108,7 +109,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_credits" {
 
   statistic           = "Minimum"
   comparison_operator = "LessThanThreshold"
-  threshold           = 50
+  threshold           = 75
   period              = 300
   evaluation_periods  = 3
 

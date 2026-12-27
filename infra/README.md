@@ -140,7 +140,7 @@ Wait about 5 minutes (rehearsed on 25 Dec 2026: Flux was back 90 seconds after t
 4. The new certificate is there, `READY` is `True`: `kubectl get certificate --all-namespaces`. Until then visitors see "back soon".
 5. The database disk is mounted: `findmnt /mnt/database`, in a shell on the server.
 
-An email "samepins-cpu-credits" is normal: a new server starts without CPU credits and needs about 5 hours to earn 50. A second email says when it is fine.
+An email "samepins-cpu-credits" is normal: a new server starts without CPU credits and needs about 6 hours to earn 75. A second email says when it is fine.
 
 If one of the first two failed, look in `/var/log/cloud-init-output.log`, then repair it by hand. First the keys, then Flux:
 
