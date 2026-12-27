@@ -322,6 +322,8 @@ jobs:
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-charts.sh
       - if: steps.changes.outputs.changed
+        run: deploy/k3d/check-monitoring.sh
+      - if: steps.changes.outputs.changed
         run: deploy/k3d/check-traefik.sh
       - if: steps.changes.outputs.changed
         run: deploy/k3d/check-app.sh

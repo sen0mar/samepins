@@ -43,7 +43,7 @@ kubectl apply --server-side --force-conflicts --kustomize deploy/k3d/monitoring 
 kubectl run private-data --namespace "$NAMESPACE" --image "samepins/api:$TAG" --image-pull-policy=IfNotPresent --restart=Never \
   --overrides '{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},
     "containers":[{"name":"private-data","image":"samepins/api:'"$TAG"'","imagePullPolicy":"IfNotPresent",
-      "command":["node","-e",'"$(node -p 'JSON.stringify(process.argv[1])' "$(cat deploy/k3d/monitoring/private-data.js)")"'],
+      "command":["node","-e",'"$(node -p 'JSON.stringify(process.argv[1])' "$(cat deploy/k3d/private-data.mjs)")"'],
       "securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}' >/dev/null
 
 kubectl wait pod/receivers --namespace monitoring-check --for=condition=Ready --timeout=180s >/dev/null
@@ -72,10 +72,10 @@ if [ -n "$arrived" ]; then ok "the pod's lines are there"; else wrong "the pod's
 lines=$(logs '{namespace="prod",pod="private-data"}')
 while read -r secret; do
   if grep -qF -- "$secret" <<<"$lines"; then wrong "left the cluster: $secret"; else ok "taken out: $secret"; fi
-done < <(node -e "$(cat deploy/k3d/monitoring/private-data.js)" secrets)
+done < <(node -e "$(cat deploy/k3d/private-data.mjs)" secrets)
 while read -r kept; do
   if grep -qF -- "$kept" <<<"$lines"; then ok "kept: $kept"; else wrong "lost: $kept"; fi
-done < <(node -e "$(cat deploy/k3d/monitoring/private-data.js)" kept)
+done < <(node -e "$(cat deploy/k3d/private-data.mjs)" kept)
 
 for namespace in kube-system flux-system cert-manager; do
   if [ -n "$(wait_for logs "{namespace=\"$namespace\"}")" ]; then ok "logs of $namespace"; else wrong "no logs of $namespace"; fi
