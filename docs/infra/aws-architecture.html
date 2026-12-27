@@ -854,7 +854,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 </ul>
 <ul>
 <li><b>Showcase: a reliability goal (SLO).</b> “99.5% of requests succeed in under half a second each month.” That leaves room for about 3.6 hours of trouble a month, called the “error budget”. A Grafana panel shows how much is left. Teams use it to decide between building new features and fixing reliability.</li>
-<li><b>Limits.</b> The health reporter uses about 100–150 MB of our memory. We measure once a minute and skip numbers we don't need, to stay inside the free plan. Data is kept 14 days, which is enough to investigate problems. Business numbers live in our database for good.</li>
+<li><b>Limits.</b> The health reporter uses under 100 MB of our memory. We measure once a minute and skip numbers we don't need, to stay inside the free plan. Data is kept 14 days, which is enough to investigate problems. Business numbers live in our database for good.</li>
 </ul>
 </div>
 <p style="margin-top:14px"><b>Later.</b> The same tools; at Stage 3 the health reporter simply runs on every server. Grafana's paid plan ($19 a month) keeps data longer, once there's revenue.</p>

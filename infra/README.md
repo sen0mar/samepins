@@ -382,6 +382,8 @@ read -rs "token?Paste the alloy token, then Enter: "; aws ssm put-parameter --pr
 
 External Secrets copies it within an hour, but Alloy reads it only when it starts: `kubectl rollout restart deployment/alloy --namespace prod`.
 
+In a new Grafana the first run of the workflow "Grafana" fails with 403, because it just made the folder: run it again.
+
 **By hand, so they are gone if the account is:** the contact points `Discord` and `Email` in Grafana (the alerts use exactly these names), and in UptimeRobot two monitors, `https://samepins.com` and `https://samepins.com/api/health`, every 5 minutes, with push and email. The second one matters most: CloudFront can keep showing the home page while the server is down.
 
 ## Check an image's signature

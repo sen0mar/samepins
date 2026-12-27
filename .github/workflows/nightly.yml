@@ -48,7 +48,7 @@ jobs:
           DRIFT: ${{ steps.plan.outputs.changes }}
           GH_TOKEN: ${{ github.token }}
       # "I ran", also when a check failed: GitHub reports a failure itself, but not a night it skipped.
-      # Grafana emails after 30 hours without this line (`nightly-missing` in deploy/grafana/alerts.json).
+      # Grafana emails after 36 hours without this line (`nightly-missing` in deploy/grafana/alerts.json).
       - name: Tell Grafana that this ran
         if: ${{ !cancelled() }}
         run: |

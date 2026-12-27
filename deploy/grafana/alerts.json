@@ -124,11 +124,11 @@
     "title": "The nightly check didn't run",
     "urgent": false,
     "source": "logs",
-    "query": "sum(count_over_time({job=\"nightly\"}[30h])) or vector(0)",
+    "query": "sum(count_over_time({job=\"nightly\"}[36h])) or vector(0)",
     "fires": {
       "below": 1
     },
     "for": "1m",
-    "message": "GitHub hasn't run the nightly Terraform check for 30 hours. Start it by hand: Actions, \"Nightly\", \"Run workflow\". After 60 days without activity GitHub switches schedules off: the same page switches them on."
+    "message": "GitHub hasn't run the nightly Terraform check for 36 hours. Start it by hand: Actions, \"Nightly\", \"Run workflow\". After 60 days without activity GitHub switches schedules off: the same page switches them on."
   }
 ]

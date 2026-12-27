@@ -78,6 +78,8 @@ disks=$(kubectl get --raw "/api/v1/nodes/$node/proxy/metrics/cadvisor" | grep -c
 if ((disks)); then expect "all $disks disks" "$disks" "$(wait_for metric 'count(container_fs_limit_bytes)')"; else echo "  - this machine has no disk like the server's"; fi
 expect "cert-manager answers" 1 "$(wait_for metric 'up{job="cert-manager"}')"
 
+# Each is read once a minute, at its own moment: the last one may take that long.
+wait_for metric 'count(up == 1) == 4' >/dev/null
 expect "each source answers" "cert-manager disks integrations/unix kubelet" "$(receiver 9090 '/api/v1/query?query=up==1' | jq --raw-output '[.data.result[].metric.job] | unique | join(" ")')"
 expect "no number comes twice" none "$(answer metrics 'count(count by (__name__, namespace, pod, container, device) ({__name__=~"container_.+"}) > 1)')"
 expect "a healthy pod has one start time" 0 "$(metric 'changes(container_start_time_seconds{container="postgres"}[10m])')"
