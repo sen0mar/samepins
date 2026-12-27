@@ -39,4 +39,4 @@
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
 - **Private data:** our code must not log it (`backend/cross-cutting.md` "Logging"). As a last net, Alloy takes out email and IP addresses, positions, passwords, tokens and the values of failed or slow database queries before anything leaves (`deploy/monitoring/config.alloy`). A name or a street in another log line has no shape it could recognise; `deploy/k3d/check-monitoring.sh` tries each on every PR.
-- **Limits:** Alloy ~100–150 MB RAM (hard limit 150; 111 series in use on 27 Dec 2026); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.
+- **Limits:** Alloy ~~about 100–150 MB RAM~~ → 55–95 MiB of RAM (measured 27 Dec 2026; hard limit 150; 121 series in use); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.
