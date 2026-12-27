@@ -30,7 +30,7 @@
 | Disk | > 80% for 15 min (27 Dec 2026) | warning |
 | TLS certificate | expires < 14 days (27 Dec 2026) | warning |
 | No numbers, no logs | two alerts: one of Alloy's four sources of numbers, or all logs, silent for 10 min. The other Grafana alerts are then partly blind (27 Dec 2026) | warning |
-| Nightly check missing | GitHub didn't run `nightly.yml` for 30 h: each run tells Grafana "I ran" (decided 27 Dec 2026; its first scheduled night never started) | warning |
+| Nightly check missing | GitHub didn't run `nightly.yml` for ~~30 h~~ → 36 h: each run tells Grafana "I ran" (decided 27 Dec 2026; its first scheduled night started 6½ hours late, and 30 h would call that missing) | warning |
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
@@ -39,4 +39,4 @@
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
 - **Private data:** our code must not log it (`backend/cross-cutting.md` "Logging"). As a last net, Alloy takes out email and IP addresses, positions, passwords, tokens and the values of failed or slow database queries before anything leaves (`deploy/monitoring/config.alloy`). A name or a street in another log line has no shape it could recognise; `deploy/k3d/check-monitoring.sh` tries each on every PR.
-- **Limits:** Alloy ~100–150 MB RAM (hard limit 150; about 200 series in use); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.
+- **Limits:** Alloy ~100–150 MB RAM (hard limit 150; 111 series in use on 27 Dec 2026); 60 s scrape, drop unused metrics to stay < 10k series; 14-day retention (business data lives in Postgres). Grafana Pro ($19/mo) later for longer retention.
