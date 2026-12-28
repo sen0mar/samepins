@@ -1,0 +1,68 @@
+import type { ErrorEvent, Event, Exception, StackFrame } from '@sentry/core';
+import { withoutPrivateData } from './private-data';
+
+/** Sentry's own message, reduced to what we allow: a new version of its client can't add to it. */
+export function allowedEvent(event: Event): ErrorEvent {
+  return {
+    type: undefined,
+    // Without this, Sentry stores the address the message came from.
+    sdk: { settings: { infer_ip: 'never' } },
+    exception: { values: event.exception?.values?.map(allowedException) ?? [] },
+    ...pick(event, [
+      'event_id',
+      'timestamp',
+      'platform',
+      'level',
+      'release',
+      'environment',
+      'tags',
+    ]),
+  };
+}
+
+function allowedException(exception: Exception): Exception {
+  const { type, value, stacktrace, mechanism } = exception;
+
+  return {
+    ...(type && { type: withoutPrivateData(type) }),
+    ...(value && { value: withoutPrivateData(value) }),
+    ...(stacktrace?.frames && { stacktrace: { frames: stacktrace.frames.map(allowedFrame) } }),
+    ...(mechanism && {
+      mechanism: pick(mechanism, [
+        'type',
+        'handled',
+        'source',
+        'exception_id',
+        'parent_id',
+        'is_exception_group',
+      ]),
+    }),
+  };
+}
+
+function allowedFrame(frame: StackFrame): StackFrame {
+  return {
+    ...pick(frame, ['function', 'module', 'lineno', 'colno', 'in_app']),
+    ...(frame.filename && { filename: frame.filename.replace(/[?#].*$/s, '') }),
+  };
+}
+
+/** Tells two errors apart: what happened, and where. */
+export function nameOf({ exception }: ErrorEvent): string {
+  const names = exception?.values?.map(({ type, value, stacktrace }) => {
+    const last = stacktrace?.frames?.at(-1);
+
+    return [type, value, last?.filename, last?.lineno];
+  });
+
+  return JSON.stringify(names);
+}
+
+function pick<Source extends object, Name extends keyof Source>(
+  source: Source,
+  names: Name[],
+): Pick<Source, Name> {
+  return Object.fromEntries(
+    names.filter((name) => source[name] !== undefined).map((name) => [name, source[name]]),
+  ) as Pick<Source, Name>;
+}
