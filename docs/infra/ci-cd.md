@@ -34,7 +34,7 @@
 - **`build (api|web)`:** the same build, checks and scans as `ci.yml` (shared in `.github/actions/app-image`) but without a cache, then the SBOM. The web app's files are taken out of the web image, so pages and files always come from one build.
 - **`publish`:** first checks that its role can't replace or delete a file, uploads the JS and CSS (new files only), then pushes both images (`scripts/push-image.mjs`). An image gets its **tag last**, after its signature and SBOM: a tag in ECR never moves, so an image with a tag is complete, and a run that stopped halfway can run again.
 - **`wait for the checks`, then `release PR`:** see "Release PR".
-- **`source maps to Sentry`** (28 Dec 2026): a job of its own, with no AWS rights, and no job waits for it. When Sentry is down a release still goes out, only with browser errors that are harder to read; run the job again. The maps come out of the web image's `source-maps/`, a folder the server never gives out (`check-image.mjs` checks both). Sentry finds a map by release and address, so our files stay as they are and pages don't grow.
+- **`source maps to Sentry`** (28 Dec 2026): a job of its own, with no AWS rights, and no job waits for it. When Sentry is down a release still goes out, only with browser errors that are harder to read; run the job again within 14 days. The maps come out of the web image's `source-maps/`, a folder the server never gives out (`check-image.mjs` checks both). Sentry finds a map by release and address, so our files stay as they are and pages don't grow.
 - **Still to join:** ~~source maps to Sentry~~ (done), Lambda versions (with the first Lambda).
 
 ## Terraform
