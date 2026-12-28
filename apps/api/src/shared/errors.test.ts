@@ -42,6 +42,24 @@ describe('what is reported as an error of ours', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it('is not an address that cannot be read', async () => {
+    const { app, reportError } = appWith(new Error('bug'));
+
+    const response = await request(app).get('/guides/jane-doe%E0');
+
+    expect(response.status).toBe(400);
+    expect(response.text).not.toContain('jane');
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('is one when another service refused us: its status is not our answer', async () => {
+    const { app, reportError } = appWith(Object.assign(new Error('declined'), { statusCode: 402 }));
+
+    await request(app).get('/guides/x').expect(500);
+
+    expect(reportError).toHaveBeenCalledOnce();
+  });
+
   it('is not an answer we chose, like "unavailable": the uptime check watches that', async () => {
     const { app, reportError } = appWith(new AppError(503, 'SERVICE_UNAVAILABLE', 'down'));
 

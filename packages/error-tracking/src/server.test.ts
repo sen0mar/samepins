@@ -77,13 +77,14 @@ describe('the error tracker of a server', () => {
 
   it('never reads a line of the message as a place in the code', async () => {
     const tracker = await trackerFor();
-    await tracker.reportLast(
-      new Error('wrong:\n  → at MY_SETTING\n    at meet Jane (home:1:2)\nend'),
-    );
+    const message = 'wrong:\n  → at MY_SETTING\n    at meet Jane (kitchen:1:2)\n    at meet Jane';
+    await tracker.reportLast(new Error(message));
+    await tracker.reportLast(Object.assign(new Error('x'), { stack: `Error: ${message}\n` }));
 
-    expect(sentry.received).toHaveLength(1);
-    expect(JSON.stringify(framesOf(sentry.events()[0]))).toContain('server.test.ts');
-    expect(JSON.stringify(framesOf(sentry.events()[0]))).not.toMatch(/MY_SETTING|Jane|home/);
+    const frames = sentry.events().map((event) => JSON.stringify(framesOf(event)));
+    expect(frames).toHaveLength(2);
+    expect(frames[0]).toContain('server.test.ts');
+    expect(frames.join('')).not.toMatch(/MY_SETTING|Jane|kitchen/);
   });
 
   it("tells Sentry not to guess the visitor's IP address", async () => {
@@ -115,12 +116,34 @@ describe('the error tracker of a server', () => {
     expect(sentry.received.join('')).not.toContain(PRIVATE);
   });
 
-  it('sends an error that repeats only once', async () => {
+  it('sends an error that repeats only once, also when its text changes', async () => {
     const tracker = await trackerFor();
-    for (let i = 0; i < 5; i += 1) tracker.report(new Error('same'));
-    await tracker.reportLast(new Error('other'));
+    for (let i = 0; i < 100; i += 1) tracker.report(new Error(`guide ${String(i)} is broken`));
+    await tracker.reportLast(new Error('crash'));
 
     expect(sentry.received).toHaveLength(2);
+  });
+
+  it('still sends a crash when nothing else may go out today', async () => {
+    const tracker = await trackerFor();
+    for (let line = 1; line <= 100; line += 1) {
+      const stack = `Error: x\n    at run (/app/a.js:${String(line)}:1)`;
+      tracker.report(Object.assign(new Error('x'), { stack }));
+    }
+    await tracker.reportLast(new Error('crash'));
+
+    expect(sentry.received).toHaveLength(31);
+    expect(sentry.received.at(-1)).toContain('crash');
+  });
+
+  it('cleans every error inside an error', async () => {
+    const tracker = await trackerFor();
+    const errors = [new Error(`no ${PRIVATE}@example.com`), new Error('second')];
+    await tracker.reportLast(new AggregateError(errors, 'both failed'));
+
+    expect(sentry.received[0]).toContain('both failed');
+    expect(sentry.received[0]).toContain('second');
+    expect(sentry.received[0]).not.toContain(PRIVATE);
   });
 
   it('waits for a silent Sentry for a second at most', async () => {

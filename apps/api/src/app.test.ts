@@ -3,7 +3,7 @@ import { problemSchema } from '@samepins/shared';
 import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
 import pino from 'pino';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { createHealthService } from './modules/health';
 import { createPool, pingDatabase, type Pool } from './shared/db';
@@ -75,6 +75,42 @@ describe('the API app', () => {
       code: 'NOT_FOUND',
       requestId: 'cf-404',
     });
+  });
+
+  describe('a request it cannot read', () => {
+    it.each([
+      ['an unknown alphabet', { 'Content-Type': 'application/json; charset=madeup' }, 415],
+      ['an unknown compression', { 'Content-Encoding': 'madeup' }, 415],
+      ['a broken compression', { 'Content-Encoding': 'gzip' }, 400],
+    ])("is the sender's mistake, not an error of ours: %s", async (_name, headers, status) => {
+      const reportError = vi.fn();
+      const { app } = createApp({ logger: silent, health: built.health, reportError });
+
+      const response = await request(app)
+        .post('/api/health')
+        .set({ 'Content-Type': 'application/json', ...headers })
+        .send('{"a":1}');
+
+      expect(response.status).toBe(status);
+      expect(problemSchema.parse(response.body).code).toBe('VALIDATION_FAILED');
+      expect(response.text).not.toMatch(/madeup/i);
+      expect(reportError).not.toHaveBeenCalled();
+    });
+  });
+
+  it('reports a failure nobody expected', async () => {
+    const reportError = vi.fn();
+    const bug = new Error('bug');
+    const fail = () => Promise.reject(bug);
+    const health = { ...built.health, isReady: fail, isDatabaseUp: fail };
+    const { app } = createApp({ logger: silent, health, reportError });
+
+    await request(app).get('/api/health').expect(500);
+
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(
+      bug,
+      expect.objectContaining({ route: 'GET /api/health' }),
+    );
   });
 
   it('serves the OpenAPI document and its Scalar page', async () => {

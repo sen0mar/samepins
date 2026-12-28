@@ -10,7 +10,16 @@ describe('withoutPrivateData', () => {
     ['a position', 'no stop at 48.858370, -2.294481', 'no stop at <number>, <number>'],
     ['what follows # in an address', 'at https://x.com/reset#token=abc', 'at https://x.com/reset'],
     ['a query string', 'GET /search?q=my+secret&p=2 failed', 'GET /search failed'],
+    ['a search with an apostrophe', "GET /search?q=d'Artagnan%20Paris", 'GET /search'],
+    ['a quoted token', "at /reset#token='abc'", 'at /reset'],
     ['a named token', 'refused ?token=abc', 'refused ?token=<value>'],
+    ['one without a question mark', 'refused resetToken=abc', 'refused resetToken=<value>'],
+    ['an email address in any language', 'no josé@münchen.de here', 'no <email> here'],
+    [
+      'a newer IP address with its port',
+      'from 2001:0db8:85a3:0000:0000:8a2e:0370:7334:44321',
+      'from <ip>',
+    ],
     ['a long id', 'no guide 0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b', 'no guide <id>'],
     [
       'text that is not JSON',
@@ -42,8 +51,9 @@ describe('withoutPrivateData', () => {
 
   it('is quick on a text made to be slow', () => {
     const start = performance.now();
-    for (const bit of ['a.', '1:', '/', 'a@', '%40', '"', '-', '1.']) {
-      withoutPrivateData(bit.repeat(200_000));
+    // Just short enough to be searched whole.
+    for (const bit of ['a.', '1:', '/', 'a@', 'a@a.', '%40', '"', '-', '1.', '?a', 'token']) {
+      withoutPrivateData(bit.repeat(1_999 / bit.length));
     }
 
     expect(performance.now() - start).toBeLessThan(1_000);
