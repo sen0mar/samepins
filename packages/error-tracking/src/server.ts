@@ -30,7 +30,7 @@ export interface ErrorTracker {
 
 // Two API pods and the web pod together stay under the 5,000 events a month of Sentry's free plan,
 // crashes included (one an hour per pod: crash.ts).
-const MOST_A_DAY = 30;
+const MOST_A_DAY = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LAST_WAIT_MS = 1_000;
 const ANSWER_WAIT_MS = 5_000;

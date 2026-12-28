@@ -22,11 +22,13 @@ export function allowedEvent(event: Event): ErrorEvent {
 
 function allowedException(exception: Exception): Exception {
   const { type, value, stacktrace, mechanism } = exception;
+  // A message may hold a perfect copy of a call. It stays in the message, which is cleaned.
+  const frames = stacktrace?.frames?.filter((frame) => !value?.includes(placeOf(frame)));
 
   return {
     ...(type && { type: withoutPrivateData(type) }),
     ...(value && { value: withoutPrivateData(value) }),
-    ...(stacktrace?.frames && { stacktrace: { frames: stacktrace.frames.map(allowedFrame) } }),
+    ...(frames && { stacktrace: { frames: frames.map(allowedFrame) } }),
     ...(mechanism && {
       mechanism: pick(mechanism, [
         'type',
@@ -48,15 +50,22 @@ function allowedFrame(frame: StackFrame): StackFrame {
   };
 }
 
+function placeOf({ filename, lineno, colno }: StackFrame): string {
+  return [filename, lineno, colno].join(':');
+}
+
 /**
  * Tells two errors apart by their type and the calls that led to them. Not by the message: it may hold
- * something else each time, and then one broken page would count as many.
+ * something else each time, and then one broken page would count as many. Only when no call is in our
+ * own code, as when a connection is refused, does the message count too.
  */
 export function nameOf({ exception }: ErrorEvent): string {
-  const names = exception?.values?.map(({ type, stacktrace }) => [
-    type,
-    stacktrace?.frames?.map(({ filename, lineno, colno }) => [filename, lineno, colno]),
-  ]);
+  const names = exception?.values?.map(({ type, value, stacktrace }) => {
+    const frames = stacktrace?.frames ?? [];
+    const isOurs = frames.some(({ in_app }) => in_app);
+
+    return [type, isOurs ? '' : value, ...frames.map(placeOf)];
+  });
 
   return JSON.stringify(names);
 }
