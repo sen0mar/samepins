@@ -21,14 +21,11 @@ export function createLogger(level: LogLevel, destination?: DestinationStream): 
     base: null,
     formatters: { level: (label: string) => ({ level: label }) },
     redact: { paths: REDACTED, censor: '[redacted]' },
-    serializers: {
-      err: (error: unknown) => pino.stdSerializers.err(withoutValues(error) as Error),
-    },
+    serializers: { err: serializeError },
     hooks: {
-      // Before pino reads the error: a line without a message gets the error's, and pino-http
-      // replaces the serializer above with its own.
-      logMethod([first, ...rest], method) {
-        method.apply(this, [cleanError(first), ...rest]);
+      // Before pino reads the error: a line without a message gets the error's.
+      logMethod(args, method) {
+        method.apply(this, args.map(cleanArgument) as typeof args);
       },
     },
   };
@@ -36,9 +33,14 @@ export function createLogger(level: LogLevel, destination?: DestinationStream): 
   return destination ? pino(options, destination) : pino(options);
 }
 
-/** pino takes an error alone, or as `err` among other fields. */
-function cleanError(logged: unknown): unknown {
-  if (logged instanceof Error) return withoutValues(logged);
+/** An error as it may be logged. For `err` in every logger, also one that pino-http makes. */
+export function serializeError(error: unknown): unknown {
+  return pino.stdSerializers.err(withoutValues(error) as Error);
+}
+
+/** pino takes an error alone, as `err` among other fields, or to fill in a text. */
+function cleanArgument(logged: unknown): unknown {
+  if (logged instanceof Error || typeof logged === 'string') return withoutValues(logged);
   if (typeof logged !== 'object' || logged === null || !('err' in logged)) return logged;
 
   return { ...logged, err: withoutValues(logged.err) };
