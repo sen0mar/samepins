@@ -44,6 +44,16 @@ imagePullPolicy: {{ .root.Values.images.pullPolicy }}
       key: {{ .key }}
 {{- end }}
 
+{{/* Where errors go, and the release they belong to: the image's tag without its checksum. (dict "root" $ "image" .Values.images.api) */}}
+{{- define "samepins.sentryEnv" -}}
+{{- with .root.Values.sentry.dsn }}
+- name: SENTRY_DSN
+  value: {{ . | quote }}
+- name: RELEASE
+  value: {{ $.image.tag | toString | splitList "@" | first | quote }}
+{{- end }}
+{{- end }}
+
 {{/*
 A Job that Helm runs around a release: one program of the API image, a few tries, then it counts as
 failed. It stays until the next one, for its logs.

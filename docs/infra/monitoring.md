@@ -7,7 +7,7 @@
 | Uptime (outside-in, site + a public guide page + `/api/health`, all through CloudFront, every 1–5 min) | ~~UptimeRobot or Grafana Synthetic Monitoring~~ → **UptimeRobot** (decided 27 Dec 2026: its free plan allows commercial sites, and rings the phone for "down" and "back up"), every 5 min: the home page and `/api/health`; a guide page joins when it exists. Set up by hand | free |
 | Metrics | Grafana Alloy → Grafana Cloud, in France (10k series, 14 days) | free |
 | Logs (structured JSON via `pino`, request IDs, no secrets/PII) | Alloy → Grafana Cloud Loki (50 GB/mo, 14 days) | free |
-| Errors (React + Node, with stack traces) | Sentry | free plan |
+| Errors (React + Node, with stack traces) | Sentry, in the EU (decided 28 Dec 2026). It emails about each new error, and about one that comes back after it was fixed. What is sent: `backend/cross-cutting.md` "Sentry" | free plan |
 | Traces (step 2) | OpenTelemetry → Grafana Cloud Tempo | free |
 | AWS level | CloudWatch alarms (status check → auto-recovery, CPU credits, photo-Lambda failed queue, SES bounce rate), Budgets, CloudTrail, GuardDuty | free / optional |
 

@@ -41,6 +41,11 @@ web:
     limits:
       memory: 256Mi
 
+# Where the app sends its errors (docs/backend/cross-cutting.md "Sentry"). Not a secret: every visitor's
+# browser gets this address too. Empty = nothing is sent; only prod has one (values-prod.yaml).
+sentry:
+  dsn: ''
+
 jobs:
   resources:
     requests:
