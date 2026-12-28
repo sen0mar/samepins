@@ -1,9 +1,8 @@
 import { ROLES } from '@samepins/db';
-import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
+import { captureLines, createTestDatabase, type TestDatabase } from '@samepins/test-utils';
 import { DrizzleQueryError, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import express from 'express';
-import { Writable } from 'node:stream';
 import pg from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -19,13 +18,7 @@ interface Line {
 }
 
 function captureLogs() {
-  const lines: Line[] = [];
-  const stream = new Writable({
-    write(chunk: Buffer, _encoding, done) {
-      lines.push(JSON.parse(chunk.toString()) as Line);
-      done();
-    },
-  });
+  const { lines, stream } = captureLines<Line>();
 
   return { lines, logger: createLogger('info', stream) };
 }
@@ -63,6 +56,10 @@ function changedLater(error: Error): Error {
   return error;
 }
 
+function fail(): never {
+  throw new Error('not readable');
+}
+
 describe('a logged database error', () => {
   it('keeps the query, the cause and the stack trace, without the values', () => {
     const line = logged(failedQuery([`${PRIVATE}-session`], postgresError()));
@@ -96,13 +93,14 @@ describe('a logged database error', () => {
     expect(line.err).toMatchObject({ code: '23502', table: 'users', constraint: 'users_pk' });
   });
 
-  it('hides a value that Postgres quotes in its message', () => {
-    const line = logged(
-      postgresError(`invalid input syntax for type uuid: "${PRIVATE}"x"`, { code: '22P02' }),
-    );
+  it.each([
+    ['22P02', 'invalid input syntax for type uuid: '],
+    ['42601', 'syntax error in tsquery: '],
+  ])('hides a value that Postgres quotes in its message (%s)', (code, text) => {
+    const line = logged(postgresError(`${text}"${PRIVATE}"x"`, { code }));
 
     expect(JSON.stringify(line)).not.toContain(PRIVATE);
-    expect(line.err.message).toBe('invalid input syntax for type uuid: <value>');
+    expect(line.err.message).toBe(`${text}<value>`);
     expect(line.err.stack).toContain('at postgresError');
   });
 
@@ -113,12 +111,18 @@ describe('a logged database error', () => {
     ],
     [
       'a cause that is not an error',
-      new Error('a', { cause: { params: [PRIVATE], detail: PRIVATE } }),
+      new Error('a', { cause: Object.assign({}, postgresError(), { params: [PRIVATE] }) }),
     ],
     ['several errors in one', new AggregateError([failedQuery([PRIVATE]), postgresError()], 'a')],
     ['an error in a property', Object.assign(new Error('a'), { first: failedQuery([PRIVATE]) })],
     ['a message that repeats another', new Error(`a: ${failedQuery([PRIVATE]).message}`)],
     ['a message changed later', changedLater(failedQuery([PRIVATE]))],
+    [
+      'the same, quoted by Postgres',
+      changedLater(postgresError(`"${PRIVATE}"`, { code: '22P02' })),
+    ],
+    ['a text', String(failedQuery([PRIVATE]))],
+    ['an object with a message', { message: failedQuery([PRIVATE]).message }],
   ])('hides the values in %s', (_name, error) => {
     expect(JSON.stringify(logged(error))).not.toContain(PRIVATE);
   });
@@ -139,6 +143,41 @@ describe('any other logged error', () => {
 
     expect(err).toMatchObject({ type: 'TypeError', message: 'boom', code: 'E_BOOM' });
     expect(err.stack).toMatch(/^TypeError: boom\n {4}at /);
+  });
+
+  it('keeps fields and words that only look like those of a database error', () => {
+    const { err } = logged(
+      Object.assign(new Error('Unknown url params: page'), { detail: 'ECONNREFUSED' }),
+    );
+
+    expect(err).toMatchObject({ message: 'Unknown url params: page', detail: 'ECONNREFUSED' });
+  });
+
+  it('keeps its calls when its message was changed later', () => {
+    const error = new Error('first');
+    expect(error.stack).toContain('first');
+    error.message = 'second';
+
+    expect(logged(error).err.stack).toMatch(/\n {4}at /);
+  });
+
+  it('may be the timeout of a request, alone or as a cause', () => {
+    const timeout = new DOMException('Too slow', 'TimeoutError');
+
+    expect(logged(timeout).err).toMatchObject({ type: 'DOMException', message: 'Too slow' });
+    expect(logged(new Error('a', { cause: timeout })).err.message).toBe('a: Too slow');
+  });
+
+  it.each([
+    ['no message', Object.assign(new Error('a'), { message: undefined })],
+    ['a message that is no text', Object.assign(new Error('a'), { message: { a: 1 } })],
+    ['a stack that is no text', Object.assign(failedQuery([PRIVATE]), { stack: [PRIVATE] })],
+    ['a field that cannot be read', Object.defineProperty(new Error('a'), 'b', { get: fail })],
+  ])('never stops the logger: %s', (_name, error) => {
+    const line = logged(error);
+
+    expect(line.msg).toBe('Something went wrong');
+    expect(JSON.stringify(line)).not.toContain(PRIVATE);
   });
 
   it('may point back to itself', () => {
@@ -165,7 +204,9 @@ describe('the message of a line', () => {
     logger.error({ err: failedQuery([PRIVATE]) });
     logger.child({ requestId: '1' }).error({ err: failedQuery([PRIVATE]) });
 
-    expect(lines).toHaveLength(3);
+    logger.error('failed: %o', failedQuery([PRIVATE]));
+
+    expect(lines).toHaveLength(4);
     expect(JSON.stringify(lines)).not.toContain(PRIVATE);
     expect(lines[0]?.msg).toBe('Failed query: insert into t values ($1)');
   });
@@ -178,15 +219,20 @@ describe('the request log', () => {
     app.use(requestLogger(logger));
     app.get('/', (req, res) => {
       req.log.error({ err: failedQuery([PRIVATE]) }, 'from a route');
+      req.log.child({ err: failedQuery([PRIVATE]) }).error('from a child');
       Object.assign(res, { err: failedQuery([PRIVATE]) });
       res.status(500).end();
     });
 
     await request(app).get('/');
 
-    expect(lines.map((line) => line.msg)).toEqual(['from a route', 'request errored']);
+    expect(lines.map((line) => line.msg)).toEqual([
+      'from a route',
+      'from a child',
+      'request errored',
+    ]);
     expect(JSON.stringify(lines)).not.toContain(PRIVATE);
-    expect(lines[1]?.err.stack).toContain('at failedQuery');
+    expect(lines[2]?.err.stack).toContain('at failedQuery');
   });
 });
 

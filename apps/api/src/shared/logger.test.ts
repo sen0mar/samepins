@@ -1,15 +1,9 @@
-import { Writable } from 'node:stream';
+import { captureLines } from '@samepins/test-utils';
 import { describe, expect, it } from 'vitest';
 import { createLogger } from './logger';
 
 function captureLogs() {
-  const lines: Record<string, unknown>[] = [];
-  const stream = new Writable({
-    write(chunk: Buffer, _encoding, done) {
-      lines.push(JSON.parse(chunk.toString()) as Record<string, unknown>);
-      done();
-    },
-  });
+  const { lines, stream } = captureLines<Record<string, unknown>>();
 
   return { lines, logger: createLogger('info', stream) };
 }
