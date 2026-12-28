@@ -1,5 +1,5 @@
-# Checks that run every night (docs/infra/ci-cd.md "Workflows"). For now one: does AWS still match
-# the Terraform code? The others join with what they check.
+# Checks that run every night (docs/infra/ci-cd.md "Workflows"). For now two: does AWS still match
+# the Terraform code, and is the server due for an update? The others join with what they check.
 name: Nightly
 
 on:
@@ -56,3 +56,29 @@ jobs:
           curl -sS --fail --user "$LOGS_USER:$TOKEN" --json "{\"streams\":[{\"stream\":{\"job\":\"nightly\"},\"values\":[[\"$(date +%s%N)\",\"ran\"]]}]}" "$LOGS_URL"
         env:
           TOKEN: ${{ secrets.GRAFANA_LOGS_TOKEN }}
+
+  # The server gets no updates by itself: one issue while its image is over 30 days old and Amazon
+  # has a newer one.
+  server-image:
+    name: server update
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    environment: nightly
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::226618802506:role/gh-tf-plan
+          aws-region: eu-west-1
+      - run: node scripts/server-image/report-server-image.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -4,12 +4,7 @@
 // Run: node scripts/terraform/report-drift.mjs <file>   (CI: .github/workflows/nightly.yml)
 import { readFileSync } from 'node:fs';
 import { githubApi } from '../shared/github-api.mjs';
-
-const LABEL = 'terraform-drift';
-const AUTHOR = 'github-actions[bot]';
-
-/** Hidden in the issue, to find it again: a label can be missing or removed. */
-const MARK = '<!-- terraform-drift -->';
+import { keepOneIssue } from '../shared/one-issue.mjs';
 
 const describe = ({ body, runUrl }) => `AWS differs from the code on \`main\` ([run](${runUrl})).
 
@@ -20,25 +15,19 @@ const describe = ({ body, runUrl }) => `AWS differs from the code on \`main\` ([
 
 This issue closes by itself when both match again.
 
-${body}
+${body}`;
 
-${MARK}`;
-
-export async function reportDrift({ drift, body, runUrl }, api) {
-  const issues = await api.get('issues?state=open&per_page=100');
-  const open = issues.find(({ user, body: old }) => user.login === AUTHOR && old?.includes(MARK));
-  const text = describe({ body, runUrl });
-
-  if (drift && open) return api.patch(`issues/${open.number}`, { body: text });
-  if (drift)
-    return api.post('issues', { title: 'AWS differs from the code', body: text, labels: [LABEL] });
-  if (!open) return null;
-
-  await api.post(`issues/${open.number}/comments`, {
-    body: `AWS matches the code again ([run](${runUrl})).`,
-  });
-
-  return api.patch(`issues/${open.number}`, { state: 'closed', state_reason: 'completed' });
+export function reportDrift({ drift, body, runUrl }, api) {
+  return keepOneIssue(
+    {
+      isNeeded: drift,
+      name: 'terraform-drift',
+      title: 'AWS differs from the code',
+      body: describe({ body, runUrl }),
+      done: `AWS matches the code again ([run](${runUrl})).`,
+    },
+    api,
+  );
 }
 
 if (import.meta.main) {
