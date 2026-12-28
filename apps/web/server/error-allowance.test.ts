@@ -18,15 +18,17 @@ function ask() {
 }
 
 describe('the errors all visitors together may send', () => {
-  it('is each error once a day', async () => {
+  it('is each error five times a day: some browsers ask, but block Sentry', async () => {
     const answer = ask();
 
-    expect((await answer(name(1))).body).toEqual({ maySend: true });
+    for (let visitor = 0; visitor < 5; visitor += 1) {
+      expect((await answer(name(1))).body).toEqual({ maySend: true });
+    }
     expect((await answer(name(1))).body).toEqual({ maySend: false });
     expect((await answer(name(2))).body).toEqual({ maySend: true });
   });
 
-  it('is 30 different ones a day at most', async () => {
+  it('is 30 a day at most', async () => {
     const answer = ask();
     const answers: unknown[] = [];
     for (let error = 0; error < 40; error += 1) answers.push((await answer(name(error))).body);

@@ -18,6 +18,12 @@ describe('createLimit', () => {
     expect(mayPass('a')).toBe(true);
   });
 
+  it('can let the same error through a few times, which all count', () => {
+    const mayPass = createLimit({ most: 3, mostOfOne: 2, everyMs: HOUR });
+
+    expect(['a', 'a', 'a', 'b', 'c'].map(mayPass)).toEqual([true, true, false, true, false]);
+  });
+
   it('lets only a few errors through in an hour, however different', () => {
     const clock = { now: 0 };
     const mayPass = limitAt(clock);

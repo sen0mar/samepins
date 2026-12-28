@@ -24,6 +24,7 @@ async function loadTracker({ dsn, release }: ErrorSettings): Promise<Report> {
     release,
     ourFiles: `${location.origin}/assets/`,
     maySend,
+    pagePath: () => location.pathname,
   });
 }
 

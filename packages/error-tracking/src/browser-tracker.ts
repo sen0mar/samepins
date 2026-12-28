@@ -17,6 +17,8 @@ export interface BrowserTrackerOptions {
   release: string | undefined;
   /** What the address of each file of ours starts with. */
   ourFiles: string;
+  /** The page the visitor is on, as its address calls it. */
+  pagePath: () => string;
   /** Whether this error may still be sent today, counting all visitors. */
   maySend: (name: string) => Promise<boolean>;
 }

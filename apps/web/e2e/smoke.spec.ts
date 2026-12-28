@@ -43,7 +43,7 @@ test('an error in the browser is sent once, without anything private and without
     await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } });
   });
 
-  // Every run has the same error, and the server allows it once a day (the next test).
+  // Every run has the same error, and the server allows only a few a day (the next test).
   await page.route('**/errors/may-send/*', (route) => route.fulfill({ json: { maySend: true } }));
 
   // One that Sentry might have left behind: it must not go along either.
@@ -63,7 +63,7 @@ test('an error in the browser is sent once, without anything private and without
   await button.click();
   await expect.poll(() => sent).toHaveLength(1);
 
-  // The error page took its place, and nothing more was sent on the way.
+  // The page stays, still busy with the data it can't load, and nothing more was sent.
   await expect(button).toBeHidden();
   expect(sent).toHaveLength(1);
   expect(sent[0]).toContain('broken at');
@@ -72,9 +72,13 @@ test('an error in the browser is sent once, without anything private and without
   expect((await context.cookies()).map(({ name }) => name)).toEqual(['visitor']);
 });
 
-test('the web server lets an error of the browsers through once a day', async ({ request }) => {
+test('the web server lets an error of the browsers through a few times a day', async ({
+  request,
+}) => {
   const error = `/errors/may-send/${randomBytes(32).toString('hex')}`;
 
-  expect(await (await request.get(error)).json()).toEqual({ maySend: true });
+  for (let visitor = 0; visitor < 5; visitor += 1) {
+    expect(await (await request.get(error)).json()).toEqual({ maySend: true });
+  }
   expect(await (await request.get(error)).json()).toEqual({ maySend: false });
 });

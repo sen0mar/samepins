@@ -1,6 +1,8 @@
 export interface LimitOptions {
   /** How many errors may pass in one period, however different. */
   most: number;
+  /** How often the same error may pass in one period. */
+  mostOfOne?: number;
   everyMs: number;
   now?: () => number;
 }

@@ -14,7 +14,13 @@ beforeEach(async () => {
 afterEach(() => sentry.stop());
 
 function tracker(maySend: (name: string) => Promise<boolean> = () => Promise.resolve(true)) {
-  return createBrowserTracker({ dsn: sentry.dsn, release: 'abc123', ourFiles: OURS, maySend });
+  return createBrowserTracker({
+    dsn: sentry.dsn,
+    release: 'abc123',
+    ourFiles: OURS,
+    maySend,
+    pagePath: () => `/reset/${PRIVATE}`,
+  });
 }
 
 /** An error as Chrome makes it, with calls from these files. */
@@ -66,6 +72,17 @@ describe('the error tracker of the browser', () => {
       expect.arrayContaining(['request', 'breadcrumbs', 'contexts', 'user']),
     );
   });
+
+  it.each([`/reset/${PRIVATE}`, `//samepins.com/${PRIVATE}`, `HTTPS://samepins.com/${PRIVATE}`])(
+    "takes the page's address out in any form: %s",
+    async (address) => {
+      tracker()(errorIn(`failed at ${address}, sorry`, `${OURS}root-abc.js`));
+      await arrived(1);
+
+      expect(sentry.received[0]).toContain('failed at <address>');
+      expect(sentry.received[0]).not.toContain(PRIVATE);
+    },
+  );
 
   it('leaves out errors of extensions and of scripts that are not ours', async () => {
     const report = tracker();
