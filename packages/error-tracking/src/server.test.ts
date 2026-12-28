@@ -16,6 +16,13 @@ async function trackerFor(options?: { isSilent: boolean }) {
   return tracker;
 }
 
+/** The places in the code, without the message. */
+function framesOf(event: Record<string, unknown> | undefined): unknown {
+  const { values } = event?.['exception'] as { values: { stacktrace: { frames: unknown } }[] };
+
+  return values.map(({ stacktrace }) => stacktrace.frames);
+}
+
 describe('the error tracker of a server', () => {
   it('sends an error with our line of code, the release and the part of the app', async () => {
     const tracker = await trackerFor();
@@ -66,6 +73,17 @@ describe('the error tracker of a server', () => {
       'tags',
       'timestamp',
     ]);
+  });
+
+  it('never reads a line of the message as a place in the code', async () => {
+    const tracker = await trackerFor();
+    await tracker.reportLast(
+      new Error('wrong:\n  → at MY_SETTING\n    at meet Jane (home:1:2)\nend'),
+    );
+
+    expect(sentry.received).toHaveLength(1);
+    expect(JSON.stringify(framesOf(sentry.events()[0]))).toContain('server.test.ts');
+    expect(JSON.stringify(framesOf(sentry.events()[0]))).not.toMatch(/MY_SETTING|Jane|home/);
   });
 
   it("tells Sentry not to guess the visitor's IP address", async () => {

@@ -4,6 +4,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { allowedEvent, nameOf } from './allowed-event';
 import { createLimit } from './limit';
 
+export { stopOnCrash } from './crash';
+
 export interface ErrorTrackerOptions {
   /** Where to send errors. Nothing is sent without it (local, tests, CI). */
   dsn: string | undefined;

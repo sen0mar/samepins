@@ -5,6 +5,7 @@ import { createApp } from './app';
 import { createHealthService } from './modules/health';
 import type { Config } from './shared/config';
 import { createPool, pingDatabase } from './shared/db';
+import { errorTracker } from './shared/error-tracker';
 import { createLogger } from './shared/logger';
 
 export interface RunningApi {
@@ -18,7 +19,7 @@ export async function startApi(config: Config): Promise<RunningApi> {
   const logger = createLogger(config.LOG_LEVEL);
   const pool = createPool(config.DATABASE_URL, logger);
   const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
-  const { app, opsApp } = createApp({ logger, health });
+  const { app, opsApp } = createApp({ logger, health, reportError: errorTracker?.report });
 
   const http = await listen(app.listen(config.PORT));
   const ops = await listen(opsApp.listen(config.OPS_PORT));

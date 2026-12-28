@@ -1,3 +1,4 @@
+import type { ErrorTracker } from '@samepins/error-tracking/server';
 import type { ErrorCode, Problem } from '@samepins/shared';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { Logger } from 'pino';
@@ -27,11 +28,17 @@ export const notFound: RequestHandler = (req, _res, next) => {
   next(new AppError(404, 'NOT_FOUND', `No route for ${req.method} ${req.path}`));
 };
 
+export interface ProblemHandlerDeps {
+  logger: Logger;
+  /** Tells Sentry about an error nobody expected. */
+  reportError?: ErrorTracker['report'] | undefined;
+}
+
 /**
  * The single error handler: every error leaves as RFC 9457 problem+json with a stable `code`
  * and the request id. Unexpected errors are logged and never show their details.
  */
-export function problemHandler(logger: Logger): ErrorRequestHandler {
+export function problemHandler({ logger }: ProblemHandlerDeps): ErrorRequestHandler {
   // eslint-disable-next-line soft/max-params -- Express spots an error handler by its 4 parameters.
   return (error: unknown, req, res, next) => {
     if (res.headersSent) {
