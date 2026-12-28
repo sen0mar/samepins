@@ -14,7 +14,7 @@
 - **Measured:** server (CPU, memory, disk, CPU credits), k8s (restarts, OOMKills, failed deploys), API RED metrics (rate, errors, p95 duration), Postgres (connections, slow queries, size), business (signups, guides, sales, revenue).
 - **Dashboards:** Overview (built 27 Dec 2026), Server & cluster, Database, Business.
 - **As code** (27 Dec 2026): `deploy/monitoring/` is Alloy, `deploy/grafana/` the dashboard and the alerts. A merge that changes the second sends them to Grafana (`.github/workflows/grafana.yml`), over what is there: a change made in Grafana itself is lost. By hand, because they hold addresses: the contact points `Discord` and `Email`, and UptimeRobot (`infra/README.md` "Monitoring").
-- **Alerts** — urgent → phone push (~~Discord/Telegram~~ → Discord; "site down" comes from UptimeRobot's own app), warnings → email. Built so far: the rows marked 27 Dec 2026; the rest is step 9.1:
+- **Alerts** — urgent → phone push (~~Discord/Telegram~~ → Discord; "site down" comes from UptimeRobot's own app), warnings → email. Built so far: the rows marked 27 Dec 2026 or "Built"; the rest is step 9.1:
 
 | Alert | Trigger | Urgency |
 |---|---|---|
@@ -24,8 +24,8 @@
 | Error rate | > 5% for 5 min | urgent |
 | Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
 | Disk copy missing | no finished daily copy of the database disk in 28 h, whether it failed or never started. Built (28 Dec 2026, `infra/platform/snapshot-alarm.tf`) as a CloudWatch alarm that emails; AWS counts the finished copies itself | warning |
-| Open to the outside | Access Analyzer finds something that people outside the account can reach, and that isn't one of our own known roles. By email (28 Dec 2026, `infra/platform/finding-alert.tf`; `security.md` "Detection & audit") | warning |
-| New error | Sentry sees an error for the first time, or again after it was marked as fixed. By email, from Sentry (28 Dec 2026, `backend/cross-cutting.md` "Sentry") | warning |
+| Open to the outside | Access Analyzer finds something that people outside the account can reach, and that isn't one of our own known roles. Built (28 Dec 2026, `infra/platform/finding-alert.tf`; `security.md` "Detection & audit") | warning |
+| New error | Sentry sees an error for the first time, or again after it was marked as fixed. Built (28 Dec 2026, set by hand in Sentry, which sends the email; `backend/cross-cutting.md` "Sentry") | warning |
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | ~~> 80%~~ → less than 100 MB available for 15 min (decided 27 Dec 2026: at rest the server already uses about 85%, so the old alert would never stop) | warning |
 | Pod crash loop | ~~repeated restarts~~ → 3 in an hour. Two alerts: one for a pod that dies at once (Kubernetes makes it wait before each new start), one for a pod that runs a while first (27 Dec 2026) | warning |

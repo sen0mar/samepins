@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ERROR_ALLOWANCE_PATH } from '~/lib/error-tracking/error-allowance';
 
-// With what the servers may send (packages/error-tracking) under the 5,000 a month of the free plan.
+// With the most the servers may send (packages/error-tracking): about the free plan's 5,000 a month.
 const MOST_A_DAY = 30;
 
 // Some browsers ask and then send nothing, because they block Sentry. Sentry groups the others.
