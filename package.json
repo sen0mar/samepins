@@ -24,6 +24,7 @@
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@samepins/config": "workspace:*",
+    "@sentry/cli": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "jscpd": "catalog:",
     "knip": "catalog:",

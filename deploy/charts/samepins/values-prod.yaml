@@ -15,3 +15,8 @@ cdn:
 # Through CloudFront, the way visitors come in.
 smokeTest:
   url: https://samepins.com
+
+# Where errors go (docs/backend/cross-cutting.md "Sentry"). Not a secret: every visitor's browser
+# gets it too, and it can only be used to send errors.
+sentry:
+  dsn: https://e6023b6c86021dbed617c8b4c0c9ca6d@o4511582215602176.ingest.de.sentry.io/4512678791544912

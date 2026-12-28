@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Checks a built app image against the image rules (docs/tech-stack/practices.md "Docker & local
 // dev"): arm64, a non-root numeric user, under 100 MB compressed, and it starts and answers its
-// probe on a read-only filesystem with every Linux capability dropped.
+// probe on a read-only filesystem with every Linux capability dropped. Its crashes name the line of
+// our own code, and visitors can't download the browser's source maps.
 // Run: node scripts/check-image.mjs <api|web> <image>   (CI: .github/actions/app-image)
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 /** Compressed size, as the registry stores it and the node pulls it. */
@@ -33,6 +34,8 @@ const APPS = {
     probe: '/',
     env: { API_INTERNAL_URL: `http://${NOWHERE}` },
     files: ['build/server/index.js', 'build/client/favicon.svg'],
+    publicFolder: 'build/client',
+    sourceMaps: 'source-maps',
   },
 };
 
@@ -80,6 +83,29 @@ function checkFiles(image, files) {
   });
 
   return missing.length ? `missing files: ${missing.join(', ')}` : null;
+}
+
+/** Browser maps are kept for Sentry (.github/workflows/build.yml), next to nothing the server serves. */
+function checkSourceMaps(image, { publicFolder, sourceMaps }) {
+  if (!publicFolder) return null;
+
+  const maps = docker('run', '--rm', '--entrypoint', 'find', image, '.', '-name', '*.map');
+  if (maps.includes(`./${publicFolder}/`))
+    return `visitors could download a map in ${publicFolder}`;
+
+  return maps.includes(`./${sourceMaps}/`) ? null : `no source maps in ${sourceMaps}`;
+}
+
+/** Without its settings each app stops at once, with an error of our own. */
+function checkCrash(image) {
+  const { status, stdout, stderr } = spawnSync('docker', ['run', '--rm', image], {
+    encoding: 'utf8',
+    timeout: START_TIMEOUT_MS,
+  });
+
+  if (status !== 1) return `stopped with ${String(status)} without its settings, not with 1`;
+
+  return /\.ts:\d+:\d+/.test(stdout + stderr) ? null : 'a crash names no line of our own code';
 }
 
 async function checkStarts(image, { port, probe, env }) {
@@ -133,6 +159,8 @@ async function main() {
     checkUser(image),
     checkSize(image),
     checkFiles(image, app.files),
+    checkSourceMaps(image, app),
+    checkCrash(image),
     await checkStarts(image, app),
   ].filter(Boolean);
 

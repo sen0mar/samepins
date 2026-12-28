@@ -69,6 +69,7 @@ Built 28 Dec 2026: `apps/web/app/lib/error-tracking/`, on the shared `packages/e
 - **Not sent:** errors of extensions and of other scripts; an answer of the API or a page that doesn't exist (the server reports its own failures); a visitor who is offline or moved on; and what React repaired by itself, nearly always a page an extension had changed.
 - **How many:** five per visit, and before each one the page asks our web server (`apps/web/server/error-allowance.ts`), which says yes only so many times a day, and a few times to the same error (a browser that blocks Sentry asks too, and then sends nothing). So one broken page that everybody opens can't use up the month's free events. The question holds a hash of the error, nothing about the visitor. Sentry's free plan has no such limit of its own.
 - **Not covered:** the address errors go to is public, as with every website that uses Sentry. Someone who sends made-up ones to it on purpose can use up the month, or the day's questions to our web server, and nothing on our side stops that.
+- **Our own lines:** only the browser needs help. Its source maps go to Sentry with each build (`infra/ci-cd.md` "`build.yml`") and are never public. The API and the web server read their own maps from their start; the web image leaves out the maps of packages, which would cost 15 MB of memory.
 - **How it knows where to send:** the web server writes the address and the release into `<html>`. Without the setting (local, tests, CI) nothing listens at all.
 
 ## Security in the browser
