@@ -833,6 +833,8 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <tr><td>Site down</td><td>2 failed checks in a row</td><td class="u">urgent</td></tr>
 <tr><td>Many errors</td><td>more than 5% of requests fail for 5 minutes</td><td class="u">urgent</td></tr>
 <tr><td>Backup missing</td><td>no successful backup in 26 hours</td><td class="u">urgent</td></tr>
+<tr><td>Disk copy missing</td><td>no finished daily copy of the database disk in 28 hours</td><td>warning</td></tr>
+<tr><td>Open to the outside</td><td>people outside our account can reach something that isn't one of our own known roles</td><td>warning</td></tr>
 <tr><td>App slow</td><td>the slowest 5% take over 1 second, for 10 minutes</td><td>warning</td></tr>
 <tr><td>Memory high</td><td>above 80% for 15 minutes</td><td>warning</td></tr>
 <tr><td>App keeps crashing</td><td>a copy restarts again and again</td><td>warning</td></tr>
@@ -842,7 +844,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <tr><td>Photo processing failing</td><td>a photo lands in the “failed” queue</td><td>warning</td></tr>
 <tr><td>Emails bouncing</td><td>the share of bounced emails is rising</td><td>warning</td></tr>
 <tr><td>Leaked-password check down</td><td>new passwords have been refused for over 15 minutes because the outside check can't be reached</td><td>warning</td></tr>
-<tr><td>Cost</td><td>$10 spent, $20 spent, or the month is heading above $20 (free credits not counted)</td><td>warning</td></tr>
+<tr><td>Cost</td><td>the month is heading above $28, $28 spent, or $40 spent (VAT included, free credits not counted)</td><td>warning</td></tr>
 <tr><td>CloudFront requests</td><td>more than 5 million this month (urgent above 8 million)</td><td>warning / urgent</td></tr>
 </tbody>
 </table>
