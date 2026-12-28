@@ -13,6 +13,7 @@
   "dependencies": {
     "@aws-sdk/client-cloudfront": "catalog:",
     "@samepins/db": "workspace:*",
+    "@samepins/error-tracking": "workspace:*",
     "@samepins/shared": "workspace:*",
     "@scalar/express-api-reference": "catalog:",
     "express": "catalog:",

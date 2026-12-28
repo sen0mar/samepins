@@ -1,0 +1,25 @@
+{
+  "name": "@samepins/error-tracking",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sentry/core": "catalog:"
+  },
+  "devDependencies": {
+    "@samepins/config": "workspace:*",
+    "@samepins/test-utils": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

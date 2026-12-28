@@ -5,3 +5,4 @@ export { startOwnPostgres, type OwnPostgres } from './database/own-postgres';
 export { templateDatabaseSetup, type TemplateContext } from './database/template-database';
 export { createTestDatabase, type TestDatabase } from './database/test-database';
 export { testServer, type TestServer } from './database/test-server';
+export { startFakeSentry, type FakeSentry } from './sentry/fake-sentry';
