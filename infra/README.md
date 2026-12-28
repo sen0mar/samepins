@@ -334,6 +334,23 @@ The email "samepins-backup-missing" means that S3 received no database dump for 
 
 Which dumps arrived, and their size, is in the CloudWatch log `/aws/events/samepins-backups` (30 days).
 
+## Disk copy missing
+
+The email "samepins-snapshot-missing" means that AWS finished no daily copy of the database disk for 28 hours. The site isn't affected, and the nightly dump is a separate backup.
+
+1. Which copies exist: `aws ec2 describe-snapshots --profile samepins-readonly --region eu-west-1 --owner-ids self --filters Name=tag:Name,Values=samepins-database-daily --query 'Snapshots[].[StartTime,State]' --output text`
+2. Is AWS's schedule on, and what does it say? `aws dlm get-lifecycle-policies --profile samepins-readonly --region eu-west-1`. `ERROR` usually means that its role `disk-snapshots` lost a right (`infra/data/snapshots.tf`).
+3. The schedule was made again, and copies are there? Then it has a new ID: put it in `infra/platform/snapshot-alarm.tf`.
+
+A second email says when a new copy is there.
+
+## A security finding
+
+The email "Someone outside our AWS account can reach …" comes from IAM Access Analyzer. Open the finding in the AWS console (IAM → Access Analyzer, Ireland).
+
+- **A new role of ours** (a pod's, or GitHub's), and its trust policy names exactly that pod or our repo: add its name in `infra/data/audit.tf`. A rule only archives what comes after it, so archive this finding by hand.
+- **Anything else:** close it first (block the bucket, remove the trust), then find out who made it, in CloudTrail.
+
 ## Alerts of a failed release
 
 When a release fails, Flux writes a message in Discord and a failed status on GitHub (`docs/infra/ci-cd.md` "Deploy order"). Both secrets are in SSM, under `/rti/prod/flux/`; External Secrets copies them into the cluster within an hour (`deploy/alerts/secrets.yaml`).

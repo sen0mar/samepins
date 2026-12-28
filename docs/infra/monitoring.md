@@ -23,6 +23,8 @@
 | Release not applied | for 30 min Flux couldn't apply the released version, or couldn't read GitHub, so a merged release may never start (27 Dec 2026) | urgent |
 | Error rate | > 5% for 5 min | urgent |
 | Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
+| Disk copy missing | no finished daily copy of the database disk in 28 h, whether it failed or never started. Built (28 Dec 2026, `infra/platform/snapshot-alarm.tf`) as a CloudWatch alarm that emails; AWS counts the finished copies itself | warning |
+| Open to the outside | Access Analyzer finds something that people outside the account can reach, and that isn't one of our own known roles. By email (28 Dec 2026, `infra/platform/finding-alert.tf`; `security.md` "Detection & audit") | warning |
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | ~~> 80%~~ → less than 100 MB available for 15 min (decided 27 Dec 2026: at rest the server already uses about 85%, so the old alert would never stop) | warning |
 | Pod crash loop | ~~repeated restarts~~ → 3 in an hour. Two alerts: one for a pod that dies at once (Kubernetes makes it wait before each new start), one for a pod that runs a while first (27 Dec 2026) | warning |
@@ -34,7 +36,7 @@
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
-| Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: $10 spent, $20 spent, or forecast > $20 (25 Dec 2026) | warning |
+| Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: ~~$10 spent, $20 spent, or forecast > $20 (25 Dec 2026)~~ → forecast > $28, $28 spent, or $40 spent (decided 28 Dec 2026: the budget counts VAT, and a normal month is about $24 with it, $26.50 once the world map is there, so the old amounts would have written every month) | warning |
 | CloudFront requests | > 5M this month (warning), > 8M (urgent): in Grafana. Until then, and as an early warning, CloudWatch emails when 7 days are on pace for it (25 Dec 2026, `security.md` "Detection & audit") | warning / urgent |
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.
