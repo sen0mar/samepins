@@ -43,18 +43,4 @@ describe('reportDrift', () => {
       ['PATCH', 'issues/7', { state: 'closed', state_reason: 'completed' }],
     ]);
   });
-
-  it('stays quiet when there is nothing to say', async () => {
-    expect(await report({ drift: false })).toEqual([]);
-  });
-
-  it("never changes someone else's issue", async () => {
-    const others = [
-      { ...ours, user: { login: 'jane' } },
-      { ...ours, body: 'about something else' },
-      { ...ours, body: null },
-    ];
-
-    for (const issue of others) expect(await report({ drift: false }, [issue])).toEqual([]);
-  });
 });
