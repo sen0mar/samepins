@@ -121,6 +121,10 @@ describe('a logged database error', () => {
       'the same, quoted by Postgres',
       changedLater(postgresError(`"${PRIVATE}"`, { code: '22P02' })),
     ],
+    [
+      'a cause that is a function',
+      Object.assign(new Error('a'), { cause: () => failedQuery([PRIVATE]) }),
+    ],
     ['a text', String(failedQuery([PRIVATE]))],
     ['an object with a message', { message: failedQuery([PRIVATE]).message }],
   ])('hides the values in %s', (_name, error) => {
@@ -147,10 +151,17 @@ describe('any other logged error', () => {
 
   it('keeps fields and words that only look like those of a database error', () => {
     const { err } = logged(
-      Object.assign(new Error('Unknown url params: page'), { detail: 'ECONNREFUSED' }),
+      Object.assign(new Error('Unknown url params: page'), {
+        detail: 'ECONNREFUSED',
+        params: { max: 3 },
+      }),
     );
 
-    expect(err).toMatchObject({ message: 'Unknown url params: page', detail: 'ECONNREFUSED' });
+    expect(err).toMatchObject({
+      message: 'Unknown url params: page',
+      detail: 'ECONNREFUSED',
+      params: { max: 3 },
+    });
   });
 
   it('keeps its calls when its message was changed later', () => {
@@ -178,6 +189,14 @@ describe('any other logged error', () => {
 
     expect(line.msg).toBe('Something went wrong');
     expect(JSON.stringify(line)).not.toContain(PRIVATE);
+  });
+
+  it('loses only the field that cannot be read', () => {
+    const error = Object.assign(new Error('important'), { code: 'E_BOOM' });
+    const { err } = logged(Object.defineProperty(error, 'b', { get: fail, enumerable: true }));
+
+    expect(err).toMatchObject({ message: 'important', code: 'E_BOOM' });
+    expect(err.stack).toMatch(/^Error: important\n {4}at /);
   });
 
   it('may point back to itself', () => {
@@ -220,6 +239,7 @@ describe('the request log', () => {
     app.get('/', (req, res) => {
       req.log.error({ err: failedQuery([PRIVATE]) }, 'from a route');
       req.log.child({ err: failedQuery([PRIVATE]) }).error('from a child');
+      req.log.child({ err: Object.freeze(new Error('frozen')) }).error('frozen');
       Object.assign(res, { err: failedQuery([PRIVATE]) });
       res.status(500).end();
     });
@@ -229,10 +249,12 @@ describe('the request log', () => {
     expect(lines.map((line) => line.msg)).toEqual([
       'from a route',
       'from a child',
+      'frozen',
       'request errored',
     ]);
     expect(JSON.stringify(lines)).not.toContain(PRIVATE);
-    expect(lines[2]?.err.stack).toContain('at failedQuery');
+    expect(lines[3]).toMatchObject({ req: { method: 'GET' }, res: { statusCode: 500 } });
+    expect(lines[3]?.err.stack).toContain('at failedQuery');
   });
 });
 
