@@ -116,6 +116,38 @@ describe('the error tracker of a server', () => {
     expect(sentry.received.join('')).not.toContain(PRIVATE);
   });
 
+  it('never takes a place in the code out of the message, not even a perfect copy of one', async () => {
+    const tracker = await trackerFor();
+    const quoted = `at x (https://example.com/${PRIVATE}.js:1:2)`;
+    await tracker.reportLast(new Error(`wrong:\n    ${quoted}`));
+
+    expect(sentry.received).toHaveLength(1);
+    expect(JSON.stringify(framesOf(sentry.events()[0]))).toContain('server.test.ts');
+    expect(JSON.stringify(framesOf(sentry.events()[0]))).not.toContain(PRIVATE);
+  });
+
+  it('is quick with a message of 100,000 characters', async () => {
+    const tracker = await trackerFor();
+    const start = performance.now();
+    for (const bit of ['a', '/', '1:', '/a:1:', 'node:'])
+      tracker.report(new Error(bit.repeat(100_000 / bit.length)));
+
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it('tells errors that name no file of ours apart by their message', async () => {
+    const tracker = await trackerFor();
+    const outside = (message: string) =>
+      Object.assign(new Error(message), {
+        stack: `Error: ${message}\n    at connect (node:net:1:2)`,
+      });
+    tracker.report(outside('refused by the database'));
+    tracker.report(outside('refused by Stripe'));
+    await tracker.reportLast(new Error('crash'));
+
+    expect(sentry.received).toHaveLength(3);
+  });
+
   it('sends an error that repeats only once, also when its text changes', async () => {
     const tracker = await trackerFor();
     for (let i = 0; i < 100; i += 1) tracker.report(new Error(`guide ${String(i)} is broken`));
@@ -132,7 +164,7 @@ describe('the error tracker of a server', () => {
     }
     await tracker.reportLast(new Error('crash'));
 
-    expect(sentry.received).toHaveLength(31);
+    expect(sentry.received).toHaveLength(21);
     expect(sentry.received.at(-1)).toContain('crash');
   });
 
