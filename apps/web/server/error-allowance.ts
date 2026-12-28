@@ -5,6 +5,9 @@ import { ERROR_ALLOWANCE_PATH } from '~/lib/error-tracking/error-allowance';
 
 // With what the servers may send (packages/error-tracking) under the 5,000 a month of the free plan.
 const MOST_A_DAY = 30;
+
+// Some browsers ask and then send nothing, because they block Sentry. Sentry groups the others.
+const MOST_OF_ONE = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const errorName = z.string().regex(/^[\da-f]{64}$/);
@@ -14,7 +17,7 @@ const errorName = z.string().regex(/^[\da-f]{64}$/);
  * of other visitors: one broken page that everybody opens would use up the month's free events.
  */
 export function errorAllowance(): Router {
-  const mayPass = createLimit({ most: MOST_A_DAY, everyMs: DAY_MS });
+  const mayPass = createLimit({ most: MOST_A_DAY, mostOfOne: MOST_OF_ONE, everyMs: DAY_MS });
   const router = Router();
 
   router.get(`${ERROR_ALLOWANCE_PATH}:name`, (req, res, next) => {

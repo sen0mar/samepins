@@ -10,7 +10,7 @@ import { callsOnly } from './calls-only';
 import { createLimit } from './limit';
 import type { ErrorTracker } from './server';
 
-const ADDRESS = /https?:\/\/[^\s"<>]+/g;
+const ADDRESS = /(?:https?:)?\/\/[^\s"<>]+/gi;
 
 export interface BrowserTrackerOptions {
   dsn: string;
@@ -31,6 +31,7 @@ export function createBrowserTracker({
   dsn,
   release,
   ourFiles,
+  pagePath,
   maySend,
 }: BrowserTrackerOptions): ErrorTracker['report'] {
   // Per visit: the page's memory is gone with it.
@@ -46,7 +47,7 @@ export function createBrowserTracker({
     sendClientReports: false,
     dataCollection: COLLECT_NOTHING,
     async beforeSend(event) {
-      const ours = ourPart(allowedEvent(event), ourFiles);
+      const ours = ourPart(allowedEvent(event), { ourFiles, pagePath: pagePath() });
       if (!ours || !mayPass(nameOf(ours))) return null;
 
       const isAllowed = await maySend(await hash(nameOf(ours))).catch(() => false);
@@ -80,15 +81,20 @@ async function hash(name: string): Promise<string> {
  * may be private, so only our own files keep theirs, in the calls (a script inside a page has the
  * page's address as its file) and in the message.
  */
-function ourPart(event: ErrorEvent, ourFiles: string): ErrorEvent | null {
+function ourPart(
+  event: ErrorEvent,
+  { ourFiles, pagePath }: { ourFiles: string; pagePath: string },
+): ErrorEvent | null {
   const values = event.exception?.values ?? [];
   const isOurs = ({ filename }: StackFrame) => filename?.startsWith(ourFiles) ?? false;
   if (!values.some(({ stacktrace }) => stacktrace?.frames?.some(isOurs))) return null;
 
   for (const exception of values) {
-    exception.value = (exception.value ?? '').replace(ADDRESS, (address) =>
+    const message = (exception.value ?? '').replace(ADDRESS, (address) =>
       address.startsWith(ourFiles) ? address : '<address>',
     );
+    // On the home page it is only a slash.
+    exception.value = pagePath === '/' ? message : message.replaceAll(pagePath, '<address>');
 
     for (const frame of exception.stacktrace?.frames ?? []) {
       if (!isOurs(frame)) frame.filename = '(not our file)';
