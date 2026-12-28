@@ -20,6 +20,18 @@ const renderPage: RequestHandler = (_req, res) => {
 const app = createWebApp({ clientDir, renderPage });
 
 describe('createWebApp', () => {
+  it('counts the errors of browsers only when they can be sent', async () => {
+    const question = `/errors/may-send/${'a'.repeat(64)}`;
+    const withSentry = createWebApp({
+      clientDir,
+      renderPage,
+      errorsTo: 'https://k@errors.invalid/1',
+    });
+
+    expect((await request(withSentry).get(question)).body).toEqual({ maySend: true });
+    expect((await request(app).get(question)).text).toContain('<script');
+  });
+
   it('renders pages with a CSP whose nonce matches the page', async () => {
     const response = await request(app).get('/');
     const nonce = /nonce="([^"]+)"/.exec(response.text)?.[1];

@@ -37,15 +37,20 @@ test('an error in the browser is sent once, without anything private and without
 }) => {
   const sent: string[] = [];
   await page.route('https://errors.invalid/**', async (route) => {
-    sent.push(`${JSON.stringify(route.request().headers())}\n${route.request().postData() ?? ''}`);
+    const headers = await route.request().allHeaders();
+    sent.push(`${JSON.stringify(headers)}\n${route.request().postData() ?? ''}`);
     await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } });
   });
+
+  // One that Sentry might have left behind: it must not go along either.
+  const cookie = { name: 'visitor', value: 'jane', url: 'https://errors.invalid' };
+  await context.addCookies([{ ...cookie, sameSite: 'None', secure: true }]);
 
   await page.goto('/?email=jane@example.com#token=madeup');
   const button = page.getByRole('button', { name: 'Check again' });
   await expect(page.locator('html')).toHaveAttribute('data-errors-to', /errors\.invalid/);
 
-  // Our own code fails, twice: it needs this to load the page's data again.
+  // Our own code fails: it needs this to load the page's data again.
   await page.evaluate(() => {
     window.AbortController = function broken() {
       throw new Error(`broken at ${location.href}`);
@@ -53,12 +58,12 @@ test('an error in the browser is sent once, without anything private and without
   });
   await button.click();
   await expect.poll(() => sent).toHaveLength(1);
-  await button.click();
 
-  await expect(button).toBeVisible();
+  // The error page took its place, and nothing more was sent on the way.
+  await expect(button).toBeHidden();
   expect(sent).toHaveLength(1);
   expect(sent[0]).toContain('broken at');
   expect(sent[0]).toMatch(/\/assets\/[\w.-]+\.js/);
   expect(sent[0]).not.toMatch(/jane|madeup@|token|cookie/i);
-  expect(await context.cookies()).toEqual([]);
+  expect((await context.cookies()).map(({ name }) => name)).toEqual(['visitor']);
 });

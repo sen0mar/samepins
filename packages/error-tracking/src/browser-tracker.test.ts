@@ -13,8 +13,8 @@ beforeEach(async () => {
 
 afterEach(() => sentry.stop());
 
-function tracker() {
-  return createBrowserTracker({ dsn: sentry.dsn, release: 'abc123', ourFiles: OURS });
+function tracker(maySend: (name: string) => Promise<boolean> = () => Promise.resolve(true)) {
+  return createBrowserTracker({ dsn: sentry.dsn, release: 'abc123', ourFiles: OURS, maySend });
 }
 
 /** An error as Chrome makes it, with calls from these files. */
@@ -59,8 +59,8 @@ describe('the error tracker of the browser', () => {
     await arrived(1);
 
     const sent = sentry.received.join('');
-    expect(sent).not.toContain(`token`);
-    expect(sent).not.toContain(`?x=`);
+    expect(sent).toContain('failed at <address>');
+    expect(sent).not.toContain(PRIVATE);
     expect(JSON.stringify(sentry.events()[0]?.['exception'])).toContain('(not our file)');
     expect(Object.keys(sentry.events()[0] ?? {})).not.toEqual(
       expect.arrayContaining(['request', 'breadcrumbs', 'contexts', 'user']),
@@ -75,6 +75,37 @@ describe('the error tracker of the browser', () => {
     await arrived(1);
 
     expect(sentry.received[0]).toContain('ours');
+  });
+
+  it('sends nothing when enough was sent today, and asks with a name that gives nothing away', async () => {
+    const maySend = vi.fn<(name: string) => Promise<boolean>>().mockResolvedValue(false);
+    tracker(maySend)(errorIn(PRIVATE, `${OURS}root-abc.js`));
+    tracker()(errorIn('boom', `${OURS}root-abc.js`));
+    await arrived(1);
+
+    expect(maySend).toHaveBeenCalledOnce();
+    expect(maySend.mock.calls[0]?.[0]).toMatch(/^[\da-f]{64}$/);
+    expect(sentry.received[0]).toContain('boom');
+  });
+
+  it('sends nothing when it gets no answer', async () => {
+    tracker(() => Promise.reject(new Error('offline')))(errorIn('lost', `${OURS}root-abc.js`));
+    tracker()(errorIn('boom', `${OURS}root-abc.js`));
+    await arrived(1);
+
+    expect(sentry.received[0]).toContain('boom');
+  });
+
+  it('never throws, not even for an error that cannot be read', () => {
+    const unreadable = Object.defineProperty(new Error('x'), 'stack', {
+      get: () => {
+        throw new Error('unreadable');
+      },
+    });
+
+    expect(() => {
+      tracker()(unreadable);
+    }).not.toThrow();
   });
 
   it('sends five different errors per visit at most, each one once', async () => {

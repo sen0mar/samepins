@@ -9,7 +9,12 @@ type Report = ErrorTracker['report'];
 async function loadTracker({ dsn, release }: ErrorSettings): Promise<Report> {
   const { createBrowserTracker } = await import('@samepins/error-tracking/browser');
 
-  return createBrowserTracker({ dsn, release, ourFiles: `${location.origin}/assets/` });
+  return createBrowserTracker({
+    dsn,
+    release,
+    ourFiles: `${location.origin}/assets/`,
+    maySend: () => Promise.resolve(true),
+  });
 }
 
 /**
