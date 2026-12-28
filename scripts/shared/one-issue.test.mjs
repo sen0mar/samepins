@@ -1,19 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { fakeIssues } from './fake-issues.mjs';
 import { keepOneIssue } from './one-issue.mjs';
 
 const bot = { login: 'github-actions[bot]' };
 const ours = { number: 7, user: bot, body: 'Something is due\n<!-- some-check -->' };
 
-const fakeApi = (issues) => {
-  const sent = [];
-  const record = (method) => (path, body) =>
-    Promise.resolve(sent.push([method, path, body]) && { html_url: 'https://issue' });
-
-  return { sent, get: () => Promise.resolve(issues), post: record('POST'), patch: record('PATCH') };
-};
-
 const keep = (isNeeded, issues = []) => {
-  const api = fakeApi(issues);
+  const api = fakeIssues(issues);
   const issue = { name: 'some-check', title: 'Do it', body: 'WHY', done: 'Done.' };
 
   return keepOneIssue({ isNeeded, ...issue }, api).then(() => api.sent);

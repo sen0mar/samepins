@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fakeIssues } from '../shared/fake-issues.mjs';
 import { fakeShell } from '../shared/fake-shell.mjs';
 import { findServerUpdate, reportServerImage } from './report-server-image.mjs';
 
@@ -57,17 +58,12 @@ describe('findServerUpdate', () => {
 
 describe('reportServerImage', () => {
   it('opens an issue that names the new image and the steps', async () => {
-    const sent = [];
-    const api = {
-      get: () => Promise.resolve([]),
-      post: (path, body) => Promise.resolve(sent.push([path, body])),
-    };
-
+    const api = fakeIssues();
     const update = { due: true, days: 36, ours: 'ami-old', newest: 'ami-new' };
     await reportServerImage({ update, runUrl: 'https://run' }, api);
 
-    const [[path, issue]] = sent;
-    expect(path).toBe('issues');
+    const [[method, path, issue]] = api.sent;
+    expect([method, path]).toEqual(['POST', 'issues']);
     expect(issue.title).toMatch(/server/i);
     expect(issue.body).toContain('ami-new');
     expect(issue.body).toContain('36 days');

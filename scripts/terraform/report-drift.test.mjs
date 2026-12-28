@@ -1,19 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { fakeIssues } from '../shared/fake-issues.mjs';
 import { reportDrift } from './report-drift.mjs';
 
 const bot = { login: 'github-actions[bot]' };
 const ours = { number: 7, user: bot, body: 'AWS differs\n<!-- terraform-drift -->' };
 
-const fakeApi = (issues) => {
-  const sent = [];
-  const record = (method) => (path, body) =>
-    Promise.resolve(sent.push([method, path, body]) && { html_url: 'https://issue' });
-
-  return { sent, get: () => Promise.resolve(issues), post: record('POST'), patch: record('PATCH') };
-};
-
 const report = (input, issues = []) => {
-  const api = fakeApi(issues);
+  const api = fakeIssues(issues);
 
   return reportDrift({ runUrl: 'https://run', body: 'PLAN', ...input }, api).then(() => api.sent);
 };
