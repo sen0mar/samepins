@@ -28,6 +28,17 @@ describe('createWebApp', () => {
     expect(response.headers['content-security-policy']).toContain(`'nonce-${String(nonce)}'`);
   });
 
+  it("allows Sentry's address in the browser once it is set", async () => {
+    const withErrors = createWebApp({
+      clientDir,
+      renderPage,
+      errorsTo: 'https://k@o1.sentry.test/2',
+    });
+    const response = await request(withErrors).get('/');
+
+    expect(response.headers['content-security-policy']).toContain('https://o1.sentry.test');
+  });
+
   it('uses a fresh nonce for every response', async () => {
     const [first, second] = await Promise.all([request(app).get('/'), request(app).get('/')]);
 

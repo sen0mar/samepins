@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { errorTracker } from './error-tracker.server';
 import { logServerError } from './log-error.server';
+
+vi.mock('./error-tracker.server', () => ({ errorTracker: { report: vi.fn() } }));
+const report = vi.mocked(errorTracker)?.report;
 
 const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
 const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -38,6 +42,7 @@ describe('logServerError', () => {
     logServerError(refusal(405), requestTo('/', { method: 'POST' }));
 
     expect(error).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
     expect(info).toHaveBeenCalledOnce();
   });
 
@@ -52,6 +57,7 @@ describe('logServerError', () => {
     logServerError(bug, requestTo('/'));
 
     expect(error).toHaveBeenCalledExactlyOnceWith(bug);
+    expect(report).toHaveBeenCalledExactlyOnceWith(bug);
   });
 
   it('logs the cause of a failure on our side', () => {

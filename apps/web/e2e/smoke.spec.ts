@@ -30,3 +30,35 @@ test('the home page works in the browser without CSP errors', async ({ page }) =
   await expect(page.getByText('The API is up')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('an error in the browser is sent once, without anything private and without a cookie', async ({
+  page,
+  context,
+}) => {
+  const sent: string[] = [];
+  await page.route('https://errors.invalid/**', async (route) => {
+    sent.push(`${JSON.stringify(route.request().headers())}\n${route.request().postData() ?? ''}`);
+    await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+
+  await page.goto('/?email=jane@example.com#token=madeup');
+  const button = page.getByRole('button', { name: 'Check again' });
+  await expect(page.locator('html')).toHaveAttribute('data-errors-to', /errors\.invalid/);
+
+  // Our own code fails, twice: it needs this to load the page's data again.
+  await page.evaluate(() => {
+    window.AbortController = function broken() {
+      throw new Error(`broken at ${location.href}`);
+    } as unknown as typeof AbortController;
+  });
+  await button.click();
+  await expect.poll(() => sent).toHaveLength(1);
+  await button.click();
+
+  await expect(button).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toContain('broken at');
+  expect(sent[0]).toMatch(/\/assets\/[\w.-]+\.js/);
+  expect(sent[0]).not.toMatch(/jane|madeup@|token|cookie/i);
+  expect(await context.cookies()).toEqual([]);
+});

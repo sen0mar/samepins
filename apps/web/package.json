@@ -20,6 +20,7 @@
     "@fontsource-variable/bricolage-grotesque": "catalog:",
     "@react-router/express": "catalog:",
     "@react-router/node": "catalog:",
+    "@samepins/error-tracking": "workspace:*",
     "@samepins/i18n": "workspace:*",
     "@samepins/shared": "workspace:*",
     "@tanstack/react-query": "catalog:",

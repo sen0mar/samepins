@@ -6,7 +6,9 @@ import { PassThrough } from 'node:stream';
 import { renderToPipeableStream, type RenderToPipeableStreamOptions } from 'react-dom/server';
 import { ServerRouter, type EntryContext, type RouterContextProvider } from 'react-router';
 import { NonceContext, nonceRouterContext } from './lib/csp';
-import { logServerError } from './lib/server/log-error.server';
+import { ErrorSettingsContext } from './lib/error-tracking';
+import { errorSettings } from './lib/server/error-tracker.server';
+import { logFailure, logServerError } from './lib/server/log-error.server';
 
 export const streamTimeout = 5_000;
 
@@ -37,7 +39,9 @@ export default function handleRequest(
 
     const { pipe, abort } = renderToPipeableStream(
       <NonceContext value={nonce}>
-        <ServerRouter context={routerContext} url={request.url} {...(nonce && { nonce })} />
+        <ErrorSettingsContext value={errorSettings}>
+          <ServerRouter context={routerContext} url={request.url} {...(nonce && { nonce })} />
+        </ErrorSettingsContext>
       </NonceContext>,
       {
         nonce,
@@ -60,7 +64,7 @@ export default function handleRequest(
         onError(error: unknown) {
           statusCode = 500;
           // Errors before the shell are logged by React Router; later ones only here.
-          if (shellRendered) console.error(error);
+          if (shellRendered) logFailure(error);
         },
       },
     );

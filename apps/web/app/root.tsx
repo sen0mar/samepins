@@ -15,6 +15,7 @@ import {
 import stylesheet from './app.css?url';
 import { ErrorPage } from './components/layout/error-page';
 import { useNonce } from './lib/csp';
+import { useErrorAttributes } from './lib/error-tracking';
 import { createI18n, languageFromParam } from './lib/i18n';
 import { browserQueryClient, createQueryClient } from './lib/query-client';
 import { THEME_SCRIPT } from './lib/theme';
@@ -42,7 +43,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const nonce = useNonce();
 
   return (
-    <html lang={data?.language ?? 'en'} suppressHydrationWarning>
+    <html lang={data?.language ?? 'en'} {...useErrorAttributes()} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

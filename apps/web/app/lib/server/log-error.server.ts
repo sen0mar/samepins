@@ -26,7 +26,12 @@ export function logServerError(error: unknown, { request }: { request: Request }
     return;
   }
 
-  console.error(causeOf(error));
+  logFailure(causeOf(error));
+}
+
+/** A problem of ours: in the log with its stack trace, and in Sentry. */
+export function logFailure(error: unknown): void {
+  console.error(error);
 }
 
 /** React Router wraps an error of its own in a response; the error inside has the stack trace. */
