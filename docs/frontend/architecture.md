@@ -99,4 +99,4 @@ apps/web/app/
 | 5xx / network | Toast "Something went wrong (ref abc123)" + retry |
 | API unreachable | Banner; cached public pages keep working |
 
-Unknown codes fall back to a message by status. Error boundaries per layout; Sentry for the React side with `sendDefaultPii: false`, no session replay.
+Unknown codes fall back to a message by status. Error boundaries per layout; Sentry for the React side~~ with `sendDefaultPii: false`~~, no session replay: `platform.md` "Errors in the browser".

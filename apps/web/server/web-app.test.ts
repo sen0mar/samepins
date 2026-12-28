@@ -20,12 +20,35 @@ const renderPage: RequestHandler = (_req, res) => {
 const app = createWebApp({ clientDir, renderPage });
 
 describe('createWebApp', () => {
+  it('counts the errors of browsers only when they can be sent', async () => {
+    const question = `/errors/may-send/${'a'.repeat(64)}`;
+    const withSentry = createWebApp({
+      clientDir,
+      renderPage,
+      errorsTo: 'https://k@errors.invalid/1',
+    });
+
+    expect((await request(withSentry).get(question)).body).toEqual({ maySend: true });
+    expect((await request(app).get(question)).text).toContain('<script');
+  });
+
   it('renders pages with a CSP whose nonce matches the page', async () => {
     const response = await request(app).get('/');
     const nonce = /nonce="([^"]+)"/.exec(response.text)?.[1];
 
     expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
     expect(response.headers['content-security-policy']).toContain(`'nonce-${String(nonce)}'`);
+  });
+
+  it("allows Sentry's address in the browser once it is set", async () => {
+    const withErrors = createWebApp({
+      clientDir,
+      renderPage,
+      errorsTo: 'https://k@o1.sentry.test/2',
+    });
+    const response = await request(withErrors).get('/');
+
+    expect(response.headers['content-security-policy']).toContain('https://o1.sentry.test');
   });
 
   it('uses a fresh nonce for every response', async () => {

@@ -1,11 +1,12 @@
 import { createStackParser, createTransport, linkedErrorsIntegration } from '@sentry/core';
 import { nodeStackLineParser, ServerRuntimeClient } from '@sentry/core/server';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { allowedEvent, nameOf } from './allowed-event';
+import { allowedEvent, COLLECT_NOTHING, nameOf } from './allowed-event';
 import { callsOnly } from './calls-only';
 import { createLimit } from './limit';
 
 export { stopOnCrash } from './crash';
+export { createLimit } from './limit';
 
 export interface ErrorTrackerOptions {
   /** Where to send errors. Nothing is sent without it (local, tests, CI). */
@@ -83,6 +84,7 @@ function createClient({ dsn, release }: ErrorTrackerOptions & { dsn: string }) {
     stackParser: callsOnly(createStackParser(nodeStackLineParser())),
     transport: (options) => createTransport(options, ({ body }) => send(options.url, body)),
     sendClientReports: false,
+    dataCollection: COLLECT_NOTHING,
     beforeSend(event, { mechanism }) {
       const allowed = allowedEvent(event);
       const isCrash = mechanism?.handled === false;

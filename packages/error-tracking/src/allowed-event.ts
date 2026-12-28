@@ -1,5 +1,30 @@
-import type { ErrorEvent, Event, Exception, StackFrame } from '@sentry/core';
+import type {
+  ErrorEvent,
+  Event,
+  Exception,
+  ExhaustiveDataCollection,
+  StackFrame,
+} from '@sentry/core';
 import { withoutPrivateData } from './private-data';
+
+/**
+ * Everything Sentry's client may collect by itself, switched off. `allowedEvent` would drop it anyway,
+ * but the browser's client decides after that whether Sentry may store the visitor's IP address.
+ */
+export const COLLECT_NOTHING: ExhaustiveDataCollection = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: false,
+  httpBodies: [],
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
+  genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  stackFrameVariables: false,
+  frameContextLines: 0,
+};
 
 /** Sentry's own message, reduced to what we allow: a new version of its client can't add to it. */
 export function allowedEvent(event: Event): ErrorEvent {

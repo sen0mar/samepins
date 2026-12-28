@@ -24,6 +24,13 @@ describe('contentSecurityPolicy', () => {
     expect(policy.get('object-src')).toEqual(["'none'"]);
   });
 
+  it("lets the browser send errors to Sentry's address, and nowhere else", () => {
+    const withErrors = directives(contentSecurityPolicy('x', 'https://key@o1.sentry.test/2'));
+
+    expect(withErrors.get('connect-src')).toEqual(["'self'", 'https://o1.sentry.test']);
+    expect(withErrors.get('default-src')).toEqual(["'self'"]);
+  });
+
   it('allows images from data and blob URLs and workers from blob URLs', () => {
     expect(policy.get('img-src')).toEqual(["'self'", 'data:', 'blob:']);
     expect(policy.get('worker-src')).toEqual(['blob:']);

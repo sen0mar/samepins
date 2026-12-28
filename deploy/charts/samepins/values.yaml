@@ -45,6 +45,10 @@ web:
 # browser gets this address too. Empty = nothing is sent; only prod has one (values-prod.yaml).
 sentry:
   dsn: ''
+  # The addresses web may reach for it, and nothing else: the ones Sentry publishes for receiving
+  # errors (docs.sentry.io/security-legal-pii/security/ip-ranges/, checked 28 Dec 2026). If Sentry
+  # moves, errors of web stop arriving, and nothing else breaks. The API goes out anyway.
+  addresses: [34.160.81.0/32, 34.102.210.18/32]
 
 jobs:
   resources:

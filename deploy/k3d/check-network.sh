@@ -26,6 +26,8 @@ setTimeout(async () => {
 
 CLUSTER_API=kubernetes.default.svc.cluster.local:443
 INTERNET=1.1.1.1:443
+# Only a connection is opened, nothing is sent.
+SENTRY=34.160.81.0:443
 POSTGRES=postgres.prod.svc.cluster.local:5432
 API=api.prod.svc.cluster.local:3000
 WEB=web.prod.svc.cluster.local:4173
@@ -58,7 +60,7 @@ stranger() {
 # ours <app>: the same questions, from one of our own pods.
 ours() {
   kubectl exec --namespace "$NAMESPACE" "deploy/$1" -- \
-    node -e "$PROBE" "$CLUSTER_API" "$INTERNET" "$POSTGRES" "$API" "$WEB" >"$work/$1"
+    node -e "$PROBE" "$CLUSTER_API" "$INTERNET" "$SENTRY" "$POSTGRES" "$API" "$WEB" >"$work/$1"
 }
 
 stranger default & stranger prod & ours web & ours api &
@@ -79,7 +81,8 @@ done
 echo "The web pod:"
 expect web "$API" open "web reaches the API"
 expect web "$POSTGRES" blocked "web never reaches Postgres"
-expect web "$INTERNET" blocked "web never goes out"
+expect web "$SENTRY" open "web reports its errors"
+expect web "$INTERNET" blocked "web goes nowhere else"
 expect web "$CLUSTER_API" blocked "web never reaches the cluster's controls"
 
 echo "The API pod:"

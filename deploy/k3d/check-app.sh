@@ -95,10 +95,10 @@ finished() {
 }
 
 # apply_release <settings>: applies the release file, with what must differ here: a commit that isn't
-# on main yet, no pieces to wait for, no CloudFront.
+# on main yet, no pieces to wait for, no CloudFront, and no errors sent to the real Sentry.
 apply_release() {
   jq --argjson ref "$REF" --arg patch "$(jq --null-input --argjson values "$1" '{
-      apiVersion: "helm.toolkit.fluxcd.io/v2", kind: "HelmRelease", metadata: { name: "samepins" }, spec: { values: $values }
+      apiVersion: "helm.toolkit.fluxcd.io/v2", kind: "HelmRelease", metadata: { name: "samepins" }, spec: { values: ({ sentry: { dsn: "" } } + $values) }
     }')" '.[] | if .kind == "GitRepository" then .spec.ref = $ref
       else del(.spec.dependsOn) | .spec.patches = [{ target: { kind: "HelmRelease" }, patch: $patch }] end' \
     "$work/prod.json" | kubectl apply --filename - >/dev/null
