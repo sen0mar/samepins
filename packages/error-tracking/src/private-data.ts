@@ -9,11 +9,11 @@ const PRIVATE: [found: RegExp, instead: string][] = [
   // JavaScript quotes the start of a text that isn't JSON.
   [/(?:\.\.\.)?"[^]*"(?:\.\.\.)? is not valid JSON/g, '"<value>" is not valid JSON'],
   // After ? or # in an address: search words, reset tokens.
-  [/(\/[^\s?#"'<>]*)[?#][^\s"'<>]*/g, '$1'],
-  [/([?&#][\w-]+)=[^\s&"'<>]*/g, '$1=<value>'],
-  [/[\w.!$%&'*+=^`{|}~-]+(?:@|%40)[\w-]+(?:\.[\w-]+)+/g, '<email>'],
+  [/(\/[^\s?#"'<>]*)[?#][^\s"<>]*/g, '$1'],
+  [/([?&#][\w-]+|token|code|key|secret|password)=[^\s&"<>]*/gi, '$1=<value>'],
+  [/[\p{L}\p{N}_.!$%&'*+=^`{|}~-]+(?:@|%40)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, '<email>'],
   [/\b\d{1,3}(?:\.\d{1,3}){3}\b(?::\d+)?/g, '<ip>'],
-  [/(?<![\w:])(?:[\da-f]{0,4}:){2,7}[\da-f]{0,4}(?![\w:])/gi, '<ip>'],
+  [/(?<![\w:])(?:[\da-f]{0,4}:){2,8}[\da-f]{0,5}(?![\w:])/gi, '<ip>'],
   // A position on the map has at least three decimals.
   [/-?\b\d{1,3}\.\d{3,}\b/g, '<number>'],
   // Keys, tokens and ids: long, with a digit in them.

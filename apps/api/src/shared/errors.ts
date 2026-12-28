@@ -74,8 +74,9 @@ function toProblem(error: unknown): Problem {
     return { ...problem(400, 'VALIDATION_FAILED'), errors };
   }
 
-  if (isBodyParserError(error, 'entity.parse.failed')) return problem(400, 'VALIDATION_FAILED');
-  if (isBodyParserError(error, 'entity.too.large')) return problem(413, 'PAYLOAD_TOO_LARGE');
+  const status = refusedStatus(error);
+  if (status === 413) return problem(status, 'PAYLOAD_TOO_LARGE');
+  if (status) return problem(status, 'VALIDATION_FAILED');
 
   return problem(500, 'INTERNAL');
 }
@@ -84,6 +85,15 @@ function problem(status: number, code: ErrorCode, detail?: string): Problem {
   return { type: 'about:blank', title: TITLES[code], status, code, ...(detail ? { detail } : {}) };
 }
 
-function isBodyParserError(error: unknown, type: string): boolean {
-  return typeof error === 'object' && error !== null && 'type' in error && error.type === type;
+/**
+ * The status Express gives a request it can't read: a body, an alphabet, an address. That is the
+ * sender's mistake. Another service that refuses us uses other names (`statusCode`): that is ours.
+ */
+function refusedStatus(error: unknown): number | undefined {
+  if (!(error instanceof Error) || !('status' in error)) return undefined;
+
+  const { status } = error;
+  const isRefusal = ('expose' in error && error.expose === true) || error instanceof URIError;
+
+  return isRefusal && typeof status === 'number' && status < 500 ? status : undefined;
 }

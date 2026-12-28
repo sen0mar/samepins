@@ -42,18 +42,21 @@ function allowedException(exception: Exception): Exception {
 
 function allowedFrame(frame: StackFrame): StackFrame {
   return {
-    ...pick(frame, ['function', 'module', 'lineno', 'colno', 'in_app']),
+    ...pick(frame, ['lineno', 'colno', 'in_app']),
+    ...(frame.function && { function: withoutPrivateData(frame.function) }),
     ...(frame.filename && { filename: frame.filename.replace(/[?#].*$/s, '') }),
   };
 }
 
-/** Tells two errors apart: what happened, and where. */
+/**
+ * Tells two errors apart by their type and the calls that led to them. Not by the message: it may hold
+ * something else each time, and then one broken page would count as many.
+ */
 export function nameOf({ exception }: ErrorEvent): string {
-  const names = exception?.values?.map(({ type, value, stacktrace }) => {
-    const last = stacktrace?.frames?.at(-1);
-
-    return [type, value, last?.filename, last?.lineno];
-  });
+  const names = exception?.values?.map(({ type, stacktrace }) => [
+    type,
+    stacktrace?.frames?.map(({ filename, lineno, colno }) => [filename, lineno, colno]),
+  ]);
 
   return JSON.stringify(names);
 }

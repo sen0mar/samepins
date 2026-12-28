@@ -18,9 +18,9 @@ async function trackerFor(options?: { isSilent: boolean }) {
 
 /** The places in the code, without the message. */
 function framesOf(event: Record<string, unknown> | undefined): unknown {
-  const { values } = event?.['exception'] as { values: { stacktrace: { frames: unknown } }[] };
+  const { values } = event?.['exception'] as { values: { stacktrace?: { frames: unknown } }[] };
 
-  return values.map(({ stacktrace }) => stacktrace.frames);
+  return values.map(({ stacktrace }) => stacktrace?.frames);
 }
 
 describe('the error tracker of a server', () => {

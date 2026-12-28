@@ -1,20 +1,18 @@
 import type { StackParser } from '@sentry/core';
 
-const CALL = '    at ';
+// A call names a file with its whole address, a line and a column: `at run (/app/a.js:1:2)`, or
+// `run@https://…/a.js:1:2` in Firefox and Safari.
+const CALL = /(?:\/|node:|[a-z-]+:\/\/)[^\s()]*:\d+:\d+\)?$/;
 
 /**
  * Reads only the calls of a stack trace. Node and Chrome write the message above them, and a line of
- * it that looks like a call would be sent as one, unread. Other browsers leave the message out.
+ * it that looks a little like a call would be sent as one, uncleaned.
  */
 export function callsOnly(parse: StackParser): StackParser {
-  return (stack, ...options) => parse(withoutMessage(stack), ...options);
-}
+  return (stack, ...options) => {
+    const calls = stack.split('\n').filter((line) => CALL.test(line));
 
-function withoutMessage(stack: string): string {
-  const lines = stack.split('\n');
-  const lastOther = lines.findLastIndex((line) => !line.startsWith(CALL));
-  const calls = lines.slice(lastOther + 1);
-
-  // The parser expects a first line that is no call.
-  return calls.length > 0 ? ['Error', ...calls].join('\n') : stack;
+    // The parser expects a first line that is no call.
+    return parse(['Error', ...calls].join('\n'), ...options);
+  };
 }

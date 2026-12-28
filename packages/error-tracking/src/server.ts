@@ -28,7 +28,10 @@ export interface ErrorTracker {
   reportLast: (error: unknown, where?: Where) => Promise<void>;
 }
 
-const HOUR_MS = 60 * 60 * 1000;
+// Two API pods and the web pod together stay under the 5,000 events a month of Sentry's free plan,
+// crashes included (one an hour per pod: crash.ts).
+const MOST_A_DAY = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const LAST_WAIT_MS = 1_000;
 const ANSWER_WAIT_MS = 5_000;
 
@@ -69,7 +72,7 @@ export function createErrorTracker(options: ErrorTrackerOptions): ErrorTracker |
 }
 
 function createClient({ dsn, release }: ErrorTrackerOptions & { dsn: string }) {
-  const mayPass = createLimit({ most: 20, everyMs: HOUR_MS });
+  const mayPass = createLimit({ most: MOST_A_DAY, everyMs: DAY_MS });
 
   const client = new ServerRuntimeClient({
     dsn,
@@ -80,10 +83,11 @@ function createClient({ dsn, release }: ErrorTrackerOptions & { dsn: string }) {
     stackParser: callsOnly(createStackParser(nodeStackLineParser())),
     transport: (options) => createTransport(options, ({ body }) => send(options.url, body)),
     sendClientReports: false,
-    beforeSend(event) {
+    beforeSend(event, { mechanism }) {
       const allowed = allowedEvent(event);
+      const isCrash = mechanism?.handled === false;
 
-      return mayPass(nameOf(allowed)) ? allowed : null;
+      return isCrash || mayPass(nameOf(allowed)) ? allowed : null;
     },
   });
   client.init();
