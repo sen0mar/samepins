@@ -11,7 +11,7 @@ export function contentSecurityPolicy(nonce: string, errorsTo?: string): string 
     'style-src': ["'self'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", ...(errorsTo ? [] : [])],
+    'connect-src': ["'self'", ...(errorsTo ? [new URL(errorsTo).origin] : [])],
     'worker-src': ['blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],

@@ -1,4 +1,5 @@
 import { isRouteErrorResponse } from 'react-router';
+import { errorTracker } from './error-tracker.server';
 
 const MAX_PATH_LENGTH = 200;
 
@@ -32,6 +33,7 @@ export function logServerError(error: unknown, { request }: { request: Request }
 /** A problem of ours: in the log with its stack trace, and in Sentry. */
 export function logFailure(error: unknown): void {
   console.error(error);
+  errorTracker?.report(error);
 }
 
 /** React Router wraps an error of its own in a response; the error inside has the stack trace. */

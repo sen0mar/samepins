@@ -1,7 +1,10 @@
 [
   {
     "name": "JS, public page first load (gzip)",
-    "path": ["build/client/assets/*.js", "!build/client/assets/{common,errors,status}-*.js"],
+    "path": [
+      "build/client/assets/*.js",
+      "!build/client/assets/{common,errors,status,browser-tracker}-*.js"
+    ],
     "gzip": true,
     "limit": "185 kB"
   },

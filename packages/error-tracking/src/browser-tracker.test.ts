@@ -79,7 +79,7 @@ describe('the error tracker of the browser', () => {
 
   it('sends five different errors per visit at most, each one once', async () => {
     const report = tracker();
-    for (let i = 0; i < 20; i += 1) report(errorIn(`error ${String(i % 10)}`, `${OURS}a.js`));
+    for (let i = 0; i < 20; i += 1) report(errorIn('broken', `${OURS}file-${String(i % 10)}.js`));
     await arrived(5);
   });
 });
