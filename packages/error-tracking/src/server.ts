@@ -29,8 +29,8 @@ export interface ErrorTracker {
   reportLast: (error: unknown, where?: Where) => Promise<void>;
 }
 
-// Two API pods and the web pod together stay under the 5,000 events a month of Sentry's free plan,
-// crashes included (one an hour per pod: crash.ts).
+// Even if every limit were reached every day, two API pods and the web pod together would send about
+// the 5,000 events a month of Sentry's free plan, crashes included (one an hour per pod: crash.ts).
 const MOST_A_DAY = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LAST_WAIT_MS = 1_000;
