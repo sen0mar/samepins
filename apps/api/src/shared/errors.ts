@@ -1,6 +1,6 @@
 import type { ErrorTracker } from '@samepins/error-tracking/server';
 import type { ErrorCode, Problem } from '@samepins/shared';
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { ErrorRequestHandler, Request, RequestHandler } from 'express';
 import type { Logger } from 'pino';
 import { ZodError } from 'zod';
 
@@ -38,7 +38,7 @@ export interface ProblemHandlerDeps {
  * The single error handler: every error leaves as RFC 9457 problem+json with a stable `code`
  * and the request id. Unexpected errors are logged and never show their details.
  */
-export function problemHandler({ logger }: ProblemHandlerDeps): ErrorRequestHandler {
+export function problemHandler({ logger, reportError }: ProblemHandlerDeps): ErrorRequestHandler {
   // eslint-disable-next-line soft/max-params -- Express spots an error handler by its 4 parameters.
   return (error: unknown, req, res, next) => {
     if (res.headersSent) {
@@ -50,9 +50,19 @@ export function problemHandler({ logger }: ProblemHandlerDeps): ErrorRequestHand
     const problem = { ...toProblem(error), ...(requestId && { requestId }) };
 
     if (problem.status >= 500) logger.error({ err: error, requestId }, problem.title);
+    if (problem.code === 'INTERNAL') {
+      reportError?.(error, { route: routeOf(req), ...(requestId && { requestId }) });
+    }
 
     res.status(problem.status).type('application/problem+json').json(problem);
   };
+}
+
+/** As the code names it, e.g. `GET /guides/:code`. */
+function routeOf(req: Request): string {
+  const { path = 'unknown' } = (req.route ?? {}) as { path?: string };
+
+  return `${req.method} ${path}`;
 }
 
 function toProblem(error: unknown): Problem {

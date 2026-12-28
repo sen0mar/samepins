@@ -2,6 +2,7 @@ import { createStackParser, createTransport, linkedErrorsIntegration } from '@se
 import { nodeStackLineParser, ServerRuntimeClient } from '@sentry/core/server';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { allowedEvent, nameOf } from './allowed-event';
+import { callsOnly } from './calls-only';
 import { createLimit } from './limit';
 
 export { stopOnCrash } from './crash';
@@ -76,7 +77,7 @@ function createClient({ dsn, release }: ErrorTrackerOptions & { dsn: string }) {
     environment: 'production',
     platform: 'node',
     integrations: [linkedErrorsIntegration()],
-    stackParser: createStackParser(nodeStackLineParser()),
+    stackParser: callsOnly(createStackParser(nodeStackLineParser())),
     transport: (options) => createTransport(options, ({ body }) => send(options.url, body)),
     sendClientReports: false,
     beforeSend(event) {
