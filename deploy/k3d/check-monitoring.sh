@@ -99,8 +99,10 @@ while read -r kept; do
   if grep -qF -- "$kept" <<<"$lines"; then ok "kept: $kept"; else wrong "lost: $kept"; fi
 done < <(node -e "$(cat deploy/k3d/private-data.mjs)" kept)
 
-# Postgres writes the values of a slow or refused query under it.
-kubectl exec postgres-0 --namespace "$NAMESPACE" -- psql --dbname samepins --quiet --command "select pg_sleep(0.6), \$1 \bind 'made-up-session' \g" \
+# Our Postgres doesn't write the values of a slow or refused query (packages/db/src/server-log.test.ts).
+# This session makes it do so, to try the net behind it.
+kubectl exec postgres-0 --namespace "$NAMESPACE" -- psql --dbname samepins --quiet \
+  --command 'set log_parameter_max_length = -1' --command 'set log_error_verbosity = default' --command "select pg_sleep(0.6), \$1 \bind 'made-up-session' \g" \
   --command 'create temp table t (street text, city text not null)' --command "insert into t values (
     'Rue Exemple 5', null)" >/dev/null 2>&1 || true
 if [ -n "$(wait_for logs '{container="postgres"} |= "violates not-null"')" ]; then ok "Postgres' errors arrive"; else wrong "Postgres' errors don't arrive"; fi
