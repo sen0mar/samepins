@@ -6,6 +6,7 @@ import { callsOnly } from './calls-only';
 import { createLimit } from './limit';
 
 export { stopOnCrash } from './crash';
+export { createLimit } from './limit';
 
 export interface ErrorTrackerOptions {
   /** Where to send errors. Nothing is sent without it (local, tests, CI). */

@@ -10,6 +10,8 @@ import { callsOnly } from './calls-only';
 import { createLimit } from './limit';
 import type { ErrorTracker } from './server';
 
+const ADDRESS = /https?:\/\/[^\s"<>]+/g;
+
 export interface BrowserTrackerOptions {
   dsn: string;
   release: string | undefined;
@@ -27,6 +29,7 @@ export function createBrowserTracker({
   dsn,
   release,
   ourFiles,
+  maySend,
 }: BrowserTrackerOptions): ErrorTracker['report'] {
   // Per visit: the page's memory is gone with it.
   const mayPass = createLimit({ most: 5, everyMs: Infinity });
@@ -40,33 +43,52 @@ export function createBrowserTracker({
     transport: makeFetchTransport,
     sendClientReports: false,
     dataCollection: COLLECT_NOTHING,
-    beforeSend(event) {
+    async beforeSend(event) {
       const ours = ourPart(allowedEvent(event), ourFiles);
+      if (!ours || !mayPass(nameOf(ours))) return null;
 
-      return ours && mayPass(nameOf(ours)) ? ours : null;
+      const isAllowed = await maySend(await hash(nameOf(ours))).catch(() => false);
+
+      return isAllowed ? ours : null;
     },
   });
   client.init();
 
   return (error, where = {}) => {
-    client.captureException(error, {
-      originalException: error,
-      captureContext: { tags: { part: 'browser', ...where } },
-    });
+    try {
+      client.captureException(error, {
+        originalException: error,
+        captureContext: { tags: { part: 'browser', ...where } },
+      });
+    } catch {
+      // An error about an error would only be reported again.
+    }
   };
 }
 
+/** The same error has the same one for every visitor, and nobody can read the error in it. */
+async function hash(name: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name));
+
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 /**
- * Null for an error that isn't about our code: visitors' extensions cause many. A script inside a
- * page has the page's address as its file, which may be private, so only our own files keep theirs.
+ * Null for an error that isn't about our code: visitors' extensions cause many. The address of a page
+ * may be private, so only our own files keep theirs, in the calls (a script inside a page has the
+ * page's address as its file) and in the message.
  */
 function ourPart(event: ErrorEvent, ourFiles: string): ErrorEvent | null {
   const values = event.exception?.values ?? [];
   const isOurs = ({ filename }: StackFrame) => filename?.startsWith(ourFiles) ?? false;
   if (!values.some(({ stacktrace }) => stacktrace?.frames?.some(isOurs))) return null;
 
-  for (const { stacktrace } of values) {
-    for (const frame of stacktrace?.frames ?? []) {
+  for (const exception of values) {
+    exception.value = (exception.value ?? '').replace(ADDRESS, (address) =>
+      address.startsWith(ourFiles) ? address : '<address>',
+    );
+
+    for (const frame of exception.stacktrace?.frames ?? []) {
       if (!isOurs(frame)) frame.filename = '(not our file)';
     }
   }

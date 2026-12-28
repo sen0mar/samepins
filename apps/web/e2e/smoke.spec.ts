@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
 
 // The smoke test of a fresh deployment: the ingress routes /api to the API and the rest to web,
 // the API reaches Postgres, web renders on the server by calling the API inside the cluster,
@@ -42,6 +43,9 @@ test('an error in the browser is sent once, without anything private and without
     await route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': '*' } });
   });
 
+  // Every run has the same error, and the server allows it once a day (the next test).
+  await page.route('**/errors/may-send/*', (route) => route.fulfill({ json: { maySend: true } }));
+
   // One that Sentry might have left behind: it must not go along either.
   const cookie = { name: 'visitor', value: 'jane', url: 'https://errors.invalid' };
   await context.addCookies([{ ...cookie, sameSite: 'None', secure: true }]);
@@ -66,4 +70,11 @@ test('an error in the browser is sent once, without anything private and without
   expect(sent[0]).toMatch(/\/assets\/[\w.-]+\.js/);
   expect(sent[0]).not.toMatch(/jane|madeup@|token|cookie/i);
   expect((await context.cookies()).map(({ name }) => name)).toEqual(['visitor']);
+});
+
+test('the web server lets an error of the browsers through once a day', async ({ request }) => {
+  const error = `/errors/may-send/${randomBytes(32).toString('hex')}`;
+
+  expect(await (await request.get(error)).json()).toEqual({ maySend: true });
+  expect(await (await request.get(error)).json()).toEqual({ maySend: false });
 });

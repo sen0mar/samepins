@@ -2,6 +2,7 @@ import express, { type Express, type RequestHandler } from 'express';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { contentSecurityPolicy } from './csp';
+import { errorAllowance } from './error-allowance';
 
 export interface WebAppDeps {
   /** The built browser files (`build/client`). */
@@ -41,6 +42,7 @@ export function createWebApp({ clientDir, renderPage, errorsTo }: WebAppDeps): E
   });
 
   app.use(securityHeaders(errorsTo));
+  if (errorsTo) app.use(errorAllowance());
 
   // Hashed file names never change: cache for a year. A missing one is a plain 404.
   app.use(
