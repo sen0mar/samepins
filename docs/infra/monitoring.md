@@ -25,6 +25,7 @@
 | Backup missing (dead man's switch) | no successful backup in 26 h. Built (26 Dec 2026, `infra/platform/backup-alarm.tf`) as a CloudWatch alarm that emails: S3 announces each dump it received, and 26 hours of silence is the alarm, so it needs neither the server nor Grafana. Phone push joins in step 2.10 | urgent |
 | Disk copy missing | no finished daily copy of the database disk in 28 h, whether it failed or never started. Built (28 Dec 2026, `infra/platform/snapshot-alarm.tf`) as a CloudWatch alarm that emails; AWS counts the finished copies itself | warning |
 | Open to the outside | Access Analyzer finds something that people outside the account can reach, and that isn't one of our own known roles. By email (28 Dec 2026, `infra/platform/finding-alert.tf`; `security.md` "Detection & audit") | warning |
+| New error | Sentry sees an error for the first time, or again after it was marked as fixed. By email, from Sentry (28 Dec 2026, `backend/cross-cutting.md` "Sentry") | warning |
 | Slow API | p95 > 1 s for 10 min | warning |
 | Memory | ~~> 80%~~ → less than 100 MB available for 15 min (decided 27 Dec 2026: at rest the server already uses about 85%, so the old alert would never stop) | warning |
 | Pod crash loop | ~~repeated restarts~~ → 3 in an hour. Two alerts: one for a pod that dies at once (Kubernetes makes it wait before each new start), one for a pod that runs a while first (27 Dec 2026) | warning |

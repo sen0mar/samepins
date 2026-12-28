@@ -28,6 +28,7 @@
 - **By hand in Sentry** (28 Dec 2026), project `samepins`, one for all parts (tag `part`: `api`, `web-server`, `browser`):
   - An email for each new error, and for one that comes back after it was marked as fixed.
   - For the whole organization: never store IP addresses, and remove `$user.geo.**`. Without that rule Sentry adds a place it works out from the connection, whatever we send.
+  - Sentry's standard alert is off for this project: it would send a second email for the same error.
   - The month's 5,000 errors are shared with the organization's other projects.
 
 **Config and secrets:** `shared/config.ts` parses `process.env` with Zod at startup and exits on any error. Secrets from **SSM via External Secrets** → k8s Secret → env: `DATABASE_URL` (`rti_app`; only the migration Job gets `DATABASE_OWNER_URL`, `rti_owner`), `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `STRIPE_LIVE_SECRET_KEY`, `STRIPE_TEST_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET_LIVE/TEST`, `TURNSTILE_SECRET`, `CLOUDFRONT_KEY_PAIR_ID` + `CLOUDFRONT_PRIVATE_KEY`, `IP_HMAC_KEY`~~, `SENTRY_DSN`~~. Non-secret settings in Helm values (`SENTRY_DSN`: every browser gets it, so it is no secret, decided 28 Dec 2026; bucket, queue URL, distribution id, `VAT_SCHEME`, `ROLES`). AWS access through IRSA (no keys). Rotating a secret = update SSM, wait until External Secrets has copied it (it looks at intervals), then `kubectl rollout restart`.
