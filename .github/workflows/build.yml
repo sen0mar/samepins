@@ -160,7 +160,7 @@ jobs:
           pnpm exec sentry sourcemap upload "$PROJECT" upload
           --no-rewrite --release "$TAG" --url-prefix '~/assets/'
         env:
-          PROJECT: samepins/samepins
+          PROJECT: omar-7jk/samepins
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           DO_NOT_TRACK: '1'
 
