@@ -164,6 +164,31 @@ run "every_account_change_is_recorded" {
   }
 }
 
+run "only_our_own_known_roles_are_expected_findings" {
+  assert {
+    condition = jsonencode({
+      for name, rule in aws_accessanalyzer_archive_rule.expected :
+      name => { for f in rule.filter : f.criteria => sort(f.eq) }
+      }) == jsonencode({
+      cluster = {
+        "principal.Federated" = ["arn:aws:iam::123456789012:oidc-provider/samepins.com/cluster-identity"]
+        resource = [
+          for role in ["backup", "cdn-invalidation", "cert-manager", "external-secrets"] :
+          "arn:aws:iam::123456789012:role/${role}"
+        ]
+      }
+      github = {
+        "principal.Federated" = ["arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"]
+        resource = [
+          for role in ["gh-deploy", "gh-release", "gh-tf-apply", "gh-tf-plan"] :
+          "arn:aws:iam::123456789012:role/${role}"
+        ]
+      }
+    })
+    error_message = "By exact name, and only for the sign-in each role is made for: anything else must stand out."
+  }
+}
+
 run "cloudfront_only_reads_the_public_folders" {
   assert {
     condition = jsonencode([
