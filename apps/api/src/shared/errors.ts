@@ -1,5 +1,6 @@
+import type { ErrorTracker } from '@samepins/error-tracking/server';
 import type { ErrorCode, Problem } from '@samepins/shared';
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { ErrorRequestHandler, Request, RequestHandler } from 'express';
 import type { Logger } from 'pino';
 import { ZodError } from 'zod';
 
@@ -27,11 +28,17 @@ export const notFound: RequestHandler = (req, _res, next) => {
   next(new AppError(404, 'NOT_FOUND', `No route for ${req.method} ${req.path}`));
 };
 
+export interface ProblemHandlerDeps {
+  logger: Logger;
+  /** Tells Sentry about an error nobody expected. */
+  reportError?: ErrorTracker['report'] | undefined;
+}
+
 /**
  * The single error handler: every error leaves as RFC 9457 problem+json with a stable `code`
  * and the request id. Unexpected errors are logged and never show their details.
  */
-export function problemHandler(logger: Logger): ErrorRequestHandler {
+export function problemHandler({ logger, reportError }: ProblemHandlerDeps): ErrorRequestHandler {
   // eslint-disable-next-line soft/max-params -- Express spots an error handler by its 4 parameters.
   return (error: unknown, req, res, next) => {
     if (res.headersSent) {
@@ -43,9 +50,19 @@ export function problemHandler(logger: Logger): ErrorRequestHandler {
     const problem = { ...toProblem(error), ...(requestId && { requestId }) };
 
     if (problem.status >= 500) logger.error({ err: error, requestId }, problem.title);
+    if (problem.code === 'INTERNAL') {
+      reportError?.(error, { route: routeOf(req), ...(requestId && { requestId }) });
+    }
 
     res.status(problem.status).type('application/problem+json').json(problem);
   };
+}
+
+/** As the code names it, e.g. `GET /guides/:code`. */
+function routeOf(req: Request): string {
+  const { path = 'unknown' } = (req.route ?? {}) as { path?: string };
+
+  return `${req.method} ${path}`;
 }
 
 function toProblem(error: unknown): Problem {
@@ -57,8 +74,9 @@ function toProblem(error: unknown): Problem {
     return { ...problem(400, 'VALIDATION_FAILED'), errors };
   }
 
-  if (isBodyParserError(error, 'entity.parse.failed')) return problem(400, 'VALIDATION_FAILED');
-  if (isBodyParserError(error, 'entity.too.large')) return problem(413, 'PAYLOAD_TOO_LARGE');
+  const status = refusedStatus(error);
+  if (status === 413) return problem(status, 'PAYLOAD_TOO_LARGE');
+  if (status) return problem(status, 'VALIDATION_FAILED');
 
   return problem(500, 'INTERNAL');
 }
@@ -67,6 +85,15 @@ function problem(status: number, code: ErrorCode, detail?: string): Problem {
   return { type: 'about:blank', title: TITLES[code], status, code, ...(detail ? { detail } : {}) };
 }
 
-function isBodyParserError(error: unknown, type: string): boolean {
-  return typeof error === 'object' && error !== null && 'type' in error && error.type === type;
+/**
+ * The status Express gives a request it can't read: a body, an alphabet, an address. That is the
+ * sender's mistake. Another service that refuses us uses other names (`statusCode`): that is ours.
+ */
+function refusedStatus(error: unknown): number | undefined {
+  if (!(error instanceof Error) || !('status' in error)) return undefined;
+
+  const { status } = error;
+  const isRefusal = ('expose' in error && error.expose === true) || error instanceof URIError;
+
+  return isRefusal && typeof status === 'number' && status < 500 ? status : undefined;
 }

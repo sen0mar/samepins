@@ -32,6 +32,7 @@ spec:
             - name: LOG_LEVEL
               value: {{ .Values.api.logLevel }}
             {{- include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_URL" "key" "app-url") | nindent 12 }}
+            {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.api) | nindent 12 }}
           ports:
             - name: http
               containerPort: 3000

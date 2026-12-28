@@ -35,6 +35,7 @@ catalog:
   '@react-router/express': 8.5.5
   '@react-router/node': 8.5.5
   '@scalar/express-api-reference': 0.10.51
+  '@sentry/core': 11.29.0
   '@size-limit/file': 14.3.0
   '@storybook/addon-a11y': 11.0.7
   '@storybook/addon-themes': 11.0.7

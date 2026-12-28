@@ -51,6 +51,9 @@ catalogs:
     '@scalar/express-api-reference':
       specifier: 0.10.51
       version: 0.10.51
+    '@sentry/core':
+      specifier: 11.29.0
+      version: 11.29.0
     '@size-limit/file':
       specifier: 14.3.0
       version: 14.3.0
@@ -275,6 +278,9 @@ importers:
       '@samepins/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@samepins/error-tracking':
+        specifier: workspace:*
+        version: link:../../packages/error-tracking
       '@samepins/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -579,6 +585,31 @@ importers:
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(msw@3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/error-tracking:
+    dependencies:
+      '@sentry/core':
+        specifier: 'catalog:'
+        version: 11.29.0
+    devDependencies:
+      '@samepins/config':
+        specifier: workspace:*
+        version: link:../config
+      '@samepins/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -3132,6 +3163,14 @@ packages:
   '@scalar/validation@0.6.11':
     resolution: {integrity: sha512-v2o8UbLkD6lg72IQU5K92vv0Jm/lfrx+qm2Vs34bMUETJysqMxWPvh76I93NRJOrw1jJYkPrUkIFiTyyLIP0BA==}
     engines: {node: '>=20'}
+
+  '@sentry/conventions@0.38.0':
+    resolution: {integrity: sha512-JMjECG8vRRZUffebxoqx9BVorVd0J0u4t9xJGY3E2VAGce47v/C6JutV+5muoEXHgDrx68OnMFaQA8qNeD/0tw==}
+    engines: {node: '>=14'}
+
+  '@sentry/core@11.29.0':
+    resolution: {integrity: sha512-+jenCtqbdbBlX8Zhb9TF4ysq3nfUoSj8+afgK3SNqkUY5rlrQcPAHFYlwNCy6+mrheIIlbwMgDa0G3zoQ7xAhQ==}
+    engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
@@ -9296,6 +9335,12 @@ snapshots:
       zod: 4.6.7
 
   '@scalar/validation@0.6.11': {}
+
+  '@sentry/conventions@0.38.0': {}
+
+  '@sentry/core@11.29.0':
+    dependencies:
+      '@sentry/conventions': 0.38.0
 
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:

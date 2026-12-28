@@ -1,7 +1,11 @@
 import { ROLES } from '@samepins/db';
 import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import * as apps from './app';
+import { errorTracker } from './shared/error-tracker';
 import { startApi } from './start';
+
+vi.mock('./shared/error-tracker', () => ({ errorTracker: { report: vi.fn() } }));
 
 describe('startApi', () => {
   let database: TestDatabase;
@@ -14,7 +18,8 @@ describe('startApi', () => {
     await database.drop();
   });
 
-  it('listens on both ports, then stops cleanly', async () => {
+  it('listens on both ports, reports its errors, then stops cleanly', async () => {
+    const createApp = vi.spyOn(apps, 'createApp');
     const api = await startApi({
       NODE_ENV: 'test',
       PORT: 0,
@@ -27,6 +32,7 @@ describe('startApi', () => {
     const health = await fetch(`http://127.0.0.1:${String(api.ports.http)}/api/health`);
     const live = await fetch(`http://127.0.0.1:${String(api.ports.ops)}/health/live`);
 
+    expect(createApp.mock.calls[0]?.[0].reportError).toBe(errorTracker?.report);
     expect(health.status).toBe(200);
     expect(live.status).toBe(200);
 

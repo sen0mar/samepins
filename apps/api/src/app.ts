@@ -1,14 +1,12 @@
 import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
-import type { Logger } from 'pino';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
 import { mountRoutes } from './shared/contract';
-import { notFound, problemHandler } from './shared/errors';
+import { notFound, problemHandler, type ProblemHandlerDeps } from './shared/errors';
 import { buildOpenApiDocument } from './shared/openapi';
 import { requestLogger } from './shared/request-logger';
 
-export interface AppDeps {
-  logger: Logger;
+export interface AppDeps extends ProblemHandlerDeps {
   health: HealthService;
 }
 
@@ -17,7 +15,10 @@ export interface AppDeps {
  * dependencies, without listening, so tests drive them with Supertest.
  * `app` serves port 3000 (public, through Traefik); `opsApp` serves 9464 (probes, cluster only).
  */
-export function createApp({ logger, health }: AppDeps): { app: Express; opsApp: Express } {
+export function createApp({ logger, health, reportError }: AppDeps): {
+  app: Express;
+  opsApp: Express;
+} {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestLogger(logger));
@@ -38,7 +39,7 @@ export function createApp({ logger, health }: AppDeps): { app: Express; opsApp: 
   app.use('/api/docs', Scalar({ url: '/api/docs/openapi.json' }));
 
   app.use(notFound);
-  app.use(problemHandler(logger));
+  app.use(problemHandler({ logger, reportError }));
 
   const opsApp = express();
   opsApp.disable('x-powered-by');

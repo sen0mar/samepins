@@ -23,6 +23,7 @@ packages/shared/src/
   money/                 computeSaleSplit() and rounding: used by API checkout and web dashboard
 packages/emails/         React Email templates + email preview server
 packages/i18n/           locale files (en/es/it/fr) shared by web and emails
+packages/error-tracking/ what may go to Sentry, and how often: used by the API and web
 ```
 
 A folder with more than ~12 files is split into subfolders, each with its own `index.ts` (e.g. `guides/editor`, `guides/publishing`).
