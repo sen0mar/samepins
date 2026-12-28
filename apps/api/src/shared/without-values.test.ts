@@ -145,6 +145,10 @@ describe('any other logged error', () => {
     const error = new Error('round');
     error.cause = error;
 
+    const list: unknown[] = [];
+    list.push(list);
+    Object.assign(error, { list });
+
     expect(logged(error).err.message).toContain('round');
   });
 
