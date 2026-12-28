@@ -27,10 +27,44 @@ resource "aws_accessanalyzer_analyzer" "account" {
   type          = "ACCOUNT"
 }
 
+# Our own roles are open to the outside on purpose: to one GitHub repo, or to one pod each. AWS
+# archives these by itself, so a finding that stays active is news (infra/platform/finding-alert.tf
+# emails it). By exact name: a new role shows up once, and is added here if it is right.
+# What it doesn't notice: one of these eight trusting more jobs or pods than today. The nightly
+# comparison with the code does.
+resource "aws_accessanalyzer_archive_rule" "expected" {
+  for_each = local.expected_roles
+
+  analyzer_name = aws_accessanalyzer_analyzer.account.analyzer_name
+  rule_name     = "expected-${each.key}-roles"
+
+  filter {
+    criteria = "principal.Federated"
+    eq       = ["arn:aws:iam::${local.account_id}:oidc-provider/${each.value.signs_in_with}"]
+  }
+
+  filter {
+    criteria = "resource"
+    eq       = [for role in each.value.roles : "arn:aws:iam::${local.account_id}:role/${role}"]
+  }
+}
+
 locals {
   audit_bucket = "samepins-audit"
   trail_name   = "samepins"
   trail_arn    = "arn:aws:cloudtrail:eu-west-1:${local.account_id}:trail/${local.trail_name}"
+
+  # infra/bootstrap/github-oidc.tf and infra/platform/pod-roles.tf.
+  expected_roles = {
+    github = {
+      signs_in_with = "token.actions.githubusercontent.com"
+      roles         = ["gh-deploy", "gh-release", "gh-tf-apply", "gh-tf-plan"]
+    }
+    cluster = {
+      signs_in_with = "samepins.com/cluster-identity"
+      roles         = ["backup", "cdn-invalidation", "cert-manager", "external-secrets"]
+    }
+  }
 
   audit_policy = [
     {
