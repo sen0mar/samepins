@@ -36,6 +36,9 @@ updates:
   # Base images are pinned by digest (docs/infra/ci-cd.md "Supply chain"): Dependabot bumps both.
   - package-ecosystem: docker
     directories: ['/apps/*', '/deploy/*']
+    # Names our own Postgres image, in a private registry that Dependabot can't read: the whole run
+    # turned red. A PR changes it by hand after each build (docs/infra/ci-cd.md "Workflows").
+    exclude-paths: ['deploy/database/release.yaml']
     schedule:
       interval: weekly
     cooldown:
