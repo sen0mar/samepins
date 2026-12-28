@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Logger, SerializedError } from 'pino';
+import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { v7 as uuidv7 } from 'uuid';
 import { serializeError } from './logger';
@@ -18,12 +18,14 @@ export function requestLogger(logger: Logger) {
 
       return id;
     },
-    // Only what is safe to keep: no headers, bodies, query strings or IP addresses.
+    // Only what is safe to keep: no headers, bodies, query strings or IP addresses. Ours alone: by
+    // default pino-http reads the request, the answer and the error with its own first.
+    wrapSerializers: false,
     serializers: {
       req: (req: { id: string; method: string }) => ({ id: req.id, method: req.method }),
-      // pino-http would put its own over our logger's. It hands over the error it already read.
-      err: (error?: SerializedError) => serializeError(error?.raw ?? error),
-      res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+      // No status when the visitor left before the answer.
+      res: (res: ServerResponse) => ({ statusCode: res.headersSent ? res.statusCode : null }),
+      err: serializeError,
     },
     customProps: (req: IncomingMessage & { route?: { path?: string } }) => ({
       route: req.route?.path,

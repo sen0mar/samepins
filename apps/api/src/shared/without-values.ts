@@ -2,7 +2,9 @@ type Fields = Record<string, unknown>;
 type Seen = Map<object, object>;
 
 // Where Postgres' errors hold values: what its own log calls DETAIL, HINT, CONTEXT and QUERY.
-const POSTGRES_FIELDS = new Set(['detail', 'hint', 'where', 'internalQuery']);
+const POSTGRES_FIELDS = new Set(['params', 'detail', 'hint', 'where', 'internalQuery']);
+const DRIZZLE_FIELDS = new Set(['params']);
+const NO_FIELDS = new Set<string>();
 
 // Postgres' codes have five characters. It quotes the value in its message when it can't read one
 // (class 22: `… type uuid: "abc"`), or can't read the search in one (42601).
@@ -62,17 +64,29 @@ function copyError(error: Error, seen: Seen): object {
 }
 
 function copyFields(source: object, copy: object, seen: Seen): object {
-  const { code } = source as Fields;
-  const isPostgres = typeof code === 'string' && POSTGRES_CODE.test(code);
+  const holdsValues = valueFields(source);
   seen.set(source, copy);
 
   for (const [name, isShown] of fieldNames(source)) {
-    if (name === 'params' || (isPostgres && POSTGRES_FIELDS.has(name))) continue;
+    if (holdsValues.has(name)) continue;
 
-    Object.defineProperty(copy, name, field(clean((source as Fields)[name], seen), isShown));
+    try {
+      const value = clean((source as Fields)[name], seen);
+      // A function isn't logged, but pino calls a cause that is one.
+      if (typeof value !== 'function') Object.defineProperty(copy, name, field(value, isShown));
+    } catch {
+      // It can't be read, so it can't be logged either.
+    }
   }
 
   return copy;
+}
+
+function valueFields(source: object): Set<string> {
+  if (isPostgres(source)) return POSTGRES_FIELDS;
+
+  // Drizzle's error: the query and its values.
+  return 'query' in source ? DRIZZLE_FIELDS : NO_FIELDS;
 }
 
 /**
@@ -121,10 +135,14 @@ function cleanStack(error: Error, message: string): string | undefined {
   return isFirst && isWhole ? name + message + calls : message;
 }
 
-function quotesValue(error: Error): boolean {
-  const { code } = error as { code?: unknown };
+function isPostgres(source: object): source is { code: string } {
+  const { code } = source as Fields;
 
-  return typeof code === 'string' && POSTGRES_CODE.test(code) && QUOTES_VALUE.test(code);
+  return typeof code === 'string' && POSTGRES_CODE.test(code);
+}
+
+function quotesValue(error: Error): boolean {
+  return isPostgres(error) && QUOTES_VALUE.test(error.code);
 }
 
 function isPlainObject(value: object): boolean {
