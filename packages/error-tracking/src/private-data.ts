@@ -12,7 +12,8 @@ const PRIVATE: [found: RegExp, instead: string][] = [
   [/(\/[^\s?#"'<>]*)[?#][^\s"<>]*/g, '$1'],
   [/([?&#][\w-]+|token|code|key|secret|password)=[^\s&"<>]*/gi, '$1=<value>'],
   [/[\p{L}\p{N}_.!$%&'*+=^`{|}~-]+(?:@|%40)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, '<email>'],
-  [/\b\d{1,3}(?:\.\d{1,3}){3}\b(?::\d+)?/g, '<ip>'],
+  // The port stays: it says which service refused a connection.
+  [/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '<ip>'],
   [/(?<![\w:])(?:[\da-f]{0,4}:){2,8}[\da-f]{0,5}(?![\w:])/gi, '<ip>'],
   // A position on the map has at least three decimals.
   [/-?\b\d{1,3}\.\d{3,}\b/g, '<number>'],
