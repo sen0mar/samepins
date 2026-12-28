@@ -19,6 +19,7 @@
 | `shared_preload_libraries` | `pg_stat_statements` (max 1000) | slow-query dashboard |
 | `idle_in_transaction_session_timeout` | 60s | a stuck pod can't hold locks |
 | `log_min_duration_statement`, `log_lock_waits` | 500ms, on | |
+| `log_parameter_max_length`, `log_error_verbosity` | 0, terse | the values of a slow or failed query (names, streets, session tokens) never reach the log, only its text (28 Dec 2026). The price: no DETAIL, HINT or CONTEXT when looking into an error, a lock or a deadlock. Two things still show: a value written into the SQL text itself, so always pass it as a parameter, and one Postgres can't read (`invalid input syntax for type uuid: "…"`), so check input with Zod first |
 | `timezone` | UTC | |
 | Role settings | `rti_app` `statement_timeout = 5s` (jobs `SET LOCAL` longer); `rti_backup` none | |
 
