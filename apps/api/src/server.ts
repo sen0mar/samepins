@@ -1,4 +1,5 @@
 // Entry point: `pnpm dev` locally, `node dist/server.js` in the container.
+import './shared/log-crashes';
 import { loadConfig } from './shared/config';
 import { startApi } from './start';
 

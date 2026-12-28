@@ -1,6 +1,8 @@
 import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { captureLines } from '@samepins/test-utils';
+import { describe, expect, it, vi } from 'vitest';
+import * as loggers from './logger';
 
 const API = resolve(import.meta.dirname, '../..');
 const PRIVATE = 'madeup';
@@ -76,4 +78,28 @@ describe('a crash', () => {
     },
     20_000,
   );
+});
+
+describe('the crash handler', () => {
+  it('writes the line before it stops the program', async () => {
+    const { lines, stream } = captureLines<{ msg: string }>();
+    const logger = loggers.createLogger('info', stream);
+    vi.spyOn(loggers, 'createLogger').mockReturnValue(logger);
+    const listen = vi.spyOn(process, 'on').mockReturnValue(process);
+    const linesAtExit: number[] = [];
+    vi.spyOn(process, 'exit').mockImplementation(() => {
+      linesAtExit.push(lines.length);
+
+      return undefined as never;
+    });
+
+    await import('./log-crashes');
+    const [event, handle] = listen.mock.calls[0] as [string, (error: Error) => void];
+    handle(new Error('boom'));
+    vi.restoreAllMocks();
+
+    expect(event).toBe('uncaughtException');
+    expect(linesAtExit).toEqual([1]);
+    expect(lines[0]).toMatchObject({ msg: 'crashed' });
+  });
 });
