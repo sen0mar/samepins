@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "react-router dev --host 127.0.0.1",
     "build": "react-router build",
-    "preview": "NODE_ENV=production API_INTERNAL_URL=${API_INTERNAL_URL:-http://127.0.0.1:3000} node build/server/index.js",
+    "preview": "NODE_ENV=production API_INTERNAL_URL=${API_INTERNAL_URL:-http://127.0.0.1:3000} node --enable-source-maps build/server/index.js",
     "lint": "react-router typegen && eslint .",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",

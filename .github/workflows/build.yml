@@ -1,5 +1,5 @@
 # Builds what a release needs from main (docs/infra/ci-cd.md "Workflows"): signed api and web
-# images in ECR, the web app's JS and CSS in S3. Then the release bot opens or updates the release
+# images in ECR, the web app's JS and CSS in S3, its source maps in Sentry. Then the release bot opens or updates the release
 # PR. Nothing live changes until the user merges that PR. "Run workflow" builds the newest commit
 # again, for a release PR whose images ECR has deleted.
 name: Build
@@ -33,6 +33,10 @@ permissions:
 
 concurrency: build
 
+env:
+  # A tag never moves, so a rebuild of the same commit gets its own. The app calls it its release.
+  TAG: ${{ github.event_name == 'workflow_dispatch' && format('{0}-{1}', github.sha, github.run_id) || github.sha }}
+
 jobs:
   # No AWS rights here: this job runs every build script and dependency.
   images:
@@ -59,12 +63,22 @@ jobs:
       # Out of the image itself, so the pages and their files always come from one build.
       - if: matrix.app == 'web'
         name: Take the JS and CSS out of the web image
-        run: docker cp "$(docker create "$IMAGE"):/app/build/client/assets" assets
+        run: |
+          container=$(docker create "$IMAGE")
+          docker cp "$container:/app/build/client/assets" assets
+          docker cp "$container:/app/source-maps" source-maps
       - if: matrix.app == 'web'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: assets
           path: assets
+          if-no-files-found: error
+          retention-days: 1
+      - if: matrix.app == 'web'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-maps
+          path: source-maps
           if-no-files-found: error
           retention-days: 1
 
@@ -81,9 +95,6 @@ jobs:
     outputs:
       api: ${{ env.TAG }}@${{ steps.api.outputs.digest }}
       web: ${{ env.TAG }}@${{ steps.web.outputs.digest }}
-    env:
-      # A tag never moves, so a rebuild of the same commit gets its own.
-      TAG: ${{ github.event_name == 'workflow_dispatch' && format('{0}-{1}', github.sha, github.run_id) || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,7 +118,8 @@ jobs:
           refused put-object
           refused delete-object
       # Before the images: a page never points at a file that isn't there yet. The names hold a hash
-      # of the content, so a file that exists is the same file. Source maps stay out (step 2.10).
+      # of the content, so a file that exists is the same file. Source maps aren't in here:
+      # the job below sends them to Sentry, and nowhere else.
       - name: Upload the JS and CSS
         run: >-
           aws s3 cp assets s3://samepins-site/assets/ --recursive --no-overwrite --no-progress
@@ -122,6 +134,35 @@ jobs:
         with:
           name: web
           tag: ${{ env.TAG }}
+
+  # So Sentry shows our own lines for an error in a browser. No AWS rights, and no job waits for it:
+  # when Sentry is down, a release still goes out, with errors that are harder to read.
+  source-maps:
+    name: source maps to Sentry
+    needs: images
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    # Holds Sentry's token, which can only upload files like these.
+    environment: build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The files and their maps side by side: that is how Sentry's tool pairs them.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{assets,source-maps}'
+          path: upload
+          merge-multiple: true
+      # By release and address, so our files stay as they are: Sentry's usual way writes an ID into each.
+      - run: >-
+          pnpm exec sentry sourcemap upload "$PROJECT" upload
+          --no-rewrite --release "$TAG" --url-prefix '~/assets/'
+        env:
+          PROJECT: samepins/samepins
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          DO_NOT_TRACK: '1'
 
   # A release may only name a commit whose own checks passed on main.
   checks:

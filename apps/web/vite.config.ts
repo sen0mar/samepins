@@ -13,5 +13,17 @@ export default defineConfig({
   server: { port: 5173, strictPort: true, proxy: { '/api': API_URL } },
   // The production server (server/app.ts) is the server bundle's entry, so it ships as one
   // file: build/server/index.js.
-  environments: { ssr: { build: { rollupOptions: { input: './server/app.ts' } } } },
+  //
+  // Source maps say which line of ours an error came from. The browser's go to Sentry and never to
+  // visitors, so our files don't name them ("hidden"). The server reads its own from its start: the
+  // text of our code would only cost memory there.
+  environments: {
+    client: { build: { sourcemap: 'hidden' } },
+    ssr: {
+      build: {
+        sourcemap: true,
+        rollupOptions: { input: './server/app.ts', output: { sourcemapExcludeSources: true } },
+      },
+    },
+  },
 });
