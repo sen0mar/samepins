@@ -281,8 +281,8 @@ run "the_release_job_only_labels_app_images" {
 
 run "one_budget_with_the_agreed_alerts" {
   assert {
-    condition     = aws_budgets_budget.monthly.name == "samepins-monthly" && tonumber(aws_budgets_budget.monthly.limit_amount) == 20
-    error_message = "The imported budget keeps its name and amount."
+    condition     = aws_budgets_budget.monthly.name == "samepins-monthly" && tonumber(aws_budgets_budget.monthly.limit_amount) == 28
+    error_message = "The imported budget keeps its name, and has the agreed amount."
   }
 
   assert {
@@ -291,10 +291,17 @@ run "one_budget_with_the_agreed_alerts" {
   }
 
   assert {
-    condition = toset([for n in aws_budgets_budget.monthly.notification : "${n.notification_type} ${n.threshold}"]) == toset(
-      ["ACTUAL 50", "ACTUAL 100", "FORECASTED 100"]
+    condition     = aws_budgets_budget.monthly.cost_types[0].include_tax
+    error_message = "The amounts are chosen with VAT in them."
+  }
+
+  assert {
+    condition = toset([
+      for n in aws_budgets_budget.monthly.notification : "${n.notification_type} ${n.threshold} ${n.threshold_type}"
+      ]) == toset(
+      ["FORECASTED 28 ABSOLUTE_VALUE", "ACTUAL 28 ABSOLUTE_VALUE", "ACTUAL 40 ABSOLUTE_VALUE"]
     )
-    error_message = "Alerts: 50% and 100% spent, 100% forecast."
+    error_message = "Alerts, in dollars: $28 forecast, $28 spent, $40 spent."
   }
 }
 
