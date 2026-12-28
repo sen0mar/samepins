@@ -5,7 +5,7 @@ describe('withoutPrivateData', () => {
   it.each([
     ['an email address', 'no user jane.doe+x@example.com here', 'no user <email> here'],
     ['an encoded one', 'GET /u/jane%40example.com', 'GET /u/<email>'],
-    ['an IP address', 'connect ECONNREFUSED 203.0.113.7:5432', 'connect ECONNREFUSED <ip>'],
+    ['an IP address', 'connect ECONNREFUSED 203.0.113.7:5432', 'connect ECONNREFUSED <ip>:5432'],
     ['a newer IP address', 'from 2001:db8::ff00:42:8329 refused', 'from <ip> refused'],
     ['a position', 'no stop at 48.858370, -2.294481', 'no stop at <number>, <number>'],
     ['what follows # in an address', 'at https://x.com/reset#token=abc', 'at https://x.com/reset'],

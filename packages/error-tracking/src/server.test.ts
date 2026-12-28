@@ -141,8 +141,8 @@ describe('the error tracker of a server', () => {
       Object.assign(new Error(message), {
         stack: `Error: ${message}\n    at connect (node:net:1:2)`,
       });
-    tracker.report(outside('refused by the database'));
-    tracker.report(outside('refused by Stripe'));
+    tracker.report(outside('connect ECONNREFUSED 10.0.0.7:5432'));
+    tracker.report(outside('connect ECONNREFUSED 10.0.0.8:443'));
     await tracker.reportLast(new Error('crash'));
 
     expect(sentry.received).toHaveLength(3);
