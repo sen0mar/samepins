@@ -107,7 +107,7 @@ That last command reads the state, so it needs credentials like a plan does. The
 
 ## Update the server
 
-Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisions-platform.md` "Compute"). About once a month, replace the server with one built from the newest image:
+Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisions-platform.md` "Compute"). About once a month, replace the server with one built from the newest image. The nightly check opens an issue when it is time: ours is over 30 days old, and a newer one exists.
 
 1. Find it: `aws ssm get-parameter --profile samepins-readonly --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 --query Parameter.Value --output text`
 2. Put it in `infra/platform/server.tf` (`server_image`), with its release name in the comment.
