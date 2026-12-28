@@ -1,8 +1,8 @@
 {{- /*
 Who may talk to whom (docs/infra/security.md "Kubernetes"). The namespace closes everything except
 DNS (deploy/flux/pieces/prod.yaml); this opens what each pod needs: the ingress controller reaches
-web and the API's port 3000, web reaches the API and nothing else, of these pods only the API goes out to the
-internet, the Jobs accept nothing (the ones after a release: release-jobs.yaml). Who reaches Postgres is in its own chart: Helm runs the Jobs
+web and the API's port 3000, web reaches the API and Sentry and nothing else, of these pods only the API
+goes out to the rest of the internet, the Jobs accept nothing (the ones after a release: release-jobs.yaml). Who reaches Postgres is in its own chart: Helm runs the Jobs
 before it creates the policies below.
 */ -}}
 {{- $controller := dict "namespaceSelector" (dict "matchLabels" (dict "kubernetes.io/metadata.name" .Values.ingressController.namespace)) "podSelector" (dict "matchLabels" .Values.ingressController.podLabels) }}
@@ -23,6 +23,13 @@ spec:
         - podSelector:
             matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "api") | nindent 14 }}
       ports: [{ port: http }]
+    {{- if .Values.sentry.dsn }}
+    - to:
+        {{- range .Values.sentry.addresses }}
+        - ipBlock: { cidr: {{ . }} }
+        {{- end }}
+      ports: [{ port: 443 }]
+    {{- end }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

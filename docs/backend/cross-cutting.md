@@ -22,6 +22,7 @@
 - **What is sent:** a crash, and a 500 nobody expected (`shared/errors.ts`). Not a 404 or another refusal (a request Express can't read is the sender's mistake too), not an answer we chose such as 503 (the uptime check watches that), and nothing from the Jobs: a failed one is a failed release or a missing backup, which have their own alerts.
 - **What is in it:** only the fields listed in `allowed-event.ts`: the error's type and message, its causes, the places in the code, the release, the route as the code names it, and the request id, which finds the line in the log. Never a request, header, cookie, body, address or machine name. The message goes through `withoutValues` like in the log, then loses email and IP addresses, positions, long keys and what follows `?` or `#` (`private-data.ts`). Nobody can recognise a name in a text: never put one in an error's message.
 - **How often:** each error once a day per pod, told apart by the place in the code and not by its text; only so many different ones a day; and one crash an hour (the numbers: `server.ts`, `crash.ts`). So one broken page can't use up the month's 5,000, and a stranger can't either. The log has them all.
+- **The web server** (`apps/web/server/`) sends its crashes and the failures of a page the same way. The browser: `frontend/platform.md` "Errors in the browser".
 - **When Sentry is down:** nothing waits for it, except a crash, for a moment (`server.ts`).
 - **Where it is set:** `sentry.dsn` in the chart's `values-prod.yaml`. Without it, nothing is sent.
 

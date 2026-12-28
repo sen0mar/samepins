@@ -36,7 +36,7 @@ Paths are relative to `docs/`. A quoted name after a path is a heading or bold l
 ## Cross-cutting (check when a change touches them)
 | Concern | Read |
 |---|---|
-| Security | `backend/cross-cutting.md` "OWASP Top 10:2025 checklist", "Rate limiting", "Logging", "Sentry", "Config and secrets" · `backend/auth.md` · `infra/security.md` · `infra/ci-cd.md` "Secrets in CI", "Supply chain" · `infra/decisions-app.md` · `frontend/platform.md` "Security in the browser", "Cookies" · `database/integrity.md` "Integrity rules: who enforces what" · `database/tables-buying.md` "Frozen by grants" · `payments-legal/money.md` "Risk: chargebacks, refunds, fraud" · `payments-legal/compliance.md` "Privacy policy" |
+| Security | `backend/cross-cutting.md` "OWASP Top 10:2025 checklist", "Rate limiting", "Logging", "Sentry", "Config and secrets" · `backend/auth.md` · `infra/security.md` · `infra/ci-cd.md` "Secrets in CI", "Supply chain" · `infra/decisions-app.md` · `frontend/platform.md` "Security in the browser", "Errors in the browser", "Cookies" · `database/integrity.md` "Integrity rules: who enforces what" · `database/tables-buying.md` "Frozen by grants" · `payments-legal/money.md` "Risk: chargebacks, refunds, fraud" · `payments-legal/compliance.md` "Privacy policy" |
 | Money & VAT | `product/rules.md` "Pricing and money" · `payments-legal/money.md` · `backend/stripe.md` "Money" |
 | EU consumer law & DSA | `payments-legal/compliance.md` · `payments-legal/professionals.md` "Needs a professional (before real money)" |
 | Privacy & GDPR | `database/integrity.md` "Deletion and retention" · `payments-legal/compliance.md` "Privacy policy" · `frontend/platform.md` "Cookies" · `infra/decisions-app.md` |

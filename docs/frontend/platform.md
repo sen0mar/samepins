@@ -60,8 +60,18 @@
 - **Storybook** viewport presets with the same widths.
 - **Lint** (`eslint-plugin-better-tailwindcss`, Tailwind v4 support, + `no-restricted-syntax`): bans `h-screen`/`100vh` (use `dvh`), fixed pixel widths (`w-[…px]`, `min-w-[…px]`), `overflow-x-hidden` on page wrappers (it hides bugs and breaks sticky elements), and `user-scalable=no`.
 
+## Errors in the browser
+
+Built 28 Dec 2026: `apps/web/app/lib/error-tracking/`, on the shared `packages/error-tracking`. What may be sent, and why it isn't Sentry's usual package: `backend/cross-cutting.md` "Sentry".
+
+- **It costs a page almost nothing.** Pages only listen for errors. Sentry's client is a file of its own that a browser loads when it has an error to send, so most visits never do; the size check leaves it out by name, like the translations. An error before the page's own code runs is missed.
+- **Sent:** an error in our own files, with the place in the code, the route as the code names it, and the release. The visitor's page, address, clicks and typing never are.
+- **Not sent:** errors of extensions and of other scripts; an answer of the API or a page that doesn't exist (the server reports its own failures); a visitor who is offline or moved on; and what React repaired by itself, nearly always a page an extension had changed.
+- **Not covered:** each visit counts for itself, so one error that every visitor gets can still use up the month's free events. Sentry's alert about the first one comes long before that.
+- **How it knows where to send:** the web server writes the address and the release into `<html>`. Without the setting (local, tests, CI) nothing listens at all.
+
 ## Security in the browser
 
 - **Content-Security-Policy** (set by the `web` pod, `apps/web/server/csp.ts`): `script-src 'self'` + ~~nothing inline~~ → a fresh **nonce per response** (`'nonce-…'`) for React Router's inline hydration scripts, React's streaming scripts and the theme script (decided 22 Dec 2026: React Router needs inline scripts; never `'unsafe-inline'`) + Turnstile; `connect-src 'self'` + the S3 upload host + Sentry ingest + Turnstile; `img-src 'self' data: blob:`; `worker-src blob:` (MapLibre, `heic-to`); `frame-src` Turnstile; `frame-ancestors 'none'`; `default-src`, `style-src`, `font-src` `'self'`, `object-src`/`base-uri` `'none'`. ~~The theme script is allowed by hash.~~ → The theme script carries the nonce too. Zod runs `jitless` in the browser so it never tries `eval` (`packages/shared/src/zod-config.ts`).
 - Redirect targets after sign-in are checked to be same-site paths.
-- **Passwords** (21 Dec 2026): never stored in the browser by our code (only the browser's own password manager); the reset token comes in the URL fragment (`#token=`, never sent to any server), is read once, sent to the API and removed from the address bar; the reset page sets `Referrer-Policy: no-referrer` and loads no third-party script; Sentry's `beforeSend` drops URL fragments and never captures form values.
+- **Passwords** (21 Dec 2026): never stored in the browser by our code (only the browser's own password manager); the reset token comes in the URL fragment (`#token=`, never sent to any server), is read once, sent to the API and removed from the address bar; the reset page sets `Referrer-Policy: no-referrer` and loads no third-party script; ~~Sentry's `beforeSend` drops URL fragments and never captures form values~~ → nothing after `#` and no form value goes to Sentry ("Errors in the browser").
