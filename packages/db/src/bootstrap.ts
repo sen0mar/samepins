@@ -12,9 +12,13 @@ export interface BootstrapOptions {
 // Extensions only a superuser may create. pg_trgm is "trusted", so a migration adds it.
 const SUPERUSER_EXTENSIONS = ['postgis', 'pg_stat_statements'];
 
+// Any fixed number: whoever holds this advisory lock is the only one bootstrapping this server.
+const BOOTSTRAP_LOCK = 7_200_002;
+
 /**
  * Prepares a database before the first migration, as the superuser, once per server
- * (and again on restore: docs/database/operations.md "Backups, restore, RDS"). Safe to rerun.
+ * (and again on restore: docs/database/operations.md "Backups, restore, RDS"). Safe to rerun, and
+ * to run twice at once: roles belong to the whole server, so the second run waits for the first.
  */
 export async function bootstrapDatabase({
   superuserUrl,
@@ -22,16 +26,16 @@ export async function bootstrapDatabase({
   passwords,
 }: BootstrapOptions): Promise<void> {
   await withClient(superuserUrl, async (client) => {
+    // Postgres keeps such a lock per database: every caller must sign in to the same one
+    // (`postgres`). Closing this connection releases it, so the extensions are made in here too.
+    await client.query('SELECT pg_advisory_lock($1)', [BOOTSTRAP_LOCK]);
+
     await hidePasswords(client);
     await setOwnPassword(client, superuserUrl);
     await upsertRoles(client, passwords);
     await createDatabase(client, database);
-  });
 
-  await withClient(urlWithDatabase(superuserUrl, database), async (client) => {
-    for (const extension of SUPERUSER_EXTENSIONS) {
-      await client.query(`CREATE EXTENSION IF NOT EXISTS ${extension}`);
-    }
+    await withClient(urlWithDatabase(superuserUrl, database), createExtensions);
   });
 }
 
@@ -77,6 +81,12 @@ async function createDatabase(client: pg.Client, database: string): Promise<void
 
   if (!rowCount) {
     await client.query(`CREATE DATABASE ${client.escapeIdentifier(database)} OWNER ${ROLES.owner}`);
+  }
+}
+
+async function createExtensions(client: pg.Client): Promise<void> {
+  for (const extension of SUPERUSER_EXTENSIONS) {
+    await client.query(`CREATE EXTENSION IF NOT EXISTS ${extension}`);
   }
 }
 
