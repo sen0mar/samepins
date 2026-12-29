@@ -64,6 +64,15 @@ function stepsUnder(image, images) {
   return step && !isShared ? [step.id, ...stepsUnder(step, images)] : [];
 }
 
+/** Fills in a script's own variables, so `tool:$VERSION` reads as `tool:v2`. */
+function fillVariables(text) {
+  const values = new Map(
+    [...text.matchAll(/^(\w+)=["']?([^"'\s]*)/gm)].map(([, name, value]) => [name, value]),
+  );
+
+  return text.replace(/\$\{?(\w+)\}?/g, (written, name) => values.get(name) ?? written);
+}
+
 function sortImage({ id, names, size, ownSize, steps }, usedBy, files) {
   const name = names[0] ?? id;
   // Deleting by id sometimes leaves the build steps behind, so name them too.
@@ -106,6 +115,7 @@ export function sortDocker({ containers, images, volumes, files, folderExists })
   const sorted = single.map((container) => sortContainer(container, folderExists));
 
   const goesWithCluster = new Set(clusters.flatMap((cluster) => cluster.volumes));
+  const filledFiles = files.map((file) => ({ ...file, text: fillVariables(file.text) }));
   const leaving = new Set(
     [...clusters, ...sorted].filter(({ group }) => group === 'remove').map(({ name }) => name),
   );
@@ -124,7 +134,7 @@ export function sortDocker({ containers, images, volumes, files, folderExists })
       .filter((image) => isUsed(image) || !isBuildStep(image))
       .map((image) => ({ ...image, steps: stepsUnder(image, images) }))
       .map((image) =>
-        sortImage(image, staying.find(({ imageId }) => imageId === image.id)?.name, files),
+        sortImage(image, staying.find(({ imageId }) => imageId === image.id)?.name, filledFiles),
       ),
     ...volumes
       .filter(({ name }) => !goesWithCluster.has(name))
