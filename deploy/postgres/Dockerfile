@@ -5,7 +5,8 @@
 FROM postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 
 # Debian's security fixes land before a new base image does. Postgres itself stays at the version
-# above: a new one is a reviewed change of the FROM line.
+# above: a new one is a reviewed change of the FROM line. If "create extension postgis" fails with an
+# "undefined symbol", PostGIS was built for a newer Postgres 18: raise the FROM line.
 # gosu only lets the entrypoint drop from root to postgres; we start as postgres, so it goes
 # (a Go binary that Trivy flags for its old Go standard library).
 # curl and the certificates it trusts send the nightly dump to S3.
