@@ -19,14 +19,25 @@ Marketplace where travellers sell the exact trip they took: day-by-day plan, map
 
 `docs/*/handovers.md` files are history: already applied, never a to-do.
 
+## Spend effort where it matters
+- **Risky changes** (money, sign-in, personal data, permissions, secrets, database migrations, infra): one review by the `reviewer` agent, on the finished diff, before the PR. **Everything else:** its own tests and a green CI are enough.
+- After a review, fix what is wrong, unsafe or untrue, and drop the nice-to-haves. Review again only if the fix is itself a risky change.
+- Check each thing once. Don't repeat what a test, CI or another session already proved, unless its evidence is missing or doesn't add up. After a release, look once at what only prod can show.
+- A step is finished when its "Done when" lines hold: no extra final review, of a step or of a phase.
+- No rehearsal, load test, extra alert, tool or hardening the task doesn't ask for. Mention the idea in one line of the report; the user decides. Something broken or unsafe is not extra: say so at once.
+- Group the work: one PR per step, its docs and small fixes included, and one Terraform approval instead of several. Ask for a release when there is something worth putting online (about once per phase), or at once for an urgent fix.
+- A session that manages others reads their report, then checks that the PR is merged and `main` is green. It doesn't redo their checks.
+- Lighter never means skipping: tests first, green CI, the git hooks and the user's approvals always stay.
+
 ## How to work
 - One session per task. `/clear` between unrelated tasks.
-- Before building, check that what the task relies on is still true at its official source: versions, images, prices, limits, account features. Then ask the user every question at once.
+- Before building, check at the official source what the task newly relies on: versions, images, prices, limits, account features. Skip what an earlier step already checked. Then ask the user every question at once.
 - To add or change anything, follow the map's "Add or change something in the app" row. Keep the docs true: update every doc piece your change makes wrong. Record decisions with `record-decision`.
 - Send wide searches to the Explore subagent and test runs to `test-runner`, so only their summary enters your context.
 - Commits: one logical change each. Title: Conventional Commits, `type(scope): what changed`, imperative, ≤ 72 characters. Then a blank line and a short body: what changed and why, plus anything a reviewer must know (migrations, breaking changes, docs updated, follow-ups).
 - Every change goes through a branch and a PR. Merge your own PR once every CI check is green, never with one red or pending.
-- Run `pnpm check:pr` (CI's main checks) before opening a PR. Then stay with the PR: watch its checks in the background (`gh pr checks <number> --watch`) and fix or merge it before you end the task.
+- Run `pnpm check:pr` (CI's main checks) before opening a PR. Then stay with the PR: watch its checks in the background (`gh pr checks <number> --watch`) and fix or merge it before you end the task. After the merge, check that CI on `main` is green too: a red `main` blocks releases.
+- Delete a branch as soon as its PR is merged, without asking: on GitHub (`git push origin --delete <branch>`), then its worktree if you made one, then the local branch. First check that it is in `origin/main` (`git merge-base --is-ancestor <branch> origin/main`) and that the worktree has no uncommitted work. Never delete a branch with an open PR or unmerged commits, or a worktree another session is using.
 - In a git worktree, install with `pnpm install --frozen-lockfile --ignore-scripts`: a normal install points the shared git hooks at that worktree. Before you remove the worktree, remove the test containers it started: their label `dev.samepins.test-project` is a package folder inside it, e.g. `<worktree>/packages/db`.
 - In a hand-over, check each open item again before you list it. Before a session is deleted, its lessons go in the notes or the docs.
 - Never merge a release PR: merging it deploys to prod, so only the user does it (`docs/infra/ci-cd.md`).
