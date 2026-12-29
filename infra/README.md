@@ -114,7 +114,7 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update the two alarms that name the server, `aws_cloudwatch_metric_alarm.recover` and `aws_cloudwatch_metric_alarm.cpu_credits`. Stop if it touches anything else.
 4. Merge the PR. The run on `main` stops, because it would replace the server: start it by hand with those two names ("Change something"), approve, and do the checks below.
 
-To rehearse it without a new image: from the laptop, add `-replace=aws_instance.server` to `plan`.
+To replace the server without a new image: change the date at the top of `infra/platform/server/setup.sh` instead of steps 1 and 2.
 
 **Terraform reports success even when the server's setup failed.** If the cluster doesn't answer after about 5 minutes, read `/var/log/cloud-init-output.log` in a shell on the server, fix the cause, and replace the server again. Never run `setup.sh` a second time by hand: it is written for an empty server.
 
