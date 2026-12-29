@@ -42,9 +42,9 @@ Changes marked 💻 in the comment are applied from the laptop after the merge (
 
 ## Run a stack
 
-From the laptop: `bootstrap`, the backups, the audit log, and emergencies when GitHub is down.
+From the laptop: `bootstrap`, the backups, the audit log, the state of `data` when the database disk is swapped ("Restore the database"), and emergencies when GitHub is down.
 
-Sign in once a day with `aws login --profile samepins` (your own user, not root). Terraform can't use the `samepins-readonly` and `samepins-admin` profiles itself (it doesn't support a role on top of `aws login` yet, 25 Dec 2026), so each command block hands it the role's temporary credentials. The parentheses keep them out of the rest of your terminal.
+Sign in once a day with `aws login --profile samepins` (your own user, not root). Terraform can't use the `samepins-readonly` and `samepins-admin` profiles itself (it doesn't support a role on top of `aws login` yet, 25 Dec 2026), so each command block hands it the role's temporary credentials. The parentheses keep them out of the rest of your terminal. "Failed to load assume role" means that `AWS_PROFILE` is still set: `unset AWS_PROFILE` first.
 
 Plan with the read-only role, which can't take the lock:
 
@@ -95,6 +95,8 @@ and use the cluster from another one:
 KUBECONFIG=~/.kube/samepins.yaml kubectl get nodes
 ```
 
+"Connection refused", while `connect.sh` says "Starting session"? The first tunnel after a start of the server hangs (seen each time on 29 Dec 2026, cause unknown): stop it with Ctrl-C and run it again.
+
 A shell on the server itself (`exit` to leave; `sudo` works):
 
 ```bash
@@ -114,15 +116,15 @@ Amazon Linux gets no updates by itself (decided 25 Dec 2026: `docs/infra/decisio
 3. The plan must replace exactly two things, `aws_instance.server` and `aws_volume_attachment.database`, and update the two alarms that name the server, `aws_cloudwatch_metric_alarm.recover` and `aws_cloudwatch_metric_alarm.cpu_credits`. Stop if it touches anything else.
 4. Merge the PR. The run on `main` stops, because it would replace the server: start it by hand with those two names ("Change something"), approve, and do the checks below.
 
-To replace the server without a new image: change the date at the top of `infra/platform/server/setup.sh` instead of steps 1 and 2.
+To replace the server without a new image: change the date at the top of `infra/platform/server/setup.sh` instead of steps 1 and 2 (add the time if it is already today's).
 
-**Terraform reports success even when the server's setup failed.** If the cluster doesn't answer after about 5 minutes, read `/var/log/cloud-init-output.log` in a shell on the server, fix the cause, and replace the server again. Never run `setup.sh` a second time by hand: it is written for an empty server.
+**Terraform reports success even when the server's setup failed.** If the cluster doesn't answer after about 10 minutes, read `/var/log/cloud-init-output.log` in a shell on the server, fix the cause, and replace the server again. Never run `setup.sh` a second time by hand: it is written for an empty server.
 
 The new server keeps its address, name and database disk, but its cluster starts empty, with new signing keys. It repairs both by itself (`server/setup.sh`, decided 25 Dec 2026): it publishes the new public keys to `https://samepins.com/cluster-identity/jwks.json`, so AWS recognises our pods again, and starts Flux, which installs everything else from `main`. Changing the k3s version or anything in `first-boot.tf` or `server/` replaces the server too.
 
 ### After a replacement
 
-Wait about 5 minutes (rehearsed on 25 Dec 2026: Flux was back 90 seconds after the server started; the certificate needs about 2 minutes more), start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
+Wait about 10 minutes: everything starts at once, on a server without CPU credits. Rehearsed on 29 Dec 2026, through GitHub: the site was away for 8 min 43 s and came back without any repair by hand. Until then "Liveness probe failed" and "Unhealthy" in the events are normal. Start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
 
 1. Flux runs and has applied `main`: every line says `True`.
 
@@ -200,7 +202,7 @@ CloudFront proves to the server that it is ours with a certificate (`docs/infra/
 
 It belongs to `data`; `platform` only plugs it in, and the server mounts it at `/mnt/database` by its label, `samepins-db`. No code can format it. A brand-new, empty disk is prepared once, by hand, in a shell on the server:
 
-1. `sudo blkid -p /dev/nvme1n1` must print nothing. If it prints anything, the disk holds data: stop.
+1. Is it the right disk? `ls -l /dev/disk/by-id | grep <volume ID without the dash>` must point to `nvme1n1`. Then `sudo blkid -p /dev/nvme1n1` must print nothing. If it prints anything, the disk holds data: stop.
 2. `sudo mkfs.ext4 -L samepins-db /dev/nvme1n1`: it then mounts by itself.
 3. `findmnt /mnt/database && sudo install -d -o 999 -g 999 -m 700 /mnt/database/postgres`: the folder for Postgres, only once the disk is mounted.
 
@@ -234,7 +236,7 @@ Both lose what happened since the copy, up to 24 hours. After either one: replay
 
 ### From a dump
 
-Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed step 2 the same day. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
+Rehearsed on the laptop cluster on 26 Dec 2026, and on the real server on 29 Dec 2026, on an empty disk. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
 
 1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
 
@@ -282,44 +284,48 @@ Rehearsed on the laptop cluster on 26 Dec 2026, and the first real dump passed s
 
 ### From a snapshot
 
-**Written, never rehearsed.** All as admin; every `aws` command needs `--profile samepins-admin --region eu-west-1`. The new disk replaces the old one in three places: its name tag, the state of `data`, and the server.
+Rehearsed on the real server on 29 Dec 2026, with a copy made by hand the same morning: the API was away for 2 min 25 s, and Postgres had only what was in the copy.
+
+The new disk replaces the old one in three places: its name tag, the state of `data`, and the server. The site stays up until step 6 (if it still is). Making and renaming disks, swapping the state and starting the server happen on the laptop, as admin and with the user's OK; GitHub applies both stacks (`docs/infra/ci-cd.md` "Terraform"). Every `aws` command needs `--profile samepins-admin --region eu-west-1`.
 
 1. Find the newest: `aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Name,Values=samepins-database-daily --query 'Snapshots[].[StartTime,SnapshotId,State]'`
 2. Rename the old disk **first**, if it still exists. `platform` finds the disk by the name `samepins-database`, and stops if there are two: `aws ec2 create-tags --resources <old volume> --tags Key=Name,Value=samepins-database-old`
-3. Make the new disk, in the server's zone. Any other zone would make Terraform replace the network too.
+3. Make the new disk, in the server's zone (any other zone would make Terraform replace the network too) and with **all four tags**: GitHub may not change the tags of a disk with this name, so its apply would fail on a missing one.
 
    ```bash
-   aws ec2 create-volume --snapshot-id <snapshot> --availability-zone eu-west-1a --volume-type gp3 --encrypted --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=samepins-database}]'
+   aws ec2 create-volume --snapshot-id <snapshot> --availability-zone eu-west-1a --volume-type gp3 --encrypted --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=samepins-database},{Key=Project,Value=samepins},{Key=ManagedBy,Value=terraform},{Key=Stack,Value=data}]'
    ```
 
-4. Tell Terraform. Never add `snapshot_id` to the code: Terraform would want to delete the old disk, and `prevent_destroy` refuses that. Instead, swap the disk in the state of `data` (these two change nothing on AWS), with the credentials of "Run a stack":
+4. Tell Terraform. Never add `snapshot_id` to the code: Terraform would want to delete the old disk, and `prevent_destroy` refuses that. Instead, swap the disk in the state of `data`. This changes nothing on AWS:
 
    ```bash
-   terraform -chdir=infra/data state rm aws_ebs_volume.database
+   (
+     unset AWS_PROFILE
+     eval "$(aws configure export-credentials --profile samepins-admin --format env)"
+     terraform -chdir=infra/data init -lockfile=readonly
+     terraform -chdir=infra/data state rm aws_ebs_volume.database
+     terraform -chdir=infra/data import aws_ebs_volume.database <new volume>
+   )
    ```
 
-   ```bash
-   terraform -chdir=infra/data import aws_ebs_volume.database <new volume>
-   ```
+5. Only once both commands succeeded: on GitHub, Actions → "Terraform apply" → "Run workflow" for `data`, and approve it. The plan may only add `final_snapshot` to the new disk.
+6. The same for `platform`, with `aws_volume_attachment.database` as what may be replaced (nothing, if the old disk no longer exists: then it is only added). The plan must show just that one. **The site goes away now:** GitHub stops the server, unplugs the old disk and plugs in the new one. **Never plug in both:** they have the same label, `samepins-db`, and the server could mount the wrong one.
+7. Start the server as soon as the run is green, because GitHub leaves it stopped: `aws ec2 start-instances --instance-ids <server>`. The API answered 40 seconds later. Then do the checks of "After a replacement".
+8. Postgres's log says "was interrupted" and repairs itself: normal here, the copy was made while it ran.
+9. Run `infra/platform/set-up-database.sh`: it gives Postgres today's passwords, in case one changed since the snapshot.
+10. Keep `samepins-database-old` until everything is checked, and the next night made a dump and a copy of the new disk. It costs about $0.90 a month, and deleting it can't be undone. AWS doesn't clean up its daily copies any more: delete those by hand too, later.
 
-   Then plan and apply `data`: it may only add tags and `final_snapshot` to the new disk.
-
-5. Plan `platform`: it must replace exactly one thing, `aws_volume_attachment.database`, or only add it if the old disk no longer exists. Applying a replacement stops the server, unplugs the old disk, then plugs in the new one. **Never plug in both:** they have the same label, `samepins-db`, and the server could mount the wrong one.
-6. Start the server if it is still stopped: `aws ec2 start-instances --instance-ids <server>`. Then do the checks of "After a replacement".
-7. Postgres's log says "was interrupted" and repairs itself: normal here, the copy was made while it ran.
-8. Run `infra/platform/set-up-database.sh`: it gives Postgres today's passwords, in case one changed since the snapshot.
-9. Keep `samepins-database-old` until everything is checked. It costs about $0.90 a month, and deleting it can't be undone.
+**It went wrong?** The old disk is untouched. Give the two disks each other's names, swap the state back, and do steps 5 to 7 again.
 
 ### On a new, empty disk
 
-**Written, never rehearsed.** For when there is no good snapshot. The first four steps are those of "From a snapshot", as admin too, with the same profile and region.
+For when there is no good snapshot. Rehearsed on the real server on 29 Dec 2026: the API was away for 12 minutes, 5 of them on purpose, to see the alert. The steps named here are those of "From a snapshot".
 
 1. Rename the old disk if it still exists (its step 2).
-2. Take it out of the state with `state rm` (its step 4), but import nothing. Apply `data`: it makes an empty disk.
-3. Plan and apply `platform` (its step 5).
-4. Start the server (its step 6). The checks of the disk and of Postgres fail for now: Postgres waits for a prepared disk.
-5. Prepare the disk ("The database disk"). Now those checks must pass.
-6. Restore a dump ("From a dump").
+2. Take it out of the state (its step 4), but leave out `import`. Then "Run workflow" for `data`: GitHub makes an empty disk.
+3. "Run workflow" for `platform` (its step 6), and start the server (its step 7). Postgres now waits for a prepared disk (`ContainerCreating`), the API says "not ready", and after 5 minutes the alert "Database down, or its disk is missing" fires.
+4. Prepare the disk ("The database disk"). Postgres starts by itself within half a minute.
+5. Restore a dump ("From a dump"). It took 15 seconds, with a nearly empty database.
 
 ## Backup missing
 
