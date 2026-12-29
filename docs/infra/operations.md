@@ -6,7 +6,7 @@
 - Replacing the server → the new one attaches the same DB disk (same AZ only; other AZ via snapshot → new volume). Done about once a month for security updates: `infra/README.md` "Update the server". The new server starts Flux and publishes its keys by itself, so the cluster comes back without anyone.
 - At Stage 2 the data is copied into RDS once; after that the DB is independent of any architecture.
 
-- **Restoring the database** (from a dump or a disk snapshot), and what to do when a backup is missing: `infra/README.md`.
+- **Restoring the database** (from a dump or a disk snapshot), and what to do when a backup is missing: `infra/README.md`. Both kinds of restore were rehearsed on the real server on 29 Dec 2026, with a nearly empty database: a full one takes longer.
 
 ## Incident runbook (site down under load)
 
@@ -29,7 +29,7 @@ Alerts fire. Check Grafana, then:
 
 ## Accepted trade-offs
 
-- Single server = single point of failure (auto-recovery in minutes; server lost → rebuild + reattach DB disk ~15–30 min; restore from backup only if the disk is lost; "back soon" page meanwhile).
+- Single server = single point of failure (auto-recovery in minutes; server lost → rebuild + reattach DB disk ~~15–30 min~~ → about 10 min once the user approved it (measured 29 Dec 2026: 8 min 43 s); restore from backup only if the disk is lost; "back soon" page meanwhile).
 - Up to 24 h data loss with nightly dumps (can tighten later with more frequent dumps or WAL-G).
 - CloudFront is in the path of every request, the API included: a (rare) CloudFront outage stops the app too.
 - We run Postgres ourselves; 2 GB RAM is tight; burstable CPU throttles in standard mode.
