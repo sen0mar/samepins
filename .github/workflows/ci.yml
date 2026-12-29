@@ -272,8 +272,9 @@ jobs:
           tags: samepins/postgres:${{ github.sha }}
           load: true
           push: false
-          cache-from: type=gha,scope=postgres
-          cache-to: type=gha,scope=postgres,mode=max
+          # Like postgres-image.yml: a cached layer keeps old packages, and Trivy then fails on fixes
+          # that Debian already has.
+          no-cache: true
         env:
           DOCKER_BUILD_RECORD_UPLOAD: 'false' # as in the action app-image
       # The same Trivy rules as the app images (docs/infra/ci-cd.md "Supply chain").

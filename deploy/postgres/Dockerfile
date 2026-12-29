@@ -4,10 +4,14 @@
 # The same image runs in Docker Compose, in the Testcontainers tests and in the cluster.
 FROM postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 
+# Debian's security fixes land before a new base image does. Postgres itself stays at the version
+# above: a new one is a reviewed change of the FROM line.
 # gosu only lets the entrypoint drop from root to postgres; we start as postgres, so it goes
 # (a Go binary that Trivy flags for its old Go standard library).
 # curl and the certificates it trusts send the nightly dump to S3.
 RUN apt-get update \
+  && apt-mark hold postgresql-18 postgresql-client-18 \
+  && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends 'postgresql-18-postgis-3=3.7.*' ca-certificates curl \
   && rm -rf /var/lib/apt/lists/* /usr/local/bin/gosu
 
