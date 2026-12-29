@@ -124,7 +124,7 @@ The new server keeps its address, name and database disk, but its cluster starts
 
 ### After a replacement
 
-Wait about 10 minutes: everything starts at once, on a server without CPU credits. Rehearsed on 29 Dec 2026, through GitHub: the site was away for 8 min 43 s and came back without any repair by hand. Until then "Liveness probe failed" and "Unhealthy" in the events are normal. Start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
+Wait about 10 minutes: everything starts at once, on a server without CPU credits. Rehearsed on 29 Dec 2026, through GitHub: the site came back without any repair by hand (how long it was away: `docs/infra/operations.md` "Accepted trade-offs"). Until then "Liveness probe failed" and "Unhealthy" in the events are normal. Start `connect.sh` again (the old keys no longer work), and check with `export KUBECONFIG=~/.kube/samepins.yaml`:
 
 1. Flux runs and has applied `main`: every line says `True`.
 
@@ -236,7 +236,7 @@ Both lose what happened since the copy, up to 24 hours. After either one: replay
 
 ### From a dump
 
-Rehearsed on the laptop cluster on 26 Dec 2026, and on the real server on 29 Dec 2026, on an empty disk. `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
+Rehearsed on the laptop cluster on 26 Dec 2026, and on the real server on 29 Dec 2026, on an empty disk (so without step 4). `connect.sh` runs in another terminal, and `export KUBECONFIG=~/.kube/samepins.yaml`.
 
 1. Choose a dump (the time is UTC) and download it, as admin: nobody else may read one. It holds every user's data.
 
@@ -286,9 +286,24 @@ Rehearsed on the laptop cluster on 26 Dec 2026, and on the real server on 29 Dec
 
 Rehearsed on the real server on 29 Dec 2026, with a copy made by hand the same morning: the API was away for 2 min 25 s, and Postgres had only what was in the copy.
 
-The new disk replaces the old one in three places: its name tag, the state of `data`, and the server. The site stays up until step 6 (if it still is). Making and renaming disks, swapping the state and starting the server happen on the laptop, as admin and with the user's OK; GitHub applies both stacks (`docs/infra/ci-cd.md` "Terraform"). Every `aws` command needs `--profile samepins-admin --region eu-west-1`.
+The new disk replaces the old one in three places: its name tag, the state of `data`, and the server. The site stays up until step 6 (if it still is). The commands run on the laptop as admin, each with the user's OK (why: `docs/infra/ci-cd.md` "Terraform"), and every `aws` command needs `--profile samepins-admin --region eu-west-1`.
 
-1. Find the newest: `aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Name,Values=samepins-database-daily --query 'Snapshots[].[StartTime,SnapshotId,State]'`
+**Between 01:15 and 04:30 UTC GitHub refuses steps 5 and 6** ("Change something"): the restore then waits until 04:30.
+
+1. Find the newest copy, the old disk and the server:
+
+   ```bash
+   aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Name,Values=samepins-database-daily --query 'Snapshots[].[StartTime,SnapshotId,State]' --output text
+   ```
+
+   ```bash
+   aws ec2 describe-volumes --filters Name=tag:Name,Values=samepins-database --query 'Volumes[].[VolumeId,State]' --output text
+   ```
+
+   ```bash
+   aws ec2 describe-instances --filters Name=tag:Name,Values=samepins-server --query 'Reservations[].Instances[].[InstanceId,State.Name]' --output text
+   ```
+
 2. Rename the old disk **first**, if it still exists. `platform` finds the disk by the name `samepins-database`, and stops if there are two: `aws ec2 create-tags --resources <old volume> --tags Key=Name,Value=samepins-database-old`
 3. Make the new disk, in the server's zone (any other zone would make Terraform replace the network too) and with **all four tags**: GitHub may not change the tags of a disk with this name, so its apply would fail on a missing one.
 
@@ -302,11 +317,13 @@ The new disk replaces the old one in three places: its name tag, the state of `d
    (
      unset AWS_PROFILE
      eval "$(aws configure export-credentials --profile samepins-admin --format env)"
-     terraform -chdir=infra/data init -lockfile=readonly
+     terraform -chdir=infra/data init -lockfile=readonly || exit 1
      terraform -chdir=infra/data state rm aws_ebs_volume.database
      terraform -chdir=infra/data import aws_ebs_volume.database <new volume>
    )
    ```
+
+   If `init` complains about the lock file, stop ("Run a stack").
 
 5. Only once both commands succeeded: on GitHub, Actions → "Terraform apply" → "Run workflow" for `data`, and approve it. The plan may only add `final_snapshot` to the new disk.
 6. The same for `platform`, with `aws_volume_attachment.database` as what may be replaced (nothing, if the old disk no longer exists: then it is only added). The plan must show just that one. **The site goes away now:** GitHub stops the server, unplugs the old disk and plugs in the new one. **Never plug in both:** they have the same label, `samepins-db`, and the server could mount the wrong one.
@@ -323,9 +340,10 @@ For when there is no good snapshot. Rehearsed on the real server on 29 Dec 2026:
 
 1. Rename the old disk if it still exists (its step 2).
 2. Take it out of the state (its step 4), but leave out `import`. Then "Run workflow" for `data`: GitHub makes an empty disk.
-3. "Run workflow" for `platform` (its step 6), and start the server (its step 7). Postgres now waits for a prepared disk (`ContainerCreating`), the API says "not ready", and after 5 minutes the alert "Database down, or its disk is missing" fires.
+3. "Run workflow" for `platform` (its step 6), and start the server (its step 7, but without the checks yet). Postgres now waits for a prepared disk (`ContainerCreating`), the API says "not ready", and after 5 minutes the alert "Database down, or its disk is missing" fires.
 4. Prepare the disk ("The database disk"). Postgres starts by itself within half a minute.
 5. Restore a dump ("From a dump"). It took 15 seconds, with a nearly empty database.
+6. Do the checks of "After a replacement", then its step 10.
 
 ## Backup missing
 
