@@ -215,6 +215,30 @@ describe('images', () => {
     });
     expect(items['kicbase/stable:v0'].group).toBe('ask');
   });
+
+  it('keeps an image whose version a script writes as a variable, and asks about other versions', () => {
+    const text = [
+      'TOOL_VERSION=v2',
+      'HELPER_VERSION="v5"',
+      'docker run "example/tool:$TOOL_VERSION@sha256:$TOOL_SHA256"',
+      'docker run example/helper:${HELPER_VERSION}',
+    ].join('\n');
+
+    const items = sort(
+      {
+        images: [
+          image('sha256:a', ['example/tool:v1']),
+          image('sha256:b', ['example/tool:v2']),
+          image('sha256:c', ['example/helper:v5']),
+        ],
+      },
+      { files: [{ project: 'samepins', text }] },
+    );
+
+    expect(items['example/tool:v1'].group).toBe('ask');
+    expect(items['example/tool:v2'].group).toBe('keep');
+    expect(items['example/helper:v5'].group).toBe('keep');
+  });
 });
 
 describe('volumes', () => {
