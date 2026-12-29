@@ -3,6 +3,7 @@
 # starts Flux, which installs everything else. Its log: /var/log/cloud-init-output.log
 # Usage: setup.sh <S3 address for the public keys>
 # Every program it downloads is checked against the checksum written here.
+# Any change here replaces the server. To do so on purpose, change this date: 29 Dec 2026.
 set -euo pipefail
 
 KEYS_ADDRESS=$1
