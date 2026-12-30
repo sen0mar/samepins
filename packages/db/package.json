@@ -15,6 +15,7 @@
     "db:setup": "tsx --env-file-if-exists=../../.env src/cli.ts"
   },
   "dependencies": {
+    "@samepins/shared": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "catalog:",
     "zod": "catalog:"

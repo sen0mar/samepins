@@ -3,6 +3,8 @@ import './zod-config';
 
 export { ERROR_CODES, type ErrorCode } from './constants/error-codes';
 export { DEFAULT_LANGUAGE, LANGUAGES, languageSchema, type Language } from './constants/languages';
+export { LEGAL_TEXT_KINDS, type LegalTextKind } from './constants/legal-texts';
 export { CACHED_PAGE_PATHS } from './constants/page-paths';
+export { USER_ROLES, type UserRole } from './constants/people';
 export * from './contracts';
 export { problemSchema, type Problem } from './schemas/problem';
