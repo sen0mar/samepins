@@ -23,7 +23,7 @@
 
 ### Endpoints
 
-**Auth (Better Auth, `/api/auth`)**. Built (30 Dec 2026): sign-up, both code routes, sign-in, sign-out, consent. Their exact shapes: `packages/shared/src/contracts/auth.ts`. Each **T** route takes the token as `captchaToken`, and those that only do something answer `{ status: 'ok' }`.
+**Auth (Better Auth, `/api/auth`)**. Built (30 Dec 2026): sign-up, both code routes, sign-in, sign-out, consent, the three password routes. Their exact shapes: `packages/shared/src/contracts/auth.ts`. Each **T** route takes the token as `captchaToken`, and those that only do something answer `{ status: 'ok' }`.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -35,8 +35,8 @@
 | POST | `/api/auth/email-otp/verify-email` | P | ~~`{ email, otp }`~~ → `{ email, code, password }` (30 Dec 2026, `auth.md` "Passwords") → email verified + session cookie |
 | POST | `/api/auth/sign-in/email` | P, T | `{ email, password }` → session cookie; 401 one generic error; 403 `EMAIL_NOT_VERIFIED` (a new code is sent) |
 | POST | `/api/auth/request-password-reset` | P, T | `{ email }` → always 200; the server builds the link itself (`auth.md` "Passwords") |
-| POST | `/api/auth/reset-password` | P | `{ token, newPassword }` → 200; every session revoked |
-| POST | `/api/auth/change-password` | U, not demo | `{ currentPassword, newPassword, revokeOtherSessions: true }` → 200 |
+| POST | `/api/auth/reset-password` | P | `{ token, newPassword }` → 200; every session revoked; 400 `INVALID_RESET_LINK` for a wrong, used or expired link |
+| POST | `/api/auth/change-password` | U, not demo | `{ currentPassword, newPassword }` ~~`, revokeOtherSessions: true`~~ (the server always ends the others, 30 Dec 2026) → 200 + a fresh session cookie; 400 `WRONG_PASSWORD` |
 | POST | `/api/auth/sign-in/social` | P | `{ provider: 'google', callbackURL }` → redirect |
 | GET | `/api/auth/callback/google` | P | OAuth callback |
 | ~~GET~~ | ~~`/api/auth/get-session`~~ | ~~P~~ | ~~Current session or null~~ → not built: `/me` says who is signed in (30 Dec 2026) |
@@ -47,6 +47,7 @@
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
 | GET | `/me` | U | → `Me` (profile, role, seller status, demo flags, age confirmed, residence country; built so far: `packages/shared/src/contracts/profiles.ts`) |
+| GET | `/me/sign-in-methods` | U | → `{ password, google }`, true for each way to sign in the account has (30 Dec 2026, for `/account`; same contracts file) |
 | PATCH | `/me` | U | `ProfilePatch` (name, bio, social, locale, residence country, avatar photo) → `Me` |
 | PUT | `/me/handle` | U | `{ handle }` → `Me`; 409 `HANDLE_TAKEN`, 429-like `HANDLE_CHANGE_TOO_SOON` (30 days) |
 | PUT | `/me/birth-date` | U, not demo | `{ birthDate }` → `Me`; **set once** (409 if already set; support changes it) |

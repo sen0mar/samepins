@@ -14,10 +14,10 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | `/how-its-built`, `/legal/:kind`, `/report` | Recruiter page, legal texts, DSA notice form | F26, F20 | SSR; `s-maxage=86400` |
 | `/sitemap.xml`, `/robots.txt` | | F23 | `web` pod; `s-maxage=3600` |
 | `/sign-in` | Sign-in and create account (`?redirect=`) | F01 | Browser: the server sends the page without the form, because a form that works before its code would put the password in the address; `private, no-store`, `noindex` (built 30 Dec 2026) |
-| `/reset-password#token=` | New password from the emailed link (21 Dec 2026) | F01 | Browser; `private, no-store`, `noindex`; token rules in `platform.md` "Security in the browser" |
+| `/reset-password#token=` | New password from the emailed link (21 Dec 2026) | F01 | Browser; `private, no-store`, `noindex`; token rules in `platform.md` "Security in the browser" (built 30 Dec 2026) |
 | `/library`, `/library/g/:code` | Library, reader (`?purchase=` after Stripe) | F08, F09 | Browser |
 | `/trips/:id` | Saved trip | F09 | Browser |
-| `/account` | Settings, password, delete account | F02 | Browser |
+| `/account` | Settings, password, delete account | F02 | Browser; `private, no-store`, `noindex`. Built so far (30 Dec 2026): the password section, reached by clicking your name in the header |
 | `/sell` | Onboarding or dashboard (by seller status) | F10, F16 | Browser |
 | `/sell/guides/:id/{basics,days,budget,preview,publish}`, `/sell/guides/:id/visitor-view` | Editor, "see as a visitor" | F11–F15 | Browser |
 | `/admin`, `/admin/queue/:kind/:id`, `/admin/purchases`, `/admin/audit` | Moderation | F21 | Browser, separate lazy chunk, `noindex` |
@@ -37,7 +37,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | Landing | guide preview | Minimal header, sticky buy bar |
 | Link-in-bio | `/@handle` | Profile header first, large guide cards, share button |
 | Auth | sign-in, finish sign-up | Centred card |
-| App | library, trips, account, sell | Bottom tabs on phones (Discover · Library · Sell · Account), side nav on desktop; requires sign-in |
+| App | library, trips, account, sell | Bottom tabs on phones (Discover · Library · Sell · Account), side nav on desktop; requires sign-in. Built so far (30 Dec 2026, `routes/app/signed-in-layout.tsx`): the public header and footer, and the way to sign-in for a visitor or when the session ends; the tabs come with the pages they lead to |
 | Editor | `/sell/guides/:id/*` | Full screen, steps, save status, publish checklist |
 | Admin | `/admin/*` | Desktop-first tables; role guard |
 
@@ -85,7 +85,7 @@ apps/web/app/
 | Wrong or expired code, `TOO_MANY_ATTEMPTS` | Field error; "Send a new code" |
 | `PASSWORD_COMPROMISED` | Field error: "This password appeared in a data leak, choose another" |
 | `PASSWORD_CHECK_UNAVAILABLE` (503) | "We can't check your password right now, please try again in a few minutes"; the form keeps what was typed |
-| Invalid or expired reset token | "This link has expired" + send a new one |
+| ~~Invalid or expired reset token~~ → `INVALID_RESET_LINK` | "This link has expired" + send a new one |
 | `WRONG_PASSWORD` (change password) | Field error under "Current password" |
 | `REAUTH_REQUIRED` | "Sign in again to continue" (account deletion) |
 | `PROFILE_INCOMPLETE` | "Finish sign-up" page |
