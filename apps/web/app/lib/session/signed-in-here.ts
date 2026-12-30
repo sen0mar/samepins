@@ -22,10 +22,10 @@ export function forgetSignedIn(): void {
 
 /** Always false on the server and in the first render: public pages are the same for everybody. */
 export function useHasSignedIn(): boolean {
-  return useSyncExternalStore(listen, read, () => false);
+  return useSyncExternalStore(listen, hasSignedIn, () => false);
 }
 
-function read(): boolean {
+export function hasSignedIn(): boolean {
   try {
     return localStorage.getItem(KEY) === '1';
   } catch {

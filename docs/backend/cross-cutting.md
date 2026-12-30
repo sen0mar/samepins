@@ -4,7 +4,7 @@
 
 **Validation:** every request is parsed by its contract (params, query, body); Zod errors → 400 problem with field paths. Bodies: JSON only, 100 kB max (`express.json`); webhooks raw. `helmet` defaults; `x-powered-by` off.
 
-**Rate limiting** (key = user id when signed in, else `req.clientIp`):
+**Rate limiting** (key = user id when signed in, else `clientIpOf(req)`):
 
 | Layer | Limit |
 |---|---|

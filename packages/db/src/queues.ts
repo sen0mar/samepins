@@ -80,5 +80,7 @@ export function queueSettings(appUrl: string): ConstructorOptions {
     schedule: false,
     reindex: false,
     persistQueueStats: false,
+    // How often finished jobs are deleted. By default once a day, whatever the queue asks for.
+    maintenanceIntervalSeconds: MINUTE,
   };
 }

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
 import { ApiProblem, browserApi } from '~/lib/api';
-import { forgetSignedIn, meQuery } from '~/lib/session';
+import { forgetSignedIn, hasSignedIn, meQuery } from '~/lib/session';
 
 /** Who is signed in, and the way out. */
 export default function SignedIn() {
@@ -15,16 +15,21 @@ export default function SignedIn() {
 
   const leave = useMutation({
     mutationFn: () => browserApi(signOut),
-    onSuccess: () => {
-      forgetSignedIn();
-      // Whatever was loaded for this person must not be there for the next one.
-      queryClient.clear();
-    },
+    onSuccess: forgetSignedIn,
   });
 
   useEffect(() => {
     if (hasEnded) forgetSignedIn();
   }, [hasEnded]);
+
+  // Signed out here, in another tab, or by the end of the session: whatever was loaded for this
+  // person must not be there for the next one.
+  useEffect(
+    () => () => {
+      if (!hasSignedIn()) queryClient.clear();
+    },
+    [queryClient],
+  );
 
   return (
     <div

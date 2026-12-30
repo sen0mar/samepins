@@ -226,7 +226,7 @@ Three values in SSM, under `/rti/prod/auth/`, copied into the cluster as the Sec
 for name in session-secret ip-hash-key; do aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name "/rti/prod/auth/$name" --type SecureString --value "$(openssl rand -hex 32)" --query Version; done
 ```
 
-`turnstile-secret` comes from Cloudflare: dashboard, "Turnstile", the widget `samepins`. A new `session-secret` signs everybody out; a new `ip-hash-key` starts the rate limits from zero. The pods read them when they start, so restart the API after changing one.
+`turnstile-secret` comes from Cloudflare: dashboard, "Turnstile", the widget `samepins`. Its other half, the site key, is public: `turnstile.siteKey` in `deploy/charts/samepins/values-prod.yaml`. A new `session-secret` signs everybody out; a new `ip-hash-key` starts the rate limits from zero. The pods read them when they start, so restart the API after changing one.
 
 ### Set up the database
 
