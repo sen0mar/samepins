@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The throwaway cluster (docs/infra/ci-cd.md "Environments"): k3d, our images, the postgres chart,
-# then the app chart, the same way on the laptop and in CI (the `k3d` job in ci.yml).
+# then the app chart, the same way on the laptop and in CI (the `k3d (…)` jobs in ci.yml).
 # Run from the repo root: deploy/k3d/up.sh   Then: http://127.0.0.1:8080
 # Remove it: k3d cluster delete samepins
 # SKIP_BUILD=1 uses images already built as samepins/<app>:$TAG (CI builds them first).

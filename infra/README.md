@@ -177,7 +177,7 @@ Every visitor comes in through CloudFront. Which address goes where, and what ma
 
 ### What Traefik must do
 
-CloudFront calls the server under **two names**: `origin.samepins.com` for pages, and `samepins.com` for `/api/*`, which gets the visitor's own headers. Traefik's settings are in `deploy/traefik/`; `deploy/k3d/check-traefik.sh` proves them on every PR.
+CloudFront calls the server under **two names**: `origin.samepins.com` for pages, and `samepins.com` for `/api/*`, which gets the visitor's own headers. Traefik's settings are in `deploy/traefik/`; `deploy/k3d/check-traefik.sh` proves them on every PR that changes `deploy/`, and on `main`.
 
 - **Client certificate:** required and verified (`RequireAndVerifyClientCert`, trusting `deploy/traefik/origin-client-ca.crt`) in Traefik's **default** TLS option, never per name. Traefik picks TLS options by name, so a name without the check would let any AWS customer's CloudFront in, and nothing would look broken. If the trusted file is missing, Traefik refuses everyone.
 - **Server certificate:** it must be valid for both names, or CloudFront answers 502. cert-manager gets it from Let's Encrypt and renews it by itself, after two thirds of its life (`deploy/certificate/`). See it with `kubectl get certificate --all-namespaces`.
@@ -208,7 +208,7 @@ It belongs to `data`; `platform` only plugs it in, and the server mounts it at `
 
 If the disk is ever missing, `/mnt/database` is an empty folder nobody can write to, so Postgres waits instead of starting empty on the system disk.
 
-Flux installs Postgres on it (`deploy/database/`). Removing those files, or Postgres itself, never removes the data: `deploy/k3d/check-database.sh` proves it on every PR. If the claim `data-postgres-0` was deleted by hand, the volume stays "Released" and Postgres "Pending": `kubectl delete persistentvolume database`, and Flux puts it back within 10 minutes. The files aren't touched.
+Flux installs Postgres on it (`deploy/database/`). Removing those files, or Postgres itself, never removes the data: `deploy/k3d/check-database.sh` proves it on every PR that changes `deploy/`, and on `main`. If the claim `data-postgres-0` was deleted by hand, the volume stays "Released" and Postgres "Pending": `kubectl delete persistentvolume database`, and Flux puts it back within 10 minutes. The files aren't touched.
 
 ### Database passwords
 
