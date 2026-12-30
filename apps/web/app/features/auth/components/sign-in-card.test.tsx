@@ -63,7 +63,9 @@ const isSignedIn = () => localStorage.getItem('signed-in') === '1';
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 
 async function renderCard() {
-  return render(await withProviders(<SignInCard language="en" siteKey="key" />));
+  return render(
+    await withProviders(<SignInCard language="en" siteKey="key" forgotPath="/sign-in?forgot=1" />),
+  );
 }
 
 async function trySignIn() {

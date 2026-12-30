@@ -16,5 +16,8 @@ export const verificationCodeSchema = z
   .string()
   .regex(new RegExp(`^\\d{${String(VERIFICATION_CODE.digits)}}$`));
 
+/** What an emailed reset link carries after its `#`. The API knows whether it is a real one. */
+export const resetTokenSchema = z.string().min(1).max(200);
+
 /** What Cloudflare Turnstile gives the page, to show that a person is there. Works once. */
 export const captchaTokenSchema = z.string().min(1).max(2048);

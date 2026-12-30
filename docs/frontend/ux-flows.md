@@ -13,7 +13,7 @@
 - **Demo account:** "Leave the demo to sign in".
 
 ### Password reset and change (F01, F02; 21 Dec 2026)
-- **Forgot password?** (sign-in page): email field → always "If an account exists, we've sent a link". The link opens `/reset-password`: new password twice → "Password changed, please sign in" (every device is signed out). Expired or used link → "This link has expired" + send a new one.
+- **Forgot password?** (sign-in page): email field → always "If an account exists, we've sent a link". The link opens `/reset-password`: new password twice → "Password changed, please sign in" (every device is signed out). Expired or used link → "This link has expired" + send a new one. The email field is on the sign-in page itself, `/sign-in?forgot=1` (30 Dec 2026), and keeps `?redirect=`.
 - **`/account` → "Password and sign-in":** change password (current + new; other devices signed out), "Forgot your current password? Email me a reset link", and "Set a password" for Google-only accounts (sends the same link). Shows which sign-in methods are linked (email, Google). Hidden in demo accounts.
 
 ### Discover (F04, F05)

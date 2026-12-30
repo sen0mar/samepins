@@ -5,6 +5,7 @@ import {
   displayNameSchema,
   emailSchema,
   newPasswordSchema,
+  resetTokenSchema,
   typedPasswordSchema,
   verificationCodeSchema,
 } from '../schemas/accounts';
@@ -83,3 +84,41 @@ export const signOut = defineContract({
   summary: 'End the session, if there is one',
   response: doneSchema,
 });
+
+export const requestPasswordReset = defineContract({
+  method: 'post',
+  path: '/api/auth/request-password-reset',
+  auth: 'public',
+  summary:
+    'Email a link to choose a new password: the same answer whether or not there is an account',
+  body: z.object({ email: emailSchema, captchaToken: captchaTokenSchema }),
+  response: doneSchema,
+});
+
+export const resetPassword = defineContract({
+  method: 'post',
+  path: '/api/auth/reset-password',
+  auth: 'public',
+  summary: 'Choose a new password with the emailed link, and end every session',
+  body: z.object({ token: resetTokenSchema, newPassword: newPasswordSchema }),
+  response: doneSchema,
+});
+
+export const changePassword = defineContract({
+  method: 'post',
+  path: '/api/auth/change-password',
+  auth: 'user',
+  summary: 'Choose a new password with the current one, and end every other session',
+  body: z.object({ currentPassword: typedPasswordSchema, newPassword: newPasswordSchema }),
+  response: doneSchema,
+});
+
+export const getSignInMethods = defineContract({
+  method: 'get',
+  path: '/api/v1/me/sign-in-methods',
+  auth: 'user',
+  summary: 'The ways the signed-in person can sign in',
+  response: z.object({ password: z.boolean(), google: z.boolean() }).meta({ id: 'SignInMethods' }),
+});
+
+export type SignInMethods = z.infer<typeof getSignInMethods.response>;

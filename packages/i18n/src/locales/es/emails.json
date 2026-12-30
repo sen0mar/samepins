@@ -13,5 +13,20 @@
     "wasYou": "¿Has sido tú? Ve a samepins.com e inicia sesión con tu contraseña.",
     "ignore": "¿No has sido tú? No tienes que hacer nada: tu cuenta no ha cambiado."
   },
+  "passwordReset": {
+    "subject": "Elige una nueva contraseña de Samepins",
+    "heading": "Elige una nueva contraseña",
+    "intro": "Has pedido un enlace para elegir una nueva contraseña de tu cuenta de Samepins:",
+    "button": "Elegir una nueva contraseña",
+    "expires": "El enlace funciona una sola vez, durante {{minutes}} minutos.",
+    "ignore": "¿No lo has pedido? Ignora este correo: tu contraseña sigue siendo la misma. No reenvíes nunca este enlace: quien lo tenga puede abrir tu cuenta."
+  },
+  "passwordChanged": {
+    "subject": "Se ha cambiado tu contraseña de Samepins",
+    "heading": "Se ha cambiado tu contraseña",
+    "intro": "La contraseña de tu cuenta de Samepins acaba de cambiar y se ha cerrado la sesión en tus otros dispositivos.",
+    "notYou": "¿No has sido tú? Ve a samepins.com, pulsa «Iniciar sesión», luego «¿Has olvidado tu contraseña?», y elige una nueva ahora mismo. Cambia también la contraseña de tu correo.",
+    "footer": "Samepins envía este correo porque tienes una cuenta en samepins.com. Nadie lee las respuestas."
+  },
   "footer": "Samepins envía este correo porque alguien ha escrito tu dirección en samepins.com. Nadie lee las respuestas."
 }

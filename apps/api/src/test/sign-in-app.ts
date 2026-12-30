@@ -106,6 +106,33 @@ export function newestCode({ services }: TestApp, email: string, emailsSoFar = 1
   });
 }
 
+export const requestReset = (visitor: Visitor, body: { email: string; captchaToken?: string }) =>
+  visitor.post('/api/auth/request-password-reset').send({ captchaToken: 'a-person', ...body });
+
+export const resetPassword = (visitor: Visitor, body: { token: string; newPassword: string }) =>
+  visitor.post('/api/auth/reset-password').send(body);
+
+export const changePassword = (
+  visitor: Visitor,
+  body: { newPassword: string; currentPassword?: string },
+) => visitor.post('/api/auth/change-password').send({ currentPassword: PASSWORD, ...body });
+
+/** Every email to an address so far, or only those of one kind. */
+export const emailsTo = ({ services }: TestApp, email: string, template?: string) =>
+  services.emails.filter(
+    ({ to, content }) => to === email && (!template || content.template === template),
+  );
+
+/** The secret in the newest reset link sent to an address. */
+export function newestResetToken(app: TestApp, email: string, linksSoFar = 1): Promise<string> {
+  return vi.waitFor(() => {
+    const links = emailsTo(app, email, 'password-reset').map(({ content }) => content.link ?? '');
+    if (links.length < linksSoFar) throw new Error(`${String(links.length)} links so far`);
+
+    return new URLSearchParams(new URL(links.at(-1) ?? '').hash.slice(1)).get('token') ?? '';
+  });
+}
+
 /** Someone who has just created an account and confirmed it: signed in. */
 export async function newMember(app: TestApp, email = newEmail()) {
   const visitor = app.visitor();

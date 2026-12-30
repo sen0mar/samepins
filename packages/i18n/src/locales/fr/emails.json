@@ -13,5 +13,20 @@
     "wasYou": "C’était vous ? Allez sur samepins.com et connectez-vous avec votre mot de passe.",
     "ignore": "Ce n’était pas vous ? Vous n’avez rien à faire : votre compte n’a pas changé."
   },
+  "passwordReset": {
+    "subject": "Choisissez un nouveau mot de passe Samepins",
+    "heading": "Choisissez un nouveau mot de passe",
+    "intro": "Vous avez demandé un lien pour choisir un nouveau mot de passe pour votre compte Samepins :",
+    "button": "Choisir un nouveau mot de passe",
+    "expires": "Le lien fonctionne une seule fois, pendant {{minutes}} minutes.",
+    "ignore": "Vous n’avez rien demandé ? Ignorez cet e-mail : votre mot de passe reste le même. Ne transférez jamais ce lien : la personne qui l’a peut ouvrir votre compte."
+  },
+  "passwordChanged": {
+    "subject": "Votre mot de passe Samepins a été modifié",
+    "heading": "Votre mot de passe a été modifié",
+    "intro": "Le mot de passe de votre compte Samepins vient d’être modifié, et vos autres appareils ont été déconnectés.",
+    "notYou": "Ce n’était pas vous ? Allez sur samepins.com, appuyez sur « Se connecter », puis « Mot de passe oublié ? », et choisissez tout de suite un nouveau mot de passe. Changez aussi celui de votre messagerie.",
+    "footer": "Samepins envoie cet e-mail car vous avez un compte sur samepins.com. Personne ne lit les réponses."
+  },
   "footer": "Samepins envoie cet e-mail car votre adresse a été saisie sur samepins.com. Personne ne lit les réponses."
 }

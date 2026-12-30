@@ -2,7 +2,7 @@
 export interface CapturedEmail {
   to: string;
   language: string;
-  content: { template: string; code?: string };
+  content: { template: string; code?: string; link?: string };
 }
 
 /** Stand-ins for what sign-up needs from outside: the bot check, leaked passwords and emails. */

@@ -1,10 +1,10 @@
 import { account, session, user, verification, type Db } from '@samepins/db';
-import { PASSWORD_LENGTH, VERIFICATION_CODE } from '@samepins/shared';
+import { PASSWORD_LENGTH, RESET_LINK_MINUTES, VERIFICATION_CODE } from '@samepins/shared';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { betterAuth } from 'better-auth/minimal';
+import { betterAuth, type BetterAuthOptions } from 'better-auth/minimal';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import type { Logger } from 'pino';
-import { hashPassword, verifyPassword } from './password-hash';
+import { hashPassword, verifyPassword, type Owner } from './passwords';
 
 const DAY = 24 * 60 * 60;
 
@@ -21,6 +21,9 @@ export interface AuthEvents {
   sendCode: (email: string, code: string) => Promise<void>;
   /** Someone tried to sign up with an address that has an account. */
   onTakenEmail: (email: string) => Promise<void>;
+  sendResetLink: (email: string, token: string) => Promise<void>;
+  /** Someone chose a new password with an emailed link. */
+  afterReset: (owner: Owner) => Promise<void>;
 }
 
 export interface BetterAuthDeps {
@@ -80,13 +83,10 @@ export function createBetterAuth(deps: BetterAuthDeps) {
     },
     rateLimit: { enabled: false },
 
-    emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: true,
-      minPasswordLength: PASSWORD_LENGTH.min,
-      maxPasswordLength: PASSWORD_LENGTH.max,
-      password: { hash: hashPassword, verify: verifyPassword },
-      onExistingUserSignUp: ({ user: owner }) => events.onTakenEmail(owner.email),
+    emailAndPassword: passwordSettings(events),
+    // A reset link opens an account, so the library's table only gets its hash.
+    verification: {
+      storeIdentifier: { default: 'plain', overrides: { 'reset-password:': 'hashed' } },
     },
     emailVerification: { autoSignInAfterVerification: true },
     plugins: [
@@ -100,6 +100,22 @@ export function createBetterAuth(deps: BetterAuthDeps) {
       }),
     ],
   });
+}
+
+function passwordSettings(events: AuthEvents) {
+  return {
+    enabled: true,
+    requireEmailVerification: true,
+    minPasswordLength: PASSWORD_LENGTH.min,
+    maxPasswordLength: PASSWORD_LENGTH.max,
+    password: { hash: hashPassword, verify: verifyPassword },
+    onExistingUserSignUp: ({ user: owner }) => events.onTakenEmail(owner.email),
+
+    resetPasswordTokenExpiresIn: RESET_LINK_MINUTES * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: ({ user: owner, token }) => events.sendResetLink(owner.email, token),
+    onPasswordReset: ({ user: owner }) => events.afterReset(owner),
+  } satisfies BetterAuthOptions['emailAndPassword'];
 }
 
 export type BetterAuth = ReturnType<typeof createBetterAuth>;

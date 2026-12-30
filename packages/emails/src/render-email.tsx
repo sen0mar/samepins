@@ -2,12 +2,17 @@
 import { loadResources, type Resources } from '@samepins/i18n';
 import type { Language } from '@samepins/shared';
 import { render, toPlainText } from 'react-email';
+import { PasswordChanged } from './password-changed';
+import { PasswordReset } from './password-reset';
 import { SignUpAttempt } from './sign-up-attempt';
 import { VerificationCode } from './verification-code';
 
 /** Which email, and what is particular to it. */
 export type EmailContent =
-  { template: 'verification-code'; code: string } | { template: 'sign-up-attempt' };
+  | { template: 'verification-code'; code: string }
+  | { template: 'sign-up-attempt' }
+  | { template: 'password-reset'; link: string }
+  | { template: 'password-changed' };
 
 export interface RenderedEmail {
   subject: string;
@@ -38,6 +43,16 @@ function compose(content: EmailContent, language: Language, texts: Resources['em
       return {
         subject: texts.signUpAttempt.subject,
         body: <SignUpAttempt language={language} texts={texts} />,
+      };
+    case 'password-reset':
+      return {
+        subject: texts.passwordReset.subject,
+        body: <PasswordReset link={content.link} language={language} texts={texts} />,
+      };
+    case 'password-changed':
+      return {
+        subject: texts.passwordChanged.subject,
+        body: <PasswordChanged language={language} texts={texts} />,
       };
   }
 }

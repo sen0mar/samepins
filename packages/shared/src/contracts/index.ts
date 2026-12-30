@@ -1,5 +1,9 @@
 import {
+  changePassword,
+  getSignInMethods,
   giveSignUpConsent,
+  requestPasswordReset,
+  resetPassword,
   sendVerificationCode,
   signIn,
   signOut,
@@ -25,6 +29,10 @@ export const allContracts = [
   verifyEmail,
   signIn,
   signOut,
+  requestPasswordReset,
+  resetPassword,
+  changePassword,
   getMe,
+  getSignInMethods,
   getLegalText,
 ];

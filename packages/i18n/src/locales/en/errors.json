@@ -13,6 +13,8 @@
     "INVALID_CREDENTIALS": "Email or password is wrong.",
     "EMAIL_NOT_VERIFIED": "Please confirm your email first.",
     "INVALID_CODE": "That code is wrong or has expired.",
+    "INVALID_RESET_LINK": "This link has expired or was already used.",
+    "WRONG_PASSWORD": "That’s not your current password.",
     "UNAUTHENTICATED": "Please sign in first.",
     "PROFILE_INCOMPLETE": "Please finish creating your account.",
     "ACCOUNT_SUSPENDED": "This account is suspended.",

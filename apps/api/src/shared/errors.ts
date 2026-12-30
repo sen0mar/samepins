@@ -38,6 +38,8 @@ const TITLES: Record<ErrorCode, string> = {
   INVALID_CREDENTIALS: 'Email or password is wrong',
   EMAIL_NOT_VERIFIED: 'The email is not confirmed yet',
   INVALID_CODE: 'The code is wrong or has expired',
+  INVALID_RESET_LINK: 'The link has expired or was used',
+  WRONG_PASSWORD: 'The current password is wrong',
   UNAUTHENTICATED: 'Not signed in',
   PROFILE_INCOMPLETE: 'The account is not finished',
   ACCOUNT_SUSPENDED: 'This account is suspended',
