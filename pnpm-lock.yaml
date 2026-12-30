@@ -9,6 +9,9 @@ catalogs:
     '@aws-sdk/client-cloudfront':
       specifier: 3.1197.0
       version: 3.1197.0
+    '@aws-sdk/client-sesv2':
+      specifier: 3.1197.0
+      version: 3.1197.0
     '@commitlint/cli':
       specifier: 21.3.0
       version: 21.3.0
@@ -284,6 +287,9 @@ importers:
       '@aws-sdk/client-cloudfront':
         specifier: 'catalog:'
         version: 3.1197.0
+      '@aws-sdk/client-sesv2':
+        specifier: 'catalog:'
+        version: 3.1197.0
       '@samepins/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -296,6 +302,9 @@ importers:
       '@scalar/express-api-reference':
         specifier: 'catalog:'
         version: 0.10.51
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
       express:
         specifier: 'catalog:'
         version: 5.3.0(supports-color@7.2.0)
@@ -336,12 +345,12 @@ importers:
       '@types/supertest':
         specifier: 'catalog:'
         version: 7.2.1
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
       eslint:
         specifier: 'catalog:'
         version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      msw:
+        specifier: 'catalog:'
+        version: 3.0.13(@types/node@24.19.5)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       pino-pretty:
         specifier: 'catalog:'
         version: 13.2.0
@@ -708,6 +717,10 @@ packages:
 
   '@aws-sdk/client-cloudfront@3.1197.0':
     resolution: {integrity: sha512-GtABNdSLcXCGjjNE3TCMXcYFzVKZwBDH5TkwlWxUfyOHB7u5gA/v28GGy1Mk4qivvGlmuxlvqDLg8K4kdTjeZw==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-sesv2@3.1197.0':
+    resolution: {integrity: sha512-6iZU5CDexZCNYME25MXR46mzNci1xv2gll8jQJeEuLF3VKOgemprhsGlAl8kI+PKCMGtupGKnMxAusXhPwzeyg==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.982.2':
@@ -7223,6 +7236,18 @@ snapshots:
     dependencies:
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-sesv2@3.1197.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/signature-v4-multi-region': 3.996.53
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.43.3
       '@smithy/fetch-http-handler': 5.8.1

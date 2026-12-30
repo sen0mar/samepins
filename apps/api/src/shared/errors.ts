@@ -6,12 +6,21 @@ import { ZodError } from 'zod';
 
 /** An error the client may see: its status, stable code and a short detail. */
 export class AppError extends Error {
+  // eslint-disable-next-line soft/max-params -- The fourth is JavaScript's own, for the log only.
   constructor(
     readonly status: number,
     readonly code: ErrorCode,
     message: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
+  }
+}
+
+/** Over a rate limit. Sent with a `Retry-After` header. */
+export class TooManyAttempts extends AppError {
+  constructor(readonly retryAfterSeconds: number) {
+    super(429, 'TOO_MANY_ATTEMPTS', `Try again in ${String(retryAfterSeconds)} seconds`);
   }
 }
 
@@ -65,6 +74,10 @@ export function problemHandler({ logger, reportError }: ProblemHandlerDeps): Err
     if (problem.status >= 500) logger.error({ err: error, requestId }, problem.title);
     if (problem.code === 'INTERNAL') {
       reportError?.(error, { route: routeOf(req), ...(requestId && { requestId }) });
+    }
+
+    if (error instanceof TooManyAttempts) {
+      res.setHeader('Retry-After', String(error.retryAfterSeconds));
     }
 
     res.status(problem.status).type('application/problem+json').json(problem);
