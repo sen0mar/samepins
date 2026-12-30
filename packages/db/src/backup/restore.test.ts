@@ -16,7 +16,7 @@ const REAL_DUMP = process.env['RESTORE_DUMP'];
 
 const SAMPLE_DATA = `
   CREATE SCHEMA pgboss;
-  CREATE SCHEMA rate_limit;
+  CREATE SCHEMA IF NOT EXISTS rate_limit;
 
   CREATE TABLE public.sample_pins (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
