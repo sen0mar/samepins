@@ -6,7 +6,7 @@ Everything we have on AWS, as code. One folder per stack, each with its own stat
 |---|---|---|
 | `bootstrap` | the state bucket, GitHub's access to AWS, what read-only roles may see, the budget | never |
 | `data` | the DNS zone, the buckets (photos, site, backups, audit log), the database disk and its daily copies, the image registries, the account's audit trail | never |
-| `platform` | the network, the server with Kubernetes (k3s), its firewall and fixed address, CloudFront | yes, safely: the data is in `data` |
+| `platform` | the network, the server with Kubernetes (k3s), its firewall and fixed address, CloudFront, the email domain | yes, safely: the data is in `data` |
 
 `modules/` holds the building blocks the stacks share.
 

@@ -136,6 +136,27 @@ run "the_apply_role_is_limited" {
   }
 }
 
+run "github_sets_up_our_emails_but_never_sends_one" {
+  assert {
+    condition = !anytrue(flatten([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : [
+        for a in flatten([s.Action]) : can(regex("^ses:([*]$|.*Send|.*EmailIdentity([*]|Policy))", a)) && a != "ses:PutEmailIdentity*"
+      ]
+    ]))
+    error_message = "gh-tf-apply changes the settings of SES. Writing to people as samepins.com is for the API, and no other AWS account may be let in (identity policies)."
+  }
+
+  assert {
+    condition = alltrue([
+      for action in ["ses:*ConfigurationSet*", "ses:*EmailIdentity", "ses:PutEmailIdentity*", "ses:SendEmail"] :
+      contains(one([
+        for s in jsondecode(aws_iam_policy.ci_limits.policy).Statement : s.Action if s.Sid == "OnlyThese"
+      ]), action)
+    ])
+    error_message = "The stacks set SES up, and the API's role sends: the limit must leave room for both."
+  }
+}
+
 run "the_limit_closes_every_way_to_the_backups" {
   assert {
     condition = alltrue([

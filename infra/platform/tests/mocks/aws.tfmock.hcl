@@ -93,3 +93,11 @@ mock_resource "aws_cloudwatch_event_rule" {
     arn = "arn:aws:events:eu-west-1:123456789012:rule/example"
   }
 }
+
+mock_resource "aws_sesv2_email_identity" {
+  defaults = {
+    dkim_signing_attributes = {
+      tokens = ["one", "two", "three"]
+    }
+  }
+}

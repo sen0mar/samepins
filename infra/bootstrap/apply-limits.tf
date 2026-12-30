@@ -16,7 +16,15 @@ locals {
       "${service}:*"
     ],
     [for action in local.server_actions : "ec2:${action}"],
+    local.email_settings,
   )
+
+  # Setting up SES. Left out on purpose: sending, and the policies on an identity, which could let
+  # another AWS account send as us.
+  email_settings = [
+    "ses:*ConfigurationSet*", "ses:*EmailIdentity", "ses:PutEmailIdentity*",
+    "ses:*TagResource", "ses:ListTagsForResource",
+  ]
 
   # The network and the server. Left out on purpose: everything about snapshots and images, and the
   # other ways to start a server (Spot, fleets), which could start one with a copy of the database.
@@ -65,6 +73,7 @@ resource "aws_iam_policy" "ci_limits" {
           "iam:*InstanceProfile*", "iam:*OpenIDConnectProvider*", "iam:*Role*",
           "iam:Get*", "iam:List*", "iam:Simulate*",
           "s3:*",
+          "ses:SendEmail",
           "ssm:GetParameter*", "ssm:UpdateInstanceInformation", "ssmmessages:*",
           "sts:GetCallerIdentity",
         ])
