@@ -6,3 +6,10 @@ export { templateDatabaseSetup, type TemplateContext } from './database/template
 export { createTestDatabase, type TestDatabase } from './database/test-database';
 export { testServer, type TestServer } from './database/test-server';
 export { startFakeSentry, type FakeSentry } from './sentry/fake-sentry';
+export {
+  fakeSignUpServices,
+  LEAKED_PASSWORD,
+  ROBOT_TOKEN,
+  type CapturedEmail,
+  type FakeSignUpServices,
+} from './sign-up/fake-services';

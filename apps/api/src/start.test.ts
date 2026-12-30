@@ -26,6 +26,10 @@ describe('startApi', () => {
       OPS_PORT: 0,
       DATABASE_URL: database.urlFor(ROLES.app),
       LOG_LEVEL: 'silent',
+      SITE_URL: 'http://samepins.test',
+      BETTER_AUTH_SECRET: 'a'.repeat(32),
+      IP_HMAC_KEY: 'b'.repeat(32),
+      TURNSTILE_SECRET: 'c',
       SHUTDOWN_DELAY_MS: 0,
     });
 

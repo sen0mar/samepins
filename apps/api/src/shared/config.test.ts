@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config';
 
-const VALID = { DATABASE_URL: 'postgres://rti_app:secret@127.0.0.1:5432/samepins' };
+const VALID = {
+  DATABASE_URL: 'postgres://rti_app:secret@127.0.0.1:5432/samepins',
+  SITE_URL: 'https://samepins.com',
+  BETTER_AUTH_SECRET: 'a'.repeat(32),
+  IP_HMAC_KEY: 'b'.repeat(32),
+  TURNSTILE_SECRET: 'c',
+};
 
 describe('loadConfig', () => {
   it('reads the environment and fills in the defaults', () => {
     expect(loadConfig(VALID)).toEqual({
+      ...VALID,
       NODE_ENV: 'development',
       PORT: 3000,
       OPS_PORT: 9464,
-      DATABASE_URL: VALID.DATABASE_URL,
       LOG_LEVEL: 'info',
       SHUTDOWN_DELAY_MS: 5000,
     });
