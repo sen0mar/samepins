@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { signIn, signUp, verifyEmail } from './auth';
+import { changePassword, resetPassword, signIn, signUp, verifyEmail } from './auth';
 
 const NEW_ACCOUNT = {
   name: ' Ana ',
@@ -44,5 +44,18 @@ describe('the emailed code', () => {
     const body = { email: 'ana@example.com', password: 'three pins and a map', code };
 
     expect(verifyEmail.body.safeParse(body).success).toBe(false);
+  });
+});
+
+describe('a new password', () => {
+  it.each([
+    ['reset', resetPassword.body, { token: 'token' }],
+    ['change', changePassword.body, { currentPassword: 'short' }],
+  ])('follows the rules of sign-up on %s', (_what, body, rest) => {
+    const accepts = (newPassword: string) => body.safeParse({ ...rest, newPassword }).success;
+
+    expect(accepts('three pins and a map')).toBe(true);
+    expect(accepts('a'.repeat(11))).toBe(false);
+    expect(accepts('a'.repeat(129))).toBe(false);
   });
 });

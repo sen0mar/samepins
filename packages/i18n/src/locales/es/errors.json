@@ -13,6 +13,8 @@
     "INVALID_CREDENTIALS": "El correo o la contraseña no son correctos.",
     "EMAIL_NOT_VERIFIED": "Primero confirma tu correo.",
     "INVALID_CODE": "El código no es correcto o ha caducado.",
+    "INVALID_RESET_LINK": "Este enlace ha caducado o ya se ha usado.",
+    "WRONG_PASSWORD": "Esa no es tu contraseña actual.",
     "UNAUTHENTICATED": "Primero inicia sesión.",
     "PROFILE_INCOMPLETE": "Termina de crear tu cuenta.",
     "ACCOUNT_SUSPENDED": "Esta cuenta está suspendida.",

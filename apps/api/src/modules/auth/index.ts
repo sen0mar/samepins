@@ -13,6 +13,7 @@ import { authenticateWith, authRoutes } from './auth.routes';
 import { createBetterAuth, isHttps, type AuthEvents } from './better-auth';
 import { createConsentCookie, type ConsentCookie } from './consent-cookie';
 import { createEmailCodeService } from './email-code.service';
+import { passwordRoutes } from './passwords';
 import { createSignInService } from './sign-in.service';
 import { createSignUpService } from './sign-up.service';
 
@@ -62,7 +63,7 @@ export function createAuth(deps: AuthModuleDeps): AuthModule {
   });
 
   return {
-    routes: authRoutes({ signUps, emailCodes, signIns, consentCookie }),
+    routes: [...authRoutes({ signUps, emailCodes, signIns, consentCookie }), ...passwordRoutes()],
     authenticate: authenticateWith(signIns),
     settled: async () => {
       await Promise.allSettled(background);

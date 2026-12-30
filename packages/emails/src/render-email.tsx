@@ -7,7 +7,10 @@ import { VerificationCode } from './verification-code';
 
 /** Which email, and what is particular to it. */
 export type EmailContent =
-  { template: 'verification-code'; code: string } | { template: 'sign-up-attempt' };
+  | { template: 'verification-code'; code: string }
+  | { template: 'sign-up-attempt' }
+  | { template: 'password-reset'; link: string }
+  | { template: 'password-changed' };
 
 export interface RenderedEmail {
   subject: string;
@@ -39,5 +42,8 @@ function compose(content: EmailContent, language: Language, texts: Resources['em
         subject: texts.signUpAttempt.subject,
         body: <SignUpAttempt language={language} texts={texts} />,
       };
+    case 'password-reset':
+    case 'password-changed':
+      throw new Error('not implemented');
   }
 }

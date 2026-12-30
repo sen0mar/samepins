@@ -1,6 +1,9 @@
 /** Length is what makes a password strong: no rules about symbols (docs/backend/auth.md "Passwords"). */
 export const PASSWORD_LENGTH = { min: 12, max: 128 } as const;
 
+/** How long the emailed link to choose a new password works. */
+export const RESET_LINK_MINUTES = 60;
+
 export const DISPLAY_NAME_MAX = 60;
 
 /** The code that proves an email address is yours. */
