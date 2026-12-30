@@ -13,7 +13,7 @@ import { createApp } from '../app';
 import { createPool } from '../shared/db';
 import { testAppDeps } from './app-deps';
 
-export const PASSWORD = 'three pins and a map';
+const PASSWORD = 'three pins and a map';
 
 export interface TestApp {
   database: TestDatabase;

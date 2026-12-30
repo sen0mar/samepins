@@ -2,7 +2,7 @@ import { profiles, user, type Db } from '@samepins/db';
 import type { Language } from '@samepins/shared';
 import { eq } from 'drizzle-orm';
 
-export type NewProfile = typeof profiles.$inferInsert;
+type NewProfile = typeof profiles.$inferInsert;
 export type ProfileRow = typeof profiles.$inferSelect;
 
 export interface ProfilesRepository {

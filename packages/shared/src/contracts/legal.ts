@@ -3,7 +3,7 @@ import { DEFAULT_LANGUAGE, languageSchema } from '../constants/languages';
 import { LEGAL_TEXT_KINDS } from '../constants/legal-texts';
 import { defineContract } from './contract';
 
-export const legalTextSchema = z
+const legalTextSchema = z
   .object({
     id: z.uuid(),
     kind: z.enum(LEGAL_TEXT_KINDS),

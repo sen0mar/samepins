@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 import { loadResources, type Resources } from '@samepins/i18n';
 import type { Language } from '@samepins/shared';
 import { render, toPlainText } from 'react-email';

@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 import type { Language } from '@samepins/shared';
 import type { ReactNode } from 'react';
 import { Body, Container, Head, Heading, Hr, Html, Preview, Text } from 'react-email';

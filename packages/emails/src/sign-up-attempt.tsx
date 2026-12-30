@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 import type { Resources } from '@samepins/i18n';
 import type { Language } from '@samepins/shared';
 import { Text } from 'react-email';

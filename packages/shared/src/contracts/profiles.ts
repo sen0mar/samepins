@@ -4,7 +4,7 @@ import { USER_ROLES } from '../constants/people';
 import { defineContract } from './contract';
 
 /** The signed-in person, as they see themselves. */
-export const meSchema = z
+const meSchema = z
   .object({
     id: z.uuid(),
     email: z.email(),

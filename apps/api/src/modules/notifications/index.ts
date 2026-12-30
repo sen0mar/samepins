@@ -1,1 +1,1 @@
-export { createAuthEmails, type AuthEmail, type AuthEmails } from './auth-emails';
+export { createAuthEmails, type AuthEmail } from './auth-emails';

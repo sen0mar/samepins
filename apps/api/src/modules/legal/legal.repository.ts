@@ -2,7 +2,7 @@ import { legalTexts, type Db } from '@samepins/db';
 import type { Language, LegalTextKind } from '@samepins/shared';
 import { and, desc, eq, lte, sql } from 'drizzle-orm';
 
-export type LegalTextRow = typeof legalTexts.$inferSelect;
+type LegalTextRow = typeof legalTexts.$inferSelect;
 
 export interface LegalRepository {
   findCurrent: (kind: LegalTextKind, locale: Language) => Promise<LegalTextRow | undefined>;
