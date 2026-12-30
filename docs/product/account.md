@@ -4,7 +4,7 @@
 
 **F01 Sign up / sign in.** As a visitor, I want to ~~sign in with Google or an email code so that I can buy or sell without a password~~ → sign up and sign in with my email and a password, or with Google, so that I can buy or sell (decided 21 Dec 2026, `adr/0003-passwords-and-google-sign-in.md`).
 - The Google button creates or signs in to an account in one step.
-- ~~An email code (6 digits) expires after ~10 min and allows a few tries; the same email can't request codes beyond the rate limit.~~ → Signing up with email asks for a name, the email and a password (at least 12 characters; known leaked passwords are refused). A 6-digit code sent to the email (valid ~10 min, a few tries) confirms it before the first sign-in.
+- ~~An email code (6 digits) expires after ~10 min and allows a few tries; the same email can't request codes beyond the rate limit.~~ → Signing up with email asks for a name, the email and a password, typed twice (at least 12 characters; known leaked passwords are refused). A 6-digit code sent to the email (valid ~10 min, a few tries) confirms it before the first sign-in.
 - **"Forgot password?"** on the sign-in page emails a reset link (valid 1 hour, single use). After a reset I'm signed out everywhere and get a "password changed" email.
 - Wrong email or password gives one message that doesn't reveal whether the email has an account.
 - After signing in from a guide's "Buy" button, I land back on that guide.

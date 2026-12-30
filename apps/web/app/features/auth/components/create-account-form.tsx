@@ -10,7 +10,7 @@ import { useConsent } from '../hooks/use-consent';
 import { useSubmit } from '../hooks/use-submit';
 import { ConsentField } from './consent-field';
 import { FormProblem } from './form-problem';
-import { PasswordField } from './password-field';
+import { NewPasswordFields } from './new-password-fields';
 
 export interface CreateAccountFormProps {
   /** The box was ticked: the API must know before the account is created. */
@@ -26,7 +26,7 @@ export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps
   const { submit, submitting, problem } = useSubmit(onSubmit);
   const { register, handleSubmit, formState, control } = useForm({
     resolver: zodResolver(createAccountSchema),
-    defaultValues: { name: '', email: '', password: '' },
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
   const { errors } = formState;
   const typed = useWatch({ control, name: 'password' }).length;
@@ -36,13 +36,6 @@ export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps
     if (errors.password) return t('auth:password.invalid', { min, max });
 
     return isLeaked ? t('errors:codes.PASSWORD_COMPROMISED') : undefined;
-  };
-
-  const passwordHint = () => {
-    if (typed === 0) return t('auth:password.hint', { min });
-    if (typed < min) return t('auth:password.tooShort', { count: typed, min });
-
-    return t('auth:password.longEnough');
   };
 
   return (
@@ -68,12 +61,12 @@ export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps
           <Input type="email" autoComplete="username" {...register('email')} {...field} />
         )}
       </Field>
-      <PasswordField
-        id="new-password"
-        autoComplete="new-password"
-        hint={passwordHint()}
+      <NewPasswordFields
+        password={register('password', { deps: 'confirmPassword' })}
+        confirmation={register('confirmPassword')}
+        typed={typed}
         error={passwordError()}
-        {...register('password')}
+        isDifferent={Boolean(errors.confirmPassword)}
       />
       <ConsentField id="new-consent" {...consent} />
 
