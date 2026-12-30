@@ -72,15 +72,16 @@ async function trySignIn() {
   await press('Sign in');
 }
 
-async function fillNewAccount(password = PASSWORD) {
+async function fillNewAccount(password = PASSWORD, repeated = password) {
   await userEvent.click(screen.getByRole('tab', { name: 'Create account' }));
   await userEvent.type(screen.getByLabelText('Name'), 'Ana');
   await userEvent.type(screen.getByLabelText('Email'), 'ana@example.com');
   await userEvent.type(screen.getByLabelText('Password'), password);
+  await userEvent.type(screen.getByLabelText('Confirm password'), repeated);
 }
 
-async function tryCreateAccount(password?: string) {
-  await fillNewAccount(password);
+async function tryCreateAccount(password?: string, repeated?: string) {
+  await fillNewAccount(password, repeated);
   await userEvent.click(screen.getByRole('checkbox'));
   await vi.waitFor(() => {
     expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled();
@@ -213,6 +214,55 @@ describe('creating an account', () => {
     ]);
   });
 
+  it('says where to look if the email with the code seems missing', async () => {
+    await renderCard();
+
+    await tryCreateAccount();
+
+    expect(await screen.findByText(/spam or junk folder/)).toBeInTheDocument();
+  });
+
+  it('refuses two different passwords, until either of them is corrected', async () => {
+    await renderCard();
+
+    await tryCreateAccount(PASSWORD, `${PASSWORD}!`);
+
+    const confirmation = screen.getByLabelText('Confirm password');
+    await vi.waitFor(() => {
+      expect(confirmation).toBeInvalid();
+    });
+    expect(confirmation).toHaveAccessibleDescription(/not the same/);
+    expect(sent.map(([path]) => path)).not.toContain(SIGN_UP);
+
+    await userEvent.type(screen.getByLabelText('Password'), '!');
+    await vi.waitFor(() => {
+      expect(confirmation).toBeValid();
+    });
+  });
+
+  it('says that the passwords differ along with any other mistake', async () => {
+    await renderCard();
+
+    await tryCreateAccount('short', 'shirt');
+
+    await vi.waitFor(() => {
+      expect(screen.getByLabelText('Password')).toBeInvalid();
+    });
+    expect(screen.getByLabelText('Confirm password')).toBeInvalid();
+  });
+
+  it('shows both passwords with one button, and lets password managers fill both', async () => {
+    await renderCard();
+    await fillNewAccount();
+
+    await press('Show password');
+
+    for (const label of ['Password', 'Confirm password']) {
+      expect(screen.getByLabelText(label)).toHaveAttribute('type', 'text');
+      expect(screen.getByLabelText(label)).toHaveAttribute('autocomplete', 'new-password');
+    }
+  });
+
   it('shows a leaked password as an error of that field, and keeps what was typed', async () => {
     server.use(answer(SIGN_UP, () => problem(422, 'PASSWORD_COMPROMISED')));
     await renderCard();
@@ -277,6 +327,7 @@ it('has no accessibility violations on any step', async () => {
   expect(await axe(container)).toHaveNoViolations();
 
   await userEvent.type(screen.getByLabelText('Password'), ' but longer');
+  await userEvent.type(screen.getByLabelText('Confirm password'), ' but longer');
   await userEvent.click(screen.getByRole('checkbox'));
   await vi.waitFor(() => press('Create account'));
   await screen.findByLabelText('6-digit code');

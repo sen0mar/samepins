@@ -56,6 +56,7 @@ export function CodeForm({ email, onConfirm, onResend, onOtherEmail }: CodeFormP
     <form noValidate className="flex flex-col gap-5" onSubmit={confirm}>
       <h2 className="text-xl">{t('auth:code.title')}</h2>
       <p className="wrap-anywhere">{t('auth:code.body', { email, minutes })}</p>
+      <p>{t('auth:code.spam')}</p>
 
       <Field id="code" label={t('auth:code.label')} error={codeError()}>
         {(control) => (
