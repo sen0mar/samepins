@@ -2,8 +2,9 @@ import type { giveSignUpConsent, signUp } from '@samepins/shared';
 import { networkOf } from '../../shared/client-ip';
 import { AppError } from '../../shared/errors';
 import type { Consent } from '../profiles';
-import { refuseRobots, type AuthDeps, type Body, type Caller } from './auth-deps';
+import { refuseLeaked, refuseRobots, type AuthDeps, type Body } from './auth-deps';
 import { asOurErrors, consentRequired } from './auth-errors';
+import type { Caller } from './caller';
 import { LIMITS } from './limits';
 
 export interface SignUpService {
@@ -41,9 +42,7 @@ export function createSignUpService(deps: AuthDeps): SignUpService {
       await limiter.check(LIMITS.signUpPerEmail, email);
 
       if (!consentCookie.read(caller.headers)) throw consentRequired();
-      if (await leakedPasswords.include(password)) {
-        throw new AppError(422, 'PASSWORD_COMPROMISED', 'Choose another password');
-      }
+      await refuseLeaked(leakedPasswords, password);
 
       // An address nobody confirmed belongs to nobody: the newest sign-up counts.
       await repo.removeUnverified(email);

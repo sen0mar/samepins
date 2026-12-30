@@ -4,7 +4,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth/minimal';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import type { Logger } from 'pino';
-import { hashPassword, verifyPassword } from './password-hash';
+import { hashPassword, verifyPassword } from './passwords';
 
 const DAY = 24 * 60 * 60;
 

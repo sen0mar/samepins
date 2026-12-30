@@ -8,4 +8,5 @@ export { LEGAL_TEXT_KINDS, type LegalTextKind } from './constants/legal-texts';
 export { CACHED_PAGE_PATHS } from './constants/page-paths';
 export { USER_ROLES, type UserRole } from './constants/people';
 export * from './contracts';
+export { localizedPath } from './localized-path';
 export { problemSchema, type Problem } from './schemas/problem';

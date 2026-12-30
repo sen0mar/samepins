@@ -1,9 +1,10 @@
 import type { sendVerificationCode, verifyEmail } from '@samepins/shared';
 import { networkOf } from '../../shared/client-ip';
-import { refuseRobots, type AuthDeps, type Body, type Caller } from './auth-deps';
+import { refuseRobots, type AuthDeps, type Body } from './auth-deps';
 import { asOurErrors, wrongCode } from './auth-errors';
+import type { Caller } from './caller';
 import { LIMITS } from './limits';
-import { hashPassword, verifyPassword } from './password-hash';
+import { hashPassword, verifyPassword } from './passwords';
 
 export interface EmailCodeService {
   sendCode: (body: Body<typeof sendVerificationCode>, caller: Caller) => Promise<void>;

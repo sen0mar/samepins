@@ -1,8 +1,9 @@
 import type { Me, signIn } from '@samepins/shared';
 import { networkOf } from '../../shared/client-ip';
 import { AppError } from '../../shared/errors';
-import { refuseRobots, type AuthDeps, type Body, type Caller } from './auth-deps';
+import { refuseRobots, type AuthDeps, type Body } from './auth-deps';
 import { asOurErrors } from './auth-errors';
+import type { Caller } from './caller';
 import type { EmailCodeService } from './email-code.service';
 import { LIMITS } from './limits';
 

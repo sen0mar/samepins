@@ -6,11 +6,8 @@ import {
   signUp,
   verifyEmail,
 } from '@samepins/shared';
-import { fromNodeHeaders } from 'better-auth/node';
-import type { Request, Response } from 'express';
-import { clientIpOf } from '../../shared/client-ip';
 import { implement, type Authenticate, type ImplementedRoute } from '../../shared/contract';
-import type { Caller } from './auth-deps';
+import { callerOf, sendCookies } from './caller';
 import type { ConsentCookie } from './consent-cookie';
 import type { EmailCodeService } from './email-code.service';
 import type { SignInService } from './sign-in.service';
@@ -76,13 +73,4 @@ export function authenticateWith(signIns: SignInService): Authenticate {
 
     return user;
   };
-}
-
-const callerOf = (req: Request): Caller => ({
-  ip: clientIpOf(req),
-  headers: fromNodeHeaders(req.headers),
-});
-
-function sendCookies(cookies: Headers, res: Response): void {
-  for (const cookie of cookies.getSetCookie()) res.append('Set-Cookie', cookie);
 }

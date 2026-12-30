@@ -7,6 +7,7 @@ import type { LegalService } from '../legal';
 import type { ProfilesService } from '../profiles';
 import type { AuthRepository } from './auth.repository';
 import type { BetterAuth } from './better-auth';
+import type { Caller } from './caller';
 import type { ConsentCookie } from './consent-cookie';
 
 /** What signing up, confirming an email and signing in work with. */
@@ -21,12 +22,6 @@ export interface AuthDeps {
   leakedPasswords: LeakedPasswords;
 }
 
-/** Who is asking. */
-export interface Caller {
-  ip: string;
-  headers: Headers;
-}
-
 export type Body<Contract extends { body: z.ZodType }> = z.infer<Contract['body']>;
 
 export async function refuseRobots(
@@ -36,5 +31,14 @@ export async function refuseRobots(
 ): Promise<void> {
   if (!(await botCheck.passes(token, ip))) {
     throw new AppError(403, 'CAPTCHA_FAILED', 'Reload the page and try again');
+  }
+}
+
+export async function refuseLeaked(
+  leakedPasswords: LeakedPasswords,
+  password: string,
+): Promise<void> {
+  if (await leakedPasswords.include(password)) {
+    throw new AppError(422, 'PASSWORD_COMPROMISED', 'Choose another password');
   }
 }
