@@ -44,6 +44,8 @@ Exempt (Art. 15, 19, 29): complaint system, out-of-court dispute bodies, trusted
 
 ## Documents (drafted from templates, then reviewed by a lawyer ⚖️)
 
+**Drafts online early** (decided 30 Dec 2026): sign-up needs Terms to accept, and it stores emails, so short drafts of the Terms and the privacy policy go online with it (build step 3.1), in four languages and marked as drafts. The texts the lawyer reviewed (step 9.6) become version 2.
+
 | Document | Key content |
 |---|---|
 | **Terms of service** | Who we are; accounts 15+; buying (we sell on behalf of the seller); prices incl. VAT; immediate access + waiver; all sales final + legal guarantee; buyer licence (personal use, saved copies private, no republishing or resale); content rules; moderation + notice-and-action + statements of reasons; sorting criteria; reviews (buyers only); illegal-content takedown removes access and refunds; travel info may be outdated; French law + the buyer's own consumer protections; mediator |

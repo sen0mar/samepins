@@ -32,7 +32,7 @@
 | ~~POST~~ | ~~`/api/auth/sign-in/email-otp`~~ | ~~P~~ | ~~`{ email, otp }` → session cookie (creates the user if new)~~ |
 | POST | `/api/auth/sign-up/email` | P, T | `{ name, email, password }` → same 200 whether or not the email exists; sends the verification code |
 | POST | `/api/auth/email-otp/send-verification-otp` | P, T | `{ email, type: 'email-verification' }` → resend the code (60 s apart) |
-| POST | `/api/auth/email-otp/verify-email` | P | `{ email, otp }` → email verified + session cookie |
+| POST | `/api/auth/email-otp/verify-email` | P | ~~`{ email, otp }`~~ → `{ email, otp, password }` (30 Dec 2026, `auth.md` "Passwords") → email verified + session cookie |
 | POST | `/api/auth/sign-in/email` | P, T | `{ email, password }` → session cookie; 401 one generic error; 403 `EMAIL_NOT_VERIFIED` (a new code is sent) |
 | POST | `/api/auth/request-password-reset` | P, T | `{ email }` → always 200; the server builds the link itself (`auth.md` "Passwords") |
 | POST | `/api/auth/reset-password` | P | `{ token, newPassword }` → 200; every session revoked |
