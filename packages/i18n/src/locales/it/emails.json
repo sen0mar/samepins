@@ -1,0 +1,17 @@
+{
+  "verificationCode": {
+    "subject": "Il tuo codice Samepins",
+    "heading": "Conferma la tua email",
+    "intro": "Scrivi questo codice nella pagina in cui hai creato il tuo account:",
+    "expires": "Funziona per {{minutes}} minuti.",
+    "ignore": "Non hai creato un account? Ignora questa email: senza il codice nessuno può usare il tuo indirizzo. Non ti chiederemo mai questo codice per telefono o per messaggio."
+  },
+  "signUpAttempt": {
+    "subject": "Hai già un account Samepins",
+    "heading": "Hai già un account",
+    "intro": "Qualcuno ha appena provato a creare un account Samepins con il tuo indirizzo email, ma ne hai già uno.",
+    "wasYou": "Eri tu? Vai su samepins.com e accedi con la tua password.",
+    "ignore": "Non eri tu? Non devi fare nulla: il tuo account non è cambiato."
+  },
+  "footer": "Samepins invia questa email perché il tuo indirizzo è stato scritto su samepins.com. Nessuno legge le risposte."
+}
