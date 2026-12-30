@@ -84,7 +84,7 @@ export function createBetterAuth(deps: BetterAuthDeps) {
     rateLimit: { enabled: false },
 
     emailAndPassword: passwordSettings(events),
-    // A reset link opens an account, so the database only gets its hash.
+    // A reset link opens an account, so the library's table only gets its hash.
     verification: {
       storeIdentifier: { default: 'plain', overrides: { 'reset-password:': 'hashed' } },
     },

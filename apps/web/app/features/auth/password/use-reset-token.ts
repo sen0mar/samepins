@@ -1,29 +1,35 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 
 /**
  * The token of an emailed link, `#token=…`. It leaves the address bar at once, so it doesn't stay
  * in the history or in a copied address (docs/frontend/platform.md "Security in the browser"). The
- * router keeps it in memory until the visitor leaves the page.
+ * page keeps it in memory until the visitor leaves.
  */
 export function useResetToken(): string | null {
-  const { hash } = useLocation();
+  const fromAddress = tokenIn(useLocation().hash);
+  const [token, setToken] = useState(fromAddress);
+  // Another link opened in this tab. "Skip to content" changes the hash too, but brings no token.
+  if (fromAddress && fromAddress !== token) setToken(fromAddress);
 
   useEffect(() => {
-    clearHash();
+    hideToken();
     // Another link, or the same one again, opened in this tab: the page doesn't load anew.
-    window.addEventListener('hashchange', clearHash);
+    window.addEventListener('hashchange', hideToken);
 
     return () => {
-      window.removeEventListener('hashchange', clearHash);
+      window.removeEventListener('hashchange', hideToken);
     };
   }, []);
 
-  return new URLSearchParams(hash.slice(1)).get('token');
+  return token;
 }
 
-function clearHash(): void {
-  const { pathname, search } = window.location;
+const tokenIn = (hash: string) => new URLSearchParams(hash.slice(1)).get('token');
+
+function hideToken(): void {
+  const { pathname, search, hash } = window.location;
+  if (!tokenIn(hash)) return;
 
   window.history.replaceState(window.history.state, '', pathname + search);
 }

@@ -10,7 +10,8 @@ export const AUTH_EMAIL_QUEUE = 'auth.send-email';
 const MINUTE = 60;
 
 const QUEUES: Record<string, QueueOptions> = {
-  // A job can hold a code that opens an account: useless after 10 minutes, so gone soon after.
+  // A job can hold a code or a reset link (1 hour) that opens an account: so it is deleted about
+  // 2 minutes after its email has left, and 10 minutes after it was made if none could leave.
   [AUTH_EMAIL_QUEUE]: {
     retryLimit: 3,
     retryDelay: 5,

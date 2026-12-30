@@ -47,7 +47,7 @@
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
 | GET | `/me` | U | → `Me` (profile, role, seller status, demo flags, age confirmed, residence country; built so far: `packages/shared/src/contracts/profiles.ts`) |
-| GET | `/me/sign-in-methods` | U | → `{ password, google }`, true for each way to sign in the account has (30 Dec 2026, for `/account`; same contracts file) |
+| GET | `/me/sign-in-methods` | U | → `{ password, google }`, true for each way to sign in the account has (30 Dec 2026, for `/account`; `packages/shared/src/contracts/auth.ts`) |
 | PATCH | `/me` | U | `ProfilePatch` (name, bio, social, locale, residence country, avatar photo) → `Me` |
 | PUT | `/me/handle` | U | `{ handle }` → `Me`; 409 `HANDLE_TAKEN`, 429-like `HANDLE_CHANGE_TOO_SOON` (30 days) |
 | PUT | `/me/birth-date` | U, not demo | `{ birthDate }` → `Me`; **set once** (409 if already set; support changes it) |

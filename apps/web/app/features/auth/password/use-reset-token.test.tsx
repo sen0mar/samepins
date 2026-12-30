@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router';
+import { BrowserRouter, useLocation } from 'react-router';
 import { afterEach, expect, it } from 'vitest';
 import { useResetToken } from './use-reset-token';
 
@@ -20,4 +20,20 @@ it('clears the address bar again when the same link is opened twice in one tab',
     expect(window.location.hash).toBe('');
   });
   expect(result.current).toBe('abc123');
+});
+
+it('keeps the token when "Skip to content" changes the address', async () => {
+  window.history.replaceState(null, '', '/reset-password#token=abc123');
+  const { result } = renderHook(() => ({ token: useResetToken(), hash: useLocation().hash }), {
+    wrapper: BrowserRouter,
+  });
+
+  act(() => {
+    window.location.hash = 'main';
+  });
+
+  await waitFor(() => {
+    expect(result.current.hash).toBe('#main');
+  });
+  expect(result.current.token).toBe('abc123');
 });
