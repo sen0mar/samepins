@@ -32,7 +32,7 @@ describe('HeaderAccount', () => {
     );
     rememberSignedIn();
     const { container } = await renderAccount();
-    expect(await screen.findByText('Ana')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ana' })).toHaveAttribute('href', '/account');
     expect(await axe(container)).toHaveNoViolations();
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));

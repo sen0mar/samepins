@@ -46,6 +46,29 @@ describe('sign-in page', () => {
     expect(await screen.findByText(expected)).toBeInTheDocument();
   });
 
+  it('leads to a reset link, and keeps where the visitor was going', async () => {
+    await open('/sign-in?redirect=/library');
+
+    expect(await screen.findByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/sign-in?redirect=%2Flibrary&forgot=1',
+    );
+  });
+
+  it('asks for the email of a forgotten password, also from someone still signed in', async () => {
+    server.use(http.get('*/api/v1/me', () => HttpResponse.json(ME)));
+    rememberSignedIn();
+
+    await open('/sign-in?redirect=/library&forgot=1');
+
+    expect(await screen.findByRole('button', { name: 'Send the link' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Forgot your password?');
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in?redirect=%2Flibrary',
+    );
+  });
+
   it('has no form until its code runs: a plain one would put the password in the address', async () => {
     const Stub = createRoutesStub([{ path: '/sign-in', Component: SignIn }]);
     const page = (

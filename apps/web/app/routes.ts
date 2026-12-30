@@ -8,5 +8,9 @@ export default [
   ]),
   route(':lang?', 'routes/auth/layout.tsx', { id: 'auth' }, [
     route('sign-in', 'routes/auth/sign-in.tsx'),
+    route('reset-password', 'routes/auth/reset-password.tsx'),
+  ]),
+  route(':lang?', 'routes/app/layout.tsx', { id: 'app' }, [
+    route('account', 'routes/app/account.tsx'),
   ]),
 ] satisfies RouteConfig;

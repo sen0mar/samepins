@@ -19,7 +19,7 @@ test('the home page is rendered on the server with the API status', async ({ req
   expect(await response.text()).toContain('The API is up');
 });
 
-test('pages CloudFront keeps set no cookies, and the sign-in page is never kept', async ({
+test('pages CloudFront keeps set no cookies, and pages about an account are never kept', async ({
   request,
 }) => {
   for (const path of ['/', '/es']) {
@@ -29,10 +29,12 @@ test('pages CloudFront keeps set no cookies, and the sign-in page is never kept'
     expect(page.headers()['set-cookie']).toBeUndefined();
   }
 
-  const signIn = await request.get('/sign-in');
+  for (const path of ['/sign-in', '/reset-password', '/account']) {
+    const page = await request.get(path);
 
-  expect(signIn.status()).toBe(200);
-  expect(signIn.headers()['cache-control']).toBe('private, no-store');
+    expect(page.status()).toBe(200);
+    expect(page.headers()['cache-control']).toBe('private, no-store');
+  }
 });
 
 test('the home page works in the browser without CSP errors', async ({ page }) => {
