@@ -10,7 +10,7 @@ const nothing = fn(() => Promise.resolve());
 const meta = {
   title: 'features/auth/SignIn',
   component: SignInForm,
-  args: { onSubmit: nothing },
+  args: { forgotPath: '/sign-in?forgot=1', onSubmit: nothing },
 } satisfies Meta<typeof SignInForm>;
 
 export default meta;

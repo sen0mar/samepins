@@ -4,11 +4,12 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
 import { ApiProblem, browserApi } from '~/lib/api';
+import { localizedPath } from '~/lib/i18n';
 import { forgetSignedIn, hasSignedIn, meQuery } from '~/lib/session';
 
 /** Who is signed in, and the way out. */
 export default function SignedIn() {
-  const { t } = useTranslation(['common', 'errors']);
+  const { t, i18n } = useTranslation(['common', 'errors']);
   const queryClient = useQueryClient();
   const { data: me, error } = useQuery(meQuery);
   const hasEnded = error instanceof ApiProblem && error.status === 401;
@@ -37,7 +38,13 @@ export default function SignedIn() {
       aria-label={t('common:account.label')}
       className="flex min-w-0 items-center gap-3"
     >
-      <span className="truncate font-semibold">{me?.displayName}</span>
+      {/* A plain link, like the header's others. */}
+      <a
+        href={localizedPath(i18n.language, '/account')}
+        className="inline-flex min-h-11 min-w-0 items-center font-semibold underline"
+      >
+        <span className="truncate">{me?.displayName}</span>
+      </a>
       <Button
         variant="outline"
         className="shrink-0"

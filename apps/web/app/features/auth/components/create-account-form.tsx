@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DISPLAY_NAME_MAX, PASSWORD_LENGTH } from '@samepins/shared';
+import { DISPLAY_NAME_MAX } from '@samepins/shared';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
@@ -7,6 +7,7 @@ import { Field } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { createAccountSchema, type CreateAccountValues } from '../api/form-schemas';
 import { useConsent } from '../hooks/use-consent';
+import { useNewPasswordProblems } from '../hooks/use-new-password-problems';
 import { useSubmit } from '../hooks/use-submit';
 import { ConsentField } from './consent-field';
 import { FormProblem } from './form-problem';
@@ -18,10 +19,8 @@ export interface CreateAccountFormProps {
   onSubmit: (values: CreateAccountValues) => Promise<void>;
 }
 
-const { min, max } = PASSWORD_LENGTH;
-
 export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps) {
-  const { t } = useTranslation(['auth', 'errors']);
+  const { t } = useTranslation('auth');
   const { problem: consentProblem, ...consent } = useConsent(onAccept);
   const { submit, submitting, problem } = useSubmit(onSubmit);
   const { register, handleSubmit, formState, control } = useForm({
@@ -30,13 +29,7 @@ export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps
   });
   const { errors } = formState;
   const typed = useWatch({ control, name: 'password' }).length;
-  const isLeaked = problem?.messageKey === 'codes.PASSWORD_COMPROMISED';
-
-  const passwordError = () => {
-    if (errors.password) return t('auth:password.invalid', { min, max });
-
-    return isLeaked ? t('errors:codes.PASSWORD_COMPROMISED') : undefined;
-  };
+  const problems = useNewPasswordProblems(errors, problem);
 
   return (
     <form
@@ -46,17 +39,13 @@ export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps
     >
       <Field
         id="new-name"
-        label={t('auth:name.label')}
-        hint={t('auth:name.hint')}
-        error={errors.name && t('auth:name.invalid', { max: DISPLAY_NAME_MAX })}
+        label={t('name.label')}
+        hint={t('name.hint')}
+        error={errors.name && t('name.invalid', { max: DISPLAY_NAME_MAX })}
       >
         {(field) => <Input autoComplete="name" {...register('name')} {...field} />}
       </Field>
-      <Field
-        id="new-email"
-        label={t('auth:email.label')}
-        error={errors.email && t('auth:email.invalid')}
-      >
+      <Field id="new-email" label={t('email.label')} error={errors.email && t('email.invalid')}>
         {(field) => (
           <Input type="email" autoComplete="username" {...register('email')} {...field} />
         )}
@@ -65,14 +54,13 @@ export function CreateAccountForm({ onAccept, onSubmit }: CreateAccountFormProps
         password={register('password', { deps: 'confirmPassword' })}
         confirmation={register('confirmPassword')}
         typed={typed}
-        error={passwordError()}
-        isDifferent={Boolean(errors.confirmPassword)}
+        {...problems.fields}
       />
       <ConsentField id="new-consent" {...consent} />
 
-      <FormProblem problem={consentProblem ?? (isLeaked ? undefined : problem)} />
+      <FormProblem problem={consentProblem ?? problems.other} />
       <Button type="submit" size="lg" disabled={!consent.accepted || submitting}>
-        {submitting ? t('auth:creatingAccount') : t('auth:createAccount')}
+        {submitting ? t('creatingAccount') : t('createAccount')}
       </Button>
     </form>
   );

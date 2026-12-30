@@ -10,10 +10,12 @@ import { FormProblem } from './form-problem';
 import { PasswordField } from './password-field';
 
 export interface SignInFormProps {
+  /** Where a reset link can be asked for. */
+  forgotPath: string;
   onSubmit: (values: SignInValues) => Promise<void>;
 }
 
-export function SignInForm({ onSubmit }: SignInFormProps) {
+export function SignInForm({ forgotPath, onSubmit }: SignInFormProps) {
   const { t } = useTranslation('auth');
   const { submit, submitting, problem } = useSubmit(onSubmit);
   const { register, handleSubmit, formState } = useForm({
@@ -39,6 +41,12 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
         error={errors.password && t('password.missing')}
         {...register('password')}
       />
+      <a
+        href={forgotPath}
+        className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline"
+      >
+        {t('forgot.link')}
+      </a>
 
       <FormProblem problem={problem} />
       <Button type="submit" size="lg" disabled={submitting}>

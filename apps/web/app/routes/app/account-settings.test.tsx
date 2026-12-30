@@ -9,8 +9,8 @@ import { hasSignedIn, rememberSignedIn } from '~/lib/session';
 import { server } from '~/test/msw';
 import { ME, problem } from '~/test/problem';
 import { withProviders } from '~/test/providers';
-import Account, { headers, meta } from './account';
-import AppLayout, { clientLoader } from './layout';
+import Account, { headers, meta } from './account-settings';
+import AppLayout, { clientLoader } from './signed-in-layout';
 
 const loaderData = { language: 'en', siteKey: 'key', i18n: {} };
 
@@ -47,11 +47,10 @@ async function open(address = '/account') {
       Component: AppLayout,
       loader: clientLoader as never,
       HydrateFallback: () => null,
-      children: [
-        { path: 'account', Component: Account as never, loader: () => loaderData },
-        { path: 'sign-in', Component: Where },
-      ],
+      children: [{ path: 'account', Component: Account as never, loader: () => loaderData }],
     },
+    { path: '/sign-in', Component: Where },
+    { path: '/es/sign-in', Component: Where },
   ]);
 
   return render(await withProviders(<Stub initialEntries={[address]} />, browserQueryClient));
