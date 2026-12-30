@@ -15,11 +15,20 @@ const START_TIMEOUT_MS = 20_000;
 // A syntactically valid URL that nothing listens on: the checks never need a database or an API.
 const NOWHERE = '127.0.0.1:9';
 
+// Long enough for every secret, and used by nothing: the checks call no outside service.
+const NO_SECRET = 'check'.repeat(8);
+
 const APPS = {
   api: {
     port: 9464,
     probe: '/health/live',
-    env: { DATABASE_URL: `postgres://check:check@${NOWHERE}/check` },
+    env: {
+      DATABASE_URL: `postgres://check:check@${NOWHERE}/check`,
+      SITE_URL: `http://${NOWHERE}`,
+      BETTER_AUTH_SECRET: NO_SECRET,
+      IP_HMAC_KEY: NO_SECRET,
+      TURNSTILE_SECRET: NO_SECRET,
+    },
     files: [
       'dist/server.js',
       'dist/migrate.js',
@@ -32,7 +41,7 @@ const APPS = {
   web: {
     port: 4173,
     probe: '/',
-    env: { API_INTERNAL_URL: `http://${NOWHERE}` },
+    env: { API_INTERNAL_URL: `http://${NOWHERE}`, TURNSTILE_SITE_KEY: NO_SECRET },
     files: ['build/server/index.js', 'build/client/favicon.svg'],
     publicFolder: 'build/client',
     sourceMaps: 'source-maps',

@@ -41,7 +41,8 @@ export async function startApi(config: Config): Promise<RunningApi> {
     sendEmail: emails.send,
   });
 
-  await emails.start();
+  // Not awaited: without its database the API still starts, and says so on its readiness probe.
+  void emails.start();
 
   const http = await listen(app.listen(config.PORT));
   const ops = await listen(opsApp.listen(config.OPS_PORT));
