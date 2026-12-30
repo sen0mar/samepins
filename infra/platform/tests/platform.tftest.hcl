@@ -131,6 +131,15 @@ run "nothing_can_write_where_the_database_disk_is_missing" {
   }
 }
 
+# Found on the real server: Kubernetes started 2 seconds before the disk was mounted, never saw it,
+# and "Database down" kept firing.
+run "kubernetes_starts_after_the_database_disk" {
+  assert {
+    condition     = can(regex("(?s)\\n *retry mount_database .*\\n *INSTALL_K3S_SKIP_DOWNLOAD=true", aws_instance.server.user_data))
+    error_message = "Kubernetes lists its disks only when it starts, so a new server waits for the database disk first."
+  }
+}
+
 # Found on the real server: a restart brought neither the disk nor "no SSH" back.
 run "a_restart_keeps_the_disk_mounted_and_ssh_off" {
   assert {

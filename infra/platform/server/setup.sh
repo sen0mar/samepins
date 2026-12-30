@@ -39,6 +39,11 @@ retry() {
   return 1
 }
 
+# Terraform attaches the disk a few seconds after the server's start.
+mount_database() {
+  [ -e /dev/disk/by-label/samepins-db ] && systemctl start mnt-database.mount
+}
+
 # AWS reads these keys to recognise our pods. The cluster only ever shows the public half; `jq`
 # keeps just the fields a public key has, so nothing else could slip through.
 publish_keys() {
@@ -62,8 +67,6 @@ mountpoint -q /mnt/database || chattr +i /mnt/database
 
 systemctl daemon-reload
 systemctl enable mnt-database.mount
-# The disk is usually attached later, and then mounts by itself.
-if [ -e /dev/disk/by-label/samepins-db ]; then systemctl start mnt-database.mount; fi
 
 mkdir -p "$HELPERS"
 download "https://artifacts.k8s.io/binaries/cloud-provider-aws/$ECR_HELPER_VERSION/linux/arm64/ecr-credential-provider-linux-arm64" \
@@ -73,6 +76,10 @@ release=${K3S_VERSION/+/%2B}
 download "https://github.com/k3s-io/k3s/releases/download/$release/k3s-arm64" "$K3S_SHA256" /usr/local/bin/k3s
 download "https://raw.githubusercontent.com/k3s-io/k3s/$release/install.sh" \
   "$K3S_INSTALLER_SHA256" /opt/samepins/install-k3s.sh
+
+# Kubernetes lists its disks only when it starts: started first, it never sees this one, and our disk
+# alerts are wrong. Without a disk, everything but the database still works: go on.
+retry mount_database || echo "Kubernetes starts without the database disk" >&2
 
 INSTALL_K3S_SKIP_DOWNLOAD=true /opt/samepins/install-k3s.sh
 
