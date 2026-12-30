@@ -7,9 +7,26 @@ locals {
   }
 
   zone_arn = "arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"
+  ses_arn  = "arn:aws:ses:eu-west-1:${data.aws_caller_identity.current.account_id}"
 
   # Role name => the pod it is for (namespace/service account), and what it may do.
   pod_roles = {
+    # Emails, from one address of ours (deploy/charts/samepins). `identity/*`: until AWS lifts its
+    # limits for new accounts, SES also asks for this right on the address that receives the email.
+    api = {
+      pod = "prod/api"
+
+      statements = [{
+        Effect = "Allow"
+        Action = "ses:SendEmail"
+        Resource = [
+          "${local.ses_arn}:identity/*",
+          "${local.ses_arn}:configuration-set/${aws_sesv2_configuration_set.main.configuration_set_name}",
+        ]
+        Condition = { StringEquals = { "ses:FromAddress" = "no-reply@${local.domain}" } }
+      }]
+    }
+
     # The nightly dump (deploy/charts/postgres). It can't read, delete or unlock one, not even its own.
     backup = {
       pod = "prod/backup"
