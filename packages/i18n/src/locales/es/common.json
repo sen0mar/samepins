@@ -9,5 +9,15 @@
   "error": {
     "title": "Algo ha salido mal",
     "body": "Inténtalo de nuevo en unos minutos."
+  },
+  "account": {
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "label": "Tu cuenta"
+  },
+  "footer": {
+    "label": "Información legal",
+    "terms": "Condiciones",
+    "privacy": "Privacidad"
   }
 }

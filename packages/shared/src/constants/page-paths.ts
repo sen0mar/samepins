@@ -5,7 +5,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES } from './languages';
  * after". A new public route needs one here (apps/web/app/routes.test.ts fails without it). Home
  * has three: the page, the page with a results filter, and its data for React Router.
  */
-const ENGLISH_PAGE_PATHS = ['/', '/?*', '/_.data'];
+const ENGLISH_PAGE_PATHS = ['/', '/?*', '/_.data', '/legal/*', '/sign-in*'];
 
 /**
  * Every page CloudFront may hold, cleared after each release (docs/infra/ci-cd.md "Deploy order").

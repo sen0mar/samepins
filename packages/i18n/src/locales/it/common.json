@@ -9,5 +9,15 @@
   "error": {
     "title": "Qualcosa è andato storto",
     "body": "Riprova tra qualche minuto."
+  },
+  "account": {
+    "signIn": "Accedi",
+    "signOut": "Esci",
+    "label": "Il tuo account"
+  },
+  "footer": {
+    "label": "Note legali",
+    "terms": "Termini",
+    "privacy": "Privacy"
   }
 }
