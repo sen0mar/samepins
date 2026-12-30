@@ -14,6 +14,20 @@ const publish = (kind: string, version = VERSION, locale = 'en') =>
     [kind, version, locale, 'The exact words.'],
   );
 
+describe('the first Terms and privacy policy', () => {
+  it('are published in every language, without a blank left to fill in', async () => {
+    const texts = await database.query<{ kind: string; locale: string; body: string }>(
+      ROLES.app,
+      'SELECT kind, locale, body FROM app.legal_texts WHERE version = 1 AND published_at <= now()',
+    );
+
+    expect(texts.map(({ kind, locale }) => `${kind} ${locale}`).sort()).toEqual(
+      ['privacy', 'terms'].flatMap((kind) => ['en', 'es', 'fr', 'it'].map((l) => `${kind} ${l}`)),
+    );
+    for (const { body } of texts) expect(body).not.toMatch(/[{}]/);
+  });
+});
+
 describe('legal texts', () => {
   it('exist once per kind, version and language', async () => {
     await publish('terms');
