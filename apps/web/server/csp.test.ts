@@ -14,8 +14,11 @@ const directives = (policy: string) =>
 describe('contentSecurityPolicy', () => {
   const policy = directives(contentSecurityPolicy('abc123'));
 
-  it('runs only our own scripts and inline scripts carrying the nonce', () => {
-    expect(policy.get('script-src')).toEqual(["'self'", "'nonce-abc123'"]);
+  it('runs only our own scripts, inline scripts carrying the nonce, and the bot check', () => {
+    const turnstile = 'https://challenges.cloudflare.com';
+
+    expect(policy.get('script-src')).toEqual(["'self'", "'nonce-abc123'", turnstile]);
+    expect(policy.get('frame-src')).toEqual([turnstile]);
   });
 
   it('falls back to our own origin for everything else', () => {
