@@ -15,7 +15,7 @@ const DUMP = '/tmp/samepins.dump';
 const REAL_DUMP = process.env['RESTORE_DUMP'];
 
 const SAMPLE_DATA = `
-  CREATE SCHEMA pgboss;
+  CREATE SCHEMA IF NOT EXISTS pgboss;
   CREATE SCHEMA IF NOT EXISTS rate_limit;
 
   CREATE TABLE public.sample_pins (

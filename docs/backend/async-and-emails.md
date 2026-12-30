@@ -16,7 +16,7 @@
 4. `publish.checks` (never blocks): text similarity, missing camera EXIF, route match (only adds weight to one of the other two). Each new flag → `auto_flags` + automated decision `flag_for_review` + statement of reasons.
 5. `cdn.invalidate`: guide paths (`/g/<code>*`, `/es/g/<code>*`, `/it/…`, `/fr/…`) + the seller's profile paths, deduplicated over 1 minute; removals and takedowns skip the wait.
 
-**pg-boss queues** (pool `max: 2` per pod; retries with backoff; completed jobs deleted after 7 days):
+**pg-boss queues** (pool `max: 2` per pod; retries with backoff; completed jobs deleted after 7 days, `auth.send-email` after 1 minute, because its job can hold a code, 30 Dec 2026). Their tables and the queues are created and upgraded by the migration step as `rti_owner` (`packages/db/src/queues.ts`); the app role only reads and writes rows, so pg-boss's own statistics and index rebuilds stay off in the pods:
 
 | Queue | Started by | Retries |
 |---|---|---|
