@@ -40,13 +40,16 @@ imagePullPolicy: {{ .root.Values.images.pullPolicy }}
 {{- include "samepins.secretEnv" (dict "secret" .root.Values.database.existingSecret "name" .name "key" .key) }}
 {{- end }}
 
-{{/* An env var from any Secret: (dict "secret" "samepins-auth" "name" … "key" …). */}}
+{{/* An env var from any Secret: (dict "secret" "samepins-auth" "name" … "key" …). With "optional" true the pod starts without it. */}}
 {{- define "samepins.secretEnv" -}}
 - name: {{ .name }}
   valueFrom:
     secretKeyRef:
       name: {{ .secret }}
       key: {{ .key }}
+      {{- if .optional }}
+      optional: true
+      {{- end }}
 {{- end }}
 
 {{/* Where errors go, and the release they belong to: the image's tag without its checksum. (dict "root" $ "image" .Values.images.api) */}}

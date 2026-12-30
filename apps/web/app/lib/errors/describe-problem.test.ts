@@ -1,7 +1,7 @@
 import { ERROR_CODES } from '@samepins/shared';
 import { describe, expect, it } from 'vitest';
 import { ApiProblem } from '~/lib/api';
-import { describeProblem } from './describe-problem';
+import { describeError, describeProblem } from './describe-problem';
 
 describe('describeProblem', () => {
   it.each(ERROR_CODES)('has a message for %s', (code) => {
@@ -38,5 +38,12 @@ describe('describeProblem with a code this build does not know', () => {
     const problem = new ApiProblem(409, { code: 'BRAND_NEW' as never });
 
     expect(describeProblem(problem).messageKey).toBe('fallback.client');
+  });
+});
+
+describe('describeError', () => {
+  it('describes an API failure, and takes anything else for a mistake of ours', () => {
+    expect(describeError(new ApiProblem(0)).messageKey).toBe('fallback.network');
+    expect(describeError(new TypeError('x is undefined')).messageKey).toBe('fallback.server');
   });
 });

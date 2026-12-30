@@ -14,7 +14,7 @@ const publish = (kind: string, version = VERSION, locale = 'en') =>
     [kind, version, locale, 'The exact words.'],
   );
 
-describe('the first Terms and privacy policy', () => {
+describe('the first legal texts', () => {
   it('are published in every language, without a blank left to fill in', async () => {
     const texts = await database.query<{ kind: string; locale: string; body: string }>(
       ROLES.app,
@@ -22,9 +22,24 @@ describe('the first Terms and privacy policy', () => {
     );
 
     expect(texts.map(({ kind, locale }) => `${kind} ${locale}`).sort()).toEqual(
-      ['privacy', 'terms'].flatMap((kind) => ['en', 'es', 'fr', 'it'].map((l) => `${kind} ${l}`)),
+      ['privacy', 'seller_agreement', 'terms'].flatMap((kind) =>
+        ['en', 'es', 'fr', 'it'].map((l) => `${kind} ${l}`),
+      ),
     );
     for (const { body } of texts) expect(body).not.toMatch(/[{}]/);
+  });
+
+  it('say what a seller gives us, and name Stripe, in the newest privacy policy', async () => {
+    const texts = await database.query<{ locale: string; body: string }>(
+      ROLES.app,
+      "SELECT locale, body FROM app.legal_texts WHERE kind = 'privacy' AND version = 2",
+    );
+
+    expect(texts.map(({ locale }) => locale).sort()).toEqual(['en', 'es', 'fr', 'it']);
+    for (const { body } of texts) {
+      expect(body).toMatch(/date of birth|fecha de nacimiento|date de naissance|data di nascita/);
+      expect(body).toMatch(/\n- Stripe/);
+    }
   });
 });
 

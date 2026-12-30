@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ApiProblem } from '~/lib/api';
-import { describeProblem, type ErrorDescription } from '~/lib/errors';
+import { describeError, type ErrorDescription } from '~/lib/errors';
 
 export interface Submit<Input extends unknown[]> {
   submit: (...input: Input) => Promise<void>;
@@ -25,7 +24,7 @@ export function useSubmit<Input extends unknown[]>(
       try {
         await action(...input);
       } catch (error) {
-        setProblem(describeProblem(error instanceof ApiProblem ? error : new ApiProblem(500)));
+        setProblem(describeError(error));
       } finally {
         setSubmitting(false);
       }

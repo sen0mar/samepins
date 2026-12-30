@@ -1,9 +1,19 @@
-import { DEFAULT_LANGUAGE, type Language, type Me } from '@samepins/shared';
+import {
+  ACCOUNT_MIN_AGE,
+  DEFAULT_LANGUAGE,
+  SELLER_MIN_AGE,
+  type Language,
+  type Me,
+} from '@samepins/shared';
 import { AppError } from '../../shared/errors';
+import { ageOn } from './age';
 import { suggestHandle } from './handle';
 import type { ProfileRow, ProfilesRepository } from './profiles.repository';
 
 const HANDLE_TRIES = 5;
+
+/** Nobody is older: a birth date before that is a typing mistake. */
+const OLDEST_AGE = 120;
 
 /** What someone agreed to before their account existed. */
 export interface Consent {
@@ -19,6 +29,8 @@ export interface ProfilesService {
    * counts, whatever the session's own cookie says.
    */
   admit: (userId: string, sessionStart: Date) => Promise<Me>;
+  /** Keeps a birth date for good: only support can change it. */
+  setBirthDate: (me: Me, birthDate: string) => Promise<Me>;
   exists: (userId: string) => Promise<boolean>;
   isSuspended: (userId: string) => Promise<boolean>;
   languageOf: (email: string) => Promise<Language>;
@@ -58,9 +70,23 @@ export function createProfilesService({ repo }: { repo: ProfilesRepository }): P
       }
       if (isSuspendedNow(profile)) throw suspended();
 
-      const { handle, displayName, locale, role, isDemo } = profile;
+      const { handle, displayName, locale, role, isDemo, birthDate } = profile;
+      const isAdult = birthDate === null ? null : isAdultNow(birthDate);
 
-      return { id: userId, email, handle, displayName, locale, role, isDemo };
+      return { id: userId, email, handle, displayName, locale, role, isDemo, isAdult };
+    },
+
+    setBirthDate: async (me, birthDate) => {
+      const age = ageOn(birthDate, new Date());
+      if (age < ACCOUNT_MIN_AGE || age > OLDEST_AGE) {
+        throw new AppError(400, 'VALIDATION_FAILED', 'This birth date cannot be right');
+      }
+
+      if (!(await repo.addBirthDate(me.id, birthDate))) {
+        throw new AppError(409, 'BIRTH_DATE_SET', 'Write to us to correct it');
+      }
+
+      return { ...me, isAdult: isAdultNow(birthDate) };
     },
 
     exists: async (userId) => Boolean((await repo.findWithEmail(userId))?.profile),
@@ -76,6 +102,8 @@ export function createProfilesService({ repo }: { repo: ProfilesRepository }): P
     endSessionsBefore: repo.endSessionsBefore,
   };
 }
+
+const isAdultNow = (birthDate: string) => ageOn(birthDate, new Date()) >= SELLER_MIN_AGE;
 
 const signInAgain = () => new AppError(401, 'UNAUTHENTICATED', 'Sign in again');
 

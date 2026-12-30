@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       PORT: 3000,
       OPS_PORT: 9464,
       LOG_LEVEL: 'info',
+      STRIPE_MODE: 'test',
       SHUTDOWN_DELAY_MS: 5000,
     });
   });

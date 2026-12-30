@@ -2,11 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
+import { FormProblem } from '~/components/ui/form-problem';
+import { useSubmit } from '~/lib/submit';
 import { newPasswordSchema } from '../api/form-schemas';
-import { FormProblem } from '../components/form-problem';
 import { NewPasswordFields } from '../components/new-password-fields';
 import { useNewPasswordProblems } from '../hooks/use-new-password-problems';
-import { useSubmit } from '../hooks/use-submit';
 
 export interface NewPasswordFormProps {
   onSubmit: (password: string) => Promise<void>;

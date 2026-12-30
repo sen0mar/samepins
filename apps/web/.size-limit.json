@@ -3,8 +3,8 @@
     "name": "JS, public page first load (gzip)",
     "path": [
       "build/client/assets/*.js",
-      "!build/client/assets/{auth,common,emails,errors,legal,status}-*.js",
-      "!build/client/assets/{account-settings,browser-tracker,reset-password,sign-in,signed-in,useQuery}-*.js"
+      "!build/client/assets/{auth,common,emails,errors,legal,sell,status}-*.js",
+      "!build/client/assets/{account-settings,browser-tracker,input,reset-password,sign-in,signed-in,useQuery}-*.js"
     ],
     "gzip": true,
     "limit": "185 kB"

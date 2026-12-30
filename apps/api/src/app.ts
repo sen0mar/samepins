@@ -2,12 +2,15 @@ import type { Db } from '@samepins/db';
 import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
 import type { LeakedPasswords } from './integrations/pwned-passwords';
+import type { StripeMode, StripeModes } from './integrations/stripe';
 import type { BotCheck } from './integrations/turnstile';
 import { createAuth } from './modules/auth';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
 import { createLegal, legalRoutes } from './modules/legal';
 import type { AuthEmail } from './modules/notifications';
 import { createProfiles, profilesRoutes } from './modules/profiles';
+import { createSellers, sellersRoutes } from './modules/sellers';
+import { createWebhooks, webhooksRouter } from './modules/webhooks';
 import { mountRoutes } from './shared/contract';
 import { notFound, problemHandler, type ProblemHandlerDeps } from './shared/errors';
 import { buildOpenApiDocument } from './shared/openapi';
@@ -24,6 +27,9 @@ export interface AppDeps extends ProblemHandlerDeps {
   botCheck: BotCheck;
   leakedPasswords: LeakedPasswords;
   sendEmail: (email: AuthEmail) => Promise<void>;
+  stripe: StripeModes;
+  /** What ordinary accounts sell with (docs/backend/stripe.md "Setup"). */
+  sellerMode: StripeMode;
 }
 
 export interface BuiltApp {
@@ -40,7 +46,7 @@ export interface BuiltApp {
  */
 export function createApp(deps: AppDeps): BuiltApp {
   const { logger, health, reportError, siteUrl } = deps;
-  const { routes, settled } = buildRoutes(deps);
+  const { routes, webhooks, settled } = buildRoutes(deps);
 
   const app = express();
   app.disable('x-powered-by');
@@ -50,6 +56,7 @@ export function createApp(deps: AppDeps): BuiltApp {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
+  app.use(webhooks);
   app.use('/api', onlyFromOurSite(siteUrl));
   app.use(express.json({ limit: '100kb' }));
   app.use(routes);
@@ -75,13 +82,22 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
   const legal = createLegal(db);
   const profiles = createProfiles(db);
   const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
+  const sellers = createSellers({ ...deps, db, legal });
 
   const routes = Router();
   mountRoutes(
     routes,
-    [...healthRoutes(health), ...auth.routes, ...profilesRoutes(), ...legalRoutes(legal)],
+    [
+      ...healthRoutes(health),
+      ...auth.routes,
+      ...profilesRoutes(profiles),
+      ...legalRoutes(legal),
+      ...sellersRoutes(sellers),
+    ],
     auth.authenticate,
   );
 
-  return { routes, settled: auth.settled };
+  const webhooks = webhooksRouter(createWebhooks({ ...deps, db, sellers }));
+
+  return { routes, webhooks, settled: auth.settled };
 }

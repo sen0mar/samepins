@@ -18,7 +18,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | `/library`, `/library/g/:code` | Library, reader (`?purchase=` after Stripe) | F08, F09 | Browser |
 | `/trips/:id` | Saved trip | F09 | Browser |
 | `/account` | Settings, password, delete account | F02 | Browser; `private, no-store`, `noindex`. Built so far (30 Dec 2026): the password section, reached by clicking your name in the header |
-| `/sell` | Onboarding or dashboard (by seller status) | F10, F16 | Browser |
+| `/sell` | Onboarding or dashboard (by seller status) | F10, F16 | Browser; `private, no-store`, `noindex`. Built so far (30 Dec 2026): onboarding, reached from `/account` |
 | `/sell/guides/:id/{basics,days,budget,preview,publish}`, `/sell/guides/:id/visitor-view` | Editor, "see as a visitor" | F11–F15 | Browser |
 | `/admin`, `/admin/queue/:kind/:id`, `/admin/purchases`, `/admin/audit` | Moderation | F21 | Browser, separate lazy chunk, `noindex` |
 

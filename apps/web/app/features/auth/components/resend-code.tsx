@@ -2,9 +2,9 @@ import { VERIFICATION_CODE } from '@samepins/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
+import { FormProblem } from '~/components/ui/form-problem';
+import { useSubmit } from '~/lib/submit';
 import { useCountdown } from '../hooks/use-countdown';
-import { useSubmit } from '../hooks/use-submit';
-import { FormProblem } from './form-problem';
 
 /** "Send a new code", at most once a minute. */
 export function ResendCode({ onResend }: { onResend: () => Promise<void> }) {

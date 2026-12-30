@@ -1,6 +1,6 @@
 import type { Resources } from '@samepins/i18n';
 import { ERROR_CODES, type ErrorCode } from '@samepins/shared';
-import type { ApiProblem } from '~/lib/api';
+import { ApiProblem } from '~/lib/api';
 
 /** What the UI offers after an error (docs/frontend/architecture.md "Errors"). */
 type ErrorAction = 'retry' | 'fix-fields' | 'none';
@@ -40,4 +40,9 @@ export function describeProblem({ code, status, requestId }: ApiProblem): ErrorD
   if (!code || !CODES_WITH_MESSAGES.includes(code)) return { ...byStatus(status), requestId };
 
   return { messageKey: `codes.${code}`, action: ACTIONS[code] ?? 'none', requestId };
+}
+
+/** The same for whatever a call threw: anything but an API failure is a mistake of ours. */
+export function describeError(error: unknown): ErrorDescription {
+  return describeProblem(error instanceof ApiProblem ? error : new ApiProblem(500));
 }

@@ -43,6 +43,10 @@ const TITLES: Record<ErrorCode, string> = {
   UNAUTHENTICATED: 'Not signed in',
   PROFILE_INCOMPLETE: 'The account is not finished',
   ACCOUNT_SUSPENDED: 'This account is suspended',
+  BIRTH_DATE_SET: 'The birth date is already set',
+  AGE_REQUIRED: 'Only for people of 18 or older',
+  BUSINESS_NOT_AVAILABLE: 'Businesses cannot sell yet',
+  AGREEMENT_CHANGED: 'There is a newer agreement to accept',
   SERVICE_UNAVAILABLE: 'The service is unavailable',
   INTERNAL: 'Something went wrong',
 };

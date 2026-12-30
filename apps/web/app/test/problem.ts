@@ -16,4 +16,5 @@ export const ME = {
   locale: 'en',
   role: 'user',
   isDemo: false,
+  isAdult: true,
 } as const;

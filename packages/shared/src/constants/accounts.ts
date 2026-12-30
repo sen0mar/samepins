@@ -13,3 +13,8 @@ export const VERIFICATION_CODE = {
   attempts: 5,
   resendSeconds: 60,
 } as const;
+
+/** Both self-declared (docs/product/rules.md "18+ guides"). */
+export const ACCOUNT_MIN_AGE = 15;
+
+export const SELLER_MIN_AGE = 18;

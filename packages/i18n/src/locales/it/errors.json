@@ -18,6 +18,10 @@
     "UNAUTHENTICATED": "Prima accedi.",
     "PROFILE_INCOMPLETE": "Completa la creazione del tuo account.",
     "ACCOUNT_SUSPENDED": "Questo account è sospeso.",
+    "BIRTH_DATE_SET": "La tua data di nascita è già salvata. Scrivici se è sbagliata.",
+    "AGE_REQUIRED": "Devi avere almeno 18 anni per vendere.",
+    "BUSINESS_NOT_AVAILABLE": "Le imprese non possono ancora vendere su Samepins.",
+    "AGREEMENT_CHANGED": "Il contratto di vendita è cambiato. Ricarica la pagina e rileggilo.",
     "SERVICE_UNAVAILABLE": "Non è disponibile al momento. Riprova tra qualche minuto.",
     "INTERNAL": "Qualcosa è andato storto."
   },

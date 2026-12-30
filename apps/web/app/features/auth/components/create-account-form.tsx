@@ -4,13 +4,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
 import { Field } from '~/components/ui/field';
+import { FormProblem } from '~/components/ui/form-problem';
 import { Input } from '~/components/ui/input';
+import { useSubmit } from '~/lib/submit';
 import { createAccountSchema, type CreateAccountValues } from '../api/form-schemas';
 import { useConsent } from '../hooks/use-consent';
 import { useNewPasswordProblems } from '../hooks/use-new-password-problems';
-import { useSubmit } from '../hooks/use-submit';
 import { ConsentField } from './consent-field';
-import { FormProblem } from './form-problem';
 import { NewPasswordFields } from './new-password-fields';
 
 export interface CreateAccountFormProps {

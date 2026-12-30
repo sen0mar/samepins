@@ -1,6 +1,6 @@
 import { profiles, user, type Db } from '@samepins/db';
 import type { Language } from '@samepins/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 
 type NewProfile = typeof profiles.$inferInsert;
 export type ProfileRow = typeof profiles.$inferSelect;
@@ -12,6 +12,8 @@ export interface ProfilesRepository {
     userId: string,
   ) => Promise<{ email: string; profile: ProfileRow | null } | undefined>;
   findLanguage: (email: string) => Promise<Language | undefined>;
+  /** False when there was one already. */
+  addBirthDate: (userId: string, birthDate: string) => Promise<boolean>;
   endSessionsBefore: (userId: string, moment: Date) => Promise<void>;
 }
 
@@ -45,6 +47,16 @@ export function createProfilesRepository(db: Db): ProfilesRepository {
         .where(eq(user.email, email));
 
       return row?.locale;
+    },
+
+    addBirthDate: async (userId, birthDate) => {
+      const changed = await db
+        .update(profiles)
+        .set({ birthDate, updatedAt: new Date() })
+        .where(and(eq(profiles.userId, userId), isNull(profiles.birthDate)))
+        .returning({ userId: profiles.userId });
+
+      return changed.length > 0;
     },
 
     endSessionsBefore: async (userId, moment) => {

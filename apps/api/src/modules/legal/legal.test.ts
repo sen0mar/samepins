@@ -26,7 +26,7 @@ it('gives the newest version of a legal text, in the language asked for', async 
 });
 
 it('answers 404 for a text that is not published yet', async () => {
-  const response = await app.visitor().get('/api/v1/public/legal/seller_agreement');
+  const response = await app.visitor().get('/api/v1/public/legal/withdrawal_waiver');
 
   expect(response.body).toMatchObject({ status: 404, code: 'NOT_FOUND' });
 });

@@ -63,6 +63,7 @@ describe('the account page', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Your account');
     expect(await screen.findByText('ana@example.com')).toBeInTheDocument();
     expect(await screen.findByLabelText('Current password')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sell your trips' })).toHaveAttribute('href', '/sell');
     expect(hasSignedIn()).toBe(true);
     expect(await axe(container)).toHaveNoViolations();
   });

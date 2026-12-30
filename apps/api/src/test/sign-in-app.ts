@@ -1,24 +1,20 @@
 import { ROLES, type Db } from '@samepins/db';
 import { LANGUAGES } from '@samepins/shared';
-import {
-  createTestDatabase,
-  type FakeSignUpServices,
-  type TestDatabase,
-} from '@samepins/test-utils';
+import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
 import { randomInt, randomUUID } from 'node:crypto';
-import pino, { type Logger } from 'pino';
+import pino from 'pino';
 import request from 'supertest';
 import { vi } from 'vitest';
 import { createApp } from '../app';
 import { createPool } from '../shared/db';
-import { testAppDeps } from './app-deps';
+import { testAppDeps, type TestAppChange } from './app-deps';
 
 const PASSWORD = 'three pins and a map';
 
 export interface TestApp {
   database: TestDatabase;
   db: Db;
-  services: FakeSignUpServices;
+  services: ReturnType<typeof testAppDeps>['services'];
   /** The current Terms in English. */
   termsTextId: string;
   /** A browser that keeps its cookies, on a network of its own. */
@@ -29,9 +25,7 @@ export interface TestApp {
 export type Visitor = ReturnType<typeof request.agent>;
 
 /** The real app on a database of its own; only the services outside are fakes. */
-export async function startTestApp(
-  change: { siteUrl?: string; logger?: Logger } = {},
-): Promise<TestApp> {
+export async function startTestApp(change: TestAppChange = {}): Promise<TestApp> {
   const database = await createTestDatabase();
   const pool = createPool(database.urlFor(ROLES.app), pino({ level: 'silent' }));
   const { deps, services } = testAppDeps(pool, change);

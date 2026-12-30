@@ -14,7 +14,7 @@ Sellers connect a **full Stripe account**. Each sale is a **direct charge** on t
 | Area | Decision | Why |
 |---|---|---|
 | Stripe charge type | **Direct charges** (payment on the seller's Stripe account, our share as `application_fee_amount`) | With destination charges Stripe always bills the platform: €2 per seller paid in a month + 0.25% + €0.10 per payout, and we'd carry chargebacks. Unprofitable at €5–8 |
-| Stripe account setup | Controller properties: `fees.payer = account`, `losses.payments = stripe`, **full Stripe Dashboard** (Standard-like). Switch to the **Express Dashboard** when Stripe's June 2026 preview (Express + Stripe pricing + Stripe liability) is generally available | €0 Connect fees; Stripe bears negative balances |
+| Stripe account setup | ~~Controller properties: `fees.payer = account`, `losses.payments = stripe`~~ → the same deal in Accounts v2 (`../backend/stripe.md` "Onboarding", 30 Dec 2026): the seller pays the fees, Stripe carries the losses, **full Stripe Dashboard** (Standard-like). Switch to the **Express Dashboard** when Stripe's June 2026 preview (Express + Stripe pricing + Stripe liability) is generally available | €0 Connect fees; Stripe bears negative balances |
 | Who pays Stripe fees | **The seller**, directly to Stripe (card fee, €20 dispute fee, Instant Payouts) | Confirms the features thread's "Stripe handles pricing" |
 | Merchant of record | On the card payment: **the seller**. For VAT: **us** (deemed supplier). For consumer law: we apply consumer rules to **every** sale ⚖️ | Legal fiction for VAT can't be avoided (see "VAT" in `money.md`) |
 | Commission | **20% (15% via the seller's referral link, V1) of the price excluding VAT** | VAT belongs to the state |
@@ -30,6 +30,7 @@ Sellers connect a **full Stripe account**. Each sale is a **direct charge** on t
 
 ## Other handed-over items
 
+- **Everything in Stripe test mode until launch** (decided 30 Dec 2026): `/sell` says that no money is real, and `STRIPE_MODE` is switched at launch (`../backend/stripe.md` "Setup").
 - **Demo on Stripe test mode inside the production app:** fine legally; separate test keys, test receipts clearly marked "Demo", no emails (already decided).
 - **Promo codes (V1):** created and funded by the seller; commission on the discounted price ⚖️ (minimum price after discount, see open questions).
 - **Referral links (V1):** 15% commission, same formula (on price excl. VAT).

@@ -1,0 +1,49 @@
+{
+  "title": "Vendez vos voyages",
+  "test": {
+    "title": "Mode test",
+    "body": "Rien n’est encore réel ici : aucun argent ne circule. Chez Stripe, utilisez des informations inventées, jamais vos documents ni votre compte bancaire."
+  },
+  "intro": {
+    "body": "Vous avez organisé le voyage et pris les photos. Vendez le plan exact à la prochaine personne qui part.",
+    "earn": "Vous choisissez le prix, de 5 € à 50 €. Vous gardez 80 % du prix hors TVA, moins les frais de Stripe.",
+    "own": "Ne vendez que des voyages que vous avez faits, avec vos propres photos.",
+    "stripe": "Stripe s’occupe des paiements : il vérifie votre identité et envoie l’argent sur votre compte bancaire.",
+    "final": "Les ventes sont définitives, sauf si un guide ne correspond pas à sa description."
+  },
+  "tooYoung": "Vous devez avoir 18 ans ou plus pour vendre. Vous pouvez utiliser tout le reste.",
+  "form": {
+    "title": "Commencer à vendre",
+    "birthDate": "Votre date de naissance",
+    "birthDateHint": "Nous seuls la voyons. Vous ne pourrez pas la changer ensuite.",
+    "birthDateInvalid": "Vérifiez votre date de naissance.",
+    "type": "Vous vendez en tant que",
+    "private": "Particulier",
+    "business": "Entreprise",
+    "businessSoon": "Pas encore disponible. Pour l’instant, seuls les particuliers peuvent vendre.",
+    "typeMissing": "Choisissez comment vous vendez.",
+    "agreement": "Lire le contrat de vente",
+    "draft": "Ceci est un brouillon. Un avocat le relira avant l’ouverture des ventes sur Samepins.",
+    "accept": "J’ai lu et j’accepte le contrat de vente.",
+    "acceptMissing": "Acceptez le contrat de vente pour continuer.",
+    "submit": "Continuer chez Stripe",
+    "submitting": "Ouverture de Stripe…"
+  },
+  "status": {
+    "doneTitle": "C’est fait : vous pouvez vendre",
+    "done": "Stripe a tout ce qu’il lui faut.",
+    "pendingTitle": "En attente : Stripe vérifie",
+    "pending": "Vous n’avez rien à faire pour l’instant. Cela prend souvent quelques minutes, parfois quelques jours.",
+    "actionTitle": "Il manque quelque chose",
+    "action": "Stripe a encore besoin de quelque chose de votre part. Vous reprenez là où vous en étiez.",
+    "charges": "Paiements des acheteurs",
+    "payouts": "Virements vers votre banque",
+    "on": "Activés",
+    "off": "Pas encore",
+    "continue": "Continuer la configuration",
+    "checkAgain": "Vérifier à nouveau",
+    "checking": "Vérification…",
+    "dashboard": "Ouvrir votre tableau de bord Stripe",
+    "receipts": "Dans les réglages de Stripe, désactivez les e-mails de paiement réussi : nous envoyons déjà un reçu à l’acheteur."
+  }
+}

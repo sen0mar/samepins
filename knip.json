@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreBinaries": ["pipx"],
+  "ignoreBinaries": ["pipx", "stripe"],
   "workspaces": {
     ".": {
       "entry": [

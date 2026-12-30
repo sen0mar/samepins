@@ -50,7 +50,7 @@
 | GET | `/me/sign-in-methods` | U | → `{ password, google }`, true for each way to sign in the account has (30 Dec 2026, for `/account`; `packages/shared/src/contracts/auth.ts`) |
 | PATCH | `/me` | U | `ProfilePatch` (name, bio, social, locale, residence country, avatar photo) → `Me` |
 | PUT | `/me/handle` | U | `{ handle }` → `Me`; 409 `HANDLE_TAKEN`, 429-like `HANDLE_CHANGE_TOO_SOON` (30 days) |
-| PUT | `/me/birth-date` | U, not demo | `{ birthDate }` → `Me`; **set once** (409 if already set; support changes it) |
+| PUT | `/me/birth-date` | U, not demo (the refusal joins with demo accounts) | `{ birthDate }` → `Me`; **set once** (409 `BIRTH_DATE_SET` if already set; support changes it) |
 | DELETE | `/me` | U, session < 10 min old | → 202; 403 `REAUTH_REQUIRED` otherwise |
 | GET | `/public/sellers/:handle` | P, I | → `SellerProfile` (+ published guide cards; signed `og.jpg` cover URL for Open Graph tags) or `{ redirectTo }` for an old handle |
 
@@ -58,9 +58,9 @@
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
-| POST | `/seller` | U, 18+ | `{ sellerType, businessName?, agreementTextId }` → `{ onboardingUrl }` (creates `seller_accounts` + Stripe account) |
-| POST | `/seller/onboarding-link` | Sel | → `{ onboardingUrl }` (Account Links expire) |
-| GET | `/seller` | Sel | → `SellerStatus` (refreshed from Stripe while not complete) |
+| POST | `/seller` | U, 18+ | `{ sellerType, ~~businessName?,~~ agreementTextId, locale }` → `{ onboardingUrl }` (creates `seller_accounts` + Stripe account). `locale` = the language to come back to; the business name joins with business sellers (30 Dec 2026). 403 `AGE_REQUIRED`, 422 `BUSINESS_NOT_AVAILABLE`, 409 `AGREEMENT_CHANGED` |
+| POST | `/seller/onboarding-link` | Sel | `{ locale }` → `{ onboardingUrl }` (Account Links expire) |
+| GET | `/seller` | ~~Sel~~ → U | → `SellerStatus` (refreshed from Stripe while not complete): `{ isTest, account }`, `account` null for who doesn't sell yet (30 Dec 2026) |
 | GET | `/seller/dashboard` | Sel | → per guide: sales, gross, commission, earnings; `earnPerSaleEstimate` |
 | GET | `/seller/yearly-summary?year=` | Sel | → art. 242 bis summary (gross sales, count, commission) |
 

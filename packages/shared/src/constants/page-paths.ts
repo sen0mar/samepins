@@ -13,6 +13,7 @@ const ENGLISH_PAGE_PATHS = [
   '/sign-in*',
   '/reset-password*',
   '/account*',
+  '/sell*',
 ];
 
 /**

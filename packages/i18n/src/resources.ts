@@ -4,10 +4,19 @@ import type enCommon from './locales/en/common.json';
 import type enEmails from './locales/en/emails.json';
 import type enErrors from './locales/en/errors.json';
 import type enLegal from './locales/en/legal.json';
+import type enSell from './locales/en/sell.json';
 import type enStatus from './locales/en/status.json';
 
 /** One namespace per feature, so a page loads only the text it shows. */
-export const NAMESPACES = ['auth', 'common', 'emails', 'errors', 'legal', 'status'] as const;
+export const NAMESPACES = [
+  'auth',
+  'common',
+  'emails',
+  'errors',
+  'legal',
+  'sell',
+  'status',
+] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];
 
@@ -18,6 +27,7 @@ export interface Resources {
   emails: typeof enEmails;
   errors: typeof enErrors;
   legal: typeof enLegal;
+  sell: typeof enSell;
   status: typeof enStatus;
 }
 
@@ -37,6 +47,7 @@ const LOADERS: Record<Language, Loaders> = {
     emails: () => import('./locales/en/emails.json'),
     errors: () => import('./locales/en/errors.json'),
     legal: () => import('./locales/en/legal.json'),
+    sell: () => import('./locales/en/sell.json'),
     status: () => import('./locales/en/status.json'),
   },
   es: {
@@ -45,6 +56,7 @@ const LOADERS: Record<Language, Loaders> = {
     emails: () => import('./locales/es/emails.json'),
     errors: () => import('./locales/es/errors.json'),
     legal: () => import('./locales/es/legal.json'),
+    sell: () => import('./locales/es/sell.json'),
     status: () => import('./locales/es/status.json'),
   },
   it: {
@@ -53,6 +65,7 @@ const LOADERS: Record<Language, Loaders> = {
     emails: () => import('./locales/it/emails.json'),
     errors: () => import('./locales/it/errors.json'),
     legal: () => import('./locales/it/legal.json'),
+    sell: () => import('./locales/it/sell.json'),
     status: () => import('./locales/it/status.json'),
   },
   fr: {
@@ -61,6 +74,7 @@ const LOADERS: Record<Language, Loaders> = {
     emails: () => import('./locales/fr/emails.json'),
     errors: () => import('./locales/fr/errors.json'),
     legal: () => import('./locales/fr/legal.json'),
+    sell: () => import('./locales/fr/sell.json'),
     status: () => import('./locales/fr/status.json'),
   },
 };

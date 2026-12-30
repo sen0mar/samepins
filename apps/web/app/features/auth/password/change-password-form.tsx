@@ -5,13 +5,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { Button } from '~/components/ui/button';
+import { FormProblem } from '~/components/ui/form-problem';
 import { browserApi } from '~/lib/api';
+import { useSubmit } from '~/lib/submit';
 import { changePasswordSchema } from '../api/form-schemas';
-import { FormProblem } from '../components/form-problem';
 import { NewPasswordFields } from '../components/new-password-fields';
 import { PasswordField } from '../components/password-field';
 import { useNewPasswordProblems } from '../hooks/use-new-password-problems';
-import { useSubmit } from '../hooks/use-submit';
 
 const EMPTY = { currentPassword: '', password: '', confirmPassword: '' };
 

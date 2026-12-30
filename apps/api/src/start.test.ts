@@ -18,6 +18,7 @@ const configFor = (databaseUrl: string): Config => ({
   BETTER_AUTH_SECRET: 'a'.repeat(32),
   IP_HMAC_KEY: 'b'.repeat(32),
   TURNSTILE_SECRET: 'c',
+  STRIPE_MODE: 'test',
   SHUTDOWN_DELAY_MS: 0,
 });
 

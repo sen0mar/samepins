@@ -2,10 +2,10 @@ import { RESET_LINK_MINUTES, requestPasswordReset, type Language } from '@samepi
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
+import { FormProblem } from '~/components/ui/form-problem';
 import { browserApi } from '~/lib/api';
+import { useSubmit } from '~/lib/submit';
 import { useBotCheck } from '~/lib/turnstile';
-import { FormProblem } from '../components/form-problem';
-import { useSubmit } from '../hooks/use-submit';
 
 export interface EmailLinkButtonProps {
   /** The address of the account: the link goes nowhere else. */

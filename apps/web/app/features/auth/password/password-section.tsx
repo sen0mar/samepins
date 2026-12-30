@@ -1,10 +1,10 @@
 import { getSignInMethods, type Language } from '@samepins/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { CARD } from '~/components/ui/card';
+import { FormProblem } from '~/components/ui/form-problem';
 import { ApiProblem, browserApi } from '~/lib/api';
 import { describeProblem } from '~/lib/errors';
-import { FormProblem } from '../components/form-problem';
-import { CARD } from '../components/card';
 import { ChangePasswordForm } from './change-password-form';
 import { EmailLinkButton } from './email-link-button';
 

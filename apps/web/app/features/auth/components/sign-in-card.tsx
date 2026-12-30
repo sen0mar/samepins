@@ -1,9 +1,9 @@
 import type { Language } from '@samepins/shared';
 import { Tabs } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
+import { CARD } from '~/components/ui/card';
 import { useBotCheck } from '~/lib/turnstile';
 import { useSignInFlow } from '../hooks/use-sign-in-flow';
-import { CARD } from './card';
 import { CodeForm } from './code-form';
 import { CreateAccountForm } from './create-account-form';
 import { FinishForm } from './finish-form';

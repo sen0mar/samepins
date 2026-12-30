@@ -1,15 +1,33 @@
 import { createDb } from '@samepins/db';
-import { fakeSignUpServices } from '@samepins/test-utils';
+import { fakeSignUpServices, fakeStripe } from '@samepins/test-utils';
 import pino, { type Logger } from 'pino';
 import type { AppDeps } from '../app';
+import { createStripeGateway, type StripeMode } from '../integrations/stripe';
 import { createHealthService } from '../modules/health';
 import type { Pool } from '../shared/db';
 
 export const SITE_URL = 'http://samepins.test';
 
+/** What the fake Stripe signs its messages with. */
+export const WEBHOOK_SECRET = 'whsec_test';
+
+export interface TestAppChange {
+  logger?: Logger;
+  siteUrl?: string;
+  sellerMode?: StripeMode;
+  /** Real money is set up too. */
+  hasLiveKey?: boolean;
+}
+
 /** Everything the app needs on a test database, with fakes for the services outside. */
-export function testAppDeps(pool: Pool, change: { logger?: Logger; siteUrl?: string } = {}) {
-  const services = fakeSignUpServices();
+export function testAppDeps(pool: Pool, { hasLiveKey, ...change }: TestAppChange = {}) {
+  const services = { ...fakeSignUpServices(), stripe: fakeStripe() };
+  // The real check of signatures: only what goes over the network is made up.
+  const { readEvent } = createStripeGateway({
+    secretKey: 'sk_test_nowhere',
+    webhookSecret: WEBHOOK_SECRET,
+  });
+  const gateway = { ...services.stripe, readEvent };
 
   const deps = {
     logger: pino({ level: 'silent' }),
@@ -18,6 +36,8 @@ export function testAppDeps(pool: Pool, change: { logger?: Logger; siteUrl?: str
     siteUrl: SITE_URL,
     secrets: { auth: 'a'.repeat(32), ipHmac: 'b'.repeat(32) },
     ...services,
+    stripe: { test: gateway, live: hasLiveKey ? gateway : undefined },
+    sellerMode: 'test' as const,
     ...change,
   } satisfies AppDeps;
 

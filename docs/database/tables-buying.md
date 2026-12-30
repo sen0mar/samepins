@@ -17,7 +17,7 @@
 | seller_id | uuid NOT NULL | FK `(guide_id, seller_id)` → guides `(id, seller_id)`; CHECK `buyer_id <> seller_id` |
 | guide_version_id | uuid NOT NULL | FK `(guide_version_id, guide_id)` → guide_versions `(id, guide_id)` `RESTRICT`: the frozen copy |
 | status | text NOT NULL DEFAULT 'pending' | CHECK in (pending, paid, partially_refunded, refunded, charged_back, expired) |
-| livemode | boolean NOT NULL | CHECK `livemode = NOT is_demo` (demo = Stripe test mode) |
+| livemode | boolean NOT NULL | ~~CHECK `livemode = NOT is_demo` (demo = Stripe test mode)~~ → CHECK `NOT (is_demo AND livemode)`: a demo is never real money, but until launch a normal purchase is in test mode too (decided 30 Dec 2026) |
 | currency | char(3) NOT NULL DEFAULT 'EUR' | CHECK = 'EUR' |
 | price_cents | integer NOT NULL | 500–5000, VAT included |
 | vat_country | char(2) NOT NULL | the buyer country used for VAT |
@@ -50,7 +50,7 @@ Constraints and indexes:
 
 **`disputes`**: `purchase_id` FK, `stripe_dispute_id` UNIQUE, `reason`, `amount_cents`, `status` (Stripe's values), `evidence_submitted_at`. A lost dispute sets the purchase to `charged_back` (access removed).
 
-**`stripe_events`**: webhook idempotency. `id text PK` (Stripe `evt_…`), `account_id text`, `type`, `livemode`, `stripe_created_at`, `received_at`, `processed_at`, `payload jsonb`. The handler does `INSERT … ON CONFLICT DO NOTHING`; if the row is new it processes the event **in the same transaction** and enqueues follow-up jobs (emails) through pg-boss with the same transaction, so nothing is processed or sent twice. Rows deleted after 90 days (Stripe retries for 3 days).
+**`stripe_events`**: webhook idempotency. `id text PK` (Stripe `evt_…`), `account_id text`, `type`, `livemode`, `stripe_created_at`, `received_at`, `processed_at`, `payload jsonb` (empty for events about an account: they describe a person, 30 Dec 2026). The handler does `INSERT … ON CONFLICT DO NOTHING`; if the row is new it processes the event **in the same transaction** and enqueues follow-up jobs (emails) through pg-boss with the same transaction, so nothing is processed or sent twice. Rows deleted after 90 days (Stripe retries for 3 days).
 
 **`vat_rates`**: `country char(2)`, `valid_from date`, `rate_bp integer CHECK 0–3000`, PK `(country, valid_from)`. The 27 EU standard rates, seeded and updated by migrations. The EU country list itself is a constant in `packages/shared`.
 
