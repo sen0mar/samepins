@@ -19,8 +19,12 @@ locals {
     local.email_settings,
   )
 
-  # Setting up SES. Sending is left out on purpose: only the API's role writes to people as us.
-  email_settings = ["ses:*ConfigurationSet*", "ses:*EmailIdentity*", "ses:*TagResource", "ses:ListTagsForResource"]
+  # Setting up SES. Left out on purpose: sending, and the policies on an identity, which could let
+  # another AWS account send as us.
+  email_settings = [
+    "ses:*ConfigurationSet*", "ses:*EmailIdentity", "ses:PutEmailIdentity*",
+    "ses:*TagResource", "ses:ListTagsForResource",
+  ]
 
   # The network and the server. Left out on purpose: everything about snapshots and images, and the
   # other ways to start a server (Spot, fleets), which could start one with a copy of the database.
