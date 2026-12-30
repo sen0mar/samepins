@@ -38,6 +38,16 @@ export const styles = {
     padding: '16px 0',
     textAlign: 'center',
   },
+  button: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 999,
+    color: COLORS.card,
+    display: 'inline-block',
+    fontSize: 16,
+    fontWeight: 700,
+    padding: '14px 24px',
+    textDecoration: 'none',
+  },
   line: { borderColor: COLORS.border, margin: '24px 0 16px' },
   footer: { color: COLORS.quiet, fontSize: 13, lineHeight: '20px', margin: 0 },
 } satisfies Record<string, CSSProperties>;

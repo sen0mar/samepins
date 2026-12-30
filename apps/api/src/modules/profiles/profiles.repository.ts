@@ -12,6 +12,7 @@ export interface ProfilesRepository {
     userId: string,
   ) => Promise<{ email: string; profile: ProfileRow | null } | undefined>;
   findLanguage: (email: string) => Promise<Language | undefined>;
+  endSessionsBefore: (userId: string, moment: Date) => Promise<void>;
 }
 
 export function createProfilesRepository(db: Db): ProfilesRepository {
@@ -44,6 +45,13 @@ export function createProfilesRepository(db: Db): ProfilesRepository {
         .where(eq(user.email, email));
 
       return row?.locale;
+    },
+
+    endSessionsBefore: async (userId, moment) => {
+      await db
+        .update(profiles)
+        .set({ sessionsValidAfter: moment, updatedAt: new Date() })
+        .where(eq(profiles.userId, userId));
     },
   };
 }

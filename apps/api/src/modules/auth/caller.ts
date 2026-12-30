@@ -2,6 +2,9 @@ import { fromNodeHeaders } from 'better-auth/node';
 import type { Request, Response } from 'express';
 import { clientIpOf } from '../../shared/client-ip';
 
+/** The answer of a route that only does something. */
+export const DONE = { status: 'ok' } as const;
+
 /** Who is asking. */
 export interface Caller {
   ip: string;

@@ -2,6 +2,8 @@
 import { loadResources, type Resources } from '@samepins/i18n';
 import type { Language } from '@samepins/shared';
 import { render, toPlainText } from 'react-email';
+import { PasswordChanged } from './password-changed';
+import { PasswordReset } from './password-reset';
 import { SignUpAttempt } from './sign-up-attempt';
 import { VerificationCode } from './verification-code';
 
@@ -43,7 +45,14 @@ function compose(content: EmailContent, language: Language, texts: Resources['em
         body: <SignUpAttempt language={language} texts={texts} />,
       };
     case 'password-reset':
+      return {
+        subject: texts.passwordReset.subject,
+        body: <PasswordReset link={content.link} language={language} texts={texts} />,
+      };
     case 'password-changed':
-      throw new Error('not implemented');
+      return {
+        subject: texts.passwordChanged.subject,
+        body: <PasswordChanged language={language} texts={texts} />,
+      };
   }
 }

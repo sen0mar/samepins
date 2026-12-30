@@ -22,6 +22,8 @@ export interface ProfilesService {
   exists: (userId: string) => Promise<boolean>;
   isSuspended: (userId: string) => Promise<boolean>;
   languageOf: (email: string) => Promise<Language>;
+  /** Signs the person out of every session that began before `moment`, at once. */
+  endSessionsBefore: (userId: string, moment: Date) => Promise<void>;
 }
 
 export function createProfilesService({ repo }: { repo: ProfilesRepository }): ProfilesService {
@@ -70,6 +72,8 @@ export function createProfilesService({ repo }: { repo: ProfilesRepository }): P
     },
 
     languageOf: async (email) => (await repo.findLanguage(email)) ?? DEFAULT_LANGUAGE,
+
+    endSessionsBefore: repo.endSessionsBefore,
   };
 }
 

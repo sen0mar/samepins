@@ -7,13 +7,11 @@ import {
   verifyEmail,
 } from '@samepins/shared';
 import { implement, type Authenticate, type ImplementedRoute } from '../../shared/contract';
-import { callerOf, sendCookies } from './caller';
+import { callerOf, DONE, sendCookies } from './caller';
 import type { ConsentCookie } from './consent-cookie';
 import type { EmailCodeService } from './email-code.service';
 import type { SignInService } from './sign-in.service';
 import type { SignUpService } from './sign-up.service';
-
-const DONE = { status: 'ok' } as const;
 
 export interface AuthRoutesDeps {
   signUps: SignUpService;

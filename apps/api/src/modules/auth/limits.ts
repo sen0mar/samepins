@@ -4,7 +4,7 @@ import type { RateLimit } from '../../shared/rate-limit';
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 
-/** docs/backend/cross-cutting.md "Rate limiting". Per email and per network, never a lockout. */
+/** docs/backend/cross-cutting.md "Rate limiting". Per email, network or person, never a lockout. */
 export const LIMITS = {
   signInPerEmail: { name: 'sign-in:email', max: 10, windowSeconds: 15 * MINUTE },
   signInPerNetwork: { name: 'sign-in:network', max: 30, windowSeconds: 15 * MINUTE },
@@ -17,4 +17,9 @@ export const LIMITS = {
   codePerNetwork: { name: 'code:network', max: 20, windowSeconds: HOUR },
 
   verifyPerNetwork: { name: 'verify:network', max: 20, windowSeconds: 15 * MINUTE },
+
+  resetLinkPerEmail: { name: 'reset-link:email', max: 5, windowSeconds: HOUR },
+  resetLinkPerNetwork: { name: 'reset-link:network', max: 20, windowSeconds: HOUR },
+  resetPerNetwork: { name: 'reset:network', max: 20, windowSeconds: 15 * MINUTE },
+  changePerUser: { name: 'change-password:user', max: 5, windowSeconds: 15 * MINUTE },
 } satisfies Record<string, RateLimit>;
