@@ -99,6 +99,29 @@ run "the_page_clearing_job_only_clears_pages_of_our_cdn" {
   }
 }
 
+run "the_api_only_sends_emails_as_no_reply" {
+  assert {
+    condition = module.pod_role["api"].access.statements == [{
+      Effect = "Allow"
+      Action = "ses:SendEmail"
+      Resource = [
+        "arn:aws:ses:eu-west-1:123456789012:identity/*",
+        "arn:aws:ses:eu-west-1:123456789012:configuration-set/samepins",
+      ]
+      Condition = { StringEquals = { "ses:FromAddress" = "no-reply@samepins.com" } }
+    }]
+    error_message = "It sends from one address of ours, with our settings, and changes nothing in SES."
+  }
+
+  assert {
+    condition = module.pod_role["api"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:prod:api"
+    }
+    error_message = "Only the API's own pods get the role."
+  }
+}
+
 run "every_role_carries_the_limit" {
   assert {
     condition = alltrue([
@@ -113,7 +136,7 @@ run "every_role_carries_the_limit" {
 
 run "every_role_belongs_to_a_running_program" {
   assert {
-    condition     = toset(keys(module.pod_role)) == toset(["backup", "cdn-invalidation", "cert-manager", "external-secrets"])
+    condition     = toset(keys(module.pod_role)) == toset(["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets"])
     error_message = "One role per program that calls AWS, and none left from a test."
   }
 }
