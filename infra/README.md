@@ -218,6 +218,16 @@ Four random passwords in SSM, under `/rti/prod/database/`. Nobody needs to see t
 for name in superuser owner app backup; do aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name "/rti/prod/database/$name-password" --type SecureString --value "$(openssl rand -hex 24)" --query Version; done
 ```
 
+### Sign-in secrets
+
+Three values in SSM, under `/rti/prod/auth/`, copied into the cluster as the Secret `samepins-auth` (`deploy/secrets/sign-in.yaml`, 30 Dec 2026). Two are random, and nobody needs to see them. For a brand-new account only (it refuses to replace an existing one):
+
+```bash
+for name in session-secret ip-hash-key; do aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name "/rti/prod/auth/$name" --type SecureString --value "$(openssl rand -hex 32)" --query Version; done
+```
+
+`turnstile-secret` comes from Cloudflare: dashboard, "Turnstile", the widget `samepins`. Its other half, the site key, is public: `turnstile.siteKey` in `deploy/charts/samepins/values-prod.yaml`. A new `session-secret` signs everybody out; a new `ip-hash-key` starts the rate limits from zero. The pods read them when they start, so restart the API after changing one.
+
 ### Set up the database
 
 On a new, empty disk Postgres starts without our users and tables. With `connect.sh` running, `infra/platform/set-up-database.sh` creates them, from an up-to-date `main`. It is safe to run again, and every app release does the same. It also gives Postgres the passwords that are in the cluster now, the superuser's included: run it after changing that one in SSM (External Secrets copies it within an hour).

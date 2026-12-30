@@ -6,12 +6,21 @@ import { ZodError } from 'zod';
 
 /** An error the client may see: its status, stable code and a short detail. */
 export class AppError extends Error {
+  // eslint-disable-next-line soft/max-params -- The fourth is JavaScript's own, for the log only.
   constructor(
     readonly status: number,
     readonly code: ErrorCode,
     message: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
+  }
+}
+
+/** Over a rate limit. Sent with a `Retry-After` header. */
+export class TooManyAttempts extends AppError {
+  constructor(readonly retryAfterSeconds: number) {
+    super(429, 'TOO_MANY_ATTEMPTS', `Try again in ${String(retryAfterSeconds)} seconds`);
   }
 }
 
@@ -19,6 +28,19 @@ const TITLES: Record<ErrorCode, string> = {
   VALIDATION_FAILED: 'The request is not valid',
   NOT_FOUND: 'Not found',
   PAYLOAD_TOO_LARGE: 'The request body is too large',
+  UNSUPPORTED_MEDIA_TYPE: 'The body must be JSON',
+  WRONG_ORIGIN: 'The request does not come from our site',
+  TOO_MANY_ATTEMPTS: 'Too many attempts',
+  CAPTCHA_FAILED: 'The bot check failed',
+  CONSENT_REQUIRED: 'The Terms and the minimum age must be accepted first',
+  PASSWORD_COMPROMISED: 'This password has been leaked',
+  PASSWORD_CHECK_UNAVAILABLE: 'Passwords cannot be checked right now',
+  INVALID_CREDENTIALS: 'Email or password is wrong',
+  EMAIL_NOT_VERIFIED: 'The email is not confirmed yet',
+  INVALID_CODE: 'The code is wrong or has expired',
+  UNAUTHENTICATED: 'Not signed in',
+  PROFILE_INCOMPLETE: 'The account is not finished',
+  ACCOUNT_SUSPENDED: 'This account is suspended',
   SERVICE_UNAVAILABLE: 'The service is unavailable',
   INTERNAL: 'Something went wrong',
 };
@@ -52,6 +74,10 @@ export function problemHandler({ logger, reportError }: ProblemHandlerDeps): Err
     if (problem.status >= 500) logger.error({ err: error, requestId }, problem.title);
     if (problem.code === 'INTERNAL') {
       reportError?.(error, { route: routeOf(req), ...(requestId && { requestId }) });
+    }
+
+    if (error instanceof TooManyAttempts) {
+      res.setHeader('Retry-After', String(error.retryAfterSeconds));
     }
 
     res.status(problem.status).type('application/problem+json').json(problem);

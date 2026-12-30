@@ -1,5 +1,5 @@
-import type { RouteContract } from '@samepins/shared';
-import type { Request, RequestHandler, Router } from 'express';
+import type { Me, RouteContract } from '@samepins/shared';
+import type { Request, RequestHandler, Response, Router } from 'express';
 import type { z } from 'zod';
 
 type Parsed<Schema> = Schema extends z.ZodType ? z.infer<Schema> : undefined;
@@ -9,13 +9,20 @@ export interface ContractInput<Contract extends RouteContract> {
   params: Parsed<Contract['params']>;
   query: Parsed<Contract['query']>;
   body: Parsed<Contract['body']>;
+  /** Who is signed in, on a route with `auth: 'user'`. */
+  user: Contract['auth'] extends 'user' ? Me : undefined;
   req: Request;
+  /** For cookies only: the answer is what the handler returns. */
+  res: Response;
 }
 
 export interface ImplementedRoute {
   contract: RouteContract;
   handler: RequestHandler;
 }
+
+/** Says who is signed in, or throws the 401, 403 or 409 that explains why nobody is. */
+export type Authenticate = (req: Request, res: Response) => Promise<Me>;
 
 /**
  * Binds a handler to its contract: inputs are parsed before it runs (a ZodError becomes a 400
@@ -31,7 +38,9 @@ export function implement<Contract extends RouteContract>(
       params: contract.params?.parse(req.params),
       query: contract.query?.parse(req.query),
       body: contract.body?.parse(req.body),
+      user: (res.locals as { user?: Me }).user,
       req,
+      res,
     } as ContractInput<Contract>;
 
     res.json(contract.response.parse(await handle(input)));
@@ -40,8 +49,20 @@ export function implement<Contract extends RouteContract>(
   return { contract, handler };
 }
 
-export function mountRoutes(router: Router, routes: ImplementedRoute[]): void {
+/** Mounts each route; `authenticate` guards the ones whose contract says `auth: 'user'`. */
+export function mountRoutes(
+  router: Router,
+  routes: ImplementedRoute[],
+  authenticate: Authenticate,
+): void {
+  const requireUser: RequestHandler = async (req, res, next) => {
+    (res.locals as { user?: Me }).user = await authenticate(req, res);
+    next();
+  };
+
   for (const { contract, handler } of routes) {
-    router[contract.method](contract.path, handler);
+    const guards = contract.auth === 'user' ? [requireUser] : [];
+
+    router[contract.method](contract.path, ...guards, handler);
   }
 }

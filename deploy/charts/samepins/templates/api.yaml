@@ -23,6 +23,9 @@ spec:
         {{ .Values.database.clientLabel }}: 'true'
     spec:
       {{- include "samepins.podSecurity" . | nindent 6 }}
+      {{- if .Values.api.awsRole }}
+      serviceAccountName: api
+      {{- end }}
       terminationGracePeriodSeconds: 30
       containers:
         - name: api
@@ -32,6 +35,13 @@ spec:
             - name: LOG_LEVEL
               value: {{ .Values.api.logLevel }}
             {{- include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_URL" "key" "app-url") | nindent 12 }}
+            - name: SITE_URL
+              value: {{ .Values.siteUrl }}
+            {{- $secret := .Values.auth.existingSecret }}
+            {{- include "samepins.secretEnv" (dict "secret" $secret "name" "BETTER_AUTH_SECRET" "key" "session-secret") | nindent 12 }}
+            {{- include "samepins.secretEnv" (dict "secret" $secret "name" "IP_HMAC_KEY" "key" "ip-hash-key") | nindent 12 }}
+            {{- include "samepins.secretEnv" (dict "secret" $secret "name" "TURNSTILE_SECRET" "key" "turnstile-secret") | nindent 12 }}
+            {{- include "samepins.awsRoleEnv" .Values.api.awsRole | nindent 12 }}
             {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.api) | nindent 12 }}
           ports:
             - name: http
@@ -52,9 +62,25 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.api.awsRole }}
+            - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
+            {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
+        {{- if .Values.api.awsRole }}
+        {{- include "samepins.awsRoleVolume" . | nindent 8 }}
+        {{- end }}
+{{- if .Values.api.awsRole }}
+---
+# Its AWS role trusts exactly this name. No rights in the cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api
+  labels: {{- include "samepins.labels" $api | nindent 4 }}
+automountServiceAccountToken: false
+{{- end }}
 ---
 apiVersion: v1
 kind: Service

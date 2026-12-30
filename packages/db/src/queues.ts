@@ -1,0 +1,86 @@
+import pg from 'pg';
+import { PgBoss, type ConstructorOptions, type QueueOptions } from 'pg-boss';
+import { ROLES } from './roles';
+
+const SCHEMA = 'pgboss';
+
+/** Emails of the sign-in part (docs/backend/async-and-emails.md "Jobs"). */
+export const AUTH_EMAIL_QUEUE = 'auth.send-email';
+
+const MINUTE = 60;
+
+const QUEUES: Record<string, QueueOptions> = {
+  // A job can hold a code that opens an account: useless after 10 minutes, so gone soon after.
+  [AUTH_EMAIL_QUEUE]: {
+    retryLimit: 3,
+    retryDelay: 5,
+    retryBackoff: true,
+    expireInSeconds: MINUTE,
+    retentionSeconds: 10 * MINUTE,
+    deleteAfterSeconds: MINUTE,
+  },
+};
+
+/**
+ * Creates or upgrades pg-boss's own tables and our queues, as the owner role. Part of the
+ * migration step, so the app never needs the right to change the structure.
+ */
+export async function prepareQueues(ownerUrl: string): Promise<void> {
+  const boss = new PgBoss({
+    connectionString: ownerUrl,
+    schema: SCHEMA,
+    max: 1,
+    supervise: false,
+    schedule: false,
+  });
+  let failure: unknown;
+  boss.on('error', (error) => {
+    failure ??= error;
+  });
+
+  try {
+    await boss.start();
+
+    for (const [name, options] of Object.entries(QUEUES)) {
+      await boss.createQueue(name, options);
+      await boss.updateQueue(name, options);
+    }
+  } finally {
+    await boss.stop({ graceful: false });
+  }
+
+  if (failure) throw new Error('pg-boss could not prepare its tables', { cause: failure });
+
+  await letTheAppUseThem(ownerUrl);
+}
+
+/** Rows only: no right to create, change or drop a table. */
+async function letTheAppUseThem(ownerUrl: string): Promise<void> {
+  const client = new pg.Client({ connectionString: ownerUrl });
+  await client.connect();
+
+  try {
+    await client.query(`GRANT USAGE ON SCHEMA ${SCHEMA} TO ${ROLES.app}`);
+    await client.query(
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ${SCHEMA} TO ${ROLES.app}`,
+    );
+  } finally {
+    await client.end();
+  }
+}
+
+/** pg-boss as the app role: everything that would change its tables is off. */
+export function queueSettings(appUrl: string): ConstructorOptions {
+  return {
+    connectionString: appUrl,
+    schema: SCHEMA,
+    max: 2,
+    migrate: false,
+    createSchema: false,
+    schedule: false,
+    reindex: false,
+    persistQueueStats: false,
+    // How often finished jobs are deleted. By default once a day, whatever the queue asks for.
+    maintenanceIntervalSeconds: MINUTE,
+  };
+}

@@ -7,6 +7,8 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 /** A `postgres://` or `postgresql://` connection URL. */
 export const postgresUrl = z.url({ protocol: /^postgres(ql)?$/ });
 
+const secret = z.string().min(32);
+
 // Settings from the environment (docs/backend/cross-cutting.md "Config and secrets").
 // Secrets arrive as env vars from SSM in the cluster and from the root .env in local dev.
 const configSchema = z.object({
@@ -15,6 +17,13 @@ const configSchema = z.object({
   OPS_PORT: z.coerce.number().int().min(0).default(9464),
   DATABASE_URL: postgresUrl,
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  /** Where our pages are: cookies, and requests that change something, belong to it. */
+  SITE_URL: z.url({ protocol: /^https?$/ }),
+  /** Signs the session and consent cookies: a new one signs everybody out. */
+  BETTER_AUTH_SECRET: secret,
+  /** Turns emails and addresses into unreadable keys of the rate limits. */
+  IP_HMAC_KEY: secret,
+  TURNSTILE_SECRET: z.string().min(1),
   /** How long readiness fails before the server closes, so Traefik stops sending traffic. */
   SHUTDOWN_DELAY_MS: z.coerce.number().int().min(0).default(5000),
 });

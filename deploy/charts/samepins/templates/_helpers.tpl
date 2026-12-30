@@ -37,10 +37,15 @@ imagePullPolicy: {{ .root.Values.images.pullPolicy }}
 
 {{/* An env var from the database Secret: (dict "root" $ "name" "DATABASE_URL" "key" "app-url"). */}}
 {{- define "samepins.dbSecretEnv" -}}
+{{- include "samepins.secretEnv" (dict "secret" .root.Values.database.existingSecret "name" .name "key" .key) }}
+{{- end }}
+
+{{/* An env var from any Secret: (dict "secret" "samepins-auth" "name" … "key" …). */}}
+{{- define "samepins.secretEnv" -}}
 - name: {{ .name }}
   valueFrom:
     secretKeyRef:
-      name: {{ .root.Values.database.existingSecret }}
+      name: {{ .secret }}
       key: {{ .key }}
 {{- end }}
 
@@ -52,6 +57,23 @@ imagePullPolicy: {{ .root.Values.images.pullPolicy }}
 - name: RELEASE
   value: {{ $.image.tag | toString | splitList "@" | first | quote }}
 {{- end }}
+{{- end }}
+
+{{/* How a pod gets an AWS role, in two parts (deploy/flux/README.md): its settings, with the role's ARN or ''… */}}
+{{- define "samepins.awsRoleEnv" -}}
+{{- if . }}
+- { name: AWS_REGION, value: eu-west-1 }
+- { name: AWS_ROLE_ARN, value: {{ . | quote }} }
+- { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
+{{- end }}
+{{- end }}
+
+{{/* …and the token that proves who it is, mounted at /var/run/secrets/aws. */}}
+{{- define "samepins.awsRoleVolume" -}}
+- name: aws-token
+  projected:
+    sources:
+      - serviceAccountToken: { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
 {{- end }}
 
 {{/*
@@ -94,23 +116,15 @@ spec:
           command: [node, --enable-source-maps, dist/{{ .entry }}]
           env:
             {{- .env | nindent 12 }}
-            {{- if .awsRole }}
-            - { name: AWS_REGION, value: eu-west-1 }
-            - { name: AWS_ROLE_ARN, value: {{ .awsRole | quote }} }
-            - { name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token }
-            {{- end }}
+            {{- include "samepins.awsRoleEnv" .awsRole | nindent 12 }}
           resources: {{- toYaml .root.Values.jobs.resources | nindent 12 }}
           {{- if .awsRole }}
           volumeMounts:
             - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
           {{- end }}
       {{- if .awsRole }}
-      # How a pod gets an AWS role: deploy/flux/README.md.
       volumes:
-        - name: aws-token
-          projected:
-            sources:
-              - serviceAccountToken: { path: token, audience: sts.amazonaws.com, expirationSeconds: 3600 }
+        {{- include "samepins.awsRoleVolume" . | nindent 8 }}
       {{- end }}
 {{- end }}
 

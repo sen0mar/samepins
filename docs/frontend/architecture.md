@@ -13,7 +13,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | `/@handle` | Seller profile ("link in bio") | F17 | SSR, as guide; invalidated on publish and handle change |
 | `/how-its-built`, `/legal/:kind`, `/report` | Recruiter page, legal texts, DSA notice form | F26, F20 | SSR; `s-maxage=86400` |
 | `/sitemap.xml`, `/robots.txt` | | F23 | `web` pod; `s-maxage=3600` |
-| `/sign-in` | Sign-in and create account (`?redirect=`) | F01 | Browser |
+| `/sign-in` | Sign-in and create account (`?redirect=`) | F01 | Browser: the server sends the page without the form, because a form that works before its code would put the password in the address; `private, no-store`, `noindex` (built 30 Dec 2026) |
 | `/reset-password#token=` | New password from the emailed link (21 Dec 2026) | F01 | Browser; `private, no-store`, `noindex`; token rules in `platform.md` "Security in the browser" |
 | `/library`, `/library/g/:code` | Library, reader (`?purchase=` after Stripe) | F08, F09 | Browser |
 | `/trips/:id` | Saved trip | F09 | Browser |
@@ -66,7 +66,7 @@ apps/web/app/
 ## Data loading and state
 
 - **Public routes:** `loader` (server) calls `http://api.<ns>.svc:3001/api/v1/public/*`; `clientLoader` calls `/api/v1/public/*` via `queryClient.ensureQueryData`. Both use the same query definition (key + contract). On first load the browser reuses the server data (no double fetch).
-- **Personal parts of public pages:** `/me` (header) and `/guides/:code/viewer` (buy state) load after hydration; placeholders keep the same size (no layout shift).
+- **Personal parts of public pages:** `/me` (header; only asked in a browser where someone signed in, which `lib/session` notes in localStorage, 30 Dec 2026) and `/guides/:code/viewer` (buy state) load after hydration; placeholders keep the same size (no layout shift).
 - **App routes:** `clientLoader` checks the session (`/me`) and redirects to `/sign-in?redirect=<same-site path>`; data through TanStack Query hooks; mutations through `useMutation`.
 - **Typed client:** `api(contract, input)` from `packages/shared/src/contracts`; responses are typed (parsed with Zod in dev and tests only, to keep the browser fast).
 - **Pagination:** "Load more" with the API's `nextCursor` (no page numbers; no totals).

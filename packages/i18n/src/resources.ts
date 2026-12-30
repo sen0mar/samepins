@@ -1,17 +1,23 @@
 import type { Language } from '@samepins/shared';
+import type enAuth from './locales/en/auth.json';
 import type enCommon from './locales/en/common.json';
+import type enEmails from './locales/en/emails.json';
 import type enErrors from './locales/en/errors.json';
+import type enLegal from './locales/en/legal.json';
 import type enStatus from './locales/en/status.json';
 
 /** One namespace per feature, so a page loads only the text it shows. */
-export const NAMESPACES = ['common', 'errors', 'status'] as const;
+export const NAMESPACES = ['auth', 'common', 'emails', 'errors', 'legal', 'status'] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];
 
 /** The text of every namespace, typed from English, the source language. */
 export interface Resources {
+  auth: typeof enAuth;
   common: typeof enCommon;
+  emails: typeof enEmails;
   errors: typeof enErrors;
+  legal: typeof enLegal;
   status: typeof enStatus;
 }
 
@@ -26,23 +32,35 @@ type Loaders = {
  */
 const LOADERS: Record<Language, Loaders> = {
   en: {
+    auth: () => import('./locales/en/auth.json'),
     common: () => import('./locales/en/common.json'),
+    emails: () => import('./locales/en/emails.json'),
     errors: () => import('./locales/en/errors.json'),
+    legal: () => import('./locales/en/legal.json'),
     status: () => import('./locales/en/status.json'),
   },
   es: {
+    auth: () => import('./locales/es/auth.json'),
     common: () => import('./locales/es/common.json'),
+    emails: () => import('./locales/es/emails.json'),
     errors: () => import('./locales/es/errors.json'),
+    legal: () => import('./locales/es/legal.json'),
     status: () => import('./locales/es/status.json'),
   },
   it: {
+    auth: () => import('./locales/it/auth.json'),
     common: () => import('./locales/it/common.json'),
+    emails: () => import('./locales/it/emails.json'),
     errors: () => import('./locales/it/errors.json'),
+    legal: () => import('./locales/it/legal.json'),
     status: () => import('./locales/it/status.json'),
   },
   fr: {
+    auth: () => import('./locales/fr/auth.json'),
     common: () => import('./locales/fr/common.json'),
+    emails: () => import('./locales/fr/emails.json'),
     errors: () => import('./locales/fr/errors.json'),
+    legal: () => import('./locales/fr/legal.json'),
     status: () => import('./locales/fr/status.json'),
   },
 };

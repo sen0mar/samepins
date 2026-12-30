@@ -28,7 +28,7 @@
 
 ## Cookies
 
-**No cookie banner.** Only necessary cookies: Better Auth session (+ its 5-minute cache cookie) and the short-lived sign-up consent cookie. Language and theme live in localStorage; fonts and maps are self-hosted; Sentry sets no cookies; Stripe.js is never loaded (Checkout is a redirect); Turnstile is a security check. A Playwright test asserts that public pages set **no** cookies and signed-in pages set only the allowed names. Adding a TikTok Pixel, ads or embeds later → consent banner first.
+**No cookie banner.** Only necessary cookies: Better Auth session (+ its 5-minute cache cookie) and the short-lived sign-up consent cookie. Language, theme and "someone signed in here" (no name, 30 Dec 2026) live in localStorage; fonts and maps are self-hosted; Sentry sets no cookies; Stripe.js is never loaded (Checkout is a redirect); Turnstile is a security check. A Playwright test asserts that public pages set **no** cookies and signed-in pages set only the allowed names. Adding a TikTok Pixel, ads or embeds later → consent banner first.
 
 ## Responsive scaling (small phones to 4K)
 
@@ -75,5 +75,5 @@ Built 28 Dec 2026: `apps/web/app/lib/error-tracking/`, on the shared `packages/e
 ## Security in the browser
 
 - **Content-Security-Policy** (set by the `web` pod, `apps/web/server/csp.ts`): `script-src 'self'` + ~~nothing inline~~ → a fresh **nonce per response** (`'nonce-…'`) for React Router's inline hydration scripts, React's streaming scripts and the theme script (decided 22 Dec 2026: React Router needs inline scripts; never `'unsafe-inline'`) + Turnstile; `connect-src 'self'` + the S3 upload host + Sentry ingest + Turnstile; `img-src 'self' data: blob:`; `worker-src blob:` (MapLibre, `heic-to`); `frame-src` Turnstile; `frame-ancestors 'none'`; `default-src`, `style-src`, `font-src` `'self'`, `object-src`/`base-uri` `'none'`. ~~The theme script is allowed by hash.~~ → The theme script carries the nonce too. Zod runs `jitless` in the browser so it never tries `eval` (`packages/shared/src/zod-config.ts`).
-- Redirect targets after sign-in are checked to be same-site paths.
+- Redirect targets after sign-in are checked to be same-site paths (`apps/web/app/lib/redirect`).
 - **Passwords** (21 Dec 2026): never stored in the browser by our code (only the browser's own password manager); the reset token comes in the URL fragment (`#token=`, never sent to any server), is read once, sent to the API and removed from the address bar; the reset page sets `Referrer-Policy: no-referrer` and loads no third-party script; ~~Sentry's `beforeSend` drops URL fragments and never captures form values~~ → nothing after `#` and no form value goes to Sentry ("Errors in the browser").

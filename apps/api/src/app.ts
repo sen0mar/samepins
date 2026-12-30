@@ -1,13 +1,36 @@
+import type { Db } from '@samepins/db';
 import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
+import type { LeakedPasswords } from './integrations/pwned-passwords';
+import type { BotCheck } from './integrations/turnstile';
+import { createAuth } from './modules/auth';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
+import { createLegal, legalRoutes } from './modules/legal';
+import type { AuthEmail } from './modules/notifications';
+import { createProfiles, profilesRoutes } from './modules/profiles';
 import { mountRoutes } from './shared/contract';
 import { notFound, problemHandler, type ProblemHandlerDeps } from './shared/errors';
 import { buildOpenApiDocument } from './shared/openapi';
+import { createRateLimiter } from './shared/rate-limit';
 import { requestLogger } from './shared/request-logger';
+import { onlyFromOurSite } from './shared/same-site';
 
 export interface AppDeps extends ProblemHandlerDeps {
   health: HealthService;
+  db: Db;
+  /** Where our pages are, e.g. `https://samepins.com`. */
+  siteUrl: string;
+  secrets: { auth: string; ipHmac: string };
+  botCheck: BotCheck;
+  leakedPasswords: LeakedPasswords;
+  sendEmail: (email: AuthEmail) => Promise<void>;
+}
+
+export interface BuiltApp {
+  app: Express;
+  opsApp: Express;
+  /** Waits for the work that goes on after an answer. */
+  settled: () => Promise<void>;
 }
 
 /**
@@ -15,22 +38,20 @@ export interface AppDeps extends ProblemHandlerDeps {
  * dependencies, without listening, so tests drive them with Supertest.
  * `app` serves port 3000 (public, through Traefik); `opsApp` serves 9464 (probes, cluster only).
  */
-export function createApp({ logger, health, reportError }: AppDeps): {
-  app: Express;
-  opsApp: Express;
-} {
+export function createApp(deps: AppDeps): BuiltApp {
+  const { logger, health, reportError, siteUrl } = deps;
+  const { routes, settled } = buildRoutes(deps);
+
   const app = express();
   app.disable('x-powered-by');
   app.use(requestLogger(logger));
-  app.use(express.json({ limit: '100kb' }));
 
   app.use('/api', (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
-
-  const routes = Router();
-  mountRoutes(routes, healthRoutes(health));
+  app.use('/api', onlyFromOurSite(siteUrl));
+  app.use(express.json({ limit: '100kb' }));
   app.use(routes);
 
   app.get('/api/docs/openapi.json', (_req, res) => {
@@ -45,5 +66,22 @@ export function createApp({ logger, health, reportError }: AppDeps): {
   opsApp.disable('x-powered-by');
   opsApp.use(probeRouter(health));
 
-  return { app, opsApp };
+  return { app, opsApp, settled };
+}
+
+/** The modules, each given what it needs. */
+function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
+  const limiter = createRateLimiter({ db, hmacKey: secrets.ipHmac });
+  const legal = createLegal(db);
+  const profiles = createProfiles(db);
+  const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
+
+  const routes = Router();
+  mountRoutes(
+    routes,
+    [...healthRoutes(health), ...auth.routes, ...profilesRoutes(), ...legalRoutes(legal)],
+    auth.authenticate,
+  );
+
+  return { routes, settled: auth.settled };
 }

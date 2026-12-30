@@ -1,7 +1,7 @@
 # 0003: Email + password sign-in, with Google as an extra option
 
 - **Date:** 21 Dec 2026
-- **Status:** accepted
+- **Status:** accepted. The hashing library is replaced by [0005](0005-argon2-from-node.md)
 
 ## Context
 The design phase had made sign-in passwordless: Google, or a 6-digit code sent by email for every sign-in, with no passwords at all. The user never asked for that. They wanted classic email + password accounts, with Google sign-in as an addition, and a way to reset a password both from the sign-in page and from the profile page.

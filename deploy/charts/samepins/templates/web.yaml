@@ -23,6 +23,8 @@ spec:
             # then switch this and the api NetworkPolicy.
             - name: API_INTERNAL_URL
               value: http://api.{{ .Release.Namespace }}.svc:3000
+            - name: TURNSTILE_SITE_KEY
+              value: {{ .Values.turnstile.siteKey | quote }}
             {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.web) | nindent 12 }}
           ports:
             - name: http

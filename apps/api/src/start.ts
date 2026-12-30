@@ -1,8 +1,13 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { createDb } from '@samepins/db';
 import { createApp } from './app';
+import { createConsoleSender, createSesSender } from './integrations/email';
+import { createPwnedPasswords } from './integrations/pwned-passwords';
+import { createTurnstile } from './integrations/turnstile';
 import { createHealthService } from './modules/health';
+import { createAuthEmails } from './modules/notifications';
 import type { Config } from './shared/config';
 import { createPool, pingDatabase } from './shared/db';
 import { errorTracker } from './shared/error-tracker';
@@ -19,7 +24,25 @@ export async function startApi(config: Config): Promise<RunningApi> {
   const logger = createLogger(config.LOG_LEVEL);
   const pool = createPool(config.DATABASE_URL, logger);
   const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
-  const { app, opsApp } = createApp({ logger, health, reportError: errorTracker?.report });
+  const emails = createAuthEmails({
+    databaseUrl: config.DATABASE_URL,
+    sender: config.NODE_ENV === 'production' ? createSesSender() : createConsoleSender(),
+    logger,
+  });
+  const { app, opsApp, settled } = createApp({
+    logger,
+    health,
+    reportError: errorTracker?.report,
+    db: createDb(pool),
+    siteUrl: config.SITE_URL,
+    secrets: { auth: config.BETTER_AUTH_SECRET, ipHmac: config.IP_HMAC_KEY },
+    botCheck: createTurnstile({ secret: config.TURNSTILE_SECRET }),
+    leakedPasswords: createPwnedPasswords(),
+    sendEmail: emails.send,
+  });
+
+  // Not awaited: without its database the API still starts, and says so on its readiness probe.
+  void emails.start();
 
   const http = await listen(app.listen(config.PORT));
   const ops = await listen(opsApp.listen(config.OPS_PORT));
@@ -31,6 +54,8 @@ export async function startApi(config: Config): Promise<RunningApi> {
     await sleep(config.SHUTDOWN_DELAY_MS);
 
     await Promise.all([close(http), close(ops)]);
+    await settled();
+    await emails.stop();
     await pool.end();
     logger.info('api stopped');
   };

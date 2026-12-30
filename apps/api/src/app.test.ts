@@ -4,18 +4,19 @@ import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
 import pino from 'pino';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createApp } from './app';
+import { createApp, type AppDeps } from './app';
 import { createHealthService } from './modules/health';
+import { SITE_URL, testAppDeps } from './test/app-deps';
 import { createPool, pingDatabase, type Pool } from './shared/db';
 
 const silent = pino({ level: 'silent' });
 
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-function buildApp(pool: Pool) {
+function buildApp(pool: Pool, change: Partial<AppDeps> = {}) {
   const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
 
-  return { health, ...createApp({ logger: silent, health }) };
+  return { health, ...createApp({ ...testAppDeps(pool).deps, health, ...change }) };
 }
 
 describe('the API app', () => {
@@ -84,11 +85,11 @@ describe('the API app', () => {
       ['a broken compression', { 'Content-Encoding': 'gzip' }, 400],
     ])("is the sender's mistake, not an error of ours: %s", async (_name, headers, status) => {
       const reportError = vi.fn();
-      const { app } = createApp({ logger: silent, health: built.health, reportError });
+      const { app } = buildApp(pool, { reportError });
 
       const response = await request(app)
         .post('/api/health')
-        .set({ 'Content-Type': 'application/json', ...headers })
+        .set({ Origin: SITE_URL, 'Content-Type': 'application/json', ...headers })
         .send('{"a":1}');
 
       expect(response.status).toBe(status);
@@ -103,7 +104,7 @@ describe('the API app', () => {
     const bug = new Error('bug');
     const fail = () => Promise.reject(bug);
     const health = { ...built.health, isReady: fail, isDatabaseUp: fail };
-    const { app } = createApp({ logger: silent, health, reportError });
+    const { app } = buildApp(pool, { health, reportError });
 
     await request(app).get('/api/health').expect(500);
 

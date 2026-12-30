@@ -9,5 +9,15 @@
   "error": {
     "title": "Something went wrong",
     "body": "Please try again in a few minutes."
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "label": "Your account"
+  },
+  "footer": {
+    "label": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy"
   }
 }

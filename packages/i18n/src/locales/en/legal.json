@@ -1,0 +1,8 @@
+{
+  "titles": {
+    "terms": "Terms",
+    "privacy": "Privacy"
+  },
+  "version": "Version {{version}}, {{date}}",
+  "draft": "This is a draft. A lawyer will review it before Samepins opens for sales."
+}

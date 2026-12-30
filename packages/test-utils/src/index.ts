@@ -4,5 +4,13 @@ export { captureLines, type CapturedLines } from './captured-lines';
 export { startOwnPostgres, type OwnPostgres } from './database/own-postgres';
 export { templateDatabaseSetup, type TemplateContext } from './database/template-database';
 export { createTestDatabase, type TestDatabase } from './database/test-database';
+export { useTestDatabase } from './database/use-test-database';
 export { testServer, type TestServer } from './database/test-server';
 export { startFakeSentry, type FakeSentry } from './sentry/fake-sentry';
+export {
+  fakeSignUpServices,
+  LEAKED_PASSWORD,
+  ROBOT_TOKEN,
+  type CapturedEmail,
+  type FakeSignUpServices,
+} from './sign-up/fake-services';

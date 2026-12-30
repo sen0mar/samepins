@@ -9,5 +9,15 @@
   "error": {
     "title": "Une erreur s’est produite",
     "body": "Réessayez dans quelques minutes."
+  },
+  "account": {
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "label": "Votre compte"
+  },
+  "footer": {
+    "label": "Mentions légales",
+    "terms": "Conditions",
+    "privacy": "Confidentialité"
   }
 }
