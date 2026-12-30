@@ -5,7 +5,7 @@
 ## What to learn from it
 
 ## Definition of done
-- [ ] Tests came first (`test:` commit before `feat:`/`fix:`) and pass; CI is green.
+- [ ] Tests came first and pass.
 - [ ] Inputs validated with Zod; no `any`; layers call downward; imports only through `index.ts`.
 - [ ] Shared schemas, limits and constants live once, in `packages/shared` (no copies).
 - [ ] Docs this change makes untrue are updated (`docs/MAP.md` rows still point to real text); decisions recorded with `record-decision`.

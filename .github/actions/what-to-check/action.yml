@@ -1,0 +1,27 @@
+name: What must this run check?
+description: >-
+  From the files that changed (needs a checkout with fetch-depth 0). The rules, and their tests:
+  scripts/ci/what-to-check.mjs.
+
+outputs:
+  release_only:
+    description: "'true' when only the release file changed"
+    value: ${{ steps.answer.outputs.release_only }}
+  images:
+    description: "'true' when the images must be built and started in the cluster"
+    value: ${{ steps.answer.outputs.images }}
+  k3d_parts:
+    description: The parts of the cluster checks that must run, as a JSON list
+    value: ${{ steps.answer.outputs.k3d_parts }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+    - id: answer
+      shell: bash
+      run: node scripts/ci/what-to-check.mjs
+      env:
+        BEFORE: ${{ github.event.before }}

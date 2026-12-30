@@ -4,7 +4,7 @@
 
 ### TDD
 
-- **Red → green → refactor** for every feature, visible in history (`test:` commits before `feat:`). A `test:` commit adds the failing tests plus stubs that throw "not implemented", so typecheck passes and the tests fail for the right reason; the hook lets it through ("Workflow").
+- **Red → green → refactor** for every feature~~, visible in history (`test:` commits before `feat:`)~~ → with the test and its code in one commit (decided 30 Dec 2026: a commit per step made 516 commits by phase 3, and nobody read them one by one). Watch the test fail for the right reason before you write the code. ~~A~~ → When a red step is worth committing in a big PR, a `test:` commit adds the failing tests plus stubs that throw "not implemented", so typecheck passes; the hook lets it through ("Workflow").
 - **Test levels:**
 
 | Level | Tools | What |
@@ -48,7 +48,8 @@ The app is expected to grow from ~200–300 source files (~20k lines) at launch 
 
 ### Workflow
 
-- Conventional Commits (commitlint); title + short body, rule in `CLAUDE.md` "How to work".
+- Conventional Commits (commitlint); title + short body, rule in `CLAUDE.md` "How to work". **One PR = one commit on `main`** (decided 30 Dec 2026): squash is the only merge method, and the commit takes the PR's title and description. No git hook sees those, so CI's `lint` job checks the title.
+- **Auto-merge** (decided 30 Dec 2026): GitHub merges a PR once its required checks are green, so nobody waits for them. Never on a release PR (`infra/ci-cd.md` "Release PR").
 - Lefthook (`lefthook.yml`) pre-commit: Prettier on staged files, lint and typecheck of affected packages, `check-docs-map.mjs` when `docs/` or `design/` change; commit-msg: commitlint (`packages/config/src/commitlint/`), then the related tests (`scripts/related-tests.mjs`). ~~Related tests in pre-commit~~ → in commit-msg, because a `test:` commit (the red step) may fail them; every other commit must be green (decided 22 Dec 2026: a blocking pre-commit test run made red commits impossible without skipping hooks).
 - PR checks: tests, lint, types, jscpd, knip, gitleaks, Trivy (full list, release flow and deploys: `infra/ci-cd.md`). PR template with a definition-of-done checklist.
 - kebab-case file names, PascalCase components.

@@ -3,7 +3,7 @@
 // file holds a release and nothing else, its commit is on main, and the chart of that commit
 // renders with its images.
 // Run: node scripts/release/check-release.mjs   (needs git's full history and helm; CI: the
-// `k3d` job in ci.yml)
+// job `release file` in ci.yml)
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
