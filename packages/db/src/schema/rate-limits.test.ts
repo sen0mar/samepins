@@ -1,16 +1,8 @@
-import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { useTestDatabase } from '@samepins/test-utils';
+import { describe, expect, it } from 'vitest';
 import { ROLES } from '../roles';
 
-let database: TestDatabase;
-
-beforeAll(async () => {
-  database = await createTestDatabase();
-});
-
-afterAll(async () => {
-  await database.drop();
-});
+const database = useTestDatabase();
 
 describe('rate limit counters', () => {
   it('skip the write-ahead log: written often, and losing them is fine', async () => {

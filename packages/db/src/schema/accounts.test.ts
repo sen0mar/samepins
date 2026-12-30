@@ -1,17 +1,9 @@
-import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
+import { useTestDatabase } from '@samepins/test-utils';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ROLES } from '../roles';
 
-let database: TestDatabase;
-
-beforeAll(async () => {
-  database = await createTestDatabase();
-});
-
-afterAll(async () => {
-  await database.drop();
-});
+const database = useTestDatabase();
 
 const asApp = <Row extends object>(sql: string, params: unknown[] = []) =>
   database.query<Row>(ROLES.app, sql, params);
