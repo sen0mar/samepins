@@ -208,6 +208,8 @@ It belongs to `data`; `platform` only plugs it in, and the server mounts it at `
 
 If the disk is ever missing, `/mnt/database` is an empty folder nobody can write to, so Postgres waits instead of starting empty on the system disk.
 
+**"Database down" fires, but `/api/health` answers and `findmnt /mnt/database` shows the disk?** Kubernetes lists its disks only when it starts, so it never sees one that was mounted later, and "Disk over 80% full" doesn't watch it either (seen on 30 Dec 2026). In a shell on the server: `sudo systemctl restart k3s`. It took 7 seconds, and neither the site nor a pod stopped. A new server waits up to 5 minutes for its disk before it starts Kubernetes (`server/setup.sh`), and a restarted one mounts it first.
+
 Flux installs Postgres on it (`deploy/database/`). Removing those files, or Postgres itself, never removes the data: `deploy/k3d/check-database.sh` proves it on every PR. If the claim `data-postgres-0` was deleted by hand, the volume stays "Released" and Postgres "Pending": `kubectl delete persistentvolume database`, and Flux puts it back within 10 minutes. The files aren't touched.
 
 ### Database passwords
@@ -341,7 +343,7 @@ For when there is no good snapshot. Rehearsed on the real server on 29 Dec 2026:
 1. Rename the old disk if it still exists (its step 2).
 2. Take it out of the state (its step 4), but leave out `import`. Then "Run workflow" for `data`: GitHub makes an empty disk.
 3. "Run workflow" for `platform` (its step 6), and start the server (its step 7, but without the checks yet). Postgres now waits for a prepared disk (`ContainerCreating`), the API says "not ready", and after 5 minutes the alert "Database down, or its disk is missing" fires.
-4. Prepare the disk ("The database disk"). Postgres starts by itself within half a minute.
+4. Prepare the disk ("The database disk"). Postgres starts by itself within half a minute. Then `sudo systemctl restart k3s`, or the alert keeps firing: Kubernetes only sees the disks that were mounted when it started.
 5. Restore a dump ("From a dump"). It took 15 seconds, with a nearly empty database.
 6. Do the checks of "After a replacement", then its step 10.
 
