@@ -10,11 +10,20 @@ export function useResetToken(): string | null {
   const { hash } = useLocation();
 
   useEffect(() => {
-    if (!hash) return;
+    clearHash();
+    // Another link, or the same one again, opened in this tab: the page doesn't load anew.
+    window.addEventListener('hashchange', clearHash);
 
-    const { pathname, search } = window.location;
-    window.history.replaceState(window.history.state, '', pathname + search);
-  }, [hash]);
+    return () => {
+      window.removeEventListener('hashchange', clearHash);
+    };
+  }, []);
 
   return new URLSearchParams(hash.slice(1)).get('token');
+}
+
+function clearHash(): void {
+  const { pathname, search } = window.location;
+
+  window.history.replaceState(window.history.state, '', pathname + search);
 }
