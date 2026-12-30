@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -52,6 +52,24 @@ describe('HeaderAccount', () => {
 
     expect(await screen.findByRole('alert')).not.toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
+  });
+
+  it('forgets the person when they sign out in another tab', async () => {
+    let name = 'Ana';
+    server.use(http.get('*/api/v1/me', () => HttpResponse.json({ ...ME, displayName: name })));
+    rememberSignedIn();
+    await renderAccount();
+    expect(await screen.findByText('Ana')).toBeInTheDocument();
+
+    act(() => {
+      localStorage.clear();
+      window.dispatchEvent(new StorageEvent('storage'));
+    });
+    expect(await signInLink()).toBeInTheDocument();
+    name = 'Bob';
+    act(rememberSignedIn);
+
+    expect(await screen.findByText('Bob')).toBeInTheDocument();
   });
 
   it('offers to sign in again once the session has ended', async () => {

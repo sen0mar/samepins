@@ -1,6 +1,6 @@
-import { profiles, user } from '@samepins/db';
+import { profiles, user, verification } from '@samepins/db';
 import { LEAKED_PASSWORD, ROBOT_TOKEN } from '@samepins/test-utils';
-import { eq } from 'drizzle-orm';
+import { eq, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   giveConsent,
@@ -13,6 +13,7 @@ import {
   verifyEmail,
   type TestApp,
 } from '../../test/sign-in-app';
+import { createAuthRepository } from './auth.repository';
 
 let app: TestApp;
 
@@ -164,6 +165,22 @@ describe('an email that is taken', () => {
     expect(verified.status).toBe(200);
     expect((await signIn(app.visitor(), { email })).status).toBe(200);
   });
+});
+
+it('takes the emailed code away together with an account nobody confirmed', async () => {
+  const email = newEmail();
+  await signUp(await readyVisitor(), { email });
+  await newestCode(app, email);
+  const codes = () =>
+    app.db
+      .select()
+      .from(verification)
+      .where(like(verification.identifier, `%${email}`));
+  expect(await codes()).toHaveLength(1);
+
+  await createAuthRepository(app.db).removeUnverified(email);
+
+  expect(await codes()).toEqual([]);
 });
 
 describe('the emailed code', () => {

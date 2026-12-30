@@ -15,6 +15,14 @@ afterAll(async () => {
   await database.drop();
 });
 
+/** As if the jobs were done, and the last clean-up was, this long ago. */
+async function letMinutesPass(minutes: number): Promise<void> {
+  const ago = `now() - interval '${String(minutes)} minutes'`;
+
+  await database.query(ROLES.app, `UPDATE pgboss.job SET completed_on = ${ago}`);
+  await database.query(ROLES.app, `UPDATE pgboss.queue SET maintain_on = ${ago}`);
+}
+
 describe('the job queues', () => {
   it('are used by the app, which can not change their structure', async () => {
     const errors: unknown[] = [];
@@ -43,6 +51,24 @@ describe('the job queues', () => {
     );
 
     expect(queue).toEqual({ retry_limit: 3, retention_seconds: 600, deletion_seconds: 60 });
+  });
+
+  it('really delete that email, within minutes of the last clean-up', async () => {
+    const boss = new PgBoss(queueSettings(database.urlFor(ROLES.app)));
+    await boss.start();
+    await boss.send(AUTH_EMAIL_QUEUE, { code: '123456' });
+    const [job] = await boss.fetch(AUTH_EMAIL_QUEUE);
+    await boss.complete(AUTH_EMAIL_QUEUE, job?.id ?? '');
+    await boss.supervise();
+
+    await letMinutesPass(3);
+    await boss.supervise();
+    await boss.stop({ graceful: false });
+
+    const left = await database.query(ROLES.app, 'SELECT id FROM pgboss.job WHERE id = $1', [
+      job?.id,
+    ]);
+    expect(left).toEqual([]);
   });
 
   it('survive every later release', async () => {
