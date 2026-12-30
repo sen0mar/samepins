@@ -1,12 +1,12 @@
 import { createApiClient, type ApiClient } from '~/lib/api';
-import { loadWebConfig } from './config.server';
+import { serverConfig } from './config.server';
 
 let client: ApiClient | undefined;
 
 /** The API as the web pod reaches it, for server loaders. */
 export function serverApi(): ApiClient {
   if (!client) {
-    const config = loadWebConfig(process.env);
+    const config = serverConfig();
 
     client = createApiClient({
       baseUrl: config.API_INTERNAL_URL,

@@ -10,11 +10,17 @@ const configSchema = z.object({
   PORT: z.coerce.number().int().min(0).default(4173),
   /** The API as the server reaches it (the in-cluster service in prod). */
   API_INTERNAL_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** The public half of the bot check (docs/backend/auth.md "Turnstile"). */
+  TURNSTILE_SITE_KEY: z.string().min(1).optional(),
 });
 
-export type WebConfig = Omit<z.infer<typeof configSchema>, 'API_INTERNAL_URL'> & {
+export type WebConfig = z.infer<typeof configSchema> & {
   API_INTERNAL_URL: string;
+  TURNSTILE_SITE_KEY: string;
 };
+
+/** Cloudflare's public test key: always lets the visitor through. */
+const TEST_SITE_KEY = '1x00000000000000000000AA';
 
 /** Parses the environment; production must name the API, development defaults to the laptop's. */
 export function loadWebConfig(env: Record<string, string | undefined>): WebConfig {
@@ -24,11 +30,22 @@ export function loadWebConfig(env: Record<string, string | undefined>): WebConfi
     throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
   }
 
-  const { API_INTERNAL_URL, ...rest } = result.data;
+  const config = result.data;
 
-  if (!API_INTERNAL_URL && rest.NODE_ENV === 'production') {
-    throw new Error('Invalid configuration: API_INTERNAL_URL is required in production');
+  for (const name of ['API_INTERNAL_URL', 'TURNSTILE_SITE_KEY'] as const) {
+    if (!config[name] && config.NODE_ENV === 'production') {
+      throw new Error(`Invalid configuration: ${name} is required in production`);
+    }
   }
 
-  return { ...rest, API_INTERNAL_URL: API_INTERNAL_URL ?? DEV_API_URL };
+  return {
+    ...config,
+    API_INTERNAL_URL: config.API_INTERNAL_URL ?? DEV_API_URL,
+    TURNSTILE_SITE_KEY: config.TURNSTILE_SITE_KEY ?? TEST_SITE_KEY,
+  };
 }
+
+let current: WebConfig | undefined;
+
+/** This process's settings, read once. */
+export const serverConfig = (): WebConfig => (current ??= loadWebConfig(process.env));

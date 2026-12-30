@@ -5,6 +5,13 @@ import { defineConfig } from 'vite';
 /** Where the browser's `/api` calls go in `pnpm dev` (CloudFront + Traefik do it in prod). */
 const API_URL = process.env['API_URL'] ?? 'http://127.0.0.1:3000';
 
+/**
+ * The libraries every page needs, in one file: it compresses better than ten, and a visitor keeps it
+ * across releases that don't change it. A library only some pages use must not be listed here.
+ */
+const EVERY_PAGE =
+  /node_modules\/(react|react-dom|scheduler|react-router|zod|i18next|tailwind-merge|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
+
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
   resolve: { tsconfigPaths: true },
@@ -18,7 +25,14 @@ export default defineConfig({
   // visitors, so our files don't name them ("hidden"). The server reads its own from its start: the
   // text of our code would only cost memory there.
   environments: {
-    client: { build: { sourcemap: 'hidden' } },
+    client: {
+      build: {
+        sourcemap: 'hidden',
+        rolldownOptions: {
+          output: { codeSplitting: { groups: [{ name: 'libraries', test: EVERY_PAGE }] } },
+        },
+      },
+    },
     ssr: {
       build: {
         sourcemap: true,

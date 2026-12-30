@@ -3,7 +3,7 @@
 ## Key UX flows
 
 ### Sign-in (F01)
-1. The **"I'm 15 or older and accept the Terms"** checkbox sits above the buttons and is shown to **every** ~~sign-in~~ → Google sign-in and every email sign-up (21 Dec 2026, see step 2) (we can't tell new from returning users with Google). ~~Buttons are~~ → The Google and "Create account" buttons are (21 Dec 2026) disabled until it's ticked; ticking calls `POST /api/v1/auth/signup-consent`.
+1. The **"I'm 15 or older and accept the Terms"** checkbox sits above the buttons and is shown to **every** ~~sign-in~~ → Google sign-in and every email sign-up (21 Dec 2026, see step 2) (we can't tell new from returning users with Google). ~~Buttons are~~ → The Google and "Create account" buttons are (21 Dec 2026) disabled until it's ticked; ticking calls `POST /api/v1/auth/signup-consent`, and the box stays empty if that fails (30 Dec 2026).
 2. ~~Google, or email → 6 code boxes (`autocomplete="one-time-code"`, paste works, resend after 60 s, invisible Turnstile).~~ → (21 Dec 2026) Google, or email + password, with "Sign in" / "Create account" tabs on `/sign-in`:
    - **Sign in:** email + password (`autocomplete="current-password"`, show/hide button, paste and password managers work), "Forgot password?" link. One error message for a wrong email or password. Unverified email → the code step below.
    - **Create account:** name, email, password (`autocomplete="new-password"`, live hint "at least 12 characters", no symbol rules), then **6 code boxes** to verify the email (`autocomplete="one-time-code"`, paste works, resend after 60 s). Invisible Turnstile on both.

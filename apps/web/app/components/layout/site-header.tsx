@@ -1,8 +1,14 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { localizedPath } from '~/lib/i18n';
 
-/** Skip link + site name; discovery, language and the user menu arrive with their features. */
-export function SiteHeader() {
-  const { t } = useTranslation();
+/**
+ * Skip link, site name, and what the layout puts on the right (the visitor's account). Plain links,
+ * here and in the footer: React Router's would add 4 kB to every public page (docs/frontend/quality.md
+ * "Performance budgets").
+ */
+export function SiteHeader({ children }: { children?: ReactNode }) {
+  const { t, i18n } = useTranslation();
 
   return (
     <header className="border-b">
@@ -12,8 +18,11 @@ export function SiteHeader() {
       >
         {t('skipToContent')}
       </a>
-      <div className="mx-auto flex min-h-16 w-full max-w-page items-center px-4 sm:px-5">
-        <span className="text-xl font-extrabold">{t('siteName')}</span>
+      <div className="mx-auto flex min-h-16 w-full max-w-page items-center justify-between gap-4 px-4 sm:px-5">
+        <a href={localizedPath(i18n.language, '/')} className="text-xl font-extrabold">
+          {t('siteName')}
+        </a>
+        {children}
       </div>
     </header>
   );

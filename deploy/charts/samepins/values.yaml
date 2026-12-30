@@ -18,6 +18,11 @@ siteUrl: http://127.0.0.1:8080
 auth:
   existingSecret: samepins-auth
 
+# The public half of the bot check, which every visitor's browser gets (docs/backend/auth.md
+# "Turnstile"). This one is Cloudflare's test key, which lets everybody through.
+turnstile:
+  siteKey: 1x00000000000000000000AA
+
 database:
   host: postgres
   name: samepins
