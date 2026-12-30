@@ -9,6 +9,10 @@ images:
 
 siteUrl: https://samepins.com
 
+# Cloudflare's widget "samepins" (infra/README.md "Sign-in secrets"). Not a secret.
+turnstile:
+  siteKey: 0x4AAAAAAHJln-Fl7cjP_pqg
+
 # infra/platform/pod-roles.tf.
 api:
   awsRole: arn:aws:iam::226618802506:role/api
