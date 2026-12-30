@@ -16,14 +16,14 @@
 
 | Caller | Path | Endpoints |
 |---|---|---|
-| SSR `web` pod | `http://api.<ns>.svc:3001/api/v1/public/*` (in cluster, no CloudFront, no rate limit). Until 3001 is built (with the first public read route), web calls port 3000 and its NetworkPolicy allows that (`deploy/charts/samepins`); switch both then | Home, countries, results, guide preview, reviews, seller profile, handle redirects, sitemap, legal texts |
+| SSR `web` pod | `http://api.<ns>.svc:3001/api/v1/public/*` (in cluster, no CloudFront, no rate limit). Until 3001 is built (~~with the first public read route~~ → with the first public read that has a rate limit; legal texts have none, 30 Dec 2026), web calls port 3000 and its NetworkPolicy allows that (`deploy/charts/samepins`); switch both then | Home, countries, results, guide preview, reviews, seller profile, handle redirects, sitemap, legal texts |
 | Browser | `https://samepins.com/api/*` → CloudFront (`CachingDisabled`, adds `CloudFront-Viewer-Country/-Address`) → Traefik (~~secret header~~ → checks CloudFront's certificate, 25 Dec 2026) → port 3000 | Everything, including the same public reads for client-side navigation, and the personal parts of public pages (`/me`, `/guides/:code/viewer`) |
 | Stripe | `samepins.com/api/webhooks/stripe/{live,test}` | Connect webhooks |
 | Google | `samepins.com/api/auth/callback/google` | OAuth callback |
 
 ### Endpoints
 
-**Auth (Better Auth, `/api/auth`)**
+**Auth (Better Auth, `/api/auth`)**. Built (30 Dec 2026): sign-up, both code routes, sign-in, sign-out, consent. Their exact shapes: `packages/shared/src/contracts/auth.ts`. Each **T** route takes the token as `captchaToken`, and those that only do something answer `{ status: 'ok' }`.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -31,22 +31,22 @@
 | ~~POST~~ | ~~`/api/auth/email-otp/send-verification-otp`~~ | ~~P, T~~ | ~~Send a 6-digit code (type `sign-in`)~~ → replaced by the password rows below (21 Dec 2026, `auth.md` "Passwords") |
 | ~~POST~~ | ~~`/api/auth/sign-in/email-otp`~~ | ~~P~~ | ~~`{ email, otp }` → session cookie (creates the user if new)~~ |
 | POST | `/api/auth/sign-up/email` | P, T | `{ name, email, password }` → same 200 whether or not the email exists; sends the verification code |
-| POST | `/api/auth/email-otp/send-verification-otp` | P, T | `{ email, type: 'email-verification' }` → resend the code (60 s apart) |
-| POST | `/api/auth/email-otp/verify-email` | P | ~~`{ email, otp }`~~ → `{ email, otp, password }` (30 Dec 2026, `auth.md` "Passwords") → email verified + session cookie |
+| POST | `/api/auth/email-otp/send-verification-otp` | P, T | `{ email }` → resend the code (60 s apart) |
+| POST | `/api/auth/email-otp/verify-email` | P | ~~`{ email, otp }`~~ → `{ email, code, password }` (30 Dec 2026, `auth.md` "Passwords") → email verified + session cookie |
 | POST | `/api/auth/sign-in/email` | P, T | `{ email, password }` → session cookie; 401 one generic error; 403 `EMAIL_NOT_VERIFIED` (a new code is sent) |
 | POST | `/api/auth/request-password-reset` | P, T | `{ email }` → always 200; the server builds the link itself (`auth.md` "Passwords") |
 | POST | `/api/auth/reset-password` | P | `{ token, newPassword }` → 200; every session revoked |
 | POST | `/api/auth/change-password` | U, not demo | `{ currentPassword, newPassword, revokeOtherSessions: true }` → 200 |
 | POST | `/api/auth/sign-in/social` | P | `{ provider: 'google', callbackURL }` → redirect |
 | GET | `/api/auth/callback/google` | P | OAuth callback |
-| GET | `/api/auth/get-session` | P | Current session or null |
-| POST | `/api/auth/sign-out` | U | End session |
+| ~~GET~~ | ~~`/api/auth/get-session`~~ | ~~P~~ | ~~Current session or null~~ → not built: `/me` says who is signed in (30 Dec 2026) |
+| POST | `/api/auth/sign-out` | ~~U~~ → P (30 Dec 2026: also ends a session that no longer counts) | End session |
 
 **Me and profiles**
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
-| GET | `/me` | U | → `Me` (profile, role, seller status, demo flags, age confirmed, residence country) |
+| GET | `/me` | U | → `Me` (profile, role, seller status, demo flags, age confirmed, residence country; built so far: `packages/shared/src/contracts/profiles.ts`) |
 | PATCH | `/me` | U | `ProfilePatch` (name, bio, social, locale, residence country, avatar photo) → `Me` |
 | PUT | `/me/handle` | U | `{ handle }` → `Me`; 409 `HANDLE_TAKEN`, 429-like `HANDLE_CHANGE_TOO_SOON` (30 days) |
 | PUT | `/me/birth-date` | U, not demo | `{ birthDate }` → `Me`; **set once** (409 if already set; support changes it) |

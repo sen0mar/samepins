@@ -10,6 +10,14 @@ images:
     tag: dev
   pullPolicy: IfNotPresent
 
+# Where the pages are: cookies, and requests that change something, belong to this address.
+siteUrl: http://127.0.0.1:8080
+
+# What signing in needs. The Secret is created outside the chart, like the database's
+# (deploy/secrets/sign-in.yaml in prod), with the keys session-secret, ip-hash-key, turnstile-secret.
+auth:
+  existingSecret: samepins-auth
+
 database:
   host: postgres
   name: samepins
@@ -24,6 +32,8 @@ api:
   # Two replicas: a rollout or a crash never takes the API down (docs/infra/decisions-platform.md).
   replicas: 2
   logLevel: info
+  # Its AWS role, to send emails. Empty = none can leave: only prod has one (values-prod.yaml).
+  awsRole: ''
   # Starting values until prod is measured (docs/infra/open-questions.md "Is 2 GB RAM enough").
   resources:
     requests:

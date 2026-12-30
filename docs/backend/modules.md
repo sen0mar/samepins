@@ -7,11 +7,11 @@ apps/api/src/
   app.ts                 composition root: builds the Express app from config + adapters (no listen)
   server.ts              entry point: loads the config, calls start.ts, stops on SIGTERM/SIGINT
   start.ts               starts listeners (3000, 3001, 9464), SQS consumer, pg-boss; graceful shutdown
-                         (built 22 Dec 2026: 3000 + 9464; 3001, SQS and pg-boss join with their features)
+                         (built 22 Dec 2026: 3000 + 9464; pg-boss 30 Dec 2026; 3001 and SQS join with their features)
   cli.ts                 CronJob entry: `node dist/cli.js <job-name>`
   shared/                errors + problem handler, contract helper (implement/validate), client-ip,
                          auth guards, logger, config (Zod env), db + tx helper, pagination, rate limit
-  integrations/          stripe/ s3/ sqs/ ses/ cloudfront/ photon/ ecb/ turnstile/
+  integrations/          stripe/ s3/ sqs/ email/ (SES) cloudfront/ photon/ ecb/ turnstile/ pwned-passwords/
                          each = interface + real adapter (+ in-memory fake in packages/test-utils)
   modules/<name>/        <name>.routes.ts → <name>.service.ts → <name>.repository.ts,
                          *.job.ts / *.consumer.ts / *.cron.ts, index.ts (the only public file)

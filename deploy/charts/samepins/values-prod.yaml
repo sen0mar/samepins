@@ -7,6 +7,12 @@ images:
   web:
     repository: 226618802506.dkr.ecr.eu-west-1.amazonaws.com/samepins/web
 
+siteUrl: https://samepins.com
+
+# infra/platform/pod-roles.tf.
+api:
+  awsRole: arn:aws:iam::226618802506:role/api
+
 # Output `cdn` of infra/platform; the role: infra/platform/pod-roles.tf.
 cdn:
   distributionId: E31HDJLU7GMXBD

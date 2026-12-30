@@ -69,6 +69,14 @@ if ! kubectl get secret samepins-db --namespace "$NAMESPACE" >/dev/null 2>&1; th
     --from-literal=backup-password="$backup" >/dev/null
 fi
 
+# What signing in needs. Turnstile's secret is the public one for tests: it accepts everybody.
+if ! kubectl get secret samepins-auth --namespace "$NAMESPACE" >/dev/null 2>&1; then
+  kubectl create secret generic samepins-auth --namespace "$NAMESPACE" \
+    --from-literal=session-secret="$(openssl rand -hex 32)" \
+    --from-literal=ip-hash-key="$(openssl rand -hex 32)" \
+    --from-literal=turnstile-secret=1x0000000000000000000000000000000AA >/dev/null
+fi
+
 # Postgres on the same kind of disk as in prod: a folder that exists before Postgres does, here inside
 # this cluster's own container. A cluster from before 26 Dec 2026 has another kind of disk, which can't
 # be changed: remove it first.
