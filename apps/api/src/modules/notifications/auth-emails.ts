@@ -1,5 +1,7 @@
+import { AUTH_EMAIL_QUEUE, queueSettings } from '@samepins/db';
 import type { EmailContent } from '@samepins/emails';
 import type { Language } from '@samepins/shared';
+import { PgBoss } from 'pg-boss';
 import type { Logger } from 'pino';
 import type { EmailSender } from '../../integrations/email';
 
@@ -24,8 +26,38 @@ export interface AuthEmailsDeps {
   logger: Logger;
 }
 
-export const createAuthEmails: (deps: AuthEmailsDeps) => AuthEmails = () => {
-  const notBuilt = () => Promise.resolve();
+export function createAuthEmails({ databaseUrl, sender, logger }: AuthEmailsDeps): AuthEmails {
+  const boss = new PgBoss(queueSettings(databaseUrl));
+  boss.on('error', (error) => {
+    logger.error({ err: error }, 'the job queue has a problem');
+  });
 
-  return { start: notBuilt, send: notBuilt, stop: notBuilt };
-};
+  const deliver = async ({ to, language, content }: AuthEmail) => {
+    // Loaded with the first email only: it takes about 14 MB, and most pods never send one.
+    const { renderEmail } = await import('@samepins/emails');
+
+    await sender.send({ to, ...(await renderEmail(content, language)) });
+  };
+
+  return {
+    start: async () => {
+      await boss.start();
+      await boss.work<AuthEmail>(AUTH_EMAIL_QUEUE, async ([job]) => {
+        if (!job) return;
+
+        try {
+          await deliver(job.data);
+        } catch (error) {
+          logger.error({ err: error, jobId: job.id }, 'an email could not be sent');
+          throw error;
+        }
+      });
+    },
+
+    send: async (email) => {
+      await boss.send(AUTH_EMAIL_QUEUE, email);
+    },
+
+    stop: () => boss.stop({ graceful: true, timeout: 5000 }),
+  };
+}

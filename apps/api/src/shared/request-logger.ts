@@ -27,8 +27,12 @@ export function requestLogger(logger: Logger) {
       res: (res: ServerResponse) => ({ statusCode: res.headersSent ? res.statusCode : null }),
       err: serializeError,
     },
-    customProps: (req: IncomingMessage & { route?: { path?: string } }) => ({
+    customProps: (
+      req: IncomingMessage & { route?: { path?: string } },
+      res: ServerResponse & { locals?: { user?: { id: string } } },
+    ) => ({
       route: req.route?.path,
+      userId: res.locals?.user?.id,
     }),
   });
 }

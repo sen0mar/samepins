@@ -3,11 +3,15 @@ import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
 import type { LeakedPasswords } from './integrations/pwned-passwords';
 import type { BotCheck } from './integrations/turnstile';
+import { createAuth } from './modules/auth';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
+import { createLegal, legalRoutes } from './modules/legal';
 import type { AuthEmail } from './modules/notifications';
+import { createProfiles, profilesRoutes } from './modules/profiles';
 import { mountRoutes } from './shared/contract';
 import { notFound, problemHandler, type ProblemHandlerDeps } from './shared/errors';
 import { buildOpenApiDocument } from './shared/openapi';
+import { createRateLimiter } from './shared/rate-limit';
 import { requestLogger } from './shared/request-logger';
 import { onlyFromOurSite } from './shared/same-site';
 
@@ -66,9 +70,18 @@ export function createApp(deps: AppDeps): BuiltApp {
 }
 
 /** The modules, each given what it needs. */
-function buildRoutes({ health }: AppDeps) {
-  const routes = Router();
-  mountRoutes(routes, healthRoutes(health));
+function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
+  const limiter = createRateLimiter({ db, hmacKey: secrets.ipHmac });
+  const legal = createLegal(db);
+  const profiles = createProfiles(db);
+  const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
 
-  return { routes, settled: () => Promise.resolve() };
+  const routes = Router();
+  mountRoutes(
+    routes,
+    [...healthRoutes(health), ...auth.routes, ...profilesRoutes(), ...legalRoutes(legal)],
+    auth.authenticate,
+  );
+
+  return { routes, settled: auth.settled };
 }
