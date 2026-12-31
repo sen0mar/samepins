@@ -2,12 +2,16 @@ import type { Db } from '@samepins/db';
 import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
 import type { LeakedPasswords } from './integrations/pwned-passwords';
+import type { LinkSigner } from './integrations/cloudfront';
 import type { StripeMode, StripeModes } from './integrations/stripe';
 import type { BotCheck } from './integrations/turnstile';
 import { createAuth } from './modules/auth';
+import { checkoutRoutes, createViewerService } from './modules/checkout';
+import { createGuidePreviews, guidePreviewRoutes } from './modules/guides';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
 import { createLegal, legalRoutes } from './modules/legal';
 import type { AuthEmail } from './modules/notifications';
+import { createPhotoLinks } from './modules/photos';
 import { createProfiles, profilesRoutes } from './modules/profiles';
 import { createSellers, sellersRoutes } from './modules/sellers';
 import { createWebhooks, webhooksRouter } from './modules/webhooks';
@@ -30,6 +34,10 @@ export interface AppDeps extends ProblemHandlerDeps {
   stripe: StripeModes;
   /** What ordinary accounts sell with (docs/backend/stripe.md "Setup"). */
   sellerMode: StripeMode;
+  /** Signs the links to photos. Undefined on a laptop, where nobody checks them. */
+  signLink?: LinkSigner | undefined;
+  /** Where everyone is on a laptop, which has no CloudFront. */
+  devViewerCountry?: string | undefined;
 }
 
 export interface BuiltApp {
@@ -83,6 +91,8 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
   const profiles = createProfiles(db);
   const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
   const sellers = createSellers({ ...deps, db, legal });
+  const guides = createGuidePreviews({ db, sellers, photoLinks: createPhotoLinks(deps) });
+  const viewers = createViewerService({ ...deps, guides, sellers, profiles });
 
   const routes = Router();
   mountRoutes(
@@ -93,6 +103,8 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
       ...profilesRoutes(profiles),
       ...legalRoutes(legal),
       ...sellersRoutes(sellers),
+      ...guidePreviewRoutes(guides),
+      ...checkoutRoutes(viewers),
     ],
     auth.authenticate,
   );

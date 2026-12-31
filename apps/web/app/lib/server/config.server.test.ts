@@ -6,6 +6,7 @@ describe('loadWebConfig', () => {
     expect(loadWebConfig({})).toEqual({
       NODE_ENV: 'development',
       PORT: 4173,
+      SITE_URL: 'http://localhost:5173',
       API_INTERNAL_URL: DEV_API_URL,
       TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
     });
@@ -15,6 +16,7 @@ describe('loadWebConfig', () => {
     const config = loadWebConfig({
       NODE_ENV: 'production',
       PORT: '8080',
+      SITE_URL: 'https://samepins.com',
       API_INTERNAL_URL: 'http://api.prod.svc:3001',
       TURNSTILE_SITE_KEY: 'site-key',
     });
@@ -22,15 +24,20 @@ describe('loadWebConfig', () => {
     expect(config).toMatchObject({ PORT: 8080, API_INTERNAL_URL: 'http://api.prod.svc:3001' });
   });
 
-  it('refuses to start in production without the API URL', () => {
-    expect(() => loadWebConfig({ NODE_ENV: 'production' })).toThrow(/API_INTERNAL_URL/);
-  });
+  it.each(['SITE_URL', 'API_INTERNAL_URL', 'TURNSTILE_SITE_KEY'])(
+    'refuses to start in production without %s',
+    (missing) => {
+      const settings = {
+        SITE_URL: 'https://samepins.com',
+        API_INTERNAL_URL: 'http://api.prod.svc:3001',
+        TURNSTILE_SITE_KEY: 'site-key',
+      };
 
-  it('refuses to start in production with the test key of the bot check', () => {
-    expect(() =>
-      loadWebConfig({ NODE_ENV: 'production', API_INTERNAL_URL: 'http://api.prod.svc:3001' }),
-    ).toThrow(/TURNSTILE_SITE_KEY/);
-  });
+      expect(() =>
+        loadWebConfig({ NODE_ENV: 'production', ...settings, [missing]: undefined }),
+      ).toThrow(new RegExp(missing));
+    },
+  );
 
   it("knows another map's address only when it is given, and only over https", () => {
     const address = 'https://tiles.example.test/styles/liberty';

@@ -6,6 +6,10 @@
     "title": "Page not found",
     "body": "This page doesn’t exist, or it moved."
   },
+  "gone": {
+    "title": "Guide no longer available",
+    "body": "It isn’t for sale any more."
+  },
   "error": {
     "title": "Something went wrong",
     "body": "Please try again in a few minutes."

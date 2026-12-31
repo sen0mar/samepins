@@ -2,6 +2,7 @@
   "codes": {
     "VALIDATION_FAILED": "Some fields need fixing.",
     "NOT_FOUND": "We couldn’t find that.",
+    "GUIDE_GONE": "This guide is no longer available.",
     "PAYLOAD_TOO_LARGE": "That’s too big to send.",
     "UNSUPPORTED_MEDIA_TYPE": "That didn’t work. Please reload the page and try again.",
     "WRONG_ORIGIN": "That didn’t work. Please open samepins.com and try again.",

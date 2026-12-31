@@ -27,6 +27,7 @@ export class TooManyAttempts extends AppError {
 const TITLES: Record<ErrorCode, string> = {
   VALIDATION_FAILED: 'The request is not valid',
   NOT_FOUND: 'Not found',
+  GUIDE_GONE: 'This guide is no longer available',
   PAYLOAD_TOO_LARGE: 'The request body is too large',
   UNSUPPORTED_MEDIA_TYPE: 'The body must be JSON',
   WRONG_ORIGIN: 'The request does not come from our site',

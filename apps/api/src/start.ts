@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createDb } from '@samepins/db';
 import { createApp } from './app';
+import { createLinkSigner } from './integrations/cloudfront';
 import { createConsoleSender, createSesSender } from './integrations/email';
 import { createPwnedPasswords } from './integrations/pwned-passwords';
 import { createStripeModes } from './integrations/stripe';
@@ -42,6 +43,8 @@ export async function startApi(config: Config): Promise<RunningApi> {
     sellerMode: config.STRIPE_MODE,
     stripe: createStripeModes(stripeSettings(config), logger),
     sendEmail: emails.send,
+    signLink: linkSigner(config),
+    devViewerCountry: config.DEV_VIEWER_COUNTRY,
   });
 
   // Not awaited: without its database the API still starts, and says so on its readiness probe.
@@ -64,6 +67,11 @@ export async function startApi(config: Config): Promise<RunningApi> {
   };
 
   return { ports: { http: port(http), ops: port(ops) }, stop };
+}
+
+/** Without a key, photos have plain links: right on a laptop, refused by CloudFront. */
+function linkSigner({ CLOUDFRONT_PRIVATE_KEY: privateKey, CLOUDFRONT_KEY_PAIR_ID: id }: Config) {
+  return privateKey && id ? createLinkSigner({ id, privateKey }) : undefined;
 }
 
 const stripeSettings = (config: Config) => ({

@@ -5,11 +5,11 @@
 - **MapLibre via `react-map-gl`**, lazy-loaded only where a map is shown (~~preview: when it scrolls into view~~ → always when it comes near the screen). A fixed-size placeholder avoids layout shift. **Built** (31 Dec 2026): `WorldMap` in `features/map`; if its code can't load or the browser can't draw maps, a sentence takes its place and the page goes on. Its code (about 285 kB compressed, plus a worker of 144 kB) is larger than the rest of the app, so nothing else may import `map-canvas.tsx`. The preview map has a **lower max zoom** (~13, tune) than the reader, to save tile requests (decided 20 Dec 2026).
 - **Our own styles:** ~~two style JSON files (light, dark) built~~ → one style made in the browser (31 Dec 2026: files would repeat the colours of `design/tokens.css`) from Protomaps' base layers with the page's `--map-*` tokens; ~~swapped~~ → made again when the theme changes. Quiet basemap, no POI icons (our stops are the POIs), no road numbers, one-way arrows or house numbers. Details: `design/README.md`.
 - **Self-hosted assets:** tiles `/tiles/<map-version>/{z}/{x}/{y}` (browser cache 30 days; the version changes when the world map is refreshed), glyphs (Protomaps **Noto Sans**, includes Japanese/CJK) and a few sprites under `/assets/map/`. Labels in the UI language (`name:xx`). **"© OpenStreetMap"** always visible.
-- **Pins:** one GeoJSON layer; numbered pins in the day colour (8 colours, day 9 reuses day 1). Hidden stops: dashed city-level circles, never a point.
+- **Pins:** ~~one GeoJSON layer~~ → elements of the page on top of the map (`features/map/map-marks.tsx`, 31 Dec 2026: a map layer can't draw dashed circles, and a guide has at most 5 pins here; look again for the reader, which shows every stop); numbered pins in the day colour (8 colours, day 9 reuses day 1). Hidden stops: dashed city-level circles, never a point. They are 5 km around the rough area and grow with the zoom, so coming closer never makes a place look more exact.
 - **Behaviour:** zoom to fit each day when switching days; two-finger pan on scrolling pages (cooperative gestures); north stays up, because there is no compass to turn the map back with; full-screen mode in the reader.
 - **Editor:** tap to place, drag the pin, or place search; photo GPS is only a suggestion. No road lines.
-- **Emergency switch:** config `MAP_STYLE_URL` → OpenFreeMap (their colours, their credit line). A page's loader passes it to `WorldMap`, and only then may the browser reach that address. How: `infra/README.md` "World map".
-- **On the laptop:** `pnpm dev` and Storybook show the real site's tiles, letters and icons (`apps/web/dev-proxy.ts`).
+- **Emergency switch:** config `MAP_STYLE_URL` → OpenFreeMap (their colours, their credit line). A page's loader passes it to `WorldMap`, and only then may the browser reach that address. The first page a visitor opens carries it to the next ones (`data-map-style` on `<html>`). How: `infra/README.md` "World map".
+- **On the laptop:** `pnpm dev` and Storybook show the real site's tiles, letters and icons (`apps/web/dev-proxy.ts`); `pnpm dev` also serves the sample guide's pictures.
 - **Accessibility:** the stop list is the equivalent of the map; every map action can be done from the list.
 
 ## i18n
@@ -22,7 +22,7 @@
 
 ## SEO and sharing
 
-- Each route's `meta` sets title, description, canonical, `hreflang` (en, es, it, fr, `x-default`; absolute URLs; each language is its own canonical), Open Graph and Twitter `summary_large_image`. Guides: "9 days in Japan · €8" + cover; profiles: avatar.
+- Each route's `meta` sets title, description, canonical, `hreflang` (en, es, it, fr, `x-default`; absolute URLs; each language is its own canonical), Open Graph and Twitter `summary_large_image`. Guides: "9 days in Japan · €8" + cover; profiles: avatar. Built for guides (31 Dec 2026, `lib/seo`; the web pod gets the address of the site as `SITE_URL`).
 - **Filtered results:** a country-only filter → canonical to the country page; anything more → `noindex, follow`. App pages → `noindex`; `robots.txt` blocks app routes and `/api/`.
 - **Sitemap:** index → guides, sellers, static pages; each URL lists its 4 language versions; built from `/public/sitemap` (demo guides never appear).
 - **Structured data:** `WebSite` + `BreadcrumbList` at MVP; `Product` + `AggregateRating` in V1 (as planned).

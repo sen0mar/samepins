@@ -105,7 +105,7 @@ Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP
 | GET | `/public/home` | → recent + top-rated `GuideCard[]` |
 | GET | `/public/countries` | → countries with guide counts |
 | GET | `/public/guides?country=&styles=&lengthMin=&lengthMax=&budget=&months=&sort=&cursor=&limit=` | → `Page<GuideCard>` |
-| GET | `/public/guides/:code` | → `GuidePreview` (chosen stops in full; hidden stops as day + city + blurred photos + city-level areas; blurred photos come as inline `blurData` placeholders, `blur.webp` URL as fallback; signed `og.jpg` cover URL for Open Graph tags) |
+| GET | `/public/guides/:code` | → `GuidePreview` (chosen stops in full; hidden stops as day + city + number of stops + at most 3 blurred photos + city-level areas (the middle of that day's hidden stops in the city, rounded to ~5 km); blurred photos come as inline `blurData` placeholders, `blur.webp` URL as fallback; signed `og.jpg` cover URL for Open Graph tags; the budget tips only as "there are some"). Built 31 Dec 2026 without the rating (phase 6). Unknown, draft or **demo** guide → 404 (the page is cached for everybody); unpublished or removed → 410 `GUIDE_GONE` |
 | POST | `/public/guides/:code/view` | (V1) views beacon: accepts requests without cookies (`credentials: 'omit'`), deduplicated by IP HMAC per day → 204 |
 | GET | `/public/guides/:code/reviews?cursor=` | → `Page<Review>` |
 | GET | `/public/sitemap` | → guide codes/slugs/updated, handles |
@@ -115,7 +115,7 @@ Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
-| GET | `/guides/:code/viewer` | P or U | → `{ owned, isOwnGuide, canBuy, blockReason?, waiverTextId }`. Reasons: `sign_in`, `not_eu_location`, `not_eu_residence`, `residence_missing`, `age_needed`, `own_guide`, `demo_real_guide`, `seller_unavailable`, `suspended` |
+| GET | `/guides/:code/viewer` | P or U | → `{ owned, isOwnGuide, canBuy, blockReason?, waiverTextId }`. Reasons: `sign_in`, `not_eu_location`, `not_eu_residence`, `residence_missing`, `age_needed`, `own_guide`, `demo_real_guide`, `seller_unavailable`, `suspended`: the first that applies. Built 31 Dec 2026 with `isOwnGuide`, `canBuy` and `blockReason` (null = none); `owned` and `waiverTextId` join with the checkout (3.6) |
 | POST | `/checkout` | U, T on first purchase only if rate limit hit | `{ guideCode, waiverTextId, waiverAccepted: true, residenceCountry? }` → `{ checkoutUrl }` |
 | GET | `/purchases/:id` | buyer | → `PurchaseStatus` (the success page polls until `paid`) |
 | GET | `/library` | U | → bought guides + saved trips |

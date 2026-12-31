@@ -10,6 +10,7 @@ export default defineConfig({
     'src/bootstrap.ts',
     'src/clear-pages.ts',
     'src/smoke-test.ts',
+    'src/sample-guide.ts',
   ],
   format: 'esm',
   platform: 'node',

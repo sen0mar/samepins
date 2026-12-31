@@ -4,6 +4,8 @@
 
 ### Guides
 
+> **Built (31 Dec 2026, step 3.5, migrations 0006 and 0007):** the six tables with what the guide page and its sample guide need. The rest comes with the step that uses it: on `guides` the reason for unpublishing, `adult_by_moderator`, the copied fields of cards and filters, ratings, sales and `first_published_at` / `removed_at`; the listing indexes and `public_guides`; `fx_rate_date`; `place_ref`; the length limits of the texts; the GiST and trigram indexes of the copy checks. Until the editor exists (4.2) the app only has SELECT.
+
 **`guides`**: the stable identity of a guide plus the copied fields that cards and filters need.
 
 | Column | Type | Rules |
@@ -13,7 +15,7 @@
 | is_demo | boolean NOT NULL | FK `(seller_id, is_demo)` → profiles `(user_id, is_demo)` `CASCADE` |
 | status | text NOT NULL DEFAULT 'draft' | CHECK in (draft, published, unpublished, removed, taken_down) |
 | unpublished_reason | text | CHECK in (seller, account_deleted, suspended); set only when status = unpublished |
-| current_version_id | uuid | FK → guide_versions, `DEFERRABLE INITIALLY DEFERRED` (circular). CHECK `status = 'draft' OR current_version_id IS NOT NULL` |
+| current_version_id | uuid | FK `(current_version_id, id)` → guide_versions `(id, guide_id)`, so never another guide's version; `DEFERRABLE INITIALLY DEFERRED` (circular). CHECK `status = 'draft' OR current_version_id IS NOT NULL` |
 | language | text NOT NULL | the seller's language (ISO 639-1) |
 | price_cents | integer | CHECK `BETWEEN 500 AND 5000 AND price_cents % 100 = 0`; NOT NULL once published (CHECK). Lives here, not on versions: a price change isn't new content and applies to new buyers only |
 | adult_by_moderator | boolean NOT NULL DEFAULT false | the moderator "add 18+" action |
@@ -41,7 +43,7 @@ Indexes (all partial `WHERE status = 'published' AND NOT is_demo`, so only liste
 | state | text NOT NULL DEFAULT 'draft' | CHECK in (draft, published, superseded) |
 | title | text | 5–100 chars |
 | summary, general_tips, budget_tips | text | length limits by CHECK |
-| cover_photo_id | uuid | FK `(cover_photo_id, seller_id)` → photos `(id, owner_id)` |
+| cover_photo_id | uuid | FK `(cover_photo_id, seller_id)` → photos `(id, owner_id)`, deferred like the one of `guide_stop_photos` |
 | countries | char(2)[] | CHECK `cardinality BETWEEN 1 AND 10` |
 | travel_month, travel_year | smallint | 1–12; 2000–2100 |
 | length_days | smallint | 1–90; must equal the number of days (publish service) |
@@ -56,7 +58,7 @@ Constraints:
 - CHECK `state = 'draft' OR (title, summary, cover_photo_id, countries, travel_month, travel_year, length_days, budget_* all NOT NULL)`: drafts can be half-filled, frozen versions can't.
 - Partial UNIQUE `(guide_id) WHERE state = 'draft'` (one draft per guide) and `(guide_id) WHERE state = 'published'` (one current version).
 - UNIQUE `(id, seller_id)`, UNIQUE `(id, guide_id)` (composite FK targets).
-- **Trigger `forbid_frozen_version_changes`** on `guide_versions`, `guide_days`, `guide_stops`, `guide_stop_photos`: rejects UPDATE/DELETE when the version's state isn't `draft`. The only allowed change is `published → superseded`, plus `CASCADE` deletes of unsold superseded versions by the cleanup job (purchases `RESTRICT` protects sold ones).
+- **Trigger `forbid_frozen_version_changes`** on `guide_versions`, `guide_days`, `guide_stops`, `guide_stop_photos`: rejects ~~UPDATE/DELETE~~ → any change, new days, stops and photos included, when the version's state isn't `draft`. The only allowed change is `published → superseded`, plus `CASCADE` deletes of unsold superseded versions by the cleanup job (purchases `RESTRICT` protects sold ones) and of a whole guide, with its seller for a demo account (31 Dec 2026).
 
 **Edit flow:** first edit of a live guide copies the current version into a new `draft` (copy-on-write). Publishing runs the checks; on success the draft becomes `published`, the old version `superseded`, and `guides` gets the new current version and copied fields, all in one transaction. A nightly job deletes superseded versions that nobody bought.
 
@@ -85,4 +87,4 @@ Constraints and indexes: UNIQUE `(id, seller_id)`; `(version_id)`; **GiST `(loca
 
 The preview map's "city-level area" for hidden stops is computed by the API at read time (centroid of that day's hidden stops in a city, rounded to ~5 km); exact pins never leave the server.
 
-**`guide_stop_photos`**: `stop_id`, `seller_id`, `photo_id`, `position smallint CHECK 1–10`. PK `(stop_id, position)` → **at most 10 photos per stop**; UNIQUE `(stop_id, photo_id)`; FK `(stop_id, seller_id)` → guide_stops `(id, seller_id)` `CASCADE`; FK `(photo_id, seller_id)` → photos `(id, owner_id)` `RESTRICT` → **only the seller's own photos**. Index `(photo_id)`. The 150-per-guide and 5-minimum rules are checked by the publish service.
+**`guide_stop_photos`**: `stop_id`, `seller_id`, `photo_id`, `position smallint CHECK 1–10`. PK `(stop_id, position)` → **at most 10 photos per stop**; UNIQUE `(stop_id, photo_id)`; FK `(stop_id, seller_id)` → guide_stops `(id, seller_id)` `CASCADE`; FK `(photo_id, seller_id)` → photos `(id, owner_id)` ~~`RESTRICT`~~ → `DEFERRABLE INITIALLY DEFERRED`: a used photo still can't be deleted, but a demo account can go with its photos and guides in one transaction, which `RESTRICT` refused (31 Dec 2026) → **only the seller's own photos**. Index `(photo_id)`. The 150-per-guide and 5-minimum rules are checked by the publish service.

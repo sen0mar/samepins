@@ -77,7 +77,7 @@ Mobile-first, same markup on desktop (two columns from 900 px). Order on phones:
 
 ## Icons
 
-**Lucide** (shadcn's set), 2 px stroke, 20 px default. Stop categories: sleep `bed`, eat `utensils`, see `landmark`, do `ticket`, transport `train-front`, other `map-pin`. Also `lock`, `badge-check` (Trusted), `star`, `wallet`, `clock`, `calendar`, `languages`, `globe` (Online only), `zap` (Instant), `flag` (Report).
+**Lucide** (shadcn's set, package `lucide-react`), 2 px stroke, 20 px default. Stop categories: sleep `bed`, eat `utensils`, see `landmark`, do `ticket`, transport `train-front`, other `map-pin`. Also `lock`, `badge-check` (Trusted), `star`, `wallet`, `clock`, `calendar`, `languages`, `globe` (Online only), `zap` (Instant), `flag` (Report).
 
 ## Notes for other docs
 

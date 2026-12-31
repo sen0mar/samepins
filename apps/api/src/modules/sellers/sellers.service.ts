@@ -24,11 +24,18 @@ interface NewSellerInput {
   locale: Language;
 }
 
+/** Someone who sells, as a guide knows them. */
+type Seller = Pick<Me, 'id' | 'isDemo'>;
+
 export interface SellersService {
   status: (me: Me) => Promise<SellerStatus>;
   /** Keeps the agreement, opens a Stripe account and gives the page to go on with. */
   start: (me: Me, input: NewSellerInput) => Promise<string>;
   continueOnboarding: (me: Me, locale: Language) => Promise<string>;
+  /** Private person or business, as EU law makes us tell buyers. */
+  typeOf: (seller: Seller) => Promise<SellerType>;
+  /** Whether Stripe lets this seller be paid today. */
+  canBePaid: (seller: Seller) => Promise<boolean>;
   /** What Stripe tells us later, in the transaction of the event that said it. */
   applyProgress: (answer: StripeAnswer, tx: DbOrTx) => Promise<void>;
   applyDisconnection: (stripeAccountId: string, tx: DbOrTx) => Promise<void>;
@@ -47,12 +54,17 @@ export function createSellersService(deps: SellersServiceDeps): SellersService {
   const { repo, legal, stripe, sellerMode, siteUrl } = deps;
 
   /** Demo accounts never touch real money, whatever the others use. */
-  const sellingAs = ({ id, isDemo }: Me): { key: SellerKey; gateway: StripeGateway } => {
-    const mode = isDemo ? 'test' : sellerMode;
+  const modeOf = ({ isDemo }: Pick<Me, 'isDemo'>) => (isDemo ? 'test' : sellerMode);
+
+  const find = (seller: Seller) =>
+    repo.find({ userId: seller.id, livemode: modeOf(seller) === 'live' });
+
+  const sellingAs = (me: Me): { key: SellerKey; gateway: StripeGateway } => {
+    const mode = modeOf(me);
     const gateway = stripe[mode];
     if (!gateway) throw new AppError(503, 'SERVICE_UNAVAILABLE', 'Selling is not set up yet');
 
-    return { key: { userId: id, livemode: mode === 'live' }, gateway };
+    return { key: { userId: me.id, livemode: mode === 'live' }, gateway };
   };
 
   const onboardingUrl = async (me: Me, seller: SellerRow, locale: Language) => {
@@ -95,6 +107,9 @@ export function createSellersService(deps: SellersServiceDeps): SellersService {
 
       return onboardingUrl(me, seller, locale);
     },
+
+    typeOf: async (seller) => (await find(seller))?.sellerType ?? 'private',
+    canBePaid: async (seller) => (await find(seller))?.chargesEnabled ?? false,
 
     applyProgress: repo.saveProgress,
     applyDisconnection: repo.forgetStripeAccount,

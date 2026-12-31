@@ -2,6 +2,7 @@
   "codes": {
     "VALIDATION_FAILED": "Hay campos que corregir.",
     "NOT_FOUND": "No lo hemos encontrado.",
+    "GUIDE_GONE": "Esta guía ya no está disponible.",
     "PAYLOAD_TOO_LARGE": "Es demasiado grande para enviarlo.",
     "UNSUPPORTED_MEDIA_TYPE": "No ha funcionado. Recarga la página e inténtalo de nuevo.",
     "WRONG_ORIGIN": "No ha funcionado. Abre samepins.com e inténtalo de nuevo.",

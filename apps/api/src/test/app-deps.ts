@@ -2,6 +2,7 @@ import { createDb } from '@samepins/db';
 import { fakeSignUpServices, fakeStripe } from '@samepins/test-utils';
 import pino, { type Logger } from 'pino';
 import type { AppDeps } from '../app';
+import type { LinkSigner } from '../integrations/cloudfront';
 import { createStripeGateway, type StripeMode } from '../integrations/stripe';
 import { createHealthService } from '../modules/health';
 import type { Pool } from '../shared/db';
@@ -17,6 +18,7 @@ export interface TestAppChange {
   sellerMode?: StripeMode;
   /** Real money is set up too. */
   hasLiveKey?: boolean;
+  signLink?: LinkSigner;
 }
 
 /** Everything the app needs on a test database, with fakes for the services outside. */

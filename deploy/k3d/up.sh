@@ -90,7 +90,7 @@ helm upgrade --install postgres deploy/charts/postgres --namespace "$NAMESPACE" 
 NO_SENTRY=https://madeup@errors.invalid/1
 helm upgrade --install samepins deploy/charts/samepins --namespace "$NAMESPACE" \
   --set images.api.tag="$TAG" --set images.web.tag="$TAG" --set database.name="$DATABASE" \
-  --set sentry.dsn="$NO_SENTRY" \
+  --set sentry.dsn="$NO_SENTRY" --set sampleGuide.enabled=true \
   --wait --timeout 5m
 
 echo "Samepins is up on http://127.0.0.1:$HTTP_PORT"

@@ -6,6 +6,10 @@
     "title": "Page introuvable",
     "body": "Cette page n’existe pas ou a été déplacée."
   },
+  "gone": {
+    "title": "Guide plus disponible",
+    "body": "Il n’est plus en vente."
+  },
   "error": {
     "title": "Une erreur s’est produite",
     "body": "Réessayez dans quelques minutes."

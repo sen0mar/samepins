@@ -6,7 +6,7 @@ import { cn } from '~/lib/utils';
 // shadcn Button, styled per design/README.md "Components": pill-shaped, 44/48/56 px tall,
 // the primary one with the hard "pop" shadow.
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-full px-5 text-center font-semibold transition disabled:pointer-events-none disabled:opacity-60',
+  'inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold transition disabled:pointer-events-none disabled:opacity-60',
   {
     variants: {
       variant: {
@@ -18,9 +18,11 @@ const buttonVariants = cva(
         destructive: 'bg-destructive text-destructive-foreground',
       },
       size: {
-        md: 'min-h-11 py-2 text-sm',
-        lg: 'min-h-12 py-2 text-base',
-        xl: 'min-h-14 py-3 text-lg',
+        // Narrow sides, for a quiet button that lines up with the text around it.
+        compact: 'min-h-11 px-3 py-2 text-sm',
+        md: 'min-h-11 px-5 py-2 text-sm',
+        lg: 'min-h-12 px-5 py-2 text-base',
+        xl: 'min-h-14 px-5 py-3 text-lg',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },

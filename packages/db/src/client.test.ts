@@ -2,9 +2,10 @@ import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
 import { eq } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { addDraft, addStop } from '../test/guides';
 import { createDb } from './client';
 import { ROLES } from './roles';
-import { profiles, user } from './schema';
+import { guideStops, profiles, user } from './schema';
 
 let database: TestDatabase;
 let client: pg.Client;
@@ -34,4 +35,17 @@ it('writes and reads our tables, with the names our code uses', async () => {
   const found = await db.query.profiles.findFirst({ where: eq(profiles.userId, userId) });
 
   expect(found).toMatchObject({ displayName: 'Ana', role: 'user', sessionsValidAfter: null });
+});
+
+it('reads where a stop is', async () => {
+  const stop = await addDraft(database);
+  const location = { latitude: 38.7139, longitude: -9.1334 };
+  await addStop(database, stop, { location: `SRID=4326;POINT(-9.1334 38.7139)` });
+
+  const [found] = await createDb(client)
+    .select({ location: guideStops.location })
+    .from(guideStops)
+    .where(eq(guideStops.location, location));
+
+  expect(found).toEqual({ location });
 });

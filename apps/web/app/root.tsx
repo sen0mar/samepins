@@ -3,21 +3,15 @@ import { loadResources } from '@samepins/i18n';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import {
-  isRouteErrorResponse,
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-  useRouteLoaderData,
-} from 'react-router';
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from 'react-router';
 import stylesheet from './app.css?url';
 import { ErrorPage } from './components/layout/error-page';
 import { useNonce } from './lib/csp';
 import { useErrorAttributes } from './lib/error-tracking';
 import { createI18n, languageFromParam } from './lib/i18n';
+import { mapStyleOnPage } from './lib/map-style-on-page';
 import { browserQueryClient, createQueryClient } from './lib/query-client';
+import { serverConfig } from './lib/server/config.server';
 import { THEME_SCRIPT } from './lib/theme';
 import type { Route } from './+types/root';
 
@@ -34,8 +28,15 @@ async function loadRoot({ params }: Route.LoaderArgs | Route.ClientLoaderArgs) {
   return { language, i18n: await loadResources(language, ['common', 'errors']) };
 }
 
-export const loader = loadRoot;
-export const clientLoader = loadRoot;
+export const loader = async (args: Route.LoaderArgs) => ({
+  ...(await loadRoot(args)),
+  mapStyleUrl: serverConfig().MAP_STYLE_URL,
+});
+
+export const clientLoader = async (args: Route.ClientLoaderArgs) => ({
+  ...(await loadRoot(args)),
+  mapStyleUrl: mapStyleOnPage(),
+});
 
 /** `<html lang>`, the theme script before first paint, and React Router's scripts. */
 export function Layout({ children }: { children: ReactNode }) {
@@ -43,7 +44,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const nonce = useNonce();
 
   return (
-    <html lang={data?.language ?? 'en'} {...useErrorAttributes()} suppressHydrationWarning>
+    <html
+      lang={data?.language ?? 'en'}
+      {...useErrorAttributes()}
+      data-map-style={data?.mapStyleUrl}
+      suppressHydrationWarning
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -94,13 +100,12 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const data = useRouteLoaderData<typeof loader>('root');
-  const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   if (!data) return <p>Something went wrong.</p>;
 
   return (
     <Providers data={data}>
-      <ErrorPage notFound={notFound} />
+      <ErrorPage error={error} />
     </Providers>
   );
 }

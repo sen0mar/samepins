@@ -10,6 +10,7 @@ const ENGLISH_PAGE_PATHS = [
   '/?*',
   '/_.data',
   '/legal/*',
+  '/g/*',
   '/sign-in*',
   '/reset-password*',
   '/account*',

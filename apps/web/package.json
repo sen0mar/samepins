@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "react-router dev --host 127.0.0.1",
     "build": "react-router build",
-    "preview": "NODE_ENV=production API_INTERNAL_URL=${API_INTERNAL_URL:-http://127.0.0.1:3000} TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-1x00000000000000000000AA} node --enable-source-maps build/server/index.js",
+    "preview": "NODE_ENV=production SITE_URL=${SITE_URL:-http://127.0.0.1:4173} API_INTERNAL_URL=${API_INTERNAL_URL:-http://127.0.0.1:3000} TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-1x00000000000000000000AA} node --enable-source-maps build/server/index.js",
     "lint": "react-router typegen && eslint .",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
@@ -31,6 +31,7 @@
     "express": "catalog:",
     "i18next": "catalog:",
     "isbot": "catalog:",
+    "lucide-react": "catalog:",
     "maplibre-gl": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",
@@ -39,7 +40,6 @@
     "react-i18next": "catalog:",
     "react-map-gl": "catalog:",
     "react-router": "catalog:",
-    "tailwind-merge": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -47,6 +47,7 @@
     "@playwright/test": "catalog:",
     "@react-router/dev": "catalog:",
     "@samepins/config": "workspace:*",
+    "@samepins/db": "workspace:*",
     "@size-limit/file": "catalog:",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-themes": "catalog:",

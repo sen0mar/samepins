@@ -1,16 +1,27 @@
 import type { Me, RouteContract } from '@samepins/shared';
 import type { Request, RequestHandler, Response, Router } from 'express';
 import type { z } from 'zod';
+import { AppError } from './errors';
 
 type Parsed<Schema> = Schema extends z.ZodType ? z.infer<Schema> : undefined;
+
+type UserOf<Auth> = Auth extends 'user' ? Me : Auth extends 'optional' ? Me | undefined : undefined;
+
+/** Set by the guards, before a handler runs. */
+interface Locals {
+  user?: Me;
+  refusal?: AppError;
+}
 
 /** What a handler gets: the request parts, already validated by the contract. */
 export interface ContractInput<Contract extends RouteContract> {
   params: Parsed<Contract['params']>;
   query: Parsed<Contract['query']>;
   body: Parsed<Contract['body']>;
-  /** Who is signed in, on a route with `auth: 'user'`. */
-  user: Contract['auth'] extends 'user' ? Me : undefined;
+  /** Who is signed in: always someone with `auth: 'user'`, maybe nobody with `auth: 'optional'`. */
+  user: UserOf<Contract['auth']>;
+  /** With `auth: 'optional'`, why nobody is signed in. */
+  refusal: AppError | undefined;
   req: Request;
   /** For cookies only: the answer is what the handler returns. */
   res: Response;
@@ -38,7 +49,8 @@ export function implement<Contract extends RouteContract>(
       params: contract.params?.parse(req.params),
       query: contract.query?.parse(req.query),
       body: contract.body?.parse(req.body),
-      user: (res.locals as { user?: Me }).user,
+      user: (res.locals as Locals).user,
+      refusal: (res.locals as Locals).refusal,
       req,
       res,
     } as ContractInput<Contract>;
@@ -49,20 +61,33 @@ export function implement<Contract extends RouteContract>(
   return { contract, handler };
 }
 
-/** Mounts each route; `authenticate` guards the ones whose contract says `auth: 'user'`. */
+/** Mounts each route; `authenticate` guards it as its contract's `auth` says. */
 export function mountRoutes(
   router: Router,
   routes: ImplementedRoute[],
   authenticate: Authenticate,
 ): void {
   const requireUser: RequestHandler = async (req, res, next) => {
-    (res.locals as { user?: Me }).user = await authenticate(req, res);
+    (res.locals as Locals).user = await authenticate(req, res);
     next();
   };
 
-  for (const { contract, handler } of routes) {
-    const guards = contract.auth === 'user' ? [requireUser] : [];
+  const lookForUser: RequestHandler = async (req, res, next) => {
+    const locals = res.locals as Locals;
 
-    router[contract.method](contract.path, ...guards, handler);
+    try {
+      locals.user = await authenticate(req, res);
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      locals.refusal = error;
+    }
+
+    next();
+  };
+
+  const guards = { public: [], user: [requireUser], optional: [lookForUser] };
+
+  for (const { contract, handler } of routes) {
+    router[contract.method](contract.path, ...guards[contract.auth], handler);
   }
 }

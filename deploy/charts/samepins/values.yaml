@@ -35,6 +35,13 @@ stripe:
   mode: test
   existingSecret: samepins-stripe
 
+# What signs the links to photos (docs/backend/overview.md "Photo access"): the name CloudFront gave the
+# public key, and the Secret with the private one (deploy/secrets/photos.yaml in prod). Empty = plain
+# links, for a place without CloudFront.
+photos:
+  signingKeyId: ''
+  existingSecret: samepins-photos
+
 database:
   host: postgres
   name: samepins
@@ -84,6 +91,15 @@ jobs:
       memory: 96Mi
     limits:
       memory: 192Mi
+
+# The sample guide, until real ones exist (docs/database/operations.md "Seed data"). `awsRole` and
+# `photosBucket`: to upload its pictures. `stripeAccount`: its seller's, in Stripe's test mode. Without
+# it nobody can buy the guide.
+sampleGuide:
+  enabled: false
+  awsRole: ''
+  photosBucket: ''
+  stripeAccount: ''
 
 # After each release; empty = that Job doesn't exist (only prod has a CloudFront: values-prod.yaml).
 cdn:

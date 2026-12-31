@@ -21,7 +21,7 @@
 | 15+ account | sign-up hook | Required checkbox → signed cookie → `min_age_confirmed_at` |
 | 18+ seller | `POST /seller` | Birth date (asked if missing) ≥ 18; Stripe also verifies |
 | 18+ guide | checkout + viewer state | Confirmed birth date ≥ 18 (self-declared, set once) |
-| EU-only buying | checkout + viewer state | `CloudFront-Viewer-Country` ∈ EU27 **and** declared residence ∈ EU27; a missing header blocks the purchase (fail closed; dev config can override). Both stored on the purchase; card country added by the webhook. VAT country = declared residence |
+| EU-only buying | checkout + viewer state | `CloudFront-Viewer-Country` ∈ EU27 **and** declared residence ∈ EU27; a missing header blocks the purchase (fail closed; dev config can override: `DEV_VIEWER_COUNTRY`). Both stored on the purchase; card country added by the webhook. VAT country = declared residence |
 | Suspended | `requireUser` + session-create hook | Suspended users can't sign in; their sessions are deleted on suspension |
 
 ## Passwords

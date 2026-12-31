@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./sample-guide": "./src/sample-guide/content.ts",
     "./test-setup": "./test/global-setup.ts"
   },
   "scripts": {
@@ -12,6 +13,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
+    "db:seed": "tsx --env-file-if-exists=../../.env src/sample-guide/cli.ts",
     "db:setup": "tsx --env-file-if-exists=../../.env src/cli.ts"
   },
   "dependencies": {

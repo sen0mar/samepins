@@ -19,7 +19,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 COPY --from=prune /repo/out/full/ .
 RUN pnpm --filter @samepins/api build
 
-# 3. The runtime: node, the bundle and the migrations (read by `node dist/migrate.js`, the Job).
+# 3. The runtime: node, the bundle, the migrations (read by `node dist/migrate.js`, the Job) and the
+# sample guide's pictures (`dist/sample-guide.js`).
 FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 # Alpine's security fixes land before a new node image does. npm, npx, corepack and yarn only
 # install things: not needed at runtime, and a source of CVEs.
@@ -30,6 +31,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /repo/apps/api/dist ./dist
 COPY --from=build /repo/packages/db/migrations ./migrations
+COPY --from=build /repo/packages/db/sample-photos ./sample-photos
 # The image's `node` user, by number so Kubernetes' runAsNonRoot can check it. Files stay root's.
 USER 1000:1000
 EXPOSE 3000 9464
