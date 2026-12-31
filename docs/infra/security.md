@@ -18,6 +18,7 @@
 | k3s node | `k3s-node` | pull our images from ECR, SSM sessions (its own policy: AWS's ready-made one also reads every SSM secret), write the cluster's public keys to one file, `cluster-identity/jwks.json` (25 Dec 2026) |
 | API pod | `api` | presign photo-bucket URLs, read the SQS "photo ready" queue, send via SES, **create CloudFront invalidations** (our distribution only; for guides, not for releases: next row), **delete objects in `photos/*` and `incoming/*`** (erasure, orphan cleanup). **Today** (30 Dec 2026): only sending emails, and only from `no-reply@samepins.com`; the rest joins with what it is for |
 | Page-clearing Job after a release | `cdn-invalidation` | ~~the `api` role~~ → its own (decided 26 Dec 2026: the API's will also delete photos and send emails): clear pages of our CloudFront distribution, and see when that is done |
+| Sample-guide Job after a release | `sample-guide` | (31 Dec 2026) add or replace the sample guide's own pictures (`photos/019a0000-0000-7000-8000-*`) in the photos bucket: no reading, no deleting, no traveller's photo. It goes away with the sample guide |
 | Web (SSR) pod | none | no AWS access; talks only to the API inside the cluster |
 | Map Lambda | `map-tiles` | read the world map file only |
 | Photo Lambda | `photo-processor` | read + delete `incoming/*`, write `photos/*`, send to the SQS queue |

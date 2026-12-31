@@ -242,6 +242,21 @@ read -rs "value?Paste the webhook's signing secret (whsec_…), then Enter: "; a
 
 The second belongs to the sandbox's webhook: Stripe dashboard, "Webhooks", events **on connected accounts** (`account.updated`, `account.application.deauthorized`), sent to `https://samepins.com/api/webhooks/stripe/test`. The pods read both when they start, so restart the API after changing one. Without them only selling is off.
 
+### Photo links
+
+CloudFront opens a photo only with a link that the API signed (`infra/platform/photo-links.tf`, 31 Dec 2026). The key has two halves:
+
+- **Private**, which signs: in SSM as `/rti/prod/photos/signing-key`, copied into the cluster as the Secret `samepins-photos`, and nowhere else.
+- **Public**, which only checks: `infra/platform/cdn/photo-links-public-key.txt`. Not a secret.
+
+This makes both. The private half goes straight into SSM; only the public one is shown. It refuses to replace a key that is there, because every link signed with that one would stop working:
+
+```bash
+key=$(openssl genrsa 2048 2>/dev/null) && printf '%s\n' "$key" | aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/photos/signing-key --type SecureString --value file:///dev/stdin --query Version && printf '%s\n' "$key" | openssl rsa -pubout; unset key
+```
+
+Put the public half in its file, apply `platform`, and copy the name CloudFront gives it (output `cdn`, `photo_key_id`, `K…`) to `photos.signingKeyId` in `deploy/charts/samepins/values-prod.yaml`. For a new key without broken photos: add the second public key to the group first, let the API sign with it, and remove the first one two weeks later, when no page has its links any more.
+
 ### Set up the database
 
 On a new, empty disk Postgres starts without our users and tables. With `connect.sh` running, `infra/platform/set-up-database.sh` creates them, from an up-to-date `main`. It is safe to run again, and every app release does the same. It also gives Postgres the passwords that are in the cluster now, the superuser's included: run it after changing that one in SSM (External Secrets copies it within an hour).

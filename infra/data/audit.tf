@@ -30,7 +30,7 @@ resource "aws_accessanalyzer_analyzer" "account" {
 # Our own roles are open to the outside on purpose: to one GitHub repo, or to one pod each. AWS
 # archives these by itself, so a finding that stays active is news (infra/platform/finding-alert.tf
 # emails it). By exact name: a new role shows up once, and is added here if it is right.
-# What it doesn't notice: one of these ten trusting more jobs or pods than today. The nightly
+# What it doesn't notice: one of these eleven trusting more jobs or pods than today. The nightly
 # comparison with the code does.
 resource "aws_accessanalyzer_archive_rule" "expected" {
   for_each = local.expected_roles
@@ -62,7 +62,7 @@ locals {
     }
     cluster = {
       signs_in_with = "samepins.com/cluster-identity"
-      roles         = ["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets"]
+      roles         = ["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets", "sample-guide"]
     }
   }
 

@@ -122,6 +122,25 @@ run "the_api_only_sends_emails_as_no_reply" {
   }
 }
 
+run "the_sample_guide_only_uploads_its_own_pictures" {
+  assert {
+    condition = module.pod_role["sample-guide"].access.statements == [{
+      Effect   = "Allow"
+      Action   = "s3:PutObject"
+      Resource = "arn:aws:s3:::samepins-photos/photos/019a0000-0000-7000-8000-*"
+    }]
+    error_message = "Its pictures have fixed ids: it can't replace a traveller's photo, or read one."
+  }
+
+  assert {
+    condition = module.pod_role["sample-guide"].access.trusted == {
+      "samepins.com/cluster-identity:aud" = "sts.amazonaws.com"
+      "samepins.com/cluster-identity:sub" = "system:serviceaccount:prod:sample-guide"
+    }
+    error_message = "Only the sample guide's own pod gets the role."
+  }
+}
+
 run "every_role_carries_the_limit" {
   assert {
     condition = alltrue([
@@ -136,7 +155,7 @@ run "every_role_carries_the_limit" {
 
 run "every_role_belongs_to_a_running_program" {
   assert {
-    condition     = toset(keys(module.pod_role)) == toset(["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets"])
+    condition     = toset(keys(module.pod_role)) == toset(["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets", "sample-guide"])
     error_message = "One role per program that calls AWS, and none left from a test."
   }
 }

@@ -108,6 +108,8 @@ resource "aws_cloudfront_function" "main_address" {
   code    = file("${path.module}/cdn/main-address.js")
 }
 
+# No rule uses it any more: signed links took over (photo-links.tf). Delete it, its file and its test
+# with the next change here. In the same apply AWS would refuse: Terraform deletes it before it lets go.
 resource "aws_cloudfront_function" "photos_closed" {
   name    = "samepins-photos-closed"
   comment = "No photos until signed links exist"
