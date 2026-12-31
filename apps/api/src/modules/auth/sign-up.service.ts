@@ -26,7 +26,7 @@ export function createSignUpService(deps: AuthDeps): SignUpService {
 
   return {
     giveConsent: async ({ termsTextId, locale }, caller) => {
-      if (!(await legal.isCurrentTerms(termsTextId))) {
+      if (!(await legal.isCurrent('terms', termsTextId))) {
         throw new AppError(409, 'CONSENT_REQUIRED', 'The Terms have a new version');
       }
 

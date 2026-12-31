@@ -41,6 +41,13 @@ spec:
             {{- include "samepins.secretEnv" (dict "secret" $secret "name" "BETTER_AUTH_SECRET" "key" "session-secret") | nindent 12 }}
             {{- include "samepins.secretEnv" (dict "secret" $secret "name" "IP_HMAC_KEY" "key" "ip-hash-key") | nindent 12 }}
             {{- include "samepins.secretEnv" (dict "secret" $secret "name" "TURNSTILE_SECRET" "key" "turnstile-secret") | nindent 12 }}
+            - name: STRIPE_MODE
+              value: {{ .Values.stripe.mode }}
+            {{- $stripe := .Values.stripe.existingSecret }}
+            {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_TEST_SECRET_KEY" "key" "test-secret-key" "optional" true) | nindent 12 }}
+            {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_WEBHOOK_SECRET_TEST" "key" "test-webhook-secret" "optional" true) | nindent 12 }}
+            {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_LIVE_SECRET_KEY" "key" "live-secret-key" "optional" true) | nindent 12 }}
+            {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_WEBHOOK_SECRET_LIVE" "key" "live-webhook-secret" "optional" true) | nindent 12 }}
             {{- include "samepins.awsRoleEnv" .Values.api.awsRole | nindent 12 }}
             {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.api) | nindent 12 }}
           ports:

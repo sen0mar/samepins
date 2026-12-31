@@ -1,0 +1,53 @@
+{
+  "title": "Vendi i tuoi viaggi",
+  "test": {
+    "title": "Modalità di prova",
+    "body": "Qui non c’è ancora nulla di vero: non si muove denaro. Su Stripe usa dati inventati e mai i tuoi documenti o il tuo conto bancario."
+  },
+  "intro": {
+    "body": "Hai organizzato il viaggio e scattato le foto. Vendi il piano esatto a chi partirà dopo di te.",
+    "earn": "Scegli il prezzo, da 5 € a 50 €. Tieni l’80% senza IVA, meno le commissioni di Stripe.",
+    "own": "Vendi solo viaggi che hai fatto tu, con le tue foto.",
+    "stripe": "Vieni pagato tramite Stripe. Verifica chi sei e manda il denaro sul tuo conto bancario.",
+    "final": "Le vendite sono definitive, tranne se una guida non corrisponde alla descrizione."
+  },
+  "tooYoung": "Devi avere almeno 18 anni per vendere. Puoi comunque usare tutto il resto.",
+  "form": {
+    "title": "Inizia a vendere",
+    "birthDate": "La tua data di nascita",
+    "birthDateHint": "La vediamo solo noi. Non potrai cambiarla dopo.",
+    "birthDateInvalid": "Controlla la tua data di nascita.",
+    "type": "Vendi come",
+    "private": "Persona privata",
+    "business": "Impresa",
+    "businessSoon": "Non ancora disponibile. Per ora possono vendere solo le persone private.",
+    "typeMissing": "Scegli come vendi.",
+    "country": "Paese in cui vivi",
+    "countryChoose": "Scegli un paese",
+    "countryHint": "Stripe apre il tuo account per questo paese, quindi non potrai cambiarlo dopo. Se il tuo non è nella lista, non puoi ancora vendere.",
+    "countryMissing": "Scegli il tuo paese.",
+    "agreement": "Leggi il contratto di vendita",
+    "draft": "Questa è una bozza. Un avvocato la controllerà prima che Samepins apra le vendite.",
+    "accept": "Ho letto e accetto il contratto di vendita.",
+    "acceptMissing": "Accetta il contratto di vendita per continuare.",
+    "submit": "Continua su Stripe",
+    "submitting": "Apertura di Stripe…"
+  },
+  "status": {
+    "doneTitle": "Fatto: puoi vendere",
+    "done": "Stripe ha tutto quello che serve.",
+    "pendingTitle": "In attesa: Stripe sta controllando",
+    "pending": "Per ora non devi fare nulla. Di solito bastano pochi minuti, a volte qualche giorno.",
+    "actionTitle": "Manca qualcosa",
+    "action": "Stripe ha ancora bisogno di qualcosa da te. Riprendi dal punto in cui avevi interrotto.",
+    "charges": "Pagamenti dei compratori",
+    "payouts": "Versamenti sul tuo conto",
+    "on": "Attivi",
+    "off": "Non ancora",
+    "continue": "Continua la configurazione",
+    "checkAgain": "Controlla di nuovo",
+    "checking": "Controllo in corso…",
+    "dashboard": "Apri la tua dashboard di Stripe",
+    "receipts": "Nelle impostazioni di Stripe, disattiva le email per i pagamenti riusciti: inviamo già noi una ricevuta a chi compra."
+  }
+}

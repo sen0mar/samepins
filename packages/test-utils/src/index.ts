@@ -14,3 +14,4 @@ export {
   type CapturedEmail,
   type FakeSignUpServices,
 } from './sign-up/fake-services';
+export { fakeStripe, ONBOARDED, type FakeStripe } from './stripe/fake-stripe';

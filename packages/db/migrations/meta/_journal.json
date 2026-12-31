@@ -29,6 +29,20 @@
       "when": 1798635532991,
       "tag": "0003_legal_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798669658294,
+      "tag": "0004_sellers",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798669658725,
+      "tag": "0005_seller_rights_and_agreement",
+      "breakpoints": true
     }
   ]
 }

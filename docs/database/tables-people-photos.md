@@ -37,17 +37,20 @@ Constraints and indexes: UNIQUE `(user_id, is_demo)` (target of the demo composi
 
 **`handle_history`**: `handle text PK`, `user_id uuid NOT NULL` FK → profiles `CASCADE`, `released_at timestamptz NOT NULL`. Sign-up and handle changes check both `profiles.handle` and this table. `/@old` redirects to the current handle (or a "deleted account" page).
 
-**`seller_accounts`**: created by "Start selling".
+**`seller_accounts`**: created by "Start selling". Per person one row for Stripe's test mode and one for real money, so test sellers stop counting at launch (`../backend/stripe.md` "Setup", 30 Dec 2026). The last five columns join with the badge (step 5.3).
 
 | Column | Type | Rules |
 |---|---|---|
-| user_id | uuid PK | FK → profiles `CASCADE` |
+| user_id | uuid ~~PK~~ | FK → profiles `CASCADE` |
+| livemode | boolean NOT NULL | PK `(user_id, livemode)` (30 Dec 2026) |
 | seller_type | text NOT NULL | CHECK in (private, business) |
 | business_name | text | CHECK `seller_type = 'business' OR business_name IS NULL` |
+| country | char(2) NOT NULL | where the seller lives, and the country of their Stripe account; CHECK two capital letters; fixed once the Stripe account exists (31 Dec 2026) |
 | agreement_text_id, agreement_accepted_at | uuid NOT NULL, timestamptz NOT NULL | FK → legal_texts (seller agreement) |
 | stripe_account_id | text | UNIQUE; `acct_…` |
 | onboarding_status | text NOT NULL DEFAULT 'not_started' | CHECK in (not_started, pending, action_needed, complete) |
 | charges_enabled, payouts_enabled | boolean NOT NULL DEFAULT false | from Stripe `account.updated` webhooks |
+| stripe_checked_at | timestamptz | when we asked Stripe for the three above; an older answer never replaces a newer one (30 Dec 2026) |
 | identity_verified_at | timestamptz | Trusted badge input |
 | trusted | boolean NOT NULL DEFAULT false | |
 | trusted_source | text | CHECK in (auto, moderator) |

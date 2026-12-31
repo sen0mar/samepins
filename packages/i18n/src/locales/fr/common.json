@@ -13,7 +13,8 @@
   "account": {
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",
-    "label": "Votre compte"
+    "label": "Votre compte",
+    "sell": "Vendez vos voyages"
   },
   "footer": {
     "label": "Mentions légales",

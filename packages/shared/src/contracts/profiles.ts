@@ -13,6 +13,8 @@ const meSchema = z
     locale: languageSchema,
     role: z.enum(USER_ROLES),
     isDemo: z.boolean(),
+    /** 18 or older, by the birth date they gave; null until they give one. */
+    isAdult: z.boolean().nullable(),
   })
   .meta({ id: 'Me' });
 
@@ -23,5 +25,14 @@ export const getMe = defineContract({
   path: '/api/v1/me',
   auth: 'user',
   summary: 'Who is signed in',
+  response: meSchema,
+});
+
+export const setBirthDate = defineContract({
+  method: 'put',
+  path: '/api/v1/me/birth-date',
+  auth: 'user',
+  summary: 'Give your birth date, once',
+  body: z.object({ birthDate: z.iso.date() }),
   response: meSchema,
 });

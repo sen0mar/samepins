@@ -44,7 +44,7 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
 }
 
 /** Red, with a sign that doesn't rely on the colour. */
-function FieldError({ id, message }: { id: string; message: string | undefined }) {
+export function FieldError({ id, message }: { id: string; message: string | undefined }) {
   return (
     <p id={id} role="alert" className="text-sm font-semibold text-destructive empty:hidden">
       {message && (

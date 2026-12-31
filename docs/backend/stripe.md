@@ -2,13 +2,14 @@
 
 ## Stripe
 
-**Setup:** two Stripe clients from config: **live** (real accounts) and **test** (demo only, chosen when `is_demo`). Webhook endpoints are **Connect** endpoints (events from connected accounts), one per mode, each with its own secret.
+**Setup:** two Stripe clients from config: **live** (real accounts) and **test** (~~demo only, chosen when `is_demo`~~ → demo accounts always, and everybody until launch; decided 30 Dec 2026). One setting, `STRIPE_MODE` (`stripe.mode` in the Helm values), says which mode normal accounts are in: `test` until launch (step 9.6), then `live`. Each seller account and purchase records its mode (`livemode`) and the app only counts those of the current one, so on the day of the switch test sellers and test sales stop counting, and sellers set up again. The Stripe values are optional: without them selling answers 503 and everything else works; a live key in test mode, or the reverse, is ignored with an error in the log. Webhook endpoints are **Connect** endpoints (events from connected accounts), one per mode, each with its own secret.
 
 **Onboarding (F10):**
 1. `POST /seller` checks 18+, stores the private/business declaration and the seller-agreement consent. At launch `sellerType = business` is refused with a "not available yet" problem (decided 20 Dec 2026).
-2. `stripe.accounts.create({ controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, stripe_dashboard: { type: 'full' }, requirement_collection: 'stripe' }, capabilities: { card_payments, transfers }, metadata: { userId } })`.
-3. `accountLinks.create({ type: 'account_onboarding', refresh_url, return_url })` → redirect.
+2. ~~`stripe.accounts.create({ controller: { fees: { payer: 'account' }, losses: { payments: 'stripe' }, stripe_dashboard: { type: 'full' }, requirement_collection: 'stripe' }, capabilities: { card_payments, transfers }, metadata: { userId } })`~~ → **Accounts v2** (decided 30 Dec 2026: Stripe advises new platforms against v1): `stripe.v2.core.accounts.create` with the full dashboard, `fees_collector` and `losses_collector` = `stripe` (the same deal: the seller pays the fees, Stripe carries the losses), the `merchant` capability `card_payments`, and `identity.country` = the country the seller chose in our form (31 Dec 2026). Asking for a capability fixes an account's country, so it has to be said at creation, and Stripe's own list of allowed countries only covers sellers with the Express Dashboard: our form is what keeps sellers in the EEA (`SELLER_COUNTRIES` in `packages/shared`, without Iceland, where Stripe opens no accounts). We send no name or email: a French platform would need an account token for them, and Stripe asks the seller itself.
+3. ~~`accountLinks.create({ type: 'account_onboarding', refresh_url, return_url })`~~ → `stripe.v2.core.accountLinks.create` → redirect. Both addresses are `/sell` in the seller's language: the page reads the status, and an expired link shows "Continue setup".
 4. On return, `GET /seller` fetches the account fresh from Stripe; `account.updated` webhooks keep `charges_enabled`, `payouts_enabled` and `onboarding_status` in sync. **"Identity verified"** (Trusted badge) = `payouts_enabled` (Stripe has verified identity before paying out).
+   **Status** (30 Dec 2026, `apps/api/src/integrations/stripe/seller-progress.ts`): `action_needed` = details not submitted, something due now, or refused by Stripe; `complete` = charges and payouts enabled; otherwise `pending`. Selling a guide needs only `charges_enabled` in the current mode.
 5. The dashboard links to `https://dashboard.stripe.com` (login links only exist for Express accounts).
 
 **Checkout (F07):**
@@ -20,18 +21,19 @@
 - Stripe Tax and Stripe invoices are off. Our own receipt email is the legal one.
 
 **Webhooks:**
-1. Raw body only for these routes (`express.raw`), `stripe.webhooks.constructEvent` with the mode's secret (5 min tolerance); the test endpoint refuses `livemode: true` and the live one refuses `false`.
+1. Raw body only for these routes (`express.raw`), `stripe.webhooks.constructEvent` with the mode's secret (5 min tolerance); the test endpoint refuses `livemode: true` and the live one ~~refuses `false`~~ → takes `false` and does nothing (Stripe also sends test events to a platform's live endpoint, and a refusal would count as a failed delivery; 30 Dec 2026).
 2. If the event id is already in `stripe_events` → 200.
 3. Fetch any extra data from Stripe **before** opening the transaction (e.g. PaymentIntent with `latest_charge` for the card country).
 4. One transaction: `INSERT INTO stripe_events … ON CONFLICT DO NOTHING`; if inserted, apply the event and enqueue follow-up jobs (emails) through pg-boss **in the same transaction**.
 5. Errors roll back and return 500; Stripe retries for up to 3 days; repeated failures alert through Sentry. Unknown event types are stored and acknowledged.
+6. `account.updated` is only a sign to look: we fetch the account fresh, because events can arrive out of order. `stripe_checked_at` keeps when we asked, so an older answer never replaces a newer one. Nothing of what an account event says is stored or logged: it describes a person (30 Dec 2026).
 
 | Event | Effect |
 |---|---|
 | `checkout.session.completed` (paid), `checkout.session.async_payment_succeeded` | Purchase `paid` (+ ids, card country), `guides.sales_count`++, receipt + "you made a sale" emails |
 | `checkout.session.async_payment_failed`, `checkout.session.expired` | Purchase `expired` |
 | `account.updated` | Seller flags + onboarding status |
-| `account.application.deauthorized` | Seller can't sell (`charges_enabled = false`); guides stay but "Buy" is blocked |
+| `account.application.deauthorized` | Seller can't sell (`charges_enabled = false`); guides stay but "Buy" is blocked. We forget the Stripe account id, so "Continue setup" opens a new one (30 Dec 2026) |
 | `charge.refunded`, `refund.updated` | `refunded_cents`, status; full refund → access removed + saved trip deleted + email (also for refunds the seller makes in their own dashboard) |
 | `charge.dispute.created` | `disputes` row + evidence job |
 | `charge.dispute.updated` / `closed` | Status; lost → purchase `charged_back`, access removed, saved trip deleted |
@@ -45,3 +47,14 @@
 4. Illegal takedown: the `takedown.refund-all` job creates one full refund per paid purchase of the guide.
 
 **Disputes:** on `charge.dispute.created` the `dispute.prefill-evidence` job calls `disputes.update(…, { evidence, submit: false }, { stripeAccount })` with: product description, customer email, waiver wording + version + timestamp, receipt text, **access activity log** (the guide's opens, from `audit_log`), refund policy ("All sales are final, except if a guide isn't as described"). The seller is emailed. A delayed job **submits automatically 2 days before `evidence_details.due_by`** if the seller hasn't. Our fee on lost disputes is kept (~~default from payments; open there~~ → decided 20 Dec 2026; accountant checks VAT ⚖️).
+
+## On the laptop
+
+Selling works on the laptop with a Stripe **sandbox** (free, no real money; 30 Dec 2026):
+
+1. In the Stripe dashboard, make a sandbox with Connect: a platform whose sellers have the full dashboard and pay Stripe's fees, with Stripe carrying the losses.
+2. Its secret key (`sk_test_…`) goes in `.env` as `STRIPE_TEST_SECRET_KEY`.
+3. `brew install stripe-cli`, then `stripe login`, and choose the sandbox. `stripe listen --print-secret` gives `STRIPE_WEBHOOK_SECRET_TEST`.
+4. `pnpm dev`, and `pnpm stripe:listen` in a second terminal: it passes Stripe's messages on to the laptop.
+
+Never real documents or a real bank account there. Stripe's test values work: SMS code `000-000`, birth date `1901-01-01`, address `address_full_match`, IBAN `FR1420041010050500013M02606`.

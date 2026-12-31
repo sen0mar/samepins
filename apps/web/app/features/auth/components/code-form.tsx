@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
 import { CodeInput } from '~/components/ui/code-input';
 import { Field } from '~/components/ui/field';
+import { FormProblem } from '~/components/ui/form-problem';
 import { ApiProblem } from '~/lib/api';
-import { useSubmit } from '../hooks/use-submit';
-import { FormProblem } from './form-problem';
+import { useSubmit } from '~/lib/submit';
 import { ResendCode } from './resend-code';
 
 export interface CodeFormProps {

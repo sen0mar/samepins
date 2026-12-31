@@ -4,14 +4,14 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
+import { CARD } from '~/components/ui/card';
 import { Field } from '~/components/ui/field';
+import { FormProblem } from '~/components/ui/form-problem';
 import { Input } from '~/components/ui/input';
 import { browserApi } from '~/lib/api';
+import { useSubmit } from '~/lib/submit';
 import { useBotCheck } from '~/lib/turnstile';
 import { forgotPasswordSchema } from '../api/form-schemas';
-import { FormProblem } from '../components/form-problem';
-import { useSubmit } from '../hooks/use-submit';
-import { CARD } from '../components/card';
 import { LinkSent } from './link-sent';
 
 export interface ForgotPasswordCardProps {

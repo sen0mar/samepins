@@ -216,6 +216,9 @@ catalogs:
     storybook:
       specifier: 11.1.0
       version: 11.1.0
+    stripe:
+      specifier: 23.4.0
+      version: 23.4.0
     supertest:
       specifier: 7.3.2
       version: 7.3.2
@@ -341,6 +344,9 @@ importers:
       pino-http:
         specifier: 'catalog:'
         version: 11.0.0
+      stripe:
+        specifier: 'catalog:'
+        version: 23.4.0(@types/node@24.19.5)
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -7187,6 +7193,15 @@ packages:
   strip-json-comments@5.0.3:
     resolution: {integrity: sha512-1tB5mhVo7U+ETBKNf92xT4hrQa3pm0MZ0PQvuDnWgAAGHDsfp4lPSpiS6psrSiet87wyGPh9ft6wmhOMQ0hDiw==}
     engines: {node: '>=14.16'}
+
+  stripe@23.4.0:
+    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
 
   stubborn-fs@2.0.0:
     resolution: {integrity: sha512-Y0AvSwDw8y+nlSNFXMm2g6L51rBGdAQT20J3YSOqxC53Lo3bjWRtr2BKcfYoAf352WYpsZSTURrA0tqhfgudPA==}
@@ -14117,6 +14132,10 @@ snapshots:
       min-indent: 1.0.1
 
   strip-json-comments@5.0.3: {}
+
+  stripe@23.4.0(@types/node@24.19.5):
+    optionalDependencies:
+      '@types/node': 24.19.5
 
   stubborn-fs@2.0.0:
     dependencies:

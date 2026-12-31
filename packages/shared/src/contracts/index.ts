@@ -12,13 +12,15 @@ import {
 } from './auth';
 import { getHealth } from './health';
 import { getLegalText } from './legal';
-import { getMe } from './profiles';
+import { getMe, setBirthDate } from './profiles';
+import { createOnboardingLink, getSeller, startSelling } from './sellers';
 
 export * from './auth';
 export { defineContract, type HttpMethod, type RouteAuth, type RouteContract } from './contract';
 export { getHealth } from './health';
 export { getLegalText, type LegalText } from './legal';
-export { getMe, type Me } from './profiles';
+export { getMe, setBirthDate, type Me } from './profiles';
+export * from './sellers';
 
 /** Every route contract, for the OpenAPI document. */
 export const allContracts = [
@@ -33,6 +35,10 @@ export const allContracts = [
   resetPassword,
   changePassword,
   getMe,
+  setBirthDate,
   getSignInMethods,
   getLegalText,
+  getSeller,
+  startSelling,
+  createOnboardingLink,
 ];

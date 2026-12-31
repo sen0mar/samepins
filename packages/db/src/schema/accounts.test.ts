@@ -1,6 +1,7 @@
 import { useTestDatabase } from '@samepins/test-utils';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import * as people from '../../test/people';
 import { ROLES } from '../roles';
 
 const database = useTestDatabase();
@@ -17,35 +18,9 @@ const count = async (table: string, userId: string) => {
   return row?.count;
 };
 
-async function addUser(email = `${randomUUID()}@example.com`): Promise<string> {
-  const [row] = await asApp<{ id: string }>(
-    `INSERT INTO auth."user" (name, email) VALUES ('Ana', $1) RETURNING id`,
-    [email],
-  );
+const addUser = (email?: string) => people.addUser(database, email);
 
-  return row?.id ?? '';
-}
-
-/** A user with a valid profile, plus or minus what the test is about. */
-async function addProfile(values: Record<string, unknown> = {}): Promise<string> {
-  const userId = await addUser();
-  const row = {
-    user_id: userId,
-    handle: `h_${randomUUID().slice(0, 8)}`,
-    display_name: 'Ana',
-    min_age_confirmed_at: new Date(),
-    ...values,
-  };
-  const columns = Object.keys(row);
-  const places = columns.map((_, index) => `$${String(index + 1)}`);
-
-  await asApp(
-    `INSERT INTO app.profiles (${columns.join(', ')}) VALUES (${places.join(', ')})`,
-    Object.values(row),
-  );
-
-  return userId;
-}
+const addProfile = (values?: Record<string, unknown>) => people.addProfile(database, values);
 
 describe('auth tables', () => {
   it('give each user a time-ordered UUID', async () => {

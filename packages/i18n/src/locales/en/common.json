@@ -13,7 +13,8 @@
   "account": {
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "label": "Your account"
+    "label": "Your account",
+    "sell": "Sell your trips"
   },
   "footer": {
     "label": "Legal",

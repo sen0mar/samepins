@@ -2,9 +2,9 @@ import { RESET_LINK_MINUTES, resetPassword } from '@samepins/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
+import { CARD } from '~/components/ui/card';
 import { ApiProblem, browserApi } from '~/lib/api';
 import { forgetSignedIn } from '~/lib/session';
-import { CARD } from '../components/card';
 import { NewPasswordForm } from './new-password-form';
 import { StepHeading } from './step-heading';
 

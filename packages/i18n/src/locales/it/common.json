@@ -13,7 +13,8 @@
   "account": {
     "signIn": "Accedi",
     "signOut": "Esci",
-    "label": "Il tuo account"
+    "label": "Il tuo account",
+    "sell": "Vendi i tuoi viaggi"
   },
   "footer": {
     "label": "Note legali",

@@ -25,6 +25,7 @@
     "pg-boss": "catalog:",
     "pino": "catalog:",
     "pino-http": "catalog:",
+    "stripe": "catalog:",
     "uuid": "catalog:",
     "zod": "catalog:",
     "zod-openapi": "catalog:"

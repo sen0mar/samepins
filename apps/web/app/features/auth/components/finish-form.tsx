@@ -1,10 +1,10 @@
 import type { SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
+import { FormProblem } from '~/components/ui/form-problem';
+import { useSubmit } from '~/lib/submit';
 import { useConsent } from '../hooks/use-consent';
-import { useSubmit } from '../hooks/use-submit';
 import { ConsentField } from './consent-field';
-import { FormProblem } from './form-problem';
 
 export interface FinishFormProps {
   onAccept: () => Promise<void>;

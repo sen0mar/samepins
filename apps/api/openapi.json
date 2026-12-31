@@ -540,6 +540,53 @@
         }
       }
     },
+    "/api/v1/me/birth-date": {
+      "put": {
+        "summary": "Give your birth date, once",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "birthDate": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "birthDate"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/sign-in-methods": {
       "get": {
         "summary": "The ways the signed-in person can sign in",
@@ -624,6 +671,183 @@
           }
         }
       }
+    },
+    "/api/v1/seller": {
+      "get": {
+        "summary": "How far you are with selling",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Accept the seller agreement and open a Stripe account",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sellerType": {
+                    "type": "string",
+                    "enum": [
+                      "private",
+                      "business"
+                    ]
+                  },
+                  "country": {
+                    "type": "string",
+                    "enum": [
+                      "AT",
+                      "BE",
+                      "BG",
+                      "CY",
+                      "CZ",
+                      "DE",
+                      "DK",
+                      "EE",
+                      "ES",
+                      "FI",
+                      "FR",
+                      "GR",
+                      "HR",
+                      "HU",
+                      "IE",
+                      "IT",
+                      "LI",
+                      "LT",
+                      "LU",
+                      "LV",
+                      "MT",
+                      "NL",
+                      "NO",
+                      "PL",
+                      "PT",
+                      "RO",
+                      "SE",
+                      "SI",
+                      "SK"
+                    ]
+                  },
+                  "agreementTextId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "it",
+                      "fr"
+                    ]
+                  }
+                },
+                "required": [
+                  "sellerType",
+                  "country",
+                  "agreementTextId",
+                  "locale"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seller/onboarding-link": {
+      "post": {
+        "summary": "Go on where you stopped at Stripe",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "it",
+                      "fr"
+                    ]
+                  }
+                },
+                "required": [
+                  "locale"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -676,6 +900,10 @@
               "UNAUTHENTICATED",
               "PROFILE_INCOMPLETE",
               "ACCOUNT_SUSPENDED",
+              "BIRTH_DATE_SET",
+              "AGE_REQUIRED",
+              "BUSINESS_NOT_AVAILABLE",
+              "AGREEMENT_CHANGED",
               "SERVICE_UNAVAILABLE",
               "INTERNAL"
             ]
@@ -765,6 +993,12 @@
           },
           "isDemo": {
             "type": "boolean"
+          },
+          "isAdult": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -774,7 +1008,8 @@
           "displayName",
           "locale",
           "role",
-          "isDemo"
+          "isDemo",
+          "isAdult"
         ],
         "additionalProperties": false
       },
@@ -841,6 +1076,65 @@
           "locale",
           "body",
           "publishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SellerStatus": {
+        "type": "object",
+        "properties": {
+          "isTest": {
+            "type": "boolean"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "onboardingStatus": {
+                    "type": "string",
+                    "enum": [
+                      "not_started",
+                      "pending",
+                      "action_needed",
+                      "complete"
+                    ]
+                  },
+                  "chargesEnabled": {
+                    "type": "boolean"
+                  },
+                  "payoutsEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "onboardingStatus",
+                  "chargesEnabled",
+                  "payoutsEnabled"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "isTest",
+          "account"
+        ],
+        "additionalProperties": false
+      },
+      "OnboardingLink": {
+        "type": "object",
+        "properties": {
+          "onboardingUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "onboardingUrl"
         ],
         "additionalProperties": false
       }

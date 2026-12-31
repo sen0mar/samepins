@@ -228,6 +228,20 @@ for name in session-secret ip-hash-key; do aws ssm put-parameter --profile samep
 
 `turnstile-secret` comes from Cloudflare: dashboard, "Turnstile", the widget `samepins`. Its other half, the site key, is public: `turnstile.siteKey` in `deploy/charts/samepins/values-prod.yaml`. A new `session-secret` signs everybody out; a new `ip-hash-key` starts the rate limits from zero. The pods read them when they start, so restart the API after changing one.
 
+### Stripe
+
+Two values in SSM, under `/rti/prod/stripe/`, copied into the cluster as the Secret `samepins-stripe` (`deploy/secrets/stripe.yaml`, 30 Dec 2026). Both come from the Stripe **sandbox**: the live ones join at launch.
+
+```bash
+read -rs "value?Paste the sandbox's secret key (sk_test_…), then Enter: "; aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/stripe/test-secret-key --type SecureString --overwrite --value "$value" --query Version; unset value
+```
+
+```bash
+read -rs "value?Paste the webhook's signing secret (whsec_…), then Enter: "; aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/stripe/test-webhook-secret --type SecureString --overwrite --value "$value" --query Version; unset value
+```
+
+The second belongs to the sandbox's webhook: Stripe dashboard, "Webhooks", events **on connected accounts** (`account.updated`, `account.application.deauthorized`), sent to `https://samepins.com/api/webhooks/stripe/test`. The pods read both when they start, so restart the API after changing one. Without them only selling is off.
+
 ### Set up the database
 
 On a new, empty disk Postgres starts without our users and tables. With `connect.sh` running, `infra/platform/set-up-database.sh` creates them, from an up-to-date `main`. It is safe to run again, and every app release does the same. It also gives Postgres the passwords that are in the cluster now, the superuser's included: run it after changing that one in SSM (External Secrets copies it within an hour).

@@ -1,1 +1,1 @@
-export { describeProblem, type ErrorDescription } from './describe-problem';
+export { describeError, describeProblem, type ErrorDescription } from './describe-problem';

@@ -1,7 +1,7 @@
 # Product: selling requirements (seller, editor, publish, dashboard, profile)
 
 **F10 Become a seller.** As a user, I want to set up selling so that I can get paid.
-- "Start selling" first asks whether I sell as a **private person or a business**, and requires me to be 18 or older. At launch, "business" shows "not available yet" (decided 20 Dec 2026).
+- "Start selling" first asks whether I sell as a **private person or a business**, and requires me to be 18 or older. At launch, "business" shows "not available yet" (decided 20 Dec 2026). It also asks the country I live in, from the EEA countries where Stripe opens accounts (31 Dec 2026).
 - It then opens Stripe onboarding and returns me to the app with my status (done, pending, action needed).
 - I can draft guides before onboarding is finished, but I can't publish until it is.
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSubmit } from './use-submit';
+import { useSubmit } from '~/lib/submit';
 
 /** The consent box: ticking it tells the API at once, and it stays empty if that fails. */
 export function useConsent(onAccept: () => Promise<void>) {

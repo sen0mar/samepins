@@ -1,0 +1,53 @@
+{
+  "title": "Vende tus viajes",
+  "test": {
+    "title": "Modo de prueba",
+    "body": "Aquí todavía no hay nada real: no se mueve dinero. En Stripe, usa datos inventados y nunca tus documentos ni tu cuenta bancaria."
+  },
+  "intro": {
+    "body": "Tú planeaste el viaje e hiciste las fotos. Vende el plan exacto a la siguiente persona que viaje.",
+    "earn": "Eliges el precio, de 5 € a 50 €. Te quedas con el 80 % sin IVA, menos las comisiones de Stripe.",
+    "own": "Vende solo viajes que hayas hecho tú, con tus propias fotos.",
+    "stripe": "Cobras a través de Stripe. Comprueba quién eres y envía el dinero a tu cuenta bancaria.",
+    "final": "Las ventas son definitivas, salvo si una guía no se corresponde con su descripción."
+  },
+  "tooYoung": "Tienes que tener 18 años o más para vender. Puedes seguir usando todo lo demás.",
+  "form": {
+    "title": "Empieza a vender",
+    "birthDate": "Tu fecha de nacimiento",
+    "birthDateHint": "Solo la vemos nosotros. No podrás cambiarla después.",
+    "birthDateInvalid": "Revisa tu fecha de nacimiento.",
+    "type": "Vendes como",
+    "private": "Persona particular",
+    "business": "Empresa",
+    "businessSoon": "Todavía no está disponible. Por ahora solo pueden vender personas particulares.",
+    "typeMissing": "Elige cómo vendes.",
+    "country": "País en el que vives",
+    "countryChoose": "Elige un país",
+    "countryHint": "Stripe abre tu cuenta para este país, así que no podrás cambiarlo después. Si el tuyo no está en la lista, todavía no puedes vender.",
+    "countryMissing": "Elige tu país.",
+    "agreement": "Leer el contrato de venta",
+    "draft": "Esto es un borrador. Un abogado lo revisará antes de que Samepins abra las ventas.",
+    "accept": "He leído y acepto el contrato de venta.",
+    "acceptMissing": "Acepta el contrato de venta para continuar.",
+    "submit": "Continuar en Stripe",
+    "submitting": "Abriendo Stripe…"
+  },
+  "status": {
+    "doneTitle": "Listo: ya puedes vender",
+    "done": "Stripe tiene todo lo que necesita.",
+    "pendingTitle": "Pendiente: Stripe lo está comprobando",
+    "pending": "Por ahora no tienes que hacer nada. Suele tardar unos minutos, a veces unos días.",
+    "actionTitle": "Falta algo",
+    "action": "Stripe todavía necesita algo de ti. Sigues donde lo dejaste.",
+    "charges": "Pagos de compradores",
+    "payouts": "Ingresos en tu banco",
+    "on": "Activados",
+    "off": "Todavía no",
+    "continue": "Continuar la configuración",
+    "checkAgain": "Comprobar de nuevo",
+    "checking": "Comprobando…",
+    "dashboard": "Abrir tu panel de Stripe",
+    "receipts": "En los ajustes de Stripe, desactiva los correos de pagos realizados: ya enviamos nosotros un recibo a quien compra."
+  }
+}

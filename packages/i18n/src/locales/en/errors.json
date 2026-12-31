@@ -18,6 +18,10 @@
     "UNAUTHENTICATED": "Please sign in first.",
     "PROFILE_INCOMPLETE": "Please finish creating your account.",
     "ACCOUNT_SUSPENDED": "This account is suspended.",
+    "BIRTH_DATE_SET": "Your birth date is already set. Write to us if it’s wrong.",
+    "AGE_REQUIRED": "You need to be 18 or older to sell.",
+    "BUSINESS_NOT_AVAILABLE": "Businesses can’t sell on Samepins yet.",
+    "AGREEMENT_CHANGED": "The seller agreement has changed. Please reload the page and read it again.",
     "SERVICE_UNAVAILABLE": "This isn’t available right now. Please try again in a few minutes.",
     "INTERNAL": "Something went wrong."
   },

@@ -1,0 +1,53 @@
+{
+  "title": "Sell your trips",
+  "test": {
+    "title": "Test mode",
+    "body": "Nothing here is real yet: no money moves. At Stripe, use made-up details and never your own documents or bank account."
+  },
+  "intro": {
+    "body": "You planned the trip and took the photos. Sell the exact plan to the next traveller.",
+    "earn": "You choose the price, from €5 to €50. You keep 80% of it without VAT, minus Stripe’s fees.",
+    "own": "Only sell trips you took yourself, with your own photos.",
+    "stripe": "You get paid through Stripe. It checks who you are and sends the money to your bank account.",
+    "final": "Sales are final, except if a guide isn’t as described."
+  },
+  "tooYoung": "You need to be 18 or older to sell. You can still use everything else.",
+  "form": {
+    "title": "Start selling",
+    "birthDate": "Your date of birth",
+    "birthDateHint": "Only we see it. You can’t change it later.",
+    "birthDateInvalid": "Check your date of birth.",
+    "type": "You sell as",
+    "private": "A private person",
+    "business": "A business",
+    "businessSoon": "Not available yet. For now, only private people can sell.",
+    "typeMissing": "Choose how you sell.",
+    "country": "Country you live in",
+    "countryChoose": "Choose a country",
+    "countryHint": "Stripe opens your account for this country, so you can’t change it later. If yours isn’t in the list, you can’t sell yet.",
+    "countryMissing": "Choose your country.",
+    "agreement": "Read the seller agreement",
+    "draft": "This is a draft. A lawyer will review it before Samepins opens for sales.",
+    "accept": "I have read and accept the seller agreement.",
+    "acceptMissing": "Accept the seller agreement to go on.",
+    "submit": "Go on to Stripe",
+    "submitting": "Opening Stripe…"
+  },
+  "status": {
+    "doneTitle": "Done: you can sell",
+    "done": "Stripe has everything it needs.",
+    "pendingTitle": "Pending: Stripe is checking",
+    "pending": "There’s nothing to do for now. It often takes a few minutes, sometimes a few days.",
+    "actionTitle": "Action needed",
+    "action": "Stripe still needs something from you. You go on where you stopped.",
+    "charges": "Payments from buyers",
+    "payouts": "Payouts to your bank",
+    "on": "On",
+    "off": "Not yet",
+    "continue": "Continue setup",
+    "checkAgain": "Check again",
+    "checking": "Checking…",
+    "dashboard": "Open your Stripe dashboard",
+    "receipts": "In Stripe’s settings, turn off the emails for successful payments: we already send buyers a receipt."
+  }
+}

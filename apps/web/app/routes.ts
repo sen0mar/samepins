@@ -12,5 +12,6 @@ export default [
   ]),
   route(':lang?', 'routes/app/signed-in-layout.tsx', { id: 'app' }, [
     route('account', 'routes/app/account-settings.tsx'),
+    route('sell', 'routes/app/sell.tsx'),
   ]),
 ] satisfies RouteConfig;

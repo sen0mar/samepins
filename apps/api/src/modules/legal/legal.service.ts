@@ -4,8 +4,8 @@ import type { LegalRepository } from './legal.repository';
 
 export interface LegalService {
   current: (kind: LegalTextKind, locale: Language) => Promise<LegalText>;
-  /** Are these the Terms someone signing up today must accept? */
-  isCurrentTerms: (id: string) => Promise<boolean>;
+  /** Is this the text someone must accept today? */
+  isCurrent: (kind: LegalTextKind, id: string) => Promise<boolean>;
 }
 
 export function createLegalService({ repo }: { repo: LegalRepository }): LegalService {
@@ -17,11 +17,11 @@ export function createLegalService({ repo }: { repo: LegalRepository }): LegalSe
       return { ...text, publishedAt: text.publishedAt.toISOString() };
     },
 
-    isCurrentTerms: async (id) => {
+    isCurrent: async (kind, id) => {
       const text = await repo.findById(id);
-      if (text?.kind !== 'terms') return false;
+      if (text?.kind !== kind) return false;
 
-      return (await repo.findCurrent('terms', text.locale))?.id === id;
+      return (await repo.findCurrent(kind, text.locale))?.id === id;
     },
   };
 }

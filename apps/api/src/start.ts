@@ -5,6 +5,7 @@ import { createDb } from '@samepins/db';
 import { createApp } from './app';
 import { createConsoleSender, createSesSender } from './integrations/email';
 import { createPwnedPasswords } from './integrations/pwned-passwords';
+import { createStripeModes } from './integrations/stripe';
 import { createTurnstile } from './integrations/turnstile';
 import { createHealthService } from './modules/health';
 import { createAuthEmails } from './modules/notifications';
@@ -38,6 +39,8 @@ export async function startApi(config: Config): Promise<RunningApi> {
     secrets: { auth: config.BETTER_AUTH_SECRET, ipHmac: config.IP_HMAC_KEY },
     botCheck: createTurnstile({ secret: config.TURNSTILE_SECRET }),
     leakedPasswords: createPwnedPasswords(),
+    sellerMode: config.STRIPE_MODE,
+    stripe: createStripeModes(stripeSettings(config), logger),
     sendEmail: emails.send,
   });
 
@@ -62,6 +65,13 @@ export async function startApi(config: Config): Promise<RunningApi> {
 
   return { ports: { http: port(http), ops: port(ops) }, stop };
 }
+
+const stripeSettings = (config: Config) => ({
+  testKey: config.STRIPE_TEST_SECRET_KEY,
+  testWebhookSecret: config.STRIPE_WEBHOOK_SECRET_TEST,
+  liveKey: config.STRIPE_LIVE_SECRET_KEY,
+  liveWebhookSecret: config.STRIPE_WEBHOOK_SECRET_LIVE,
+});
 
 function listen(server: Server): Promise<Server> {
   return new Promise((resolve, reject) => {

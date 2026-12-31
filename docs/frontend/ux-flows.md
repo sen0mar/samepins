@@ -70,7 +70,7 @@
 - **Flagged** → no UI change (checks run after publishing); the seller gets the statement-of-reasons email.
 
 ### Seller onboarding and dashboard (F10, F16)
-- `/sell` without a seller account: intro (what you earn, the rules) → birth date if missing (18+) → private person / business (+ business name; at launch "business" shows "not available yet") → seller agreement checkbox → `POST /seller` → Stripe. Return: "Done", "Pending" or "Action needed" + "Continue setup" (`POST /seller/onboarding-link`). Drafts are allowed before onboarding is done.
+- `/sell` without a seller account: intro (what you earn, the rules) → birth date if missing (18+) → private person / business (+ business name; at launch "business" shows "not available yet") → country they live in (31 Dec 2026) → seller agreement checkbox → `POST /seller` → Stripe. Return: "Done", "Pending" or "Action needed" + "Continue setup" (`POST /seller/onboarding-link`). Drafts are allowed before onboarding is done. While Stripe is in test mode a notice says that no money is real; "Done" also asks the seller to turn off Stripe's own receipt emails (30 Dec 2026).
 - Dashboard: earnings and sales totals; per guide: status (Live, Draft, Unpublished, Removed), sales, gross, commission, earnings, actions (edit, unpublish, view, copy link); profile link; links to the Stripe dashboard and the yearly summary. Demo shows sample stats.
 
 ### Reviews, reports, admin, demo (F19–F21, F03)

@@ -2,7 +2,7 @@ import { loadResources } from '@samepins/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { PasswordSection } from '~/features/auth';
-import { languageFromParam, useResources } from '~/lib/i18n';
+import { languageFromParam, localizedPath, useResources } from '~/lib/i18n';
 import { serverConfig } from '~/lib/server/config.server';
 import { meQuery } from '~/lib/session';
 import type { Route } from './+types/account-settings';
@@ -40,6 +40,9 @@ export default function Account({ loaderData }: Route.ComponentProps) {
         <h1 className="text-2xl">{t('account.label')}</h1>
         <p className="wrap-anywhere text-muted-foreground">{me?.email}</p>
       </div>
+      <a href={localizedPath(language, '/sell')} className="font-semibold text-primary underline">
+        {t('account.sell')}
+      </a>
       {me && !me.isDemo && (
         <PasswordSection email={me.email} language={language} siteKey={siteKey} />
       )}
