@@ -12,6 +12,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
+    "db:seed": "tsx --env-file-if-exists=../../.env src/sample-guide/cli.ts",
     "db:setup": "tsx --env-file-if-exists=../../.env src/cli.ts"
   },
   "dependencies": {

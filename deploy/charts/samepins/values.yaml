@@ -85,6 +85,13 @@ jobs:
     limits:
       memory: 192Mi
 
+# The sample guide, until real ones exist (docs/database/operations.md "Seed data"). Empty role = that
+# Job doesn't exist. `stripeAccount`: its seller's, in Stripe's test mode. Without it nobody can buy it.
+sampleGuide:
+  awsRole: ''
+  photosBucket: ''
+  stripeAccount: ''
+
 # After each release; empty = that Job doesn't exist (only prod has a CloudFront: values-prod.yaml).
 cdn:
   distributionId: ''

@@ -6,10 +6,15 @@ import { ROLES } from './roles';
 export async function setupDatabase(options: BootstrapOptions): Promise<void> {
   await bootstrapDatabase(options);
 
-  const ownerUrl = new URL(options.superuserUrl);
-  ownerUrl.username = ROLES.owner;
-  ownerUrl.password = encodeURIComponent(options.passwords.owner);
-  ownerUrl.pathname = `/${options.database}`;
+  await runMigrations(ownerUrlOf(options.superuserUrl, options.database, options.passwords.owner));
+}
 
-  await runMigrations(ownerUrl.toString());
+/** The same server, as the owner of our tables. */
+export function ownerUrlOf(superuserUrl: string, database: string, password: string): string {
+  const url = new URL(superuserUrl);
+  url.username = ROLES.owner;
+  url.password = encodeURIComponent(password);
+  url.pathname = `/${database}`;
+
+  return url.toString();
 }
