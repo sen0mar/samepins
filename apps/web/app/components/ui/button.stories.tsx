@@ -9,7 +9,7 @@ const meta = {
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
     },
-    size: { control: 'select', options: ['md', 'lg', 'xl'] },
+    size: { control: 'select', options: ['compact', 'md', 'lg', 'xl'] },
   },
 } satisfies Meta<typeof Button>;
 

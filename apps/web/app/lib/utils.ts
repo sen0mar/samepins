@@ -1,7 +1,9 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
-/** Joins class names; a later Tailwind class wins over a conflicting earlier one (shadcn). */
+/**
+ * Joins class names. When two of them set the same thing (`px-5 px-3`), the order in the CSS file
+ * decides, not the order here: give the component a variant instead of overriding it from outside.
+ */
 export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
+  return clsx(inputs);
 }

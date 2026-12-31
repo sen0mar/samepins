@@ -39,7 +39,6 @@
     "react-i18next": "catalog:",
     "react-map-gl": "catalog:",
     "react-router": "catalog:",
-    "tailwind-merge": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

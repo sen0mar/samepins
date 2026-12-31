@@ -11,7 +11,7 @@ const API_URL = process.env['API_URL'] ?? 'http://127.0.0.1:3000';
  * across releases that don't change it. A library only some pages use must not be listed here.
  */
 const EVERY_PAGE =
-  /node_modules\/(react|react-dom|scheduler|react-router|zod|i18next|tailwind-merge|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
+  /node_modules\/(react|react-dom|scheduler|react-router|zod|i18next|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
 
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],

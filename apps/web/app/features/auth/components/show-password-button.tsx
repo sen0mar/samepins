@@ -13,7 +13,8 @@ export function ShowPasswordButton({ visible, onChange }: ShowPasswordButtonProp
     <Button
       type="button"
       variant="ghost"
-      className="-ml-3 px-3"
+      size="compact"
+      className="-ml-3"
       onClick={() => {
         onChange(!visible);
       }}
