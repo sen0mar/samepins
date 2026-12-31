@@ -63,7 +63,7 @@ Constraints and indexes: UNIQUE `(user_id, is_demo)` (target of the demo composi
 
 | Column | Type | Rules |
 |---|---|---|
-| owner_id | uuid NOT NULL | FK → profiles `CASCADE` (references from guides/saved trips are `RESTRICT`, so a real owner's used photos can't vanish) |
+| owner_id | uuid NOT NULL | FK → profiles `CASCADE` (references from guides/saved trips ~~are `RESTRICT`~~ → forbid it when the transaction ends (31 Dec 2026), so a real owner's used photos can't vanish) |
 | purpose | text NOT NULL | CHECK in (guide, saved_trip, avatar); only `guide` photos are compared by the hash check |
 | status | text NOT NULL DEFAULT 'uploading' | CHECK in (uploading, ready, failed, erased) |
 | width, height, bytes | integer | set when ready |
@@ -73,6 +73,8 @@ Constraints and indexes: UNIQUE `(user_id, is_demo)` (target of the demo composi
 | blur_data | text | tiny blurred placeholder from the photo Lambda (~300-byte WebP data URI, CHECK `length(blur_data) <= 1024`); previews inline it instead of requesting `blur.webp`, saving CloudFront requests (decided 20 Dec 2026) |
 | gps_suggestion | geography(Point, 4326) | private pin suggestion; cleared when used or after 24 h (privacy policy) |
 | ready_at, erased_at | timestamptz | CHECK `(status = 'erased') = (erased_at IS NOT NULL)` |
+
+**Built in step 3.5 (31 Dec 2026):** the table without the hash, EXIF and GPS columns and their indexes, which come with the uploads (4.1).
 
 Constraints and indexes: UNIQUE `(id, owner_id)`; `(owner_id)`; four partial indexes `(phash_qN) WHERE status = 'ready' AND purpose = 'guide'`; `(created_at) WHERE status = 'uploading'` (cleanup of abandoned uploads).
 
