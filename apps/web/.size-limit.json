@@ -3,7 +3,7 @@
     "name": "JS, public page first load (gzip)",
     "path": [
       "build/client/assets/*.js",
-      "!build/client/assets/{auth,common,emails,errors,legal,sell,status}-*.js",
+      "!build/client/assets/{auth,common,emails,errors,legal,map,sell,status}-*.js",
       "!build/client/assets/{account-settings,browser-tracker,input,reset-password,sign-in,signed-in,useQuery}-*.js"
     ],
     "gzip": true,

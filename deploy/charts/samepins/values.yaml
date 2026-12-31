@@ -23,6 +23,11 @@ auth:
 turnstile:
   siteKey: 1x00000000000000000000AA
 
+# The emergency switch of the map (infra/README.md "World map"): the address of another service's map
+# style, shown instead of ours. Empty = our own map.
+map:
+  styleUrl: ''
+
 # What selling needs (docs/backend/stripe.md "Setup"). `mode` is what ordinary accounts sell and buy
 # with: test until the launch, then live (build step 9.6). The Secret (deploy/secrets/stripe.yaml in
 # prod) may be missing: selling then says that it isn't available, and the rest of the app works.

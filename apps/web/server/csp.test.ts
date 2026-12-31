@@ -28,15 +28,26 @@ describe('contentSecurityPolicy', () => {
   });
 
   it("lets the browser send errors to Sentry's address, and nowhere else", () => {
-    const withErrors = directives(contentSecurityPolicy('x', 'https://key@o1.sentry.test/2'));
+    const withErrors = directives(
+      contentSecurityPolicy('x', { errorsTo: 'https://key@o1.sentry.test/2' }),
+    );
 
     expect(withErrors.get('connect-src')).toEqual(["'self'", 'https://o1.sentry.test']);
     expect(withErrors.get('default-src')).toEqual(["'self'"]);
   });
 
-  it('allows images from data and blob URLs and workers from blob URLs', () => {
+  it("lets the map read the other map service's address only when it is switched to it", () => {
+    const switched = directives(
+      contentSecurityPolicy('x', { mapStyleUrl: 'https://tiles.example.test/styles/liberty' }),
+    );
+
+    expect(switched.get('connect-src')).toEqual(["'self'", 'https://tiles.example.test']);
+    expect(switched.get('script-src')).not.toContain('https://tiles.example.test');
+  });
+
+  it('allows images from data and blob URLs, and workers from our files and blob URLs', () => {
     expect(policy.get('img-src')).toEqual(["'self'", 'data:', 'blob:']);
-    expect(policy.get('worker-src')).toEqual(['blob:']);
+    expect(policy.get('worker-src')).toEqual(["'self'", 'blob:']);
   });
 
   it('cannot be framed and keeps base URLs and forms on our site', () => {

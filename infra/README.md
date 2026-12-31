@@ -404,6 +404,8 @@ The map behind the pins is one file of Protomaps, about 140 GB, in the bucket `s
 
 **New letters or icons:** change `MAP_ASSETS_COMMIT` in the same file, merge, and run "World map" again with the map that is there: it only adds what is missing.
 
+**Our map is broken, and the site needs one now:** put `https://tiles.openfreemap.org/styles/liberty` (OpenFreeMap, free) in `map.styleUrl` of `deploy/charts/samepins/values-prod.yaml`, merge and release. Empty it again to go back.
+
 **The tiles Lambda was made again** (`platform` built from zero): it answers 503 until a release moves `live` to a version of `build.yml`. To do it by hand, take the number from the job `publish` of the last build:
 
 ```bash

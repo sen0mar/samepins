@@ -22,6 +22,10 @@ cdn:
   distributionId: E31HDJLU7GMXBD
   invalidationRoleArn: arn:aws:iam::226618802506:role/cdn-invalidation
 
+# Another service's map instead of ours, in an emergency (infra/README.md "World map").
+map:
+  styleUrl: ''
+
 # Through CloudFront, the way visitors come in.
 smokeTest:
   url: https://samepins.com
