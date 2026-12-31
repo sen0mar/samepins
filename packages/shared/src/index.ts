@@ -12,6 +12,7 @@ export {
 export { ERROR_CODES, type ErrorCode } from './constants/error-codes';
 export { DEFAULT_LANGUAGE, LANGUAGES, languageSchema, type Language } from './constants/languages';
 export { LEGAL_TEXT_KINDS, type LegalTextKind } from './constants/legal-texts';
+export { MAP_TILES, MAP_VERSION } from './constants/map';
 export { CACHED_PAGE_PATHS } from './constants/page-paths';
 export { USER_ROLES, type UserRole } from './constants/people';
 export {

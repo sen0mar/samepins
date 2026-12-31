@@ -41,7 +41,20 @@ locals {
       response_headers_policy_id = aws_cloudfront_response_headers_policy.files.id
       http                       = "https-only"
     },
+    {
+      # The map. The function says how long a tile may be kept (lambdas/tiles).
+      path                       = "/tiles/*"
+      origin                     = "map-tiles"
+      cache_policy_id            = local.managed_policies.caching_optimized
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.files.id
+    },
   ]
+
+  # Our Lambdas that CloudFront calls, by their own address.
+  function_origins = {
+    back-soon = aws_lambda_function_url.back_soon.function_url
+    map-tiles = aws_lambda_function_url.map_tiles.function_url
+  }
 
   # For the tests.
   # tflint-ignore: terraform_unused_declarations
@@ -96,16 +109,20 @@ resource "aws_cloudfront_distribution" "main" {
     }
   }
 
-  origin {
-    origin_id                = "back-soon"
-    domain_name              = trimsuffix(trimprefix(aws_lambda_function_url.back_soon.function_url, "https://"), "/")
-    origin_access_control_id = aws_cloudfront_origin_access_control.this["lambda"].id
+  dynamic "origin" {
+    for_each = local.function_origins
 
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "https-only"
-      origin_ssl_protocols   = ["TLSv1.2"]
+    content {
+      origin_id                = origin.key
+      domain_name              = trimsuffix(trimprefix(origin.value, "https://"), "/")
+      origin_access_control_id = aws_cloudfront_origin_access_control.this["lambda"].id
+
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
     }
   }
 
@@ -181,7 +198,7 @@ resource "aws_cloudfront_distribution" "main" {
   }
 }
 
-# The buckets and the "back soon" function are private: CloudFront signs its requests to them.
+# The buckets and the functions are private: CloudFront signs its requests to them.
 # Which folders it may read is in infra/data, because a bucket has one policy.
 resource "aws_cloudfront_origin_access_control" "this" {
   for_each = toset(["s3", "lambda"])

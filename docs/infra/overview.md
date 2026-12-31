@@ -19,14 +19,14 @@
 | Public IPv4 / Elastic IP ($0.005/h) | 3.65 |
 | EBS gp3: 15 GB system + 10 GB database | 2.20 |
 | S3 + EBS snapshots | ~1.00 |
-| World map file: 110 GB in S3 One Zone-IA (~$0.01/GB, US rate used as estimate) | ~1.10 |
+| World map file: ~~110 GB~~ → 140.7 GB in S3 One Zone-IA ($0.01/GB in Ireland, checked 31 Dec 2026) | ~~about 1.10~~ → 1.31 |
 | Route 53 hosted zone | 0.50 |
 | ECR, SES, SSM, Lambdas (photos, map tiles) + SQS | ~0.20 |
 | CloudFront, data out (~~100 GB free~~ → pay-as-you-go, always free: 10M requests + 1 TB a month), Budgets, CloudWatch basic | 0 |
-| **Subtotal** | **22.08** |
-| + 20% French VAT (individual, no VAT number) | 26.50 |
+| **Subtotal** | **22.29** |
+| + 20% French VAT (individual, no VAT number) | 26.75 |
 | **On-demand, incl. VAT + Namecheap domain (~€1)** | **≈ €24** |
-| **With 1-yr Savings Plan, incl. VAT + domain** ($21.66 incl. VAT) | **≈ €20** ✅ exactly at the limit |
+| **With 1-yr Savings Plan, incl. VAT + domain** ($21.91 incl. VAT) | **≈ €20** ✅ exactly at the limit |
 
 - First ~6 months: €0 (credits). Buy the Savings Plan only after upgrading to paid and once stable.
 - t4g.small free trial ends 31 Dec 2026, so costs above use normal pricing.

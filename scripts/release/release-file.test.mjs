@@ -16,7 +16,16 @@ describe('release file', () => {
     expect(parseRelease(formatRelease(rebuilt))).toEqual(rebuilt);
   });
 
+  it('holds the version of the map Lambda, and still reads a release from before it', () => {
+    const withTiles = { ...release, tiles: '12' };
+
+    expect(formatRelease(withTiles)).toContain("      TILES_LAMBDA_VERSION: '12'\n  interval:");
+    expect(parseRelease(formatRelease(withTiles))).toEqual(withTiles);
+    expect(formatRelease(release)).not.toContain('LAMBDA');
+  });
+
   it.each([
+    ['a Lambda version that is no number', { ...release, tiles: '$LATEST' }],
     ['a short commit ID', { ...release, commit: 'aaaaaaa' }],
     ['an image without its digest', { ...release, web: commit }],
     ['an image of another commit', { ...release, api: `${'b'.repeat(40)}@${digest}` }],

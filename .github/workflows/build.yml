@@ -1,7 +1,8 @@
 # Builds what a release needs from main (docs/infra/ci-cd.md "Workflows"): signed api and web
-# images in ECR, the web app's JS and CSS in S3, its source maps in Sentry. Then the release bot opens or updates the release
-# PR. Nothing live changes until the user merges that PR. "Run workflow" builds the newest commit
-# again, for a release PR whose images ECR has deleted.
+# images in ECR, the web app's JS and CSS in S3, its source maps in Sentry, and a new version of the
+# map's Lambda. Then the release bot opens or updates the release PR. Nothing live changes until the
+# user merges that PR. "Run workflow" builds the newest commit again, for a release PR whose images
+# ECR has deleted.
 name: Build
 
 on:
@@ -11,6 +12,7 @@ on:
     # nothing.
     paths:
       - 'apps/**'
+      - 'lambdas/**'
       - 'packages/**'
       - 'design/**'
       - 'deploy/app/**'
@@ -82,9 +84,27 @@ jobs:
           if-no-files-found: error
           retention-days: 14 # as long as a release can wait: the job for Sentry can run again
 
+  # Same here: no AWS rights.
+  lambda:
+    name: build (tiles)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/tiles build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tiles
+          path: lambdas/tiles/dist/index.mjs
+          if-no-files-found: error
+          retention-days: 1
+
   publish:
     name: publish
-    needs: images
+    needs: [images, lambda]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     # Only main may use it, and only its jobs get the role gh-deploy.
@@ -95,6 +115,7 @@ jobs:
     outputs:
       api: ${{ env.TAG }}@${{ steps.api.outputs.digest }}
       web: ${{ env.TAG }}@${{ steps.web.outputs.digest }}
+      tiles: ${{ steps.tiles.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,6 +124,10 @@ jobs:
         with:
           name: assets
           path: assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tiles
+          path: tiles
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: arn:aws:iam::226618802506:role/gh-deploy
@@ -117,6 +142,12 @@ jobs:
           }
           refused put-object
           refused delete-object
+      - name: Check that this role can't change which Lambda version is live
+        run: |
+          if answer=$(aws lambda update-alias --function-name samepins-map-tiles --name live 2>&1); then
+            echo '::error::AWS allowed update-alias'; exit 1
+          fi
+          grep AccessDenied <<< "$answer" || { echo "$answer"; exit 1; }
       # Before the images: a page never points at a file that isn't there yet. The names hold a hash
       # of the content, so a file that exists is the same file. Source maps aren't in here:
       # the job below sends them to Sentry, and nowhere else.
@@ -134,6 +165,17 @@ jobs:
         with:
           name: web
           tag: ${{ env.TAG }}
+      # Nothing runs it yet: the release moves `live` to it. The fixed date makes the same code the same
+      # zip, and AWS gives unchanged code no new version.
+      - id: tiles
+        name: Publish a version of the map's Lambda
+        run: |
+          touch -t 202701010000 tiles/index.mjs
+          zip --junk-paths -X tiles.zip tiles/index.mjs
+          version=$(aws lambda update-function-code --function-name samepins-map-tiles \
+            --zip-file fileb://tiles.zip --publish --query Version --output text)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version of samepins-map-tiles" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # So Sentry shows our own lines for an error in a browser. No AWS rights, and no job waits for it:
   # when Sentry is down, a release still goes out, with errors that are harder to read.
@@ -222,3 +264,4 @@ jobs:
           RELEASE_COMMIT: ${{ github.sha }}
           API_TAG: ${{ needs.publish.outputs.api }}
           WEB_TAG: ${{ needs.publish.outputs.web }}
+          TILES_VERSION: ${{ needs.publish.outputs.tiles }}

@@ -15,6 +15,7 @@ run "every_address_has_its_own_rule" {
       ["/assets/*", "site"],
       ["/photos/*", "photos"],
       ["/cluster-identity/*", "site"],
+      ["/tiles/*", "map-tiles"],
     ])
     error_message = "The first matching rule wins: keep this order and these origins (docs/infra/decisions-app.md \"Frontend\")."
   }
