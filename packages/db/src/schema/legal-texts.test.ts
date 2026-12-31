@@ -38,6 +38,9 @@ describe('the first legal texts', () => {
     expect(texts.map(({ locale }) => locale).sort()).toEqual(['en', 'es', 'fr', 'it']);
     for (const { body } of texts) {
       expect(body).toMatch(/date of birth|fecha de nacimiento|date de naissance|data di nascita/);
+      expect(body).toMatch(
+        /country you live in|país en el que vives|pays où vous vivez|paese in cui vivi/,
+      );
       expect(body).toMatch(/\n- Stripe/);
     }
   });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { languageSchema } from '../constants/languages';
-import { ONBOARDING_STATUSES, SELLER_TYPES } from '../constants/sellers';
+import { ONBOARDING_STATUSES, SELLER_COUNTRIES, SELLER_TYPES } from '../constants/sellers';
 import { defineContract } from './contract';
 
 const sellerStatusSchema = z
@@ -38,6 +38,8 @@ export const startSelling = defineContract({
   summary: 'Accept the seller agreement and open a Stripe account',
   body: z.object({
     sellerType: z.enum(SELLER_TYPES),
+    /** Where they live. Stripe opens the account for that country, and it never changes. */
+    country: z.enum(SELLER_COUNTRIES),
     agreementTextId: z.uuid(),
     /** The language of the page to come back to. */
     locale: languageSchema,

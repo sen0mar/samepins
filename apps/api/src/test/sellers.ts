@@ -11,6 +11,7 @@ export const agreementId = async (visitor: Visitor, locale: Language = 'en') => 
 export const startSelling = async (visitor: Visitor, change: Record<string, unknown> = {}) =>
   visitor.post('/api/v1/seller').send({
     sellerType: 'private',
+    country: 'FR',
     agreementTextId: await agreementId(visitor),
     locale: 'en',
     ...change,

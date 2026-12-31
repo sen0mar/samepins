@@ -1,7 +1,7 @@
 import { ROLES } from '@samepins/db';
 import { ONBOARDED } from '@samepins/test-utils';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { agreementId, newAdult, newSeller, startSelling, statusOf } from '../../test/sellers';
 import { newMember, startTestApp, type TestApp } from '../../test/sign-in-app';
 
@@ -82,6 +82,46 @@ describe('starting to sell', () => {
       ({ body }) => new URL((body as { onboardingUrl: string }).onboardingUrl).pathname,
     );
     expect(new Set(accounts).size).toBe(1);
+  });
+
+  it("opens the Stripe account in the seller's country, for good", async () => {
+    const { visitor } = await newAdult(app);
+
+    await startSelling(visitor, { country: 'NO' });
+    await startSelling(visitor, { country: 'ES' });
+
+    const { id } = (await visitor.get('/api/v1/me')).body as { id: string };
+    const [row] = await app.database.query(
+      ROLES.app,
+      'SELECT country FROM app.seller_accounts WHERE user_id = $1',
+      [id],
+    );
+    expect(row).toEqual({ country: 'NO' });
+    expect(app.services.stripe.opened).toContainEqual({ userId: id, country: 'NO' });
+  });
+
+  it('can correct the country as long as Stripe has opened no account', async () => {
+    const { visitor } = await newAdult(app);
+    const { stripe } = app.services;
+    vi.spyOn(stripe, 'createAccount').mockRejectedValueOnce(new Error('Stripe is down'));
+
+    const failed = await startSelling(visitor, { country: 'SE' });
+    const corrected = await startSelling(visitor, { country: 'ES' });
+
+    expect([failed.status, corrected.status]).toEqual([500, 200]);
+    expect(stripe.opened.at(-1)).toMatchObject({ country: 'ES' });
+  });
+
+  it.each([
+    ['outside the EEA', 'US'],
+    ['where Stripe opens no accounts', 'IS'],
+  ])('is refused in a country %s', async (_why, country) => {
+    const { visitor } = await newAdult(app);
+
+    const response = await startSelling(visitor, { country });
+
+    expect(response.body).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+    expect((await statusOf(visitor)).account).toBeNull();
   });
 
   it.each([

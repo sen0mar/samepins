@@ -30,9 +30,12 @@ describe('a new seller', () => {
       }),
     );
 
-    await expect(gateway.createAccount('user-1')).resolves.toBe('acct_1');
+    await expect(gateway.createAccount({ userId: 'user-1', country: 'ES' })).resolves.toBe(
+      'acct_1',
+    );
     expect(asked).toEqual({
       dashboard: 'full',
+      identity: { country: 'ES' },
       defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
       configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
       metadata: { userId: 'user-1' },
@@ -71,7 +74,7 @@ describe('a new seller', () => {
       ),
     );
 
-    await expect(gateway.createAccount('user-1')).rejects.toMatchObject({
+    await expect(gateway.createAccount({ userId: 'user-1', country: 'ES' })).rejects.toMatchObject({
       status: 503,
       code: 'SERVICE_UNAVAILABLE',
     });

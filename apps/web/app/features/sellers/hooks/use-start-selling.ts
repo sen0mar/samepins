@@ -26,11 +26,12 @@ export function useStartSelling({ me, language, leaveFor }: StartSellingOptions)
   };
 
   const { submit, submitting, problem } = useSubmit(async (values: StartSellingValues) => {
-    const isAdult = me.isAdult ?? (await saveAge(values.birthDate));
+    const { birthDate, sellerType, country } = values;
+    const isAdult = me.isAdult ?? (await saveAge(birthDate));
     if (!isAdult || !agreement.data) return;
 
     const { onboardingUrl } = await browserApi(startSelling, {
-      body: { sellerType: values.sellerType, agreementTextId: agreement.data.id, locale: language },
+      body: { sellerType, country, agreementTextId: agreement.data.id, locale: language },
     });
     leaveFor(onboardingUrl);
   });

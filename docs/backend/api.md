@@ -58,7 +58,7 @@
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
-| POST | `/seller` | U, 18+ | `{ sellerType, ~~businessName?,~~ agreementTextId, locale }` → `{ onboardingUrl }` (creates `seller_accounts` + Stripe account). `locale` = the language to come back to; the business name joins with business sellers (30 Dec 2026). 403 `AGE_REQUIRED`, 422 `BUSINESS_NOT_AVAILABLE`, 409 `AGREEMENT_CHANGED` |
+| POST | `/seller` | U, 18+ | `{ sellerType, country, ~~businessName?,~~ agreementTextId, locale }` → `{ onboardingUrl }` (creates `seller_accounts` + Stripe account). `country` = where they live, one of `SELLER_COUNTRIES`, fixed once the Stripe account exists (31 Dec 2026); `locale` = the language to come back to; the business name joins with business sellers (30 Dec 2026). 403 `AGE_REQUIRED`, 422 `BUSINESS_NOT_AVAILABLE`, 409 `AGREEMENT_CHANGED` |
 | POST | `/seller/onboarding-link` | Sel | `{ locale }` → `{ onboardingUrl }` (Account Links expire) |
 | GET | `/seller` | ~~Sel~~ → U | → `SellerStatus` (refreshed from Stripe while not complete): `{ isTest, account }`, `account` null for who doesn't sell yet (30 Dec 2026) |
 | GET | `/seller/dashboard` | Sel | → per guide: sales, gross, commission, earnings; `earnPerSaleEstimate` |

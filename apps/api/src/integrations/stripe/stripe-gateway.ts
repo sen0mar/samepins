@@ -1,3 +1,4 @@
+import type { SellerCountry } from '@samepins/shared';
 import { Stripe } from 'stripe';
 import { AppError } from '../../shared/errors';
 import { progressOf, type SellerProgress } from './seller-progress';
@@ -14,10 +15,17 @@ export interface StripeEvent {
   createdAt: Date;
 }
 
+/** What Stripe needs to know to open an account: it asks the seller for the rest. */
+interface NewStripeAccount {
+  userId: string;
+  /** Stripe never lets it change. */
+  country: SellerCountry;
+}
+
 /** Stripe in one mode: test, or real money (docs/backend/stripe.md). */
 export interface StripeGateway {
   /** Opens a Stripe account for a seller, and gives its id. */
-  createAccount: (userId: string) => Promise<string>;
+  createAccount: (seller: NewStripeAccount) => Promise<string>;
   /** Stripe's own page, where the seller says who they are. Works once, for a few minutes. */
   onboardingUrl: (accountId: string, returnUrl: string) => Promise<string>;
   /** Undefined once the seller has disconnected their account from ours. */
@@ -36,10 +44,11 @@ export function createStripeGateway(settings: StripeGatewaySettings): StripeGate
   const stripe = new Stripe(secretKey, { timeout: TIMEOUT_MS, telemetry: false });
 
   return {
-    createAccount: async (userId) => {
+    createAccount: async ({ userId, country }) => {
       const { id } = await ask(() =>
         stripe.v2.core.accounts.create({
           dashboard: 'full',
+          identity: { country },
           defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
           configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
           metadata: { userId },

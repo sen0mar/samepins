@@ -6,6 +6,7 @@ export const startSellingSchema = (asksBirthDate: boolean) =>
   z.object({
     birthDate: asksBirthDate ? setBirthDate.body.shape.birthDate : z.string(),
     sellerType: startSelling.body.shape.sellerType,
+    country: startSelling.body.shape.country,
     accepted: z.literal(true),
   });
 

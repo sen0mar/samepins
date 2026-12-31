@@ -1,6 +1,6 @@
-import { ONBOARDING_STATUSES, SELLER_TYPES } from '@samepins/shared';
+import { ONBOARDING_STATUSES, SELLER_TYPES, type SellerCountry } from '@samepins/shared';
 import { sql } from 'drizzle-orm';
-import { boolean, check, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import { boolean, char, check, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 import { appSchema } from './app-schema';
 import { createdAt, isOneOf, moment, updatedAt } from './columns';
 import { legalTexts } from './legal-texts';
@@ -21,6 +21,8 @@ export const sellerAccounts = appSchema.table(
 
     sellerType: text({ enum: SELLER_TYPES }).notNull(),
     businessName: text(),
+    /** Where they live, and so the country of their Stripe account, fixed once that exists. */
+    country: char({ length: 2 }).$type<SellerCountry>().notNull(),
     agreementTextId: uuid()
       .notNull()
       .references(() => legalTexts.id),
@@ -44,6 +46,7 @@ export const sellerAccounts = appSchema.table(
       'seller_accounts_business_name_check',
       sql`${table.sellerType} = 'business' OR ${table.businessName} IS NULL`,
     ),
+    check('seller_accounts_country_check', sql`${table.country} ~ '^[A-Z]{2}$'`),
     check(
       'seller_accounts_onboarding_status_check',
       isOneOf(table.onboardingStatus, ONBOARDING_STATUSES),

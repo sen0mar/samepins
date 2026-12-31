@@ -16,8 +16,10 @@ export { CACHED_PAGE_PATHS } from './constants/page-paths';
 export { USER_ROLES, type UserRole } from './constants/people';
 export {
   ONBOARDING_STATUSES,
+  SELLER_COUNTRIES,
   SELLER_TYPES,
   type OnboardingStatus,
+  type SellerCountry,
   type SellerType,
 } from './constants/sellers';
 export * from './contracts';

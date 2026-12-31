@@ -21,7 +21,7 @@ Sellers connect a **full Stripe account**. Each sale is a **direct charge** on t
 | Payouts | **Daily, automatic, Stripe's standard schedule.** No payout delay or reserve on our side | Stripe holds money from risky accounts itself, and carries the losses |
 | Trusted badge | Trust signal only, **no payout effect** | Not needed for risk under this model |
 | Buyers | **EU only at launch** (UK, US, others later) | The UK requires VAT registration from the first £ for foreign sellers of digital services |
-| Sellers | Must have a Stripe account in an **EEA country**, be **18+**, and declare **"private individual" or "business"** at onboarding | VAT, consumer-law labelling, simpler payouts |
+| Sellers | Must have a Stripe account in an **EEA country** (asked in our form; not Iceland, where Stripe opens no accounts), be **18+**, and declare **"private individual" or "business"** at onboarding | VAT, consumer-law labelling, simpler payouts |
 | Ages | **Accounts 15+, sellers 18+**, 18+ guides: self-declared birth date is enough | 18+ stops are only "not for kids" (bars, clubs), nothing legally restricted |
 | Stripe Tax | **Not used.** Our own table of the 27 EU VAT rates (€0) | Doesn't fit direct charges where the platform owes the VAT; 0.5% or ~€0.50 per sale |
 | Receipts | **Our own receipt email (SES)**, not Stripe's | We are the VAT supplier; must confirm the withdrawal waiver |

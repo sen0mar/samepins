@@ -17,6 +17,7 @@ async function startSelling(userId: string, change: Record<string, unknown> = {}
     user_id: userId,
     livemode: false,
     seller_type: 'private',
+    country: 'FR',
     agreement_text_id: agreement?.id,
     agreement_accepted_at: new Date(),
     ...change,
@@ -53,6 +54,7 @@ describe('seller accounts', () => {
 
   it.each([
     ['kind of seller', { seller_type: 'robot' }, 'seller_accounts_seller_type_check'],
+    ['country', { country: 'fr' }, 'seller_accounts_country_check'],
     ['status', { onboarding_status: 'maybe' }, 'seller_accounts_onboarding_status_check'],
     [
       'company name for a private person',

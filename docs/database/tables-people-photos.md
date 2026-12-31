@@ -45,6 +45,7 @@ Constraints and indexes: UNIQUE `(user_id, is_demo)` (target of the demo composi
 | livemode | boolean NOT NULL | PK `(user_id, livemode)` (30 Dec 2026) |
 | seller_type | text NOT NULL | CHECK in (private, business) |
 | business_name | text | CHECK `seller_type = 'business' OR business_name IS NULL` |
+| country | char(2) NOT NULL | where the seller lives, and the country of their Stripe account; CHECK two capital letters; fixed once the Stripe account exists (31 Dec 2026) |
 | agreement_text_id, agreement_accepted_at | uuid NOT NULL, timestamptz NOT NULL | FK → legal_texts (seller agreement) |
 | stripe_account_id | text | UNIQUE; `acct_…` |
 | onboarding_status | text NOT NULL DEFAULT 'not_started' | CHECK in (not_started, pending, action_needed, complete) |

@@ -61,6 +61,7 @@ const submit = async () =>
   userEvent.click(await screen.findByRole('button', { name: 'Go on to Stripe' }));
 
 const acceptAsPrivate = async () => {
+  await userEvent.selectOptions(await screen.findByLabelText('Country you live in'), 'Spain');
   await userEvent.click(await screen.findByRole('radio', { name: 'A private person' }));
   await userEvent.click(screen.getByRole('checkbox', { name: /accept the seller agreement/ }));
 };
@@ -86,7 +87,12 @@ describe('someone who wants to sell', () => {
     expect(sent).toEqual([
       {
         path: '/api/v1/seller',
-        body: { sellerType: 'private', agreementTextId: AGREEMENT.id, locale: 'en' },
+        body: {
+          sellerType: 'private',
+          country: 'ES',
+          agreementTextId: AGREEMENT.id,
+          locale: 'en',
+        },
       },
     ]);
   });
@@ -96,6 +102,7 @@ describe('someone who wants to sell', () => {
     await submit();
 
     expect(await screen.findByText('Choose how you sell.')).toBeInTheDocument();
+    expect(screen.getByText('Choose your country.')).toBeInTheDocument();
     expect(screen.getByText('Accept the seller agreement to go on.')).toBeInTheDocument();
     expect(sent).toEqual([]);
     expect(leaveFor).not.toHaveBeenCalled();

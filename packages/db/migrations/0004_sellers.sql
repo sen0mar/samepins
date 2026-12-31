@@ -3,6 +3,7 @@ CREATE TABLE "app"."seller_accounts" (
 	"livemode" boolean NOT NULL,
 	"seller_type" text NOT NULL,
 	"business_name" text,
+	"country" char(2) NOT NULL,
 	"agreement_text_id" uuid NOT NULL,
 	"agreement_accepted_at" timestamp with time zone NOT NULL,
 	"stripe_account_id" text,
@@ -16,6 +17,7 @@ CREATE TABLE "app"."seller_accounts" (
 	CONSTRAINT "seller_accounts_stripe_account_id_unique" UNIQUE("stripe_account_id"),
 	CONSTRAINT "seller_accounts_seller_type_check" CHECK ("app"."seller_accounts"."seller_type" IN ('private', 'business')),
 	CONSTRAINT "seller_accounts_business_name_check" CHECK ("app"."seller_accounts"."seller_type" = 'business' OR "app"."seller_accounts"."business_name" IS NULL),
+	CONSTRAINT "seller_accounts_country_check" CHECK ("app"."seller_accounts"."country" ~ '^[A-Z]{2}$'),
 	CONSTRAINT "seller_accounts_onboarding_status_check" CHECK ("app"."seller_accounts"."onboarding_status" IN ('not_started', 'pending', 'action_needed', 'complete'))
 );
 --> statement-breakpoint

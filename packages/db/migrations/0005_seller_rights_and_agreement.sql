@@ -189,7 +189,7 @@ INSERT INTO app.legal_texts (kind, version, locale, body) VALUES ('privacy', 2, 
 
 - Your name, email address, language, and the date you accepted the Terms: to give you the account you asked for (our contract with you).
 - Your password, only as a hash: a code that lets us check it but not read it.
-- If you sell: your date of birth, to check that you are 18 or older; the date you accepted the seller agreement; and the number of your Stripe account and whether it can take payments (our contract with you).
+- If you sell: your date of birth, to check that you are 18 or older; the country you live in; the date you accepted the seller agreement; and the number of your Stripe account and whether it can take payments (our contract with you).
 - Your sessions: when you signed in, and the type of browser you used. A session ends after 30 days without a visit.
 - Counters of attempts to sign in, made from your email and network address in a form we can’t read back: to stop people who guess passwords (our legitimate interest in keeping accounts safe).
 - Technical logs of requests, with your account number but without your name, email or IP address: to find faults (our legitimate interest in a site that works).
@@ -199,7 +199,7 @@ We don’t sell your data, show ads, or follow you on other sites.
 ## Who helps us
 
 - Amazon Web Services: servers, database and backups in Ireland, delivery of the pages, and our emails.
-- Stripe, only if you sell: checks who you are and pays you. We give it the number of your account here. You give it your details on its own pages, under its own privacy policy, and we don’t copy them to Samepins.
+- Stripe, only if you sell: checks who you are and pays you. We give it the number of your account here and your country. You give it your other details on its own pages, under its own privacy policy, and we don’t copy them to Samepins.
 - Cloudflare (Turnstile): checks that a person, not a robot, fills in the sign-in forms. It sees your IP address and details of your browser.
 - Have I Been Pwned: tells us if a password was in a known leak. It only gets the first 5 characters of a hash, never your password or your email.
 - Sentry (in the EU) and Grafana Cloud: reports of errors and technical logs, without your name or email.
@@ -228,7 +228,7 @@ INSERT INTO app.legal_texts (kind, version, locale, body) VALUES ('privacy', 2, 
 
 - Tu nombre, tu correo, tu idioma y la fecha en que aceptaste las Condiciones: para darte la cuenta que pediste (nuestro contrato contigo).
 - Tu contraseña, solo como un «hash»: un código que nos permite comprobarla, pero no leerla.
-- Si vendes: tu fecha de nacimiento, para comprobar que tienes 18 años o más; la fecha en que aceptaste el contrato de venta; y el número de tu cuenta de Stripe y si puede recibir pagos (nuestro contrato contigo).
+- Si vendes: tu fecha de nacimiento, para comprobar que tienes 18 años o más; el país en el que vives; la fecha en que aceptaste el contrato de venta; y el número de tu cuenta de Stripe y si puede recibir pagos (nuestro contrato contigo).
 - Tus sesiones: cuándo iniciaste sesión y el tipo de navegador que usaste. Una sesión termina tras 30 días sin visitas.
 - Contadores de los intentos de iniciar sesión, hechos con tu correo y tu dirección de red de una forma que no podemos volver a leer: para frenar a quien adivina contraseñas (nuestro interés legítimo en proteger las cuentas).
 - Registros técnicos de las peticiones, con el número de tu cuenta pero sin tu nombre, tu correo ni tu dirección IP: para encontrar fallos (nuestro interés legítimo en que el sitio funcione).
@@ -238,7 +238,7 @@ No vendemos tus datos, no mostramos publicidad y no te seguimos en otros sitios.
 ## Quién nos ayuda
 
 - Amazon Web Services: servidores, base de datos y copias de seguridad en Irlanda, entrega de las páginas y nuestros correos.
-- Stripe, solo si vendes: comprueba quién eres y te paga. Le damos el número de tu cuenta aquí. Tus datos se los das en sus propias páginas, con su propia política de privacidad, y no los copiamos en Samepins.
+- Stripe, solo si vendes: comprueba quién eres y te paga. Le damos el número de tu cuenta aquí y tu país. Tus demás datos se los das en sus propias páginas, con su propia política de privacidad, y no los copiamos en Samepins.
 - Cloudflare (Turnstile): comprueba que una persona, y no un robot, rellena los formularios de inicio de sesión. Ve tu dirección IP y datos de tu navegador.
 - Have I Been Pwned: nos dice si una contraseña apareció en una filtración conocida. Solo recibe los 5 primeros caracteres de un hash, nunca tu contraseña ni tu correo.
 - Sentry (en la UE) y Grafana Cloud: avisos de errores y registros técnicos, sin tu nombre ni tu correo.
@@ -267,7 +267,7 @@ INSERT INTO app.legal_texts (kind, version, locale, body) VALUES ('privacy', 2, 
 
 - Il tuo nome, la tua email, la tua lingua e la data in cui hai accettato i Termini: per darti l’account che hai chiesto (il nostro contratto con te).
 - La tua password, solo come «hash»: un codice che ci permette di verificarla, ma non di leggerla.
-- Se vendi: la tua data di nascita, per verificare che hai almeno 18 anni; la data in cui hai accettato il contratto di vendita; e il numero del tuo account Stripe e se può ricevere pagamenti (il nostro contratto con te).
+- Se vendi: la tua data di nascita, per verificare che hai almeno 18 anni; il paese in cui vivi; la data in cui hai accettato il contratto di vendita; e il numero del tuo account Stripe e se può ricevere pagamenti (il nostro contratto con te).
 - Le tue sessioni: quando hai fatto l’accesso e il tipo di browser usato. Una sessione finisce dopo 30 giorni senza visite.
 - Contatori dei tentativi di accesso, ricavati dalla tua email e dal tuo indirizzo di rete in una forma che non possiamo rileggere: per fermare chi prova a indovinare le password (il nostro legittimo interesse a proteggere gli account).
 - Registri tecnici delle richieste, con il numero del tuo account ma senza nome, email o indirizzo IP: per trovare i guasti (il nostro legittimo interesse a un sito che funziona).
@@ -277,7 +277,7 @@ Non vendiamo i tuoi dati, non mostriamo pubblicità e non ti seguiamo su altri s
 ## Chi ci aiuta
 
 - Amazon Web Services: server, database e backup in Irlanda, consegna delle pagine e le nostre email.
-- Stripe, solo se vendi: verifica chi sei e ti paga. Gli diamo il numero del tuo account qui. I tuoi dati li inserisci sulle sue pagine, secondo la sua informativa sulla privacy, e non li copiamo su Samepins.
+- Stripe, solo se vendi: verifica chi sei e ti paga. Gli diamo il numero del tuo account qui e il tuo paese. Gli altri tuoi dati li inserisci sulle sue pagine, secondo la sua informativa sulla privacy, e non li copiamo su Samepins.
 - Cloudflare (Turnstile): controlla che sia una persona, e non un robot, a compilare i moduli di accesso. Vede il tuo indirizzo IP e dati sul tuo browser.
 - Have I Been Pwned: ci dice se una password è apparsa in una fuga di dati nota. Riceve solo i primi 5 caratteri di un hash, mai la tua password o la tua email.
 - Sentry (nell’UE) e Grafana Cloud: segnalazioni di errori e registri tecnici, senza il tuo nome o la tua email.
@@ -306,7 +306,7 @@ INSERT INTO app.legal_texts (kind, version, locale, body) VALUES ('privacy', 2, 
 
 - Votre nom, votre adresse e-mail, votre langue et la date à laquelle vous avez accepté les Conditions : pour vous fournir le compte que vous avez demandé (notre contrat avec vous).
 - Votre mot de passe, uniquement sous forme de « hash » : un code qui permet de le vérifier, mais pas de le lire.
-- Si vous vendez : votre date de naissance, pour vérifier que vous avez 18 ans ou plus ; la date à laquelle vous avez accepté le contrat de vente ; et le numéro de votre compte Stripe et s’il peut recevoir des paiements (notre contrat avec vous).
+- Si vous vendez : votre date de naissance, pour vérifier que vous avez 18 ans ou plus ; le pays où vous vivez ; la date à laquelle vous avez accepté le contrat de vente ; et le numéro de votre compte Stripe et s’il peut recevoir des paiements (notre contrat avec vous).
 - Vos sessions : le moment de la connexion et le type de navigateur utilisé. Une session se termine après 30 jours sans visite.
 - Des compteurs des tentatives de connexion, tirés de votre e-mail et de votre adresse réseau sous une forme que nous ne pouvons pas relire : pour arrêter ceux qui devinent des mots de passe (notre intérêt légitime à protéger les comptes).
 - Des journaux techniques des requêtes, avec le numéro de votre compte mais sans votre nom, votre e-mail ni votre adresse IP : pour trouver les pannes (notre intérêt légitime à avoir un site qui fonctionne).
@@ -316,7 +316,7 @@ Nous ne vendons pas vos données, nous n’affichons pas de publicité et nous n
 ## Qui nous aide
 
 - Amazon Web Services : serveurs, base de données et sauvegardes en Irlande, envoi des pages et de nos e-mails.
-- Stripe, seulement si vous vendez : vérifie votre identité et vous paie. Nous lui donnons le numéro de votre compte ici. Vous lui donnez vos informations sur ses propres pages, selon sa propre politique de confidentialité, et nous ne les copions pas sur Samepins.
+- Stripe, seulement si vous vendez : vérifie votre identité et vous paie. Nous lui donnons le numéro de votre compte ici et votre pays. Vous lui donnez vos autres informations sur ses propres pages, selon sa propre politique de confidentialité, et nous ne les copions pas sur Samepins.
 - Cloudflare (Turnstile) : vérifie qu’une personne, et non un robot, remplit les formulaires de connexion. Il voit votre adresse IP et des informations sur votre navigateur.
 - Have I Been Pwned : nous dit si un mot de passe figure dans une fuite connue. Il ne reçoit que les 5 premiers caractères d’un hash, jamais votre mot de passe ni votre e-mail.
 - Sentry (dans l’UE) et Grafana Cloud : rapports d’erreurs et journaux techniques, sans votre nom ni votre e-mail.

@@ -497,6 +497,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "country": {
+          "name": "country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
         "agreement_text_id": {
           "name": "agreement_text_id",
           "type": "uuid",
@@ -602,6 +608,10 @@
         "seller_accounts_business_name_check": {
           "name": "seller_accounts_business_name_check",
           "value": "\"app\".\"seller_accounts\".\"seller_type\" = 'business' OR \"app\".\"seller_accounts\".\"business_name\" IS NULL"
+        },
+        "seller_accounts_country_check": {
+          "name": "seller_accounts_country_check",
+          "value": "\"app\".\"seller_accounts\".\"country\" ~ '^[A-Z]{2}$'"
         },
         "seller_accounts_onboarding_status_check": {
           "name": "seller_accounts_onboarding_status_check",

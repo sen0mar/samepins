@@ -27,7 +27,7 @@ export function testAppDeps(pool: Pool, { hasLiveKey, ...change }: TestAppChange
     secretKey: 'sk_test_nowhere',
     webhookSecret: WEBHOOK_SECRET,
   });
-  const gateway = { ...services.stripe, readEvent };
+  const gateway = Object.assign(services.stripe, { readEvent });
 
   const deps = {
     logger: pino({ level: 'silent' }),

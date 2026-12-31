@@ -9,6 +9,7 @@ import { startSellingSchema } from '../api/form-schema';
 import { useStartSelling } from '../hooks/use-start-selling';
 import { AgreementField } from './agreement-field';
 import { BirthDateField } from './birth-date-field';
+import { CountryField } from './country-field';
 import { SellerTypeField } from './seller-type-field';
 
 export interface StartSellingFormProps {
@@ -17,7 +18,7 @@ export interface StartSellingFormProps {
   leaveFor: (url: string) => void;
 }
 
-/** What we need before Stripe takes over: the age, who sells, and the accepted agreement. */
+/** What we need before Stripe takes over: the age, who sells, the country, and the accepted agreement. */
 export function StartSellingForm({ me, language, leaveFor }: StartSellingFormProps) {
   const { t } = useTranslation('sell');
   const asksBirthDate = me.isAdult === null;
@@ -30,7 +31,7 @@ export function StartSellingForm({ me, language, leaveFor }: StartSellingFormPro
     resolver: zodResolver(startSellingSchema(asksBirthDate)),
     defaultValues: { birthDate: '' },
   });
-  const { birthDate, sellerType, accepted } = formState.errors;
+  const { birthDate, sellerType, country, accepted } = formState.errors;
   const isBusiness = useWatch({ control, name: 'sellerType' }) === 'business';
 
   return (
@@ -46,6 +47,11 @@ export function StartSellingForm({ me, language, leaveFor }: StartSellingFormPro
         registration={register('sellerType')}
         isBusiness={isBusiness}
         isMissing={Boolean(sellerType)}
+      />
+      <CountryField
+        registration={register('country')}
+        language={language}
+        isMissing={Boolean(country)}
       />
       <AgreementField
         text={agreement}

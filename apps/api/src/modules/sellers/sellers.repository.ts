@@ -1,5 +1,5 @@
 import { sellerAccounts, type Db, type DbOrTx } from '@samepins/db';
-import { and, eq, isNull, lte, or, type SQL } from 'drizzle-orm';
+import { and, eq, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import type { SellerProgress } from '../../integrations/stripe';
 
 type NewSeller = typeof sellerAccounts.$inferInsert;
@@ -20,7 +20,10 @@ export interface StripeAnswer {
 
 export interface SellersRepository {
   find: (key: SellerKey) => Promise<SellerRow | undefined>;
-  /** Adds the seller, or keeps the newest agreement of one who is there already. */
+  /**
+   * Adds the seller, or keeps the newest agreement of one who is there. Their country only changes
+   * while they have no Stripe account.
+   */
   saveAgreement: (seller: NewSeller) => Promise<SellerRow>;
   /** Keeps the first Stripe account a seller gets, and says which one that is. */
   keepStripeAccount: (key: SellerKey, stripeAccountId: string) => Promise<string>;
@@ -36,6 +39,10 @@ const WITHOUT_STRIPE = {
   chargesEnabled: false,
   payoutsEnabled: false,
 } as const;
+
+/** The new country, or the one the seller's Stripe account was opened in. */
+const openCountry = sql`CASE WHEN ${sellerAccounts.stripeAccountId} IS NULL
+  THEN excluded.country ELSE ${sellerAccounts.country} END`;
 
 const isSeller = ({ userId, livemode }: SellerKey): SQL | undefined =>
   and(eq(sellerAccounts.userId, userId), eq(sellerAccounts.livemode, livemode));
@@ -57,7 +64,13 @@ export function createSellersRepository(db: Db): SellersRepository {
         .values(seller)
         .onConflictDoUpdate({
           target: [sellerAccounts.userId, sellerAccounts.livemode],
-          set: { agreementTextId, agreementAcceptedAt, sellerType, updatedAt: new Date() },
+          set: {
+            agreementTextId,
+            agreementAcceptedAt,
+            sellerType,
+            country: openCountry,
+            updatedAt: new Date(),
+          },
         })
         .returning();
 

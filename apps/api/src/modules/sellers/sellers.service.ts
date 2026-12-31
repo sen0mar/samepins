@@ -3,6 +3,7 @@ import {
   localizedPath,
   type Language,
   type Me,
+  type SellerCountry,
   type SellerStatus,
   type SellerType,
 } from '@samepins/shared';
@@ -18,6 +19,7 @@ import type { SellerKey, SellerRow, SellersRepository, StripeAnswer } from './se
 
 interface NewSellerInput {
   sellerType: SellerType;
+  country: SellerCountry;
   agreementTextId: string;
   locale: Language;
 }
@@ -55,9 +57,10 @@ export function createSellersService(deps: SellersServiceDeps): SellersService {
 
   const onboardingUrl = async (me: Me, seller: SellerRow, locale: Language) => {
     const { key, gateway } = sellingAs(me);
+    const { country } = seller;
     const accountId =
       seller.stripeAccountId ??
-      (await repo.keepStripeAccount(key, await gateway.createAccount(me.id)));
+      (await repo.keepStripeAccount(key, await gateway.createAccount({ userId: me.id, country })));
 
     return gateway.onboardingUrl(accountId, new URL(localizedPath(locale, '/sell'), siteUrl).href);
   };
@@ -71,13 +74,14 @@ export function createSellersService(deps: SellersServiceDeps): SellersService {
       return { isTest: !key.livemode, account: progress ?? null };
     },
 
-    start: async (me, { sellerType, agreementTextId, locale }) => {
+    start: async (me, { sellerType, country, agreementTextId, locale }) => {
       const { key } = sellingAs(me);
       await refuseUnlessAllowed(me, { sellerType, agreementTextId }, legal);
 
       const seller = await repo.saveAgreement({
         ...key,
         sellerType,
+        country,
         agreementTextId,
         agreementAcceptedAt: new Date(),
       });
