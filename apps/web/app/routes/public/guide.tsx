@@ -13,13 +13,19 @@ import { serverApi } from '~/lib/server/api.server';
 import { serverConfig } from '~/lib/server/config.server';
 import type { Route } from './+types/guide';
 
-/** docs/frontend/architecture.md "Routes". A signed photo link lives longer than all of it. */
+/**
+ * docs/frontend/architecture.md "Routes". A signed photo link lives longer than all of it. Only
+ * CloudFront keeps these: without `max-age=0`, a browser would keep a 301 or a 410 for good.
+ */
 const KEEP = {
-  'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200',
+  'Cache-Control': 'max-age=0, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200',
 };
 
+/** Never `stale-while-revalidate` here: a browser follows that too, and a title can change back. */
+const KEEP_REDIRECT = { 'Cache-Control': 'max-age=0, s-maxage=3600, stale-if-error=259200' };
+
 /** A guide that isn't there now may be a minute later. */
-const KEEP_A_MINUTE = { 'Cache-Control': 's-maxage=60' };
+const KEEP_A_MINUTE = { 'Cache-Control': 'max-age=0, s-maxage=60' };
 
 const languageOf = ({ lang }: Route.LoaderArgs['params']): Language =>
   languageFromParam(lang) ?? 'en';
@@ -46,7 +52,10 @@ async function loadGuide(
 
   if ((params.slug ?? '') !== guide.slug) {
     const { search } = new URL(request.url);
-    throw redirect(localizedPath(language, pathOf(guide)) + search, { status: 301, headers: KEEP });
+    throw redirect(localizedPath(language, pathOf(guide)) + search, {
+      status: 301,
+      headers: KEEP_REDIRECT,
+    });
   }
 
   return { guide, i18n, language };

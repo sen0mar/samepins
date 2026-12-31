@@ -4,7 +4,7 @@
 
 ### Guides
 
-> **Built (31 Dec 2026, step 3.5, migrations 0006 and 0007):** the six tables with what the guide page and its sample guide need. The rest comes with the step that uses it: on `guides` the reason for unpublishing, `adult_by_moderator`, the copied fields of cards and filters, ratings, sales and `first_published_at` / `removed_at`; the listing indexes and `public_guides`; `fx_rate_date`; `place_ref`; the GiST and trigram indexes of the copy checks. Until the editor exists (4.2) the app only has SELECT.
+> **Built (31 Dec 2026, step 3.5, migrations 0006 and 0007):** the six tables with what the guide page and its sample guide need. The rest comes with the step that uses it: on `guides` the reason for unpublishing, `adult_by_moderator`, the copied fields of cards and filters, ratings, sales and `first_published_at` / `removed_at`; the listing indexes and `public_guides`; `fx_rate_date`; `place_ref`; the length limits of the texts; the GiST and trigram indexes of the copy checks. Until the editor exists (4.2) the app only has SELECT.
 
 **`guides`**: the stable identity of a guide plus the copied fields that cards and filters need.
 

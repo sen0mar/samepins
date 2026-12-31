@@ -79,6 +79,20 @@ describe('the sample guide', () => {
     ]);
   });
 
+  it('stays disconnected once its Stripe account has left us', async () => {
+    await seed('acct_two');
+    await database.query(
+      ROLES.app,
+      'UPDATE app.seller_accounts SET stripe_account_id = NULL, charges_enabled = false',
+    );
+
+    await seed('acct_two');
+
+    expect(
+      await asApp('SELECT stripe_account_id, charges_enabled FROM app.seller_accounts'),
+    ).toEqual([{ stripe_account_id: null, charges_enabled: false }]);
+  });
+
   it('says that it is a sample, and follows our own rules', () => {
     const stops = SAMPLE_DAYS.flatMap((day) => day.stops);
     const previews = stops.filter((stop) => stop.isPreview);

@@ -38,5 +38,5 @@ test('the guide page is kept by CloudFront, and a missing guide only for a minut
   expect(page.headers()['set-cookie']).toBeUndefined();
 
   expect(missing.status()).toBe(404);
-  expect(missing.headers()['cache-control']).toBe('s-maxage=60');
+  expect(missing.headers()['cache-control']).toBe('max-age=0, s-maxage=60');
 });

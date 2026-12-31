@@ -99,7 +99,7 @@ describe('what CloudFront keeps', () => {
     const { init } = await askServer(guide.slug);
 
     expect(kept({ loaderHeaders: new Headers(init?.headers) })).toBe(
-      's-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200',
+      'max-age=0, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200',
     );
   });
 
@@ -111,13 +111,17 @@ describe('what CloudFront keeps', () => {
     expect(answer).toBeInstanceOf(Response);
     expect((answer as Response).status).toBe(301);
     expect((answer as Response).headers.get('Location')).toBe(`${PAGE}?ref=x`);
+    // Without max-age, a browser keeps a 301 for good.
+    expect((answer as Response).headers.get('Cache-Control')).toBe(
+      'max-age=0, s-maxage=3600, stale-if-error=259200',
+    );
   });
 
   it('is a missing guide, for a minute', async () => {
     server.use(http.get(API, () => problem(404, 'NOT_FOUND')));
 
     await expect(askServer(guide.slug)).rejects.toMatchObject({
-      init: { status: 404, headers: { 'Cache-Control': 's-maxage=60' } },
+      init: { status: 404, headers: { 'Cache-Control': 'max-age=0, s-maxage=60' } },
     });
   });
 

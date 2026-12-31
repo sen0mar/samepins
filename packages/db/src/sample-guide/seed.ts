@@ -216,6 +216,7 @@ async function linkStripeAccount(tx: Tx, stripeAccountId: string): Promise<void>
     .onConflictDoUpdate({
       target: [sellerAccounts.userId, sellerAccounts.livemode],
       set: atStripe,
-      setWhere: sql`${sellerAccounts.stripeAccountId} IS DISTINCT FROM excluded.stripe_account_id`,
+      // Not after a disconnection, which empties it: that account left us.
+      setWhere: sql`${sellerAccounts.stripeAccountId} <> excluded.stripe_account_id`,
     });
 }
