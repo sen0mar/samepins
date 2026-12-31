@@ -3,7 +3,9 @@ import { loadResources, type Resources } from '@samepins/i18n';
 import type { Language } from '@samepins/shared';
 import { render, toPlainText } from 'react-email';
 import { PasswordChanged } from './password-changed';
+import { fill } from './fill';
 import { PasswordReset } from './password-reset';
+import { PurchaseReceipt, type Receipt } from './purchase-receipt';
 import { SignUpAttempt } from './sign-up-attempt';
 import { VerificationCode } from './verification-code';
 
@@ -12,7 +14,8 @@ export type EmailContent =
   | { template: 'verification-code'; code: string }
   | { template: 'sign-up-attempt' }
   | { template: 'password-reset'; link: string }
-  | { template: 'password-changed' };
+  | { template: 'password-changed' }
+  | { template: 'purchase-receipt'; receipt: Receipt };
 
 export interface RenderedEmail {
   subject: string;
@@ -53,6 +56,11 @@ function compose(content: EmailContent, language: Language, texts: Resources['em
       return {
         subject: texts.passwordChanged.subject,
         body: <PasswordChanged language={language} texts={texts} />,
+      };
+    case 'purchase-receipt':
+      return {
+        subject: fill(texts.purchaseReceipt.subject, { guide: content.receipt.guideTitle }),
+        body: <PurchaseReceipt receipt={content.receipt} language={language} texts={texts} />,
       };
   }
 }

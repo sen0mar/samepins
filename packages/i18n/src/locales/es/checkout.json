@@ -1,0 +1,49 @@
+{
+  "title": "Comprar esta guía",
+  "close": "Cerrar",
+  "loading": "Un momento…",
+  "total": "Total, IVA incluido",
+  "online": "Solo en línea, sin descarga",
+  "test": {
+    "title": "Modo de prueba",
+    "body": "No se mueve dinero real. En la página siguiente, usa la tarjeta de prueba 4242 4242 4242 4242 con cualquier fecha futura y cualquier código. Nunca tu propia tarjeta."
+  },
+  "signIn": {
+    "body": "Inicia sesión o crea una cuenta para comprar. Después vuelves aquí.",
+    "button": "Iniciar sesión para comprar"
+  },
+  "notInCountry": "Aún no está disponible en tu país. Por ahora solo vendemos a personas que viven en la Unión Europea y están allí.",
+  "demo": "Las cuentas de demostración no pueden comprar guías reales.",
+  "unavailable": "Esta guía no se puede comprar ahora mismo.",
+  "ownGuide": "Esta es tu guía.",
+  "owned": "Esta guía es tuya.",
+  "ownedSoon": "Todavía no puedes abrir la guía completa: esa página está en camino.",
+  "age": {
+    "body": "Esta guía tiene sitios para adultos, así que necesitamos tu fecha de nacimiento una vez.",
+    "label": "Tu fecha de nacimiento",
+    "hint": "Solo la vemos nosotros. No podrás cambiarla después.",
+    "invalid": "Revisa tu fecha de nacimiento.",
+    "button": "Continuar",
+    "tooYoung": "Tienes que tener 18 años o más para comprar esta guía."
+  },
+  "country": {
+    "label": "País en el que vives",
+    "hint": "Solo lo preguntamos una vez.",
+    "choose": "Elige un país",
+    "other": "Otro país",
+    "missing": "Elige tu país."
+  },
+  "agree": {
+    "missing": "Marca la casilla para continuar.",
+    "draft": "Texto provisional: un abogado lo revisará antes de las ventas reales."
+  },
+  "pay": "Pagar de forma segura con Stripe",
+  "paying": "Abriendo Stripe…",
+  "payment": {
+    "title": "Tu pago",
+    "pending": "Confirmando tu pago…",
+    "slow": "Todavía en proceso. Te enviaremos un correo en cuanto termine: puedes cerrar esta página.",
+    "paid": "Pago confirmado: esta guía es tuya. Te hemos enviado el recibo por correo.",
+    "failed": "El pago no se ha completado. Puedes intentarlo de nuevo."
+  }
+}

@@ -115,9 +115,9 @@ Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
-| GET | `/guides/:code/viewer` | P or U | → `{ owned, isOwnGuide, canBuy, blockReason?, waiverTextId }`. Reasons: `sign_in`, `not_eu_location`, `not_eu_residence`, `residence_missing`, `age_needed`, `own_guide`, `demo_real_guide`, `seller_unavailable`, `suspended`: the first that applies. Built 31 Dec 2026 with `isOwnGuide`, `canBuy` and `blockReason` (null = none); `owned` and `waiverTextId` join with the checkout (3.6) |
-| POST | `/checkout` | U, T on first purchase only if rate limit hit | `{ guideCode, waiverTextId, waiverAccepted: true, residenceCountry? }` → `{ checkoutUrl }` |
-| GET | `/purchases/:id` | buyer | → `PurchaseStatus` (the success page polls until `paid`) |
+| GET | `/guides/:code/viewer` | P or U | `?locale=` → `{ owned, isOwnGuide, canBuy, blockReason, waiverTextId, waiverText, isTest }` (31 Dec 2026). `blockReason` is the first that applies, null = none: `owned`, `own_guide`, `seller_unavailable`, `not_eu_location`, `suspended`, `sign_in`, `demo_real_guide`, `age_needed`, `not_eu_residence`, `residence_missing` (the last one: the buyer can send it with the checkout). `isTest`: no real money yet, the page says so |
+| POST | `/checkout` | U, T on first purchase only if rate limit hit | `{ guideCode, waiverTextId, waiverAccepted: true, residenceCountry?, locale }` → `{ checkoutUrl }`. Refusals: 403 `CANNOT_BUY` (the reason in `detail`), 409 `WAIVER_CHANGED`, 409 `PAYMENT_IN_PROGRESS`; 10 / min per user |
+| GET | `/purchases/:id` | buyer | → `{ id, status }` (the success page polls until `paid`); 404 for anybody else's |
 | GET | `/library` | U | → bought guides + saved trips |
 | GET | `/library/guides/:code` | buyer with access | → `GuideFull` (bought version, 12 h signed photo URLs); writes the access log |
 

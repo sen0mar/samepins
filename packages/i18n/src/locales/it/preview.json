@@ -20,7 +20,7 @@
   "price": {
     "label": "Prezzo",
     "vat": "IVA inclusa",
-    "soon": "Presto si potrà acquistare",
+    "buy": "Compra",
     "instant": "Accesso immediato",
     "access": "Accesso immediato: {{days}}, {{stops}}, tutti i punti sulla mappa e le foto",
     "online": "Solo online, senza download",

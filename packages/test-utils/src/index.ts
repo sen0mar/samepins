@@ -14,4 +14,4 @@ export {
   type CapturedEmail,
   type FakeSignUpServices,
 } from './sign-up/fake-services';
-export { fakeStripe, ONBOARDED, type FakeStripe } from './stripe/fake-stripe';
+export { fakeStripe, ONBOARDED, PAID_CHECKOUT, type FakeStripe } from './stripe/fake-stripe';

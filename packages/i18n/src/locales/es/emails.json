@@ -28,5 +28,22 @@
     "notYou": "¿No has sido tú? Ve a samepins.com, pulsa «Iniciar sesión», luego «¿Has olvidado tu contraseña?», y elige una nueva ahora mismo. Cambia también la contraseña de tu correo.",
     "footer": "Samepins envía este correo porque tienes una cuenta en samepins.com. Nadie lee las respuestas."
   },
+  "purchaseReceipt": {
+    "subject": "Tu recibo: {{guide}}",
+    "heading": "Gracias por tu compra",
+    "test": "Compra de prueba: no se ha cobrado dinero real.",
+    "guide": "Guía",
+    "seller": "Vende",
+    "date": "Fecha",
+    "number": "Número de compra",
+    "price": "Total pagado",
+    "vat": "IVA incluido",
+    "vatExempt": "IVA no aplicable, artículo 293 B del Código General de Impuestos francés (TVA non applicable, art. 293 B du CGI).",
+    "button": "Ir a la guía",
+    "waiver": "El {{date}} aceptaste esto:",
+    "rights": "Esto no afecta a tus derechos legales si la guía no se corresponde con su descripción.",
+    "onBehalf": "Vendido por Samepins en nombre de {{seller}}. Samepins lo gestiona {{operator}}, una persona particular en Francia. Preguntas: {{email}}.",
+    "footer": "Samepins envía este correo porque has comprado una guía en samepins.com. Guárdalo: es tu recibo."
+  },
   "footer": "Samepins envía este correo porque alguien ha escrito tu dirección en samepins.com. Nadie lee las respuestas."
 }

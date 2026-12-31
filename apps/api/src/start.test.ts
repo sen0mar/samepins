@@ -19,6 +19,7 @@ const configFor = (databaseUrl: string): Config => ({
   IP_HMAC_KEY: 'b'.repeat(32),
   TURNSTILE_SECRET: 'c',
   STRIPE_MODE: 'test',
+  VAT_SCHEME: 'franchise_en_base',
   SHUTDOWN_DELAY_MS: 0,
 });
 

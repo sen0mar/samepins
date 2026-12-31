@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { axe } from 'vitest-axe';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { guidePreview } from '~/test/guide-preview';
@@ -18,7 +19,13 @@ const map = vi.hoisted(() => vi.fn<(props: Marks) => null>(() => null));
 vi.mock('~/features/map', () => ({ WorldMap: map }));
 
 const show = async (change?: Parameters<typeof guidePreview>[0]) =>
-  render(await withI18n(<GuidePreviewPage guide={guidePreview(change)} />));
+  render(
+    await withI18n(
+      <MemoryRouter>
+        <GuidePreviewPage guide={guidePreview(change)} />
+      </MemoryRouter>,
+    ),
+  );
 
 beforeEach(() => {
   map.mockClear();
@@ -36,7 +43,7 @@ describe('the guide page', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('says the conditions next to the price, and that nobody can buy yet', async () => {
+  it('says the conditions next to the price and the button to buy', async () => {
     await show();
 
     // The card of wide screens, and the bar of phones: only one of them shows.
@@ -45,11 +52,11 @@ describe('the guide page', () => {
       /Instant access/,
       /Online only/,
       /All sales are final, except if a guide isn’t as described/,
-      'Buying opens soon',
     ]) {
       expect(screen.getAllByText(text)).toHaveLength(2);
     }
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Buy' })).toHaveLength(2);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('marks a guide for adults', async () => {

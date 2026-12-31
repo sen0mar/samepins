@@ -1,0 +1,49 @@
+{
+  "title": "Compra questa guida",
+  "close": "Chiudi",
+  "loading": "Un momento…",
+  "total": "Totale, IVA inclusa",
+  "online": "Solo online, nessun download",
+  "test": {
+    "title": "Modalità di prova",
+    "body": "Non si muove denaro reale. Nella pagina successiva usa la carta di prova 4242 4242 4242 4242 con una data futura e un codice qualsiasi. Mai la tua carta."
+  },
+  "signIn": {
+    "body": "Accedi o crea un account per comprare. Poi torni qui.",
+    "button": "Accedi per comprare"
+  },
+  "notInCountry": "Non ancora disponibile nel tuo paese. Per ora vendiamo solo a chi vive nell’Unione europea e si trova lì.",
+  "demo": "Gli account demo non possono comprare guide reali.",
+  "unavailable": "Al momento questa guida non si può comprare.",
+  "ownGuide": "Questa è la tua guida.",
+  "owned": "Questa guida è tua.",
+  "ownedSoon": "Non puoi ancora aprire la guida completa: quella pagina è in arrivo.",
+  "age": {
+    "body": "Questa guida ha luoghi per adulti, quindi ci serve una volta la tua data di nascita.",
+    "label": "La tua data di nascita",
+    "hint": "La vediamo solo noi. Non potrai cambiarla dopo.",
+    "invalid": "Controlla la tua data di nascita.",
+    "button": "Continua",
+    "tooYoung": "Devi avere almeno 18 anni per comprare questa guida."
+  },
+  "country": {
+    "label": "Paese in cui vivi",
+    "hint": "Lo chiediamo una volta sola.",
+    "choose": "Scegli un paese",
+    "other": "Un altro paese",
+    "missing": "Scegli il tuo paese."
+  },
+  "agree": {
+    "missing": "Spunta la casella per continuare.",
+    "draft": "Testo provvisorio: un avvocato lo controllerà prima delle vendite reali."
+  },
+  "pay": "Paga in sicurezza con Stripe",
+  "paying": "Apertura di Stripe…",
+  "payment": {
+    "title": "Il tuo pagamento",
+    "pending": "Conferma del pagamento in corso…",
+    "slow": "Ancora in elaborazione. Ti scriveremo un’email appena è pronto: puoi chiudere questa pagina.",
+    "paid": "Pagamento confermato: questa guida è tua. Ti abbiamo inviato la ricevuta via email.",
+    "failed": "Il pagamento non è andato a buon fine. Puoi riprovare."
+  }
+}

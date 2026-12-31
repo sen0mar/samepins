@@ -20,7 +20,7 @@
   "price": {
     "label": "Price",
     "vat": "VAT included",
-    "soon": "Buying opens soon",
+    "buy": "Buy",
     "instant": "Instant access",
     "access": "Instant access: {{days}}, {{stops}}, every pin and photo",
     "online": "Online only, no download",

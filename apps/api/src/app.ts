@@ -1,4 +1,6 @@
 import type { Db } from '@samepins/db';
+import type { EmailContent } from '@samepins/emails';
+import type { VatScheme } from '@samepins/shared';
 import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
 import type { LeakedPasswords } from './integrations/pwned-passwords';
@@ -6,13 +8,19 @@ import type { LinkSigner } from './integrations/cloudfront';
 import type { StripeMode, StripeModes } from './integrations/stripe';
 import type { BotCheck } from './integrations/turnstile';
 import { createAuth } from './modules/auth';
-import { checkoutRoutes, createViewerService } from './modules/checkout';
+import { checkoutRoutes, createCheckoutService, createViewerService } from './modules/checkout';
 import { createGuidePreviews, guidePreviewRoutes } from './modules/guides';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
 import { createLegal, legalRoutes } from './modules/legal';
-import type { AuthEmail } from './modules/notifications';
+import {
+  createNotify,
+  type AuthEmail,
+  type SendJob,
+  type WaitingEmail,
+} from './modules/notifications';
 import { createPhotoLinks } from './modules/photos';
 import { createProfiles, profilesRoutes } from './modules/profiles';
+import { createPurchaseNotes, createPurchases, purchasesRoutes } from './modules/purchases';
 import { createSellers, sellersRoutes } from './modules/sellers';
 import { createWebhooks, webhooksRouter } from './modules/webhooks';
 import { mountRoutes } from './shared/contract';
@@ -31,9 +39,12 @@ export interface AppDeps extends ProblemHandlerDeps {
   botCheck: BotCheck;
   leakedPasswords: LeakedPasswords;
   sendEmail: (email: AuthEmail) => Promise<void>;
+  /** Leaves work for later, in the transaction it belongs to. */
+  sendJob: SendJob;
   stripe: StripeModes;
   /** What ordinary accounts sell with (docs/backend/stripe.md "Setup"). */
   sellerMode: StripeMode;
+  vatScheme: VatScheme;
   /** Signs the links to photos. Undefined on a laptop, where nobody checks them. */
   signLink?: LinkSigner | undefined;
   /** Where everyone is on a laptop, which has no CloudFront. */
@@ -45,6 +56,8 @@ export interface BuiltApp {
   opsApp: Express;
   /** Waits for the work that goes on after an answer. */
   settled: () => Promise<void>;
+  /** What an email of `email_log` says, when it is time to send it. */
+  contentOf: (email: WaitingEmail) => Promise<EmailContent>;
 }
 
 /**
@@ -54,7 +67,7 @@ export interface BuiltApp {
  */
 export function createApp(deps: AppDeps): BuiltApp {
   const { logger, health, reportError, siteUrl } = deps;
-  const { routes, webhooks, settled } = buildRoutes(deps);
+  const { routes, webhooks, settled, contentOf } = buildRoutes(deps);
 
   const app = express();
   app.disable('x-powered-by');
@@ -81,7 +94,7 @@ export function createApp(deps: AppDeps): BuiltApp {
   opsApp.disable('x-powered-by');
   opsApp.use(probeRouter(health));
 
-  return { app, opsApp, settled };
+  return { app, opsApp, settled, contentOf };
 }
 
 /** The modules, each given what it needs. */
@@ -92,7 +105,19 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
   const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
   const sellers = createSellers({ ...deps, db, legal });
   const guides = createGuidePreviews({ db, sellers, photoLinks: createPhotoLinks(deps) });
-  const viewers = createViewerService({ ...deps, guides, sellers, profiles });
+  const notes = createPurchaseNotes({ hmacKey: secrets.ipHmac });
+  const notify = createNotify({ ...deps, db });
+  const purchases = createPurchases({ ...deps, db, notes, notify });
+  const viewers = createViewerService({ ...deps, guides, sellers, profiles, purchases, legal });
+  const checkout = createCheckoutService({
+    ...deps,
+    viewers,
+    purchases,
+    notes,
+    profiles,
+    legal,
+    limiter,
+  });
 
   const routes = Router();
   mountRoutes(
@@ -104,12 +129,17 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
       ...legalRoutes(legal),
       ...sellersRoutes(sellers),
       ...guidePreviewRoutes(guides),
-      ...checkoutRoutes(viewers),
+      ...checkoutRoutes({ viewers, checkout }),
+      ...purchasesRoutes(purchases),
     ],
     auth.authenticate,
   );
 
-  const webhooks = webhooksRouter(createWebhooks({ ...deps, db, sellers }));
+  const webhooks = webhooksRouter(createWebhooks({ ...deps, db, sellers, purchases }));
 
-  return { routes, webhooks, settled: auth.settled };
+  // The receipt is the only email in the log so far.
+  const contentOf = ({ purchaseId, language }: WaitingEmail) =>
+    purchases.receiptOf(purchaseId, language);
+
+  return { routes, webhooks, settled: auth.settled, contentOf };
 }

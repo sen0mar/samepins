@@ -23,6 +23,9 @@
     "AGE_REQUIRED": "You need to be 18 or older to sell.",
     "BUSINESS_NOT_AVAILABLE": "Businesses can’t sell on Samepins yet.",
     "AGREEMENT_CHANGED": "The seller agreement has changed. Please reload the page and read it again.",
+    "CANNOT_BUY": "You can’t buy this guide right now.",
+    "WAIVER_CHANGED": "The text you agree to has changed. Please read it again.",
+    "PAYMENT_IN_PROGRESS": "Your payment for this guide is still being confirmed. Please wait a moment.",
     "SERVICE_UNAVAILABLE": "This isn’t available right now. Please try again in a few minutes.",
     "INTERNAL": "Something went wrong."
   },

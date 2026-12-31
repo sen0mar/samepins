@@ -39,7 +39,7 @@
 | paid_at, expires_at | timestamptz | |
 
 Constraints and indexes:
-- Partial UNIQUE `(buyer_id, guide_id) WHERE status IN ('pending', 'paid', 'partially_refunded')` → **a guide can't be bought twice** (a new checkout reuses or expires the pending one).
+- Partial UNIQUE ~~`(buyer_id, guide_id)`~~ → `(buyer_id, guide_id, livemode)` (31 Dec 2026: a test purchase must not stand in the way of a real one after the launch) `WHERE status IN ('pending', 'paid', 'partially_refunded')` → **a guide can't be bought twice** (a new checkout reuses or expires the pending one).
 - UNIQUE `(id, buyer_id, guide_id)` (target for reviews and saved trips).
 - `(buyer_id)` library; `(seller_id, paid_at)` dashboard and yearly seller summary; `(guide_id) WHERE status IN ('paid', 'partially_refunded')` refunds on takedown; `(expires_at) WHERE status = 'pending'`.
 - **Frozen by grants:** `rti_app` may `UPDATE` only `status, card_country, stripe_payment_intent_id, stripe_charge_id, refunded_cents, paid_at, updated_at`, and has no `DELETE`. Expired checkouts are purged by a `SECURITY DEFINER` function after 30 days.

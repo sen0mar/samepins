@@ -19,11 +19,11 @@ export function createWebhooksRepository(db: Db): WebhooksRepository {
       return rows.length > 0;
     },
 
-    once: ({ createdAt, ...event }, apply) =>
+    once: ({ id, type, accountId, livemode, createdAt }, apply) =>
       db.transaction(async (tx) => {
         const added = await tx
           .insert(stripeEvents)
-          .values({ ...event, stripeCreatedAt: createdAt })
+          .values({ id, type, accountId, livemode, stripeCreatedAt: createdAt })
           .onConflictDoNothing()
           .returning({ id: stripeEvents.id });
 

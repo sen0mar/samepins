@@ -1,3 +1,4 @@
+import { VAT_SCHEMES } from '@samepins/shared';
 import { z } from 'zod';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
@@ -26,6 +27,8 @@ const configSchema = z.object({
   TURNSTILE_SECRET: z.string().min(1),
   /** What ordinary accounts sell and buy with: `live` only from the launch on. */
   STRIPE_MODE: z.enum(['test', 'live']).default('test'),
+  /** How we stand with VAT (docs/payments-legal/money.md): exempt until we earn too much. */
+  VAT_SCHEME: z.enum(VAT_SCHEMES).default('franchise_en_base'),
   // Optional on purpose: without them selling answers 503 and the rest of the app works.
   STRIPE_TEST_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET_TEST: z.string().optional(),

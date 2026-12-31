@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MemoryRouter } from 'react-router';
 import { guidePreview } from '~/test/guide-preview';
 import { GuidePreviewPage } from './guide-preview-page';
 
@@ -6,6 +7,13 @@ const meta = {
   title: 'features/guide-preview/GuidePreviewPage',
   component: GuidePreviewPage,
   args: { guide: guidePreview() },
+  decorators: [
+    (Story) => (
+      <MemoryRouter>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
 } satisfies Meta<typeof GuidePreviewPage>;
 
 export default meta;

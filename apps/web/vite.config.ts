@@ -13,6 +13,10 @@ const API_URL = process.env['API_URL'] ?? 'http://127.0.0.1:3000';
 const EVERY_PAGE =
   /node_modules\/(react|react-dom|scheduler|react-router|zod|i18next|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
 
+/** The same for our own small files: one instead of ten, each with its own header. */
+const OURS =
+  /(packages\/i18n\/src\/resources|packages\/shared\/src\/(localized-path|contracts\/contract|constants\/(languages|countries|sellers|accounts))|apps\/web\/app\/(lib\/(i18n|session|theme|api|errors|error-tracking|map-style-on-page|utils)|components\/ui\/(button|badge|card)))\b/;
+
 export default defineConfig({
   plugins: [tailwindcss(), samplePhotos, reactRouter()],
   resolve: { tsconfigPaths: true },
@@ -34,7 +38,14 @@ export default defineConfig({
       build: {
         sourcemap: 'hidden',
         rolldownOptions: {
-          output: { codeSplitting: { groups: [{ name: 'libraries', test: EVERY_PAGE }] } },
+          output: {
+            codeSplitting: {
+              groups: [
+                { name: 'libraries', test: EVERY_PAGE },
+                { name: 'every-page', test: OURS },
+              ],
+            },
+          },
         },
       },
     },

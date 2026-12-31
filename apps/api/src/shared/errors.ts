@@ -48,6 +48,9 @@ const TITLES: Record<ErrorCode, string> = {
   AGE_REQUIRED: 'Only for people of 18 or older',
   BUSINESS_NOT_AVAILABLE: 'Businesses cannot sell yet',
   AGREEMENT_CHANGED: 'There is a newer agreement to accept',
+  CANNOT_BUY: 'You cannot buy this guide',
+  WAIVER_CHANGED: 'There is a newer text to accept',
+  PAYMENT_IN_PROGRESS: 'A payment for this guide is being confirmed',
   SERVICE_UNAVAILABLE: 'The service is unavailable',
   INTERNAL: 'Something went wrong',
 };

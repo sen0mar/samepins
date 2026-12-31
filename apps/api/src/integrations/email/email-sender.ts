@@ -6,5 +6,6 @@ export interface EmailMessage {
 }
 
 export interface EmailSender {
-  send: (message: EmailMessage) => Promise<void>;
+  /** Gives the id Amazon SES knows it by, if SES sent it. */
+  send: (message: EmailMessage) => Promise<string | undefined>;
 }

@@ -14,3 +14,7 @@ export function slugOf(title: string): string {
   // Whole words only.
   return slug.slice(0, LONGEST + 1).replace(/-[^-]*$/, '');
 }
+
+/** Where a guide's page is. Without its readable end, the site sends people on to the one with it. */
+export const guidePath = ({ code, slug }: { code: string; slug: string }) =>
+  slug ? `/g/${code}/${slug}` : `/g/${code}`;

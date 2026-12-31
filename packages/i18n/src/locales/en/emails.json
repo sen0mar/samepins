@@ -28,5 +28,22 @@
     "notYou": "It wasn’t you? Go to samepins.com, press “Sign in”, then “Forgot password?”, and choose a new password now. Change the password of your email account too.",
     "footer": "Samepins sends this email because you have an account on samepins.com. Nobody reads replies to it."
   },
+  "purchaseReceipt": {
+    "subject": "Your receipt: {{guide}}",
+    "heading": "Thank you for your purchase",
+    "test": "Test purchase: no real money was taken.",
+    "guide": "Guide",
+    "seller": "Seller",
+    "date": "Date",
+    "number": "Purchase number",
+    "price": "Total paid",
+    "vat": "Of which VAT",
+    "vatExempt": "VAT not applicable, article 293 B of the French General Tax Code (TVA non applicable, art. 293 B du CGI).",
+    "button": "Go to the guide",
+    "waiver": "On {{date}} you agreed to this:",
+    "rights": "This doesn’t affect your legal rights if the guide isn’t as described.",
+    "onBehalf": "Sold by Samepins on behalf of {{seller}}. Samepins is run by {{operator}}, a private person in France. Questions: {{email}}.",
+    "footer": "Samepins sends this email because you bought a guide on samepins.com. Keep it: it is your receipt."
+  },
   "footer": "Samepins sends this email because your address was typed on samepins.com. Nobody reads replies to it."
 }

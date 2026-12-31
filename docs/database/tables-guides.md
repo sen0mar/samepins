@@ -24,7 +24,7 @@
 | budget_per_day_eur_cents | integer GENERATED ALWAYS AS `(budget_eur_cents / length_days)` STORED | cards (≈ €/day), V1 per-day filter |
 | rating_count, rating_sum | integer NOT NULL DEFAULT 0 | updated in the review transaction |
 | rating_avg | numeric(3,2) GENERATED ALWAYS AS `(rating_sum::numeric / NULLIF(rating_count, 0))` STORED | |
-| sales_count | integer NOT NULL DEFAULT 0 | updated when a purchase is paid (dashboard; V1 "N people stole this trip") |
+| sales_count | integer NOT NULL DEFAULT 0 | updated when a purchase is paid (not yet: the app's role may not write `guides`; it comes with the dashboard, 4.5) (dashboard; V1 "N people stole this trip") |
 | first_published_at, published_at, removed_at | timestamptz | |
 
 Constraints: UNIQUE `(id, seller_id)`, UNIQUE `(id, is_demo)` (composite FK targets).

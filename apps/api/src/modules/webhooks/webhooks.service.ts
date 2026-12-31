@@ -6,6 +6,7 @@ import type {
   StripeModes,
 } from '../../integrations/stripe';
 import { AppError } from '../../shared/errors';
+import type { PurchasesService } from '../purchases';
 import type { SellersService } from '../sellers';
 import type { WebhooksRepository } from './webhooks.repository';
 
@@ -25,10 +26,11 @@ export interface WebhooksServiceDeps {
   repo: WebhooksRepository;
   stripe: StripeModes;
   sellers: SellersService;
+  purchases: Pick<PurchasesService, 'applyCheckout'>;
 }
 
 export function createWebhooksService(deps: WebhooksServiceDeps): WebhooksService {
-  const { repo, stripe, sellers } = deps;
+  const { repo, stripe } = deps;
 
   return {
     receive: async ({ mode, body, signature }) => {
@@ -45,7 +47,7 @@ export function createWebhooksService(deps: WebhooksServiceDeps): WebhooksServic
 
       await reported(async () => {
         // Stripe is asked before the transaction, so a slow answer holds no database connection.
-        const apply = await effectOf(event, gateway, sellers);
+        const apply = await effectOf(event, gateway, deps);
         await repo.once(event, apply);
       });
     },
@@ -61,14 +63,23 @@ async function reported(work: () => Promise<void>): Promise<void> {
   }
 }
 
+const PAID_NEWS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'];
+
+/** All of them only say where to look: Stripe is asked how the payment stands now. */
+const CHECKOUT_NEWS = [
+  ...PAID_NEWS,
+  'checkout.session.async_payment_failed',
+  'checkout.session.expired',
+];
+
 type Effect = (tx: Tx) => Promise<void>;
 
 const NOTHING: Effect = () => Promise.resolve();
 
 async function effectOf(
-  { type, accountId }: StripeEvent,
+  { type, accountId, checkoutSessionId: sessionId }: StripeEvent,
   gateway: StripeGateway,
-  sellers: SellersService,
+  { sellers, purchases }: WebhooksServiceDeps,
 ): Promise<Effect> {
   if (!accountId) return NOTHING;
 
@@ -83,6 +94,18 @@ async function effectOf(
 
   if (type === 'account.application.deauthorized') {
     return (tx) => sellers.applyDisconnection(accountId, tx);
+  }
+
+  if (sessionId && CHECKOUT_NEWS.includes(type)) {
+    const checkout = await gateway.findCheckout({ accountId, sessionId });
+    if (!checkout) {
+      // Stripe tries again for 3 days, and we hear about it: somebody may have paid for nothing.
+      if (PAID_NEWS.includes(type)) throw new Error(`Stripe can't show payment ${sessionId}`);
+
+      return NOTHING;
+    }
+
+    return (tx) => purchases.applyCheckout(checkout, tx);
   }
 
   return NOTHING;

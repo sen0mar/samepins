@@ -3,8 +3,8 @@
     "name": "JS, first load of the home page (gzip)",
     "path": [
       "build/client/assets/*.js",
-      "!build/client/assets/{auth,common,emails,errors,legal,map,preview,sell,status}-*.js",
-      "!build/client/assets/{account-settings,browser-tracker,input,reset-password,sign-in,signed-in,useQuery}-*.js",
+      "!build/client/assets/{auth,checkout,common,emails,errors,legal,map,preview,sell,status}-*.js",
+      "!build/client/assets/{account-settings,browser-tracker,buy-sheet,input,redirect,reset-password,select,sign-in,signed-in,useQuery}-*.js",
       "!build/client/assets/{map-canvas,maplibre-gl}-*.js",
       "!build/client/assets/guide-*.js"
     ],
@@ -15,8 +15,8 @@
     "name": "JS, first load of a guide page (gzip)",
     "path": [
       "build/client/assets/*.js",
-      "!build/client/assets/{auth,common,emails,errors,legal,map,preview,sell,status}-*.js",
-      "!build/client/assets/{account-settings,browser-tracker,input,reset-password,sign-in,signed-in,useQuery}-*.js",
+      "!build/client/assets/{auth,checkout,common,emails,errors,legal,map,preview,sell,status}-*.js",
+      "!build/client/assets/{account-settings,browser-tracker,buy-sheet,input,redirect,reset-password,select,sign-in,signed-in,useQuery}-*.js",
       "!build/client/assets/{map-canvas,maplibre-gl}-*.js",
       "!build/client/assets/home-*.js"
     ],

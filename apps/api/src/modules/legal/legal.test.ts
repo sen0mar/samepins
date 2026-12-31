@@ -1,3 +1,4 @@
+import { ROLES } from '@samepins/db';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../../test/sign-in-app';
 
@@ -26,6 +27,10 @@ it('gives the newest version of a legal text, in the language asked for', async 
 });
 
 it('answers 404 for a text that is not published yet', async () => {
+  await app.database.query(
+    ROLES.owner,
+    "DELETE FROM app.legal_texts WHERE kind = 'withdrawal_waiver'",
+  );
   const response = await app.visitor().get('/api/v1/public/legal/withdrawal_waiver');
 
   expect(response.body).toMatchObject({ status: 404, code: 'NOT_FOUND' });

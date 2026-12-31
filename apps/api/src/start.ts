@@ -9,7 +9,7 @@ import { createPwnedPasswords } from './integrations/pwned-passwords';
 import { createStripeModes } from './integrations/stripe';
 import { createTurnstile } from './integrations/turnstile';
 import { createHealthService } from './modules/health';
-import { createAuthEmails } from './modules/notifications';
+import { createAuthEmails, createJobQueue, sendLoggedEmails } from './modules/notifications';
 import type { Config } from './shared/config';
 import { createPool, pingDatabase } from './shared/db';
 import { errorTracker } from './shared/error-tracker';
@@ -26,29 +26,31 @@ export async function startApi(config: Config): Promise<RunningApi> {
   const logger = createLogger(config.LOG_LEVEL);
   const pool = createPool(config.DATABASE_URL, logger);
   const health = createHealthService({ pingDatabase: () => pingDatabase(pool) });
-  const emails = createAuthEmails({
-    databaseUrl: config.DATABASE_URL,
-    sender: config.NODE_ENV === 'production' ? createSesSender() : createConsoleSender(),
-    logger,
-  });
-  const { app, opsApp, settled } = createApp({
+  const db = createDb(pool);
+  const jobs = createJobQueue({ databaseUrl: config.DATABASE_URL, logger });
+  const sender = config.NODE_ENV === 'production' ? createSesSender() : createConsoleSender();
+  const { app, opsApp, settled, contentOf } = createApp({
     logger,
     health,
     reportError: errorTracker?.report,
-    db: createDb(pool),
+    db,
     siteUrl: config.SITE_URL,
     secrets: { auth: config.BETTER_AUTH_SECRET, ipHmac: config.IP_HMAC_KEY },
     botCheck: createTurnstile({ secret: config.TURNSTILE_SECRET }),
     leakedPasswords: createPwnedPasswords(),
     sellerMode: config.STRIPE_MODE,
+    vatScheme: config.VAT_SCHEME,
     stripe: createStripeModes(stripeSettings(config), logger),
-    sendEmail: emails.send,
+    sendEmail: createAuthEmails({ jobs, sender }),
+    sendJob: jobs.send,
     signLink: linkSigner(config),
     devViewerCountry: config.DEV_VIEWER_COUNTRY,
   });
 
+  sendLoggedEmails({ db, jobs, sender, contentOf });
+
   // Not awaited: without its database the API still starts, and says so on its readiness probe.
-  void emails.start();
+  void jobs.start();
 
   const http = await listen(app.listen(config.PORT));
   const ops = await listen(opsApp.listen(config.OPS_PORT));
@@ -61,7 +63,7 @@ export async function startApi(config: Config): Promise<RunningApi> {
 
     await Promise.all([close(http), close(ops)]);
     await settled();
-    await emails.stop();
+    await jobs.stop();
     await pool.end();
     logger.info('api stopped');
   };

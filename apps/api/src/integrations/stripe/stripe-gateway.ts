@@ -1,6 +1,8 @@
 import type { SellerCountry } from '@samepins/shared';
 import { Stripe } from 'stripe';
 import { AppError } from '../../shared/errors';
+import { ask, hasCode, unavailable } from './ask';
+import { createCheckoutGateway, type CheckoutGateway } from './checkouts';
 import { progressOf, type SellerProgress } from './seller-progress';
 
 const TIMEOUT_MS = 10_000;
@@ -11,6 +13,8 @@ export interface StripeEvent {
   type: string;
   /** The seller's Stripe account it is about. */
   accountId: string | null;
+  /** The payment page it is about, if any: what happened there is asked again. */
+  checkoutSessionId: string | null;
   livemode: boolean;
   createdAt: Date;
 }
@@ -23,7 +27,7 @@ interface NewStripeAccount {
 }
 
 /** Stripe in one mode: test, or real money (docs/backend/stripe.md). */
-export interface StripeGateway {
+export interface StripeGateway extends CheckoutGateway {
   /** Opens a Stripe account for a seller, and gives its id. */
   createAccount: (seller: NewStripeAccount) => Promise<string>;
   /** Stripe's own page, where the seller says who they are. Works once, for a few minutes. */
@@ -44,6 +48,8 @@ export function createStripeGateway(settings: StripeGatewaySettings): StripeGate
   const stripe = new Stripe(secretKey, { timeout: TIMEOUT_MS, telemetry: false });
 
   return {
+    ...createCheckoutGateway(stripe),
+
     createAccount: async ({ userId, country }) => {
       const { id } = await ask(() =>
         stripe.v2.core.accounts.create({
@@ -77,7 +83,7 @@ export function createStripeGateway(settings: StripeGatewaySettings): StripeGate
         try {
           return progressOf(await stripe.accounts.retrieve(accountId));
         } catch (error) {
-          if (isDisconnected(error)) return undefined;
+          if (hasCode(error, 'account_invalid')) return undefined;
 
           throw error;
         }
@@ -93,9 +99,6 @@ export function createStripeGateway(settings: StripeGatewaySettings): StripeGate
   };
 }
 
-const isDisconnected = (error: unknown) =>
-  error instanceof Stripe.errors.StripeError && error.code === 'account_invalid';
-
 /** Stripe's error for a wrong signature holds the whole message, so it must not travel further. */
 function verified(read: () => Stripe.Event): Stripe.Event {
   try {
@@ -105,25 +108,15 @@ function verified(read: () => Stripe.Event): Stripe.Event {
   }
 }
 
-function summaryOf({ id, type, account, livemode, created }: Stripe.Event): StripeEvent {
-  return { id, type, accountId: account ?? null, livemode, createdAt: new Date(created * 1000) };
-}
+function summaryOf(event: Stripe.Event): StripeEvent {
+  const { id, type, account, livemode, created, data } = event;
 
-async function ask<Answer>(question: () => Promise<Answer>): Promise<Answer> {
-  try {
-    return await question();
-  } catch (error) {
-    throw error instanceof Stripe.errors.StripeError ? unavailable(described(error)) : error;
-  }
-}
-
-/** Only what helps to look it up at Stripe: the original also holds the answer and its headers. */
-function described(error: InstanceType<typeof Stripe.errors.StripeError>): Error {
-  const { type, code = 'no code', requestId = 'no request', message } = error;
-
-  return new Error(`Stripe: ${type}, ${code}, ${requestId}: ${message}`);
-}
-
-function unavailable(cause: unknown): AppError {
-  return new AppError(503, 'SERVICE_UNAVAILABLE', 'Stripe is unavailable', { cause });
+  return {
+    id,
+    type,
+    accountId: account ?? null,
+    checkoutSessionId: data.object.object === 'checkout.session' ? data.object.id : null,
+    livemode,
+    createdAt: new Date(created * 1000),
+  };
 }

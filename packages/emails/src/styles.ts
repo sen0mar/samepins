@@ -48,6 +48,16 @@ export const styles = {
     padding: '14px 24px',
     textDecoration: 'none',
   },
+  label: { color: COLORS.quiet, fontSize: 14, padding: '6px 12px 6px 0', verticalAlign: 'top' },
+  value: { color: COLORS.text, fontSize: 16, padding: '6px 0', textAlign: 'right' },
+  total: {
+    color: COLORS.text,
+    fontSize: 18,
+    fontWeight: 700,
+    padding: '6px 0',
+    textAlign: 'right',
+  },
+  note: { color: COLORS.quiet, fontSize: 14, lineHeight: '22px' },
   line: { borderColor: COLORS.border, margin: '24px 0 16px' },
   footer: { color: COLORS.quiet, fontSize: 13, lineHeight: '20px', margin: 0 },
 } satisfies Record<string, CSSProperties>;
