@@ -1,0 +1,9 @@
+/* MapLibre's credit line has its own white box: give it the page's colours, light and dark. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background-color: color-mix(in srgb, var(--map-land) 85%, transparent);
+  color: var(--map-label);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: inherit;
+}

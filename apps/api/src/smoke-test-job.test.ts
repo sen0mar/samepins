@@ -1,3 +1,4 @@
+import { MAP_VERSION } from '@samepins/shared';
 import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -13,12 +14,13 @@ interface Site {
   health?: { status: number; body: unknown };
   page?: { status: number; html: string };
   asset?: number;
+  tile?: number;
 }
 
 let server: Server | undefined;
 
 /** A small site; anything not given works. */
-async function startSite({ health, page, asset = 200 }: Site = {}): Promise<string> {
+async function startSite({ health, page, asset = 200, tile = 200 }: Site = {}): Promise<string> {
   const app = express();
 
   app.get('/api/health', (_req, res) => {
@@ -29,6 +31,9 @@ async function startSite({ health, page, asset = 200 }: Site = {}): Promise<stri
   });
   app.get('/assets/entry-abc123.js', (_req, res) => {
     res.status(asset).type('js').send('1');
+  });
+  app.get(`/tiles/${MAP_VERSION}/0/0/0`, (_req, res) => {
+    res.status(tile).send('a square');
   });
 
   const listening = app.listen(0, '127.0.0.1');
@@ -58,6 +63,14 @@ describe('checkSite', () => {
     ["the page's script is missing", { asset: 404 }, /entry-abc123\.js.*404/],
   ])('fails when %s', async (_, site, message) => {
     await expect(check(await startSite(site))).rejects.toThrow(message);
+  });
+
+  it('looks at the map only where CloudFront serves it', async () => {
+    const siteUrl = await startSite({ tile: 503 });
+    const options = { siteUrl, logger, attempts: 2, retryDelayMs: 1 };
+
+    await expect(checkSite(options)).resolves.toBeUndefined();
+    await expect(checkSite({ ...options, hasMap: true })).rejects.toThrow(/\/tiles\/.*503/);
   });
 
   it('fails when nothing answers at all', async () => {

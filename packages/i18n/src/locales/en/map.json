@@ -1,0 +1,8 @@
+{
+  "failed": "The map can’t be shown right now.",
+  "gestures": {
+    "windows": "Use Ctrl + scroll to zoom the map",
+    "mac": "Use ⌘ + scroll to zoom the map",
+    "touch": "Use two fingers to move the map"
+  }
+}

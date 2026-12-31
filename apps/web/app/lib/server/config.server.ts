@@ -12,6 +12,8 @@ const configSchema = z.object({
   API_INTERNAL_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** The public half of the bot check (docs/backend/auth.md "Turnstile"). */
   TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  /** The emergency switch of the map (docs/frontend/platform.md "Maps"): another service's style. */
+  MAP_STYLE_URL: z.url({ protocol: /^https$/ }).optional(),
 });
 
 export type WebConfig = z.infer<typeof configSchema> & {

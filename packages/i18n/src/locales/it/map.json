@@ -1,0 +1,8 @@
+{
+  "failed": "Al momento non è possibile mostrare la mappa.",
+  "gestures": {
+    "windows": "Usa Ctrl + scorrimento per ingrandire la mappa",
+    "mac": "Usa ⌘ + scorrimento per ingrandire la mappa",
+    "touch": "Usa due dita per spostare la mappa"
+  }
+}

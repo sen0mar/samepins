@@ -25,6 +25,10 @@ spec:
               value: http://api.{{ .Release.Namespace }}.svc:3000
             - name: TURNSTILE_SITE_KEY
               value: {{ .Values.turnstile.siteKey | quote }}
+            {{- with .Values.map.styleUrl }}
+            - name: MAP_STYLE_URL
+              value: {{ . | quote }}
+            {{- end }}
             {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.web) | nindent 12 }}
           ports:
             - name: http

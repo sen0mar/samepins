@@ -133,6 +133,7 @@
   --color-adult-foreground: var(--adult-foreground);
   --color-rating: var(--rating);
   --color-pop: var(--pop);
+  --color-map-land: var(--map-land);
 
   --radius-sm: calc(var(--radius) - 8px);   /* 8  */
   --radius-md: calc(var(--radius) - 4px);   /* 12 */

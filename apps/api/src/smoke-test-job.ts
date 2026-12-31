@@ -1,4 +1,4 @@
-import { getHealth } from '@samepins/shared';
+import { getHealth, MAP_TILES } from '@samepins/shared';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Logger } from 'pino';
 import { z } from 'zod';
@@ -8,9 +8,14 @@ const jobEnvSchema = z.object({
   SITE_URL: z.url({ protocol: /^https?$/ }),
   /** 5 seconds apart, for each check. */
   ATTEMPTS: z.coerce.number().int().min(1).default(12),
+  /** Our map is there to test: only CloudFront serves it, and an emergency can switch it off. */
+  HAS_MAP: z.stringbool().default(false),
 });
 
 const REQUEST_TIMEOUT_MS = 10_000;
+
+/** The square that shows the whole world. */
+const WORLD_TILE = MAP_TILES.replace('{z}/{x}/{y}', '0/0/0');
 
 const SCRIPT = /\/assets\/[\w.-]+\.js/;
 
@@ -18,6 +23,7 @@ export interface CheckSiteOptions {
   siteUrl: string;
   logger: Logger;
   attempts: number;
+  hasMap?: boolean;
   retryDelayMs?: number;
   fetch?: typeof globalThis.fetch;
 }
@@ -52,15 +58,23 @@ async function checkHomePage(read: Read): Promise<void> {
   });
 }
 
+async function checkMap(read: Read): Promise<void> {
+  await read(WORLD_TILE);
+}
+
 /**
  * Visits the site as a visitor does. Each check gets a few tries: right after a rollout the way
- * in can need some seconds. Guides, map tiles and photos join when they exist.
+ * in can need some seconds. Guides and photos join when they exist.
  */
 export async function checkSite(options: CheckSiteOptions): Promise<void> {
-  const { logger, attempts, retryDelayMs = 5000 } = options;
+  const { logger, attempts, hasMap = false, retryDelayMs = 5000 } = options;
   const read = siteReader(options);
 
-  const checks = { [getHealth.path]: checkApi, '/': checkHomePage };
+  const checks = {
+    [getHealth.path]: checkApi,
+    '/': checkHomePage,
+    ...(hasMap && { [WORLD_TILE]: checkMap }),
+  };
 
   for (const [path, check] of Object.entries(checks)) {
     await retry(() => check(read), { attempts, retryDelayMs }).catch((error: unknown) => {
@@ -95,7 +109,7 @@ function describe(error: unknown): string {
 
 /** The Helm test after each deploy (docs/infra/ci-cd.md "Deploy order"): if it fails, Flux rolls back. */
 export async function runSmokeTestJob(env: Env, logger: Logger): Promise<void> {
-  const { SITE_URL, ATTEMPTS } = parseEnv(jobEnvSchema, env);
+  const { SITE_URL, ATTEMPTS, HAS_MAP } = parseEnv(jobEnvSchema, env);
 
-  await checkSite({ siteUrl: SITE_URL, attempts: ATTEMPTS, logger });
+  await checkSite({ siteUrl: SITE_URL, attempts: ATTEMPTS, hasMap: HAS_MAP, logger });
 }

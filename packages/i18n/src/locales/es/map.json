@@ -1,0 +1,8 @@
+{
+  "failed": "Ahora mismo no se puede mostrar el mapa.",
+  "gestures": {
+    "windows": "Usa Ctrl + desplazamiento para acercar el mapa",
+    "mac": "Usa ⌘ + desplazamiento para acercar el mapa",
+    "touch": "Usa dos dedos para mover el mapa"
+  }
+}

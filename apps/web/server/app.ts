@@ -13,6 +13,7 @@ const config = loadWebConfig(process.env);
 
 const app = createWebApp({
   errorsTo: errorSettings?.dsn,
+  mapStyleUrl: config.MAP_STYLE_URL,
   clientDir: fileURLToPath(new URL('../client', import.meta.url)),
   renderPage: createRequestHandler({
     build: () => import('virtual:react-router/server-build'),

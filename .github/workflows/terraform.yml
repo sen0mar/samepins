@@ -138,7 +138,7 @@ jobs:
           aws-region: eu-west-1
       - run: aws sts get-caller-identity --query Arn
       - name: The other roles refuse a pull request
-        run: infra/check-refused-roles.sh gh-deploy gh-release gh-tf-apply
+        run: infra/check-refused-roles.sh gh-deploy gh-release gh-tf-apply gh-map
 
   # The one to require. GitHub counts a skipped job as passed, so this one always runs and looks.
   terraform:

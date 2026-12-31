@@ -32,6 +32,15 @@ describe('loadWebConfig', () => {
     ).toThrow(/TURNSTILE_SITE_KEY/);
   });
 
+  it("knows another map's address only when it is given, and only over https", () => {
+    const address = 'https://tiles.example.test/styles/liberty';
+
+    expect(loadWebConfig({ MAP_STYLE_URL: address }).MAP_STYLE_URL).toBe(address);
+    expect(() => loadWebConfig({ MAP_STYLE_URL: 'http://tiles.example.test' })).toThrow(
+      /MAP_STYLE_URL/,
+    );
+  });
+
   it('refuses a URL that is not http(s)', () => {
     expect(() => loadWebConfig({ API_INTERNAL_URL: 'ftp://api' })).toThrow(/API_INTERNAL_URL/);
   });

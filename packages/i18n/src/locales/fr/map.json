@@ -1,0 +1,8 @@
+{
+  "failed": "La carte ne peut pas s’afficher pour le moment.",
+  "gestures": {
+    "windows": "Utilisez Ctrl + défilement pour zoomer sur la carte",
+    "mac": "Utilisez ⌘ + défilement pour zoomer sur la carte",
+    "touch": "Utilisez deux doigts pour déplacer la carte"
+  }
+}
