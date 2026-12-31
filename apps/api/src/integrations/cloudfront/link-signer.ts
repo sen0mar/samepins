@@ -3,7 +3,7 @@ import { createPrivateKey, sign } from 'node:crypto';
 /** Makes an address that CloudFront opens until a moment, and not after. */
 export type LinkSigner = (url: string, expiresAt: Date) => string;
 
-export interface LinkSignerKey {
+interface LinkSignerKey {
   /** What CloudFront calls the public half, `K…` (output `cdn` of infra/platform). */
   id: string;
   /** The private half, in PEM. */

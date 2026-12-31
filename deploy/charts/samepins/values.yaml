@@ -92,9 +92,11 @@ jobs:
     limits:
       memory: 192Mi
 
-# The sample guide, until real ones exist (docs/database/operations.md "Seed data"). Empty role = that
-# Job doesn't exist. `stripeAccount`: its seller's, in Stripe's test mode. Without it nobody can buy it.
+# The sample guide, until real ones exist (docs/database/operations.md "Seed data"). `awsRole` and
+# `photosBucket`: to upload its pictures. `stripeAccount`: its seller's, in Stripe's test mode. Without
+# it nobody can buy the guide.
 sampleGuide:
+  enabled: false
   awsRole: ''
   photosBucket: ''
   stripeAccount: ''

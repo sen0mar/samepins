@@ -8,7 +8,8 @@ import { parseEnv, postgresUrl, type Env } from './shared/config';
 
 const jobEnvSchema = z.object({
   DATABASE_OWNER_URL: postgresUrl,
-  PHOTOS_BUCKET: z.string().min(1),
+  /** Where CloudFront finds photos. Without one, only the guide itself is added. */
+  PHOTOS_BUCKET: z.string().min(1).optional(),
   /** Where the image keeps the pictures (apps/api/Dockerfile). */
   SAMPLE_PHOTOS_FOLDER: z.string().default('sample-photos'),
   SAMPLE_SELLER_STRIPE_ACCOUNT: z.string().startsWith('acct_').optional(),
@@ -49,11 +50,11 @@ export async function uploadPhotos(
 export async function runSampleGuideJob(env: Env, logger: Logger): Promise<void> {
   const settings = parseEnv(jobEnvSchema, env);
 
-  const uploaded = await uploadPhotos(new S3Client(), {
-    bucket: settings.PHOTOS_BUCKET,
-    folder: settings.SAMPLE_PHOTOS_FOLDER,
-  });
-  logger.info({ files: uploaded }, 'pictures uploaded');
+  const { PHOTOS_BUCKET: bucket, SAMPLE_PHOTOS_FOLDER: folder } = settings;
+  if (bucket) {
+    const uploaded = await uploadPhotos(new S3Client(), { bucket, folder });
+    logger.info({ files: uploaded }, 'pictures uploaded');
+  }
 
   await seedSampleGuide(settings.DATABASE_OWNER_URL, {
     stripeAccountId: settings.SAMPLE_SELLER_STRIPE_ACCOUNT,

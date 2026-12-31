@@ -9,7 +9,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | `/` | Home | F04 | SSR; `s-maxage=300, stale-while-revalidate=600, stale-if-error=86400` |
 | `/c/:iso/:slug` | Country page = results pre-filtered by country + intro | F04 | SSR, as home |
 | `/guides?country=&styles=&lengthMin=&lengthMax=&budget=&months=&sort=` | Results | F05 | SSR, as home. **These parameter names are the CloudFront cache-key allowlist** |
-| `/g/:code/:slug` | Guide preview + TikTok landing | F06 | SSR; `s-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200`; invalidated on publish/edit/unpublish/removal |
+| `/g/:code/:slug` | Guide preview + TikTok landing | F06 | SSR; `s-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200`; invalidated on publish/edit/unpublish/removal. Built 31 Dec 2026 (`features/guide-preview`); until the checkout (3.6) it says "Buying opens soon" and doesn't ask `/guides/:code/viewer`; reviews, related guides, Report and the seller's page join with their steps |
 | `/@handle` | Seller profile ("link in bio") | F17 | SSR, as guide; invalidated on publish and handle change |
 | `/how-its-built`, `/legal/:kind`, `/report` | Recruiter page, legal texts, DSA notice form | F26, F20 | SSR; `s-maxage=86400` |
 | `/sitemap.xml`, `/robots.txt` | | F23 | `web` pod; `s-maxage=3600` |

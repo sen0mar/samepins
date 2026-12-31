@@ -43,7 +43,11 @@ const APPS = {
   web: {
     port: 4173,
     probe: '/',
-    env: { API_INTERNAL_URL: `http://${NOWHERE}`, TURNSTILE_SITE_KEY: NO_SECRET },
+    env: {
+      SITE_URL: `http://${NOWHERE}`,
+      API_INTERNAL_URL: `http://${NOWHERE}`,
+      TURNSTILE_SITE_KEY: NO_SECRET,
+    },
     files: ['build/server/index.js', 'build/client/favicon.svg'],
     publicFolder: 'build/client',
     sourceMaps: 'source-maps',

@@ -4,6 +4,7 @@ import { index, route, type RouteConfig } from '@react-router/dev/routes';
 export default [
   route(':lang?', 'routes/public/layout.tsx', [
     index('routes/public/home.tsx'),
+    route('g/:code/:slug?', 'routes/public/guide.tsx'),
     route('legal/:kind', 'routes/public/legal.tsx'),
   ]),
   route(':lang?', 'routes/auth/layout.tsx', { id: 'auth' }, [

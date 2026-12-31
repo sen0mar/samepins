@@ -4,7 +4,7 @@ import type { ProfilesService } from '../profiles';
 import type { SellersService } from '../sellers';
 
 /** Who looks at a guide. */
-export interface Viewer {
+interface Viewer {
   user: Me | undefined;
   isSuspended: boolean;
   /** Where they are, as CloudFront sees it. */

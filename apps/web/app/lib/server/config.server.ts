@@ -3,11 +3,15 @@ import { z } from 'zod';
 /** In `pnpm dev`, the API from `pnpm dev` on the same laptop. */
 export const DEV_API_URL = 'http://127.0.0.1:3000';
 
+const DEV_SITE_URL = 'http://localhost:5173';
+
 // Settings of the web pod (docs/backend/cross-cutting.md "Config and secrets"): it holds no
 // secrets. `.server.ts` keeps this file out of the browser bundle.
 const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(0).default(4173),
+  /** Where our pages are, as visitors see them, e.g. `https://samepins.com`. */
+  SITE_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** The API as the server reaches it (the in-cluster service in prod). */
   API_INTERNAL_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** The public half of the bot check (docs/backend/auth.md "Turnstile"). */
@@ -17,6 +21,7 @@ const configSchema = z.object({
 });
 
 export type WebConfig = z.infer<typeof configSchema> & {
+  SITE_URL: string;
   API_INTERNAL_URL: string;
   TURNSTILE_SITE_KEY: string;
 };
@@ -34,7 +39,7 @@ export function loadWebConfig(env: Record<string, string | undefined>): WebConfi
 
   const config = result.data;
 
-  for (const name of ['API_INTERNAL_URL', 'TURNSTILE_SITE_KEY'] as const) {
+  for (const name of ['SITE_URL', 'API_INTERNAL_URL', 'TURNSTILE_SITE_KEY'] as const) {
     if (!config[name] && config.NODE_ENV === 'production') {
       throw new Error(`Invalid configuration: ${name} is required in production`);
     }
@@ -42,6 +47,7 @@ export function loadWebConfig(env: Record<string, string | undefined>): WebConfi
 
   return {
     ...config,
+    SITE_URL: config.SITE_URL ?? DEV_SITE_URL,
     API_INTERNAL_URL: config.API_INTERNAL_URL ?? DEV_API_URL,
     TURNSTILE_SITE_KEY: config.TURNSTILE_SITE_KEY ?? TEST_SITE_KEY,
   };

@@ -76,6 +76,7 @@ catalog:
   jsdom: 31.3.0
   knip: 6.58.0
   lefthook: 2.3.3
+  lucide-react: 1.96.0
   maplibre-gl: 6.23.1
   msw: 3.0.13
   pg: 8.23.1

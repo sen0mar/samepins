@@ -4,11 +4,13 @@ after a rollback; then Helm's test visits the site like a visitor. If either fai
 previous release back. Off without their settings: only prod has a CloudFront (values-prod.yaml).
 */ -}}
 {{- with .Values.sampleGuide }}
-{{- if .awsRole }}
-{{- $env := printf "- name: PHOTOS_BUCKET\n  value: %s\n%s" .photosBucket (include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_OWNER_URL" "key" "owner-url")) }}
+{{- if .enabled }}
+{{- $env := (include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_OWNER_URL" "key" "owner-url")) }}
+{{- with .photosBucket }}{{ $env = printf "%s\n- name: PHOTOS_BUCKET\n  value: %s" $env . }}{{ end }}
 {{- with .stripeAccount }}{{ $env = printf "%s\n- name: SAMPLE_SELLER_STRIPE_ACCOUNT\n  value: %s" $env . }}{{ end }}
 {{ include "samepins.job" (dict "root" $ "name" "sample-guide" "entry" "sample-guide.js" "hook" "post-install,post-upgrade" "weight" -5 "env" $env "awsRole" .awsRole "podLabels" (dict $.Values.database.clientLabel "true")) }}
 ---
+{{- if .awsRole }}
 # Its AWS role trusts exactly this name. No rights in the cluster.
 apiVersion: v1
 kind: ServiceAccount
@@ -17,6 +19,7 @@ metadata:
   labels: {{- include "samepins.labels" (dict "root" $ "component" "sample-guide") | nindent 4 }}
 automountServiceAccountToken: false
 ---
+{{- end }}
 {{- end }}
 {{- end }}
 {{- if .Values.cdn.distributionId }}
@@ -35,6 +38,7 @@ automountServiceAccountToken: false
 {{- if .Values.smokeTest.url }}
 {{- $env := printf "- name: SITE_URL\n  value: %s\n- name: ATTEMPTS\n  value: %q" .Values.smokeTest.url (toString .Values.smokeTest.attempts) }}
 {{- if and .Values.cdn.distributionId (not .Values.map.styleUrl) }}{{ $env = printf "%s\n- name: HAS_MAP\n  value: 'true'" $env }}{{ end }}
+{{- if and .Values.sampleGuide.enabled .Values.photos.signingKeyId }}{{ $env = printf "%s\n- name: GUIDE_CODE\n  value: SampLeLsbn" $env }}{{ end }}
 {{ include "samepins.job" (dict "root" $ "name" "smoke-test" "entry" "smoke-test.js" "hook" "test" "weight" 0 "retries" 0 "env" $env) }}
 ---
 {{- end }}

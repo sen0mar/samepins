@@ -9,7 +9,7 @@ import type { MapCanvasProps } from './map-canvas';
 // Drawing needs a graphics card, so these tests look at what MapLibre is asked to draw.
 const asked = vi.hoisted(() => vi.fn<(props: MapProps) => null>(() => null));
 
-vi.mock('react-map-gl/maplibre', () => ({ Map: asked }));
+vi.mock('react-map-gl/maplibre', () => ({ Map: asked, Marker: () => null, useMap: () => ({}) }));
 
 const lastAsked = () => asked.mock.lastCall?.[0] ?? {};
 const icons = () => (lastAsked().mapStyle as StyleSpecification).sprite;

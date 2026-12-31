@@ -23,6 +23,8 @@ spec:
             # then switch this and the api NetworkPolicy.
             - name: API_INTERNAL_URL
               value: http://api.{{ .Release.Namespace }}.svc:3000
+            - name: SITE_URL
+              value: {{ .Values.siteUrl }}
             - name: TURNSTILE_SITE_KEY
               value: {{ .Values.turnstile.siteKey | quote }}
             {{- with .Values.map.styleUrl }}

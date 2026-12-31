@@ -1,7 +1,7 @@
 import { reactRouter } from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
-import { MAP_PROXY } from './dev-proxy.ts';
+import { MAP_PROXY, samplePhotos } from './dev-proxy.ts';
 
 /** Where the browser's `/api` calls go in `pnpm dev` (CloudFront + Traefik do it in prod). */
 const API_URL = process.env['API_URL'] ?? 'http://127.0.0.1:3000';
@@ -14,7 +14,7 @@ const EVERY_PAGE =
   /node_modules\/(react|react-dom|scheduler|react-router|zod|i18next|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
 
 export default defineConfig({
-  plugins: [tailwindcss(), reactRouter()],
+  plugins: [tailwindcss(), samplePhotos, reactRouter()],
   resolve: { tsconfigPaths: true },
   // Leaves the parts for tracing and debugging out of Sentry's client.
   define: { __SENTRY_DEBUG__: 'false', __SENTRY_TRACING__: 'false' },

@@ -1,1 +1,1 @@
-export { createLinkSigner, type LinkSigner, type LinkSignerKey } from './link-signer';
+export { createLinkSigner, type LinkSigner } from './link-signer';

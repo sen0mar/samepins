@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./sample-guide": "./src/sample-guide/content.ts",
     "./test-setup": "./test/global-setup.ts"
   },
   "scripts": {

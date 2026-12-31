@@ -5,6 +5,7 @@ import type enEmails from './locales/en/emails.json';
 import type enErrors from './locales/en/errors.json';
 import type enLegal from './locales/en/legal.json';
 import type enMap from './locales/en/map.json';
+import type enPreview from './locales/en/preview.json';
 import type enSell from './locales/en/sell.json';
 import type enStatus from './locales/en/status.json';
 
@@ -16,6 +17,7 @@ export const NAMESPACES = [
   'errors',
   'legal',
   'map',
+  'preview',
   'sell',
   'status',
 ] as const;
@@ -30,6 +32,7 @@ export interface Resources {
   errors: typeof enErrors;
   legal: typeof enLegal;
   map: typeof enMap;
+  preview: typeof enPreview;
   sell: typeof enSell;
   status: typeof enStatus;
 }
@@ -51,6 +54,7 @@ const LOADERS: Record<Language, Loaders> = {
     errors: () => import('./locales/en/errors.json'),
     legal: () => import('./locales/en/legal.json'),
     map: () => import('./locales/en/map.json'),
+    preview: () => import('./locales/en/preview.json'),
     sell: () => import('./locales/en/sell.json'),
     status: () => import('./locales/en/status.json'),
   },
@@ -61,6 +65,7 @@ const LOADERS: Record<Language, Loaders> = {
     errors: () => import('./locales/es/errors.json'),
     legal: () => import('./locales/es/legal.json'),
     map: () => import('./locales/es/map.json'),
+    preview: () => import('./locales/es/preview.json'),
     sell: () => import('./locales/es/sell.json'),
     status: () => import('./locales/es/status.json'),
   },
@@ -71,6 +76,7 @@ const LOADERS: Record<Language, Loaders> = {
     errors: () => import('./locales/it/errors.json'),
     legal: () => import('./locales/it/legal.json'),
     map: () => import('./locales/it/map.json'),
+    preview: () => import('./locales/it/preview.json'),
     sell: () => import('./locales/it/sell.json'),
     status: () => import('./locales/it/status.json'),
   },
@@ -81,6 +87,7 @@ const LOADERS: Record<Language, Loaders> = {
     errors: () => import('./locales/fr/errors.json'),
     legal: () => import('./locales/fr/legal.json'),
     map: () => import('./locales/fr/map.json'),
+    preview: () => import('./locales/fr/preview.json'),
     sell: () => import('./locales/fr/sell.json'),
     status: () => import('./locales/fr/status.json'),
   },

@@ -1,0 +1,82 @@
+{
+  "cover": {
+    "photo": "Foto de portada de «{{title}}»"
+  },
+  "days_one": "{{count}} día",
+  "days_other": "{{count}} días",
+  "stops_one": "{{count}} parada",
+  "stops_other": "{{count}} paradas",
+  "facts": {
+    "label": "Sobre esta guía",
+    "language": "Idioma de la guía",
+    "length": "Duración",
+    "travelled": "Fecha del viaje",
+    "budget": "Presupuesto del viaje",
+    "perPerson": "{{amount}} por persona",
+    "noFlights": "Vuelos no incluidos",
+    "tips": "Incluye consejos de presupuesto",
+    "adult": "18+"
+  },
+  "price": {
+    "label": "Precio",
+    "vat": "IVA incluido",
+    "soon": "Pronto se podrá comprar",
+    "instant": "Acceso inmediato",
+    "access": "Acceso inmediato: {{days}}, {{stops}}, todos los puntos del mapa y las fotos",
+    "online": "Solo en línea, sin descarga",
+    "final": "Todas las ventas son definitivas, salvo si la guía no es como se describe"
+  },
+  "map": {
+    "title": "Mapa",
+    "body": "Lugares exactos de las paradas gratuitas. El resto se desbloquea al comprar.",
+    "label": "Mapa del viaje",
+    "exact": "Lugar exacto (paradas gratuitas)",
+    "area": "En algún punto de esta zona: se desbloquea al comprar"
+  },
+  "itinerary": {
+    "title": "Día a día",
+    "free_one": "{{count}} parada gratis de muestra",
+    "free_other": "{{count}} paradas gratis de muestra",
+    "more_one": "{{count}} más se desbloquea al comprar",
+    "more_other": "{{count}} más se desbloquean al comprar",
+    "day": "Día {{number}}",
+    "pin": "Punto {{number}} del mapa",
+    "freeStop": "Muestra gratis",
+    "photo": "Foto de {{name}}",
+    "photos": "Fotos de {{name}}, desliza hacia los lados",
+    "noCost": "Gratis",
+    "perPerson": "por persona",
+    "moreIn_one": "+ {{count}} parada más en {{city}}",
+    "moreIn_other": "+ {{count}} paradas más en {{city}}",
+    "unlocks": "Se desbloquea al comprar"
+  },
+  "categories": {
+    "sleep": "Dormir",
+    "eat": "Comer",
+    "see": "Ver",
+    "do": "Hacer",
+    "transport": "Transporte",
+    "other": "Otros"
+  },
+  "styles": {
+    "label": "Estilo de viaje",
+    "city": "Ciudad",
+    "nature": "Naturaleza",
+    "beach": "Playa",
+    "adventure": "Aventura",
+    "food": "Comida",
+    "culture": "Cultura",
+    "nightlife": "Vida nocturna",
+    "road_trip": "Viaje por carretera",
+    "backpacking": "Mochilero",
+    "solo": "En solitario",
+    "couple": "En pareja",
+    "friends": "Con amigos",
+    "family": "En familia"
+  },
+  "seller": {
+    "title": "Sobre quien vende",
+    "private": "Particular",
+    "business": "Empresa"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "cover": {
+    "photo": "Cover photo of “{{title}}”"
+  },
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "stops_one": "{{count}} stop",
+  "stops_other": "{{count}} stops",
+  "facts": {
+    "label": "About this guide",
+    "language": "Language of the guide",
+    "length": "Length",
+    "travelled": "Travelled",
+    "budget": "Trip budget",
+    "perPerson": "{{amount}} per person",
+    "noFlights": "Flights not included",
+    "tips": "Budget tips included",
+    "adult": "18+"
+  },
+  "price": {
+    "label": "Price",
+    "vat": "VAT included",
+    "soon": "Buying opens soon",
+    "instant": "Instant access",
+    "access": "Instant access: {{days}}, {{stops}}, every pin and photo",
+    "online": "Online only, no download",
+    "final": "All sales are final, except if a guide isn’t as described"
+  },
+  "map": {
+    "title": "Map",
+    "body": "Exact spots for the free stops. The rest unlock after you buy.",
+    "label": "Map of the trip",
+    "exact": "Exact spot (free stops)",
+    "area": "Somewhere in this area: unlocks after you buy"
+  },
+  "itinerary": {
+    "title": "Day by day",
+    "free_one": "{{count}} stop free to preview",
+    "free_other": "{{count}} stops free to preview",
+    "more_one": "{{count}} more unlocks when you buy",
+    "more_other": "{{count}} more unlock when you buy",
+    "day": "Day {{number}}",
+    "pin": "Map pin {{number}}",
+    "freeStop": "Free preview",
+    "photo": "Photo of {{name}}",
+    "photos": "Photos of {{name}}, scroll sideways",
+    "noCost": "Free",
+    "perPerson": "per person",
+    "moreIn_one": "+ {{count}} more stop in {{city}}",
+    "moreIn_other": "+ {{count}} more stops in {{city}}",
+    "unlocks": "Unlocks after you buy"
+  },
+  "categories": {
+    "sleep": "Sleep",
+    "eat": "Eat",
+    "see": "See",
+    "do": "Do",
+    "transport": "Transport",
+    "other": "Other"
+  },
+  "styles": {
+    "label": "Travel style",
+    "city": "City",
+    "nature": "Nature",
+    "beach": "Beach",
+    "adventure": "Adventure",
+    "food": "Food",
+    "culture": "Culture",
+    "nightlife": "Nightlife",
+    "road_trip": "Road trip",
+    "backpacking": "Backpacking",
+    "solo": "Solo",
+    "couple": "Couple",
+    "friends": "Friends",
+    "family": "Family"
+  },
+  "seller": {
+    "title": "About the seller",
+    "private": "Private seller",
+    "business": "Business seller"
+  }
+}

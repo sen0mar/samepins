@@ -6,6 +6,10 @@
     "title": "Página no encontrada",
     "body": "Esta página no existe o se ha movido."
   },
+  "gone": {
+    "title": "Guía ya no disponible",
+    "body": "Ya no está a la venta."
+  },
   "error": {
     "title": "Algo ha salido mal",
     "body": "Inténtalo de nuevo en unos minutos."

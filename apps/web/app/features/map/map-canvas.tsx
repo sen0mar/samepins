@@ -8,18 +8,23 @@ import { Map, type ErrorEvent } from 'react-map-gl/maplibre';
 import { useIsDark } from '~/lib/theme';
 import './map-canvas.css';
 import { readMapColours } from './style/map-colours';
+import { MapMarks, type MapArea, type MapPin } from './map-marks';
 import { mapStyle } from './style/map-style';
 
-interface MapView {
-  latitude: number;
-  longitude: number;
-  zoom: number;
-}
+/** What the map shows at first: a place, or everything between two corners. */
+export type MapView =
+  | { latitude: number; longitude: number; zoom: number }
+  | { bounds: [west: number, south: number, east: number, north: number] };
+
+/** Room around the corners for whole pins, and no closer than a town. */
+const FIT = { padding: 48, maxZoom: 12 };
 
 export interface MapCanvasProps {
   /** What the map shows, for screen readers. */
   label: string;
   view: MapView;
+  pins?: MapPin[] | undefined;
+  areas?: MapArea[] | undefined;
   /** How close a visitor may come. */
   maxZoom?: number | undefined;
   /** The emergency switch, `MAP_STYLE_URL`: another service's map instead of ours. */
@@ -60,7 +65,8 @@ function keepNorthUp(map: MapLibreMap) {
 }
 
 /** The map itself. Only `loadMapCanvas` may import this file: it brings MapLibre along. */
-export function MapCanvas({ label, view, maxZoom = 18, styleUrl, onFail }: MapCanvasProps) {
+export function MapCanvas(props: MapCanvasProps) {
+  const { label, view, pins, areas, maxZoom = 18, styleUrl, onFail } = props;
   const texts = useMapTexts(label);
   const style = useMapStyle(styleUrl);
 
@@ -74,7 +80,7 @@ export function MapCanvas({ label, view, maxZoom = 18, styleUrl, onFail }: MapCa
     <Map
       workerUrl={workerUrl}
       mapStyle={style}
-      initialViewState={view}
+      initialViewState={'bounds' in view ? { ...view, fitBoundsOptions: FIT } : view}
       maxZoom={maxZoom}
       locale={texts}
       attributionControl={{ compact: false }}
@@ -85,6 +91,8 @@ export function MapCanvas({ label, view, maxZoom = 18, styleUrl, onFail }: MapCa
         keepNorthUp(target);
       }}
       onError={handleError}
-    />
+    >
+      <MapMarks pins={pins} areas={areas} />
+    </Map>
   );
 }

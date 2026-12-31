@@ -48,6 +48,8 @@ describe('uploadPhotos', () => {
 
 describe('runSampleGuideJob', () => {
   it('names a missing setting', async () => {
-    await expect(runSampleGuideJob({}, createLogger('silent'))).rejects.toThrow(/PHOTOS_BUCKET/);
+    await expect(runSampleGuideJob({}, createLogger('silent'))).rejects.toThrow(
+      /DATABASE_OWNER_URL/,
+    );
   });
 });

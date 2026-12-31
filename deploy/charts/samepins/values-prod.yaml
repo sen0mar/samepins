@@ -25,6 +25,7 @@ cdn:
 # The role: infra/platform/pod-roles.tf. The Stripe account is a sandbox one, without real money or
 # documents: its number is no secret.
 sampleGuide:
+  enabled: true
   awsRole: arn:aws:iam::226618802506:role/sample-guide
   photosBucket: samepins-photos
   stripeAccount: acct_1UsircJhfDZOaQl0
