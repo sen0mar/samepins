@@ -24,5 +24,6 @@ output "cdn" {
     distribution_id  = aws_cloudfront_distribution.main.id
     distribution_arn = aws_cloudfront_distribution.main.arn
     address          = aws_cloudfront_distribution.main.domain_name
+    photo_key_id     = aws_cloudfront_public_key.photos.id
   }
 }

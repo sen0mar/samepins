@@ -81,6 +81,17 @@ locals {
       ]
     }
 
+    # The sample guide's own pictures (deploy/charts/samepins, apps/api/src/sample-guide-job.ts).
+    sample-guide = {
+      pod = "prod/sample-guide"
+
+      statements = [{
+        Effect   = "Allow"
+        Action   = "s3:PutObject"
+        Resource = "arn:aws:s3:::samepins-photos/photos/019a0000-0000-7000-8000-*"
+      }]
+    }
+
     # Values encrypted with AWS's own SSM key need no extra right.
     external-secrets = {
       pod = "external-secrets/external-secrets"

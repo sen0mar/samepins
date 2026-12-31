@@ -13,6 +13,7 @@ run "every_address_has_its_own_rule" {
       ]) == jsonencode([
       ["/api/*", "server-api"],
       ["/assets/*", "site"],
+      ["/photos/*/blur.webp", "photos"],
       ["/photos/*", "photos"],
       ["/cluster-identity/*", "site"],
       ["/tiles/*", "map-tiles"],
@@ -113,10 +114,22 @@ run "pages_fall_back_to_back_soon" {
   }
 }
 
-run "photos_stay_closed_until_signed_links_exist" {
+run "a_photo_needs_a_link_that_we_signed" {
   assert {
-    condition     = one(local.behaviors["/photos/*"].function_association).function_arn == aws_cloudfront_function.photos_closed.arn
-    error_message = "Buyers pay for photos: open this only with signed links (docs/infra/decisions-app.md \"Photos\")."
+    condition     = local.behaviors["/photos/*"].trusted_key_groups == tolist([aws_cloudfront_key_group.photos.id])
+    error_message = "Buyers pay for photos: without this, anyone with an address opens them (docs/backend/overview.md \"Photo access\")."
+  }
+
+  assert {
+    condition     = toset(aws_cloudfront_key_group.photos.items) == toset([aws_cloudfront_public_key.photos.id])
+    error_message = "Only our own key signs."
+  }
+
+  assert {
+    condition = [
+      for path, rule in local.behaviors : path if startswith(path, "/photos/") && length(coalesce(rule.trusted_key_groups, [])) == 0
+    ] == ["/photos/*/blur.webp"]
+    error_message = "Only the blurred copies are for everyone."
   }
 }
 

@@ -175,7 +175,7 @@ run "only_our_own_known_roles_are_expected_findings" {
       cluster = {
         "principal.Federated" = ["arn:aws:iam::123456789012:oidc-provider/samepins.com/cluster-identity"]
         resource = [
-          for role in ["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets"] :
+          for role in ["api", "backup", "cdn-invalidation", "cert-manager", "external-secrets", "sample-guide"] :
           "arn:aws:iam::123456789012:role/${role}"
         ]
       }

@@ -27,11 +27,20 @@ locals {
       response_headers_policy_id = aws_cloudfront_response_headers_policy.files.id
     },
     {
+      # The blurred copies are for everyone: they show nothing of what buyers pay for.
+      path                       = "/photos/*/blur.webp"
+      origin                     = "photos"
+      cache_policy_id            = local.managed_policies.caching_optimized
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.files.id
+    },
+    {
+      # Every other photo needs a link that the API signed (photo-links.tf). CloudFront checks it
+      # before it looks for its own copy, and keeps one copy whatever the signature.
       path                       = "/photos/*"
       origin                     = "photos"
       cache_policy_id            = local.managed_policies.caching_optimized
       response_headers_policy_id = aws_cloudfront_response_headers_policy.files.id
-      function_arn               = aws_cloudfront_function.photos_closed.arn
+      trusted_key_groups         = [aws_cloudfront_key_group.photos.id]
     },
     {
       # AWS reads the cluster's public keys here to trust its pods (docs/infra/security.md).
@@ -173,15 +182,7 @@ resource "aws_cloudfront_distribution" "main" {
       cache_policy_id            = rule.value.cache_policy_id
       origin_request_policy_id   = try(rule.value.origin_request_policy_id, null)
       response_headers_policy_id = try(rule.value.response_headers_policy_id, null)
-
-      dynamic "function_association" {
-        for_each = try([rule.value.function_arn], [])
-
-        content {
-          event_type   = "viewer-request"
-          function_arn = function_association.value
-        }
-      }
+      trusted_key_groups         = try(rule.value.trusted_key_groups, null)
     }
   }
 
