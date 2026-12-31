@@ -9,7 +9,14 @@ const COMMIT = /^[0-9a-f]{40}$/;
 /** `<commit>`, or `<commit>-<run>` for a rebuild, then the digest: the exact image. */
 const IMAGE_TAG = /^([0-9a-f]{40})(-\d+)?@sha256:[0-9a-f]{64}$/;
 
-export function formatRelease({ commit, api, web }) {
+/** AWS numbers the versions of a Lambda. */
+const LAMBDA_VERSION = /^\d+$/;
+
+/**
+ * `tiles`: the version of the map's Lambda. Releases from before it existed have none, and stay
+ * valid: a rollback may go back to one.
+ */
+export function formatRelease({ commit, api, web, tiles }) {
   return `# What runs in prod. The release bot writes this file (scripts/release/propose-release.mjs):
 # merging its PR deploys the app, reverting that PR rolls it back. Don't edit it by hand.
 
@@ -53,7 +60,7 @@ spec:
       RELEASE_COMMIT: ${commit}
       API_IMAGE_TAG: ${api}
       WEB_IMAGE_TAG: ${web}
-  interval: 10m
+${tiles ? `      # Not for Flux: release.yml moves the Lambda's \`live\` to this version.\n      TILES_LAMBDA_VERSION: '${tiles}'\n` : ''}  interval: 10m
   retryInterval: 1m
   timeout: 20m
   prune: true
@@ -64,12 +71,14 @@ spec:
 
 /** The release in a file, whatever else it holds. */
 export function readRelease(text) {
-  const read = (key) => new RegExp(`^ +${key}: (.*)$`, 'm').exec(text)?.[1] ?? '';
+  const read = (key) => new RegExp(`^ +${key}: '?(.*?)'?$`, 'm').exec(text)?.[1] ?? '';
+  const tiles = read('TILES_LAMBDA_VERSION');
 
   const release = {
     commit: read('RELEASE_COMMIT'),
     api: read('API_IMAGE_TAG'),
     web: read('WEB_IMAGE_TAG'),
+    ...(tiles && { tiles }),
   };
 
   if (!COMMIT.test(release.commit)) throw new Error('RELEASE_COMMIT is not a full commit ID');
@@ -78,6 +87,9 @@ export function readRelease(text) {
     if (IMAGE_TAG.exec(release[app])?.[1] !== release.commit)
       throw new Error(`the ${app} image is not a build of RELEASE_COMMIT, with its digest`);
   }
+
+  if (tiles && !LAMBDA_VERSION.test(tiles))
+    throw new Error('TILES_LAMBDA_VERSION is not the number of a version');
 
   return release;
 }

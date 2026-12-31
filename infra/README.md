@@ -5,7 +5,7 @@ Everything we have on AWS, as code. One folder per stack, each with its own stat
 | Stack | Holds | Destroyed? |
 |---|---|---|
 | `bootstrap` | the state bucket, GitHub's access to AWS, what read-only roles may see, the budget | never |
-| `data` | the DNS zone, the buckets (photos, site, backups, audit log), the database disk and its daily copies, the image registries, the account's audit trail | never |
+| `data` | the DNS zone, the buckets (photos, site, world map, backups, audit log), the database disk and its daily copies, the image registries, the account's audit trail | never |
 | `platform` | the network, the server with Kubernetes (k3s), its firewall and fixed address, CloudFront, the email domain | yes, safely: the data is in `data` |
 
 `modules/` holds the building blocks the stacks share.
@@ -392,6 +392,26 @@ The email "samepins-snapshot-missing" means that AWS finished no daily copy of t
 
 A second email says when a new copy is there.
 
+## World map
+
+The map behind the pins is one file of Protomaps, about 140 GB, in the bucket `samepins-map`. The tiles Lambda (`lambdas/tiles`) cuts small squares out of it. Why: `docs/infra/decisions-app.md` "Maps".
+
+**A newer map**, a few times a year at most: each copy costs about $1.30 for every month it stays, and one month at least.
+
+1. Choose a day on maps.protomaps.com/builds (they keep about a week). Actions → "World map" → "Run workflow", with that day as `20261231`. If it stops, run it again within a week with the same day: it sends only what is missing.
+2. Put that day in `packages/shared/src/constants/map.ts` (`MAP_VERSION`) and release. Tile addresses hold the day, so nothing old stays on screen.
+3. A month later, delete the old file with `AdminRole`. Not sooner: open pages and a rollback still use it.
+
+**New letters or icons:** change `MAP_ASSETS_COMMIT` in the same file, merge, and run "World map" again with the map that is there: it only adds what is missing.
+
+**The tiles Lambda was made again** (`platform` built from zero): it answers 503 until a release moves `live` to a version of `build.yml`. To do it by hand, take the number from the job `publish` of the last build:
+
+```bash
+aws lambda update-alias --profile samepins-admin --region eu-west-1 --function-name samepins-map-tiles --name live --function-version <number>
+```
+
+**Squares stay empty?** Try one: `curl -I https://samepins.com/tiles/20261231/0/0/0` with the day of `MAP_VERSION`. 404: that map isn't in the bucket. 503: the Lambda still has its first placeholder. 429: too many tiles at once. 502: it failed; it writes no logs, so see its errors in the AWS console (Lambda → `samepins-map-tiles` → Monitor).
+
 ## A security finding
 
 The email "Someone outside our AWS account can reach …" comes from IAM Access Analyzer. Open the finding in the AWS console (IAM → Access Analyzer, Ireland).
@@ -472,7 +492,7 @@ Proves that an image was built by our workflow on `main`, and by nothing else. N
 ## Rules
 
 - **No secret ever goes into the state.** The read-only roles can read it. Create SSM parameters by hand, or with Terraform's write-only arguments.
-- **Apply a saved plan of `platform` from the folder that made it:** the plan only names the "back soon" zip file, which `plan` writes in `infra/platform/.terraform/`.
+- **Apply a saved plan of `platform` from the folder that made it:** the plan only names the zip files of "back soon" and of the tiles Lambda's placeholder, which `plan` writes in `infra/platform/.terraform/`.
 - **A role in `data` or `platform` must carry the limit `ci-limits`** (`permissions_boundary`) before GitHub can create it or change its rights. Not `disk-snapshots`: the laptop applies that one. A role that needs a new AWS service or action needs a line in `infra/bootstrap/apply-limits.tf` first, applied from the laptop. Why: `docs/infra/security.md` "Machines".
 - A resource with `prevent_destroy` makes Terraform refuse any plan that would delete it.
 - After changing a provider version, refresh the lock file for the laptop and CI: `terraform providers lock -platform=darwin_arm64 -platform=linux_arm64 -platform=linux_amd64`.
@@ -481,7 +501,7 @@ Proves that an image was built by our workflow on `main`, and by nothing else. N
 
 The state bucket can't hold the state that creates it, so the first apply keeps its state on the laptop and then moves it.
 
-0. By hand, before Terraform: the IAM user, `ReadOnlyRole`, `AdminRole` (`docs/infra/security.md` "People") and the budget `samepins-monthly`, or remove the `import` block in `budget.tf`. Put the new account ID in `.github/workflows/` (`terraform.yml`, `terraform-stack.yml`, `nightly.yml`). In GitHub, create the Environments `build`, `release`, `nightly` and `terraform`, limited to `main`, with a required reviewer on `terraform` and no bypass for admins. Add the two repository secrets ("Settings").
+0. By hand, before Terraform: the IAM user, `ReadOnlyRole`, `AdminRole` (`docs/infra/security.md` "People") and the budget `samepins-monthly`, or remove the `import` block in `budget.tf`. Put the new account ID in `.github/workflows/` (`terraform.yml`, `terraform-stack.yml`, `nightly.yml`). In GitHub, create the Environments `build`, `release`, `nightly` and `terraform`, limited to `main`, with a required reviewer on `terraform` and no bypass for admins (`map` makes itself). Add the two repository secrets ("Settings").
 
 1. In `infra/bootstrap`, create `backend_override.tf` (git-ignored) with `terraform { backend "local" {} }`. Then `init`, `plan` and `apply`.
 2. Delete `backend_override.tf` and run `terraform init -migrate-state` as admin: it copies the state into the bucket.

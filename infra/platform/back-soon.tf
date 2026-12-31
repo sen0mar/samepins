@@ -35,14 +35,7 @@ resource "aws_iam_role" "back_soon" {
   name                 = "back-soon"
   permissions_boundary = local.role_limit
 
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Service = "lambda.amazonaws.com" }
-      Action    = "sts:AssumeRole"
-    }]
-  })
+  assume_role_policy = local.lambda_trust
 }
 
 resource "aws_lambda_function_url" "back_soon" {
@@ -50,12 +43,8 @@ resource "aws_lambda_function_url" "back_soon" {
   authorization_type = "AWS_IAM"
 }
 
-# AWS asks for both permissions.
 resource "aws_lambda_permission" "back_soon" {
-  for_each = {
-    "lambda:InvokeFunctionUrl" = { function_url_auth_type = "AWS_IAM" }
-    "lambda:InvokeFunction"    = { invoked_via_function_url = true }
-  }
+  for_each = local.calls_from_cloudfront
 
   statement_id  = "cloudfront-${replace(each.key, "lambda:", "")}"
   function_name = aws_lambda_function.back_soon.function_name

@@ -1,0 +1,45 @@
+# Copies a world map from Protomaps to our bucket, with the letters and icons drawn on it
+# (infra/README.md "World map"). By hand, a few times a year: each copy costs about $1.30 for a month
+# at least. Nothing on the site changes: the app says itself which map it uses. If a run stops, start
+# it again with the same version: it continues.
+name: World map
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The day Protomaps built it, e.g. 20261231 (maps.protomaps.com/builds: they keep a week)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: world-map
+
+jobs:
+  load:
+    name: load
+    runs-on: ubuntu-24.04-arm
+    # AWS's keys for this job last an hour.
+    timeout-minutes: 65
+    # Only its jobs get the role gh-map, and only on main.
+    environment: map
+    permissions:
+      contents: read
+      id-token: write # AWS's temporary keys
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::226618802506:role/gh-map
+          aws-region: eu-west-1
+      - run: node scripts/map/load-map-assets.mjs
+      - run: node scripts/map/load-world-map.mjs "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}

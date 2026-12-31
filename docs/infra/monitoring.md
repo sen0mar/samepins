@@ -37,7 +37,7 @@
 | Photo processing failing | message in the photo failed-queue (DLQ) | warning |
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
-| Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: ~~$10 spent, $20 spent, or forecast > $20 (25 Dec 2026)~~ → forecast > $28, $28 spent, or $40 spent (decided 28 Dec 2026: the budget counts VAT, and a normal month is about $24 with it, $26.50 once the world map is there, so the old amounts would have written every month) | warning |
+| Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: ~~$10 spent, $20 spent, or forecast > $20 (25 Dec 2026)~~ → forecast > $28, $28 spent, or $40 spent (decided 28 Dec 2026: the budget counts VAT, and a normal month is about $24 with it, $26.75 once the world map is there, so the old amounts would have written every month) | warning |
 | CloudFront requests | > 5M this month (warning), > 8M (urgent): in Grafana. Until then, and as an early warning, CloudWatch emails when 7 days are on pace for it (25 Dec 2026, `security.md` "Detection & audit") | warning / urgent |
 
 - **SLO (showcase):** 99.5% of API requests succeed in < 500 ms per month (~3.6 h error budget), shown in Grafana.

@@ -209,7 +209,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <text class="bs" x="615" y="188" text-anchor="middle">cuts tiles from the map</text>
 <rect class="b " x="770" y="150" width="200" height="50" rx="6"/>
 <text class="bt" x="870" y="172" text-anchor="middle">S3 · world map</text>
-<text class="bs" x="870" y="188" text-anchor="middle">Protomaps file · 110 GB</text>
+<text class="bs" x="870" y="188" text-anchor="middle">Protomaps file · 141 GB</text>
 <path class="au" d="M196 75 H262" marker-end="url(#au)"/>
 <path class="au" d="M444 95 H458 V358 H526" marker-end="url(#au)"/>
 <path class="au" d="M718 369 H736" marker-end="url(#au)"/>
@@ -482,18 +482,18 @@ footer li{margin-bottom:4px;break-inside:avoid}
 </article>
 
 <article class="pc" id="maps">
-<header><h3>Maps: every guide is an interactive map of pins and photos</h3><p class="tag">Cost: <b>about $1.10/mo</b> for our own world map</p></header>
+<header><h3>Maps: every guide is an interactive map of pins and photos</h3><p class="tag">Cost: <b>about $1.30/mo</b> for our own world map</p></header>
 <div>
 <p><b>In plain words.</b> An interactive map has two layers. The <b>background</b> is the world itself: streets, coast, parks, place names. It arrives as small square pieces called “tiles” <span class="ex">(the map is cut into squares, and the browser downloads only the ones on screen at your zoom level)</span>. On top sit <b>our pins</b>: each stop of the trip, grouped by day, with its photos. We host both ourselves.</p>
 <p><b>Drawing the map: MapLibre.</b> A free, open-source library that draws maps in the browser, works in React, and runs smoothly on phones. Pins can be coloured by day, grouped when zoomed out, open a card with photos when tapped, and the map can fly from day to day. No lines along roads for now: just pins and pictures.</p>
-<p><b>The background: our own world map, with Protomaps.</b> Protomaps packs the whole world's map, built from OpenStreetMap <span class="ex">(the “Wikipedia of maps”, drawn by volunteers worldwide)</span>, into one file of about 110 GB. It's set up in three parts:</p>
+<p><b>The background: our own world map, with Protomaps.</b> Protomaps packs the whole world's map, built from OpenStreetMap <span class="ex">(the “Wikipedia of maps”, drawn by volunteers worldwide)</span>, into one file of about 141 GB. It's set up in three parts:</p>
 <ul>
 <li><b>The file lives in S3</b>, in a cheaper storage class called One Zone-IA <span class="ex">(keeps the file in one AWS building instead of three, for less than half the price)</span>. That's safe here because the map is public data: if that building had a problem, we'd just copy the file again.</li>
 <li><b>A small Lambda function cuts out the tiles</b> a visitor needs from that big file.</li>
 <li><b>CloudFront keeps a copy of each tile</b> near visitors, so the Lambda rarely runs. It stays inside the free allowance.</li> <li><b>Tile addresses include the map's version,</b> so browsers keep tiles for 30 days, and a new map simply gets new addresses. The small preview map zooms in less (about level 13), so it needs fewer tiles.</li>
 </ul>
-<p><b>Why self-hosted.</b> It costs the same whatever the number of visitors, depends on no outside company or volunteer, and lets us design the map's look ourselves: colours, fonts and icons that match the site. It's also a strong project to show: a 110 GB map served worldwide for about a dollar a month.</p>
-<p><b>Getting the file in.</b> Uploading 110 GB from home could take a day. Instead, a one-off task on our server downloads Protomaps' latest build and streams it straight into S3. Downloads into AWS are free. We refresh it a few times a year, since streets don't change much. Each copy is billed for at least 30 days, so refreshing more than once a month would waste money.</p>
+<p><b>Why self-hosted.</b> It costs the same whatever the number of visitors, depends on no outside company or volunteer, and lets us design the map's look ourselves: colours, fonts and icons that match the site. It's also a strong project to show: a 141 GB map served worldwide for a little over a dollar a month.</p>
+<p><b>Getting the file in.</b> Uploading 141 GB from home could take a day. Instead, a one-off task on one of GitHub's machines downloads Protomaps' latest build and streams it straight into S3. Our own server is too small to do it without slowing the site. Downloads into AWS are free. We refresh it a few times a year, since streets don't change much. Each copy is billed for at least 30 days, so refreshing more than once a month would waste money.</p>
 <p><b>Credits.</b> The map shows “© OpenStreetMap” as its licence requires.</p>
 <p><b>Emergency switch.</b> If our map ever breaks, MapLibre can point to a free public map service (OpenFreeMap) by changing one setting. Our uptime checks test that a map tile loads, so we know quickly.</p>
 <p><b>Pins in the database.</b> PostgreSQL's map add-on (PostGIS) stores each pin's position. It answers questions like “guides with a stop within 20 km of Lisbon” quickly.</p>
@@ -725,6 +725,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <tr><td>Padlock keeper</td><td><code>cert-manager</code></td><td>add and remove its temporary proof entries in our Route 53 address book, and nothing else</td></tr>
 <tr><td>GitHub: build</td><td><code>gh-deploy</code></td><td>upload containers, website files and new Lambda versions, only from our project's <code>main</code> branch; it can't change what's live</td></tr>
 <tr><td>GitHub: release</td><td><code>gh-release</code></td><td>switch the Lambda functions to a new version, mark container versions as released, clean up old website files; only after you merge the release PR</td></tr>
+<tr><td>GitHub: world map</td><td><code>gh-map</code></td><td>add a new world map and the map's letters and icons; it can't replace or delete one</td></tr>
 <tr><td>GitHub: preview changes</td><td><code>gh-tf-plan</code></td><td>read only; for each proposed change it shows what Terraform <em>would</em> do</td></tr>
 <tr><td>GitHub: apply changes</td><td><code>gh-tf-apply</code></td><td>change AWS, only after you click “Approve” in GitHub</td></tr>
 </tbody>
@@ -872,15 +873,15 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <div class="row"><span>Fixed internet address</span><i style="width:27%"></i><span>$3.65</span></div>
 <div class="row"><span>Disks: 15 GB system + 10 GB database</span><i style="width:16.4%"></i><span>$2.20</span></div>
 <div class="row"><span>S3 storage + disk snapshots</span><i style="width:7.5%"></i><span>≈ $1.00</span></div>
-<div class="row"><span>World map file (110 GB in S3 One Zone-IA)</span><i style="width:8.2%"></i><span>≈ $1.10</span></div>
+<div class="row"><span>World map file (141 GB in S3 One Zone-IA)</span><i style="width:9.8%"></i><span>$1.31</span></div>
 <div class="row"><span>Domain address book (Route 53)</span><i style="width:3.7%"></i><span>$0.50</span></div>
 <div class="row"><span>Containers, email, password safe, Lambdas + queue</span><i style="width:1.5%"></i><span>≈ $0.20</span></div>
 <div class="row z"><span>CloudFront, outgoing traffic, budget alerts, basic CloudWatch, Grafana Cloud, Sentry, Access Analyzer<small>inside free allowances; GuardDuty is optional after its free trial</small></span><i></i><span>$0</span></div>
 </div>
 <div class="tot">
-<div><b>$22.08</b><p>AWS total before VAT</p></div>
-<div><b>≈ €24</b><p>Normal prices: $26.50 with VAT, plus the Namecheap domain (about €1)</p></div>
-<div class="hot"><b>≈ €20</b><p>With the 1-year discount plan (a “Savings Plan”): $21.66 with VAT, plus the domain. Exactly at our €20 limit. Rule: any new fixed cost must replace an existing one.</p></div>
+<div><b>$22.29</b><p>AWS total before VAT</p></div>
+<div><b>≈ €24</b><p>Normal prices: $26.75 with VAT, plus the Namecheap domain (about €1)</p></div>
+<div class="hot"><b>≈ €20</b><p>With the 1-year discount plan (a “Savings Plan”): $21.91 with VAT, plus the domain. Exactly at our €20 limit. Rule: any new fixed cost must replace an existing one.</p></div>
 </div>
 <p style="margin-top:18px;font-size:15px;color:var(--mute)">Euros at about €0.88 per dollar, so the exact euro amount moves with the exchange rate. Tip: in AWS Billing, choose to pay in euros so your bank doesn't add its own fee.</p>
 </div>
@@ -1076,7 +1077,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 <li>iPhone photos in HEIC format: settled, they are converted to JPEG in the browser. Still to test on a real iPhone: is the photo's location kept?</li>
 <li>How much memory the web app really uses. Measure once it runs; plan B is building guide pages when they're published.</li>
 <li>Hidden stops in the preview: settled, they show only their day and city.</li>
-<li>World map detail: settled, we keep the most detailed level (about 110 GB, about $1.10 a month).</li>
+<li>World map detail: settled, we keep the most detailed level (about 141 GB, $1.31 a month).</li>
 <li>Linking a Google account and an email account with the same address: settled in the backend design (Better Auth).</li>
 <li>CloudFront plan: settled, pay-as-you-go (see <a href="#frontend">The website</a>). Still to check: can we switch to the flat-rate free plan in the middle of a month, as an emergency fallback?</li>
 <li>Keep GuardDuty after its 30-day trial only if it costs under about $1 a month. Check around day 25.</li>

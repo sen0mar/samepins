@@ -26,11 +26,13 @@ run "old_files_are_deleted_on_time" {
       site    = module.site.delete_files
       backups = module.backups.delete_files
       audit   = module.audit.delete_files
+      map     = module.map.delete_files
       }) == jsonencode({
       photos  = { after_days = 1, folder = "incoming/" }
       site    = null
       backups = { after_days = 30, folder = null }
       audit   = { after_days = 365, folder = null }
+      map     = null
     })
     error_message = "Originals 1 day (docs/infra/decisions-app.md \"Photos\"), backups 30 days, audit log 1 year, the rest stays."
   }
@@ -180,7 +182,7 @@ run "only_our_own_known_roles_are_expected_findings" {
       github = {
         "principal.Federated" = ["arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"]
         resource = [
-          for role in ["gh-deploy", "gh-release", "gh-tf-apply", "gh-tf-plan"] :
+          for role in ["gh-deploy", "gh-map", "gh-release", "gh-tf-apply", "gh-tf-plan"] :
           "arn:aws:iam::123456789012:role/${role}"
         ]
       }
@@ -210,7 +212,7 @@ run "cloudfront_only_reads_the_public_folders" {
 run "no_bucket_gives_anyone_else_access" {
   assert {
     condition = alltrue([
-      for s in concat(module.photos.policy_statements, module.site.policy_statements, module.backups.policy_statements) :
+      for s in concat(module.photos.policy_statements, module.site.policy_statements, module.backups.policy_statements, module.map.policy_statements) :
       s.Effect == "Deny" || jsonencode(s.Principal) == jsonencode({ Service = "cloudfront.amazonaws.com" })
     ])
     error_message = "These buckets stay private: CloudFront is the only outside reader."

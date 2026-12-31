@@ -36,6 +36,7 @@ run "each_github_role_trusts_only_its_own_jobs" {
       ]))
       }) == jsonencode({
       gh-deploy   = ["repo:sen0mar@223242415/samepins@1505161514:environment:build"]
+      gh-map      = ["repo:sen0mar@223242415/samepins@1505161514:environment:map"]
       gh-release  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:environment:release"]
       gh-tf-plan  = ["repo:sen0mar@223242415/samepins@1505161514:environment:nightly", "repo:sen0mar@223242415/samepins@1505161514:pull_request", "repo:sen0mar@223242415/samepins@1505161514:ref:refs/heads/main"]
       gh-tf-apply = ["repo:sen0mar@223242415/samepins@1505161514:environment:terraform"]
@@ -335,5 +336,59 @@ run "state_bucket_keeps_old_versions" {
   assert {
     condition     = try(module.state_bucket.versioning.keep_old_versions_days, 0) == 90
     error_message = "Old states are kept for 90 days, to put a broken one back."
+  }
+}
+
+run "lambda_code_is_published_by_the_build_and_released_by_the_release" {
+  assert {
+    condition = (
+      aws_iam_role_policy.publish_lambdas.role == "gh-deploy"
+      && jsonencode([for s in jsondecode(aws_iam_role_policy.publish_lambdas.policy).Statement : [s.Effect, s.Action, s.Resource]]) == jsonencode([
+        ["Allow", ["lambda:PublishVersion", "lambda:UpdateFunctionCode"], ["arn:aws:lambda:eu-west-1:123456789012:function:samepins-map-tiles"]],
+      ])
+    )
+    error_message = "A build adds versions of our Lambdas. Moving `live` to one is for the release, after the user's approval."
+  }
+
+  assert {
+    condition = (
+      aws_iam_role_policy.release_lambdas.role == "gh-release"
+      && jsonencode([for s in jsondecode(aws_iam_role_policy.release_lambdas.policy).Statement : [s.Effect, s.Action, s.Resource]]) == jsonencode([
+        ["Allow", "lambda:UpdateAlias", ["arn:aws:lambda:eu-west-1:123456789012:function:samepins-map-tiles"]],
+      ])
+    )
+    error_message = "A release only moves `live`: it can't change the code."
+  }
+}
+
+run "the_map_job_only_adds_map_files" {
+  assert {
+    condition     = aws_iam_role_policy.load_map.role == "gh-map"
+    error_message = "Only the workflow that loads the world map gets these rights."
+  }
+
+  assert {
+    condition = toset(flatten([for s in jsondecode(aws_iam_role_policy.load_map.policy).Statement : s.Resource])) == toset([
+      "arn:aws:s3:::samepins-map",
+      "arn:aws:s3:::samepins-map/*.pmtiles",
+      "arn:aws:s3:::samepins-site/assets/map/*",
+    ])
+    error_message = "It reaches the world maps, and the letters and icons of the map, nothing else."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.load_map.policy).Statement :
+      try(s.Condition.Null["s3:if-none-match"], "") == "false" || try(s.Condition.Bool["s3:ObjectCreationOperation"], "") == "false"
+      if contains(flatten([s.Action]), "s3:PutObject")
+    ])
+    error_message = "It adds files, and never replaces one: the live site already uses them."
+  }
+
+  assert {
+    condition = !anytrue(flatten([
+      for s in jsondecode(aws_iam_role_policy.load_map.policy).Statement : [for a in flatten([s.Action]) : can(regex("[*]|Delete", a))]
+    ]))
+    error_message = "It deletes nothing."
   }
 }

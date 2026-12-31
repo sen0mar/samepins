@@ -17,6 +17,14 @@ module "site" {
   policy_statements = [local.cdn_reads["site"]]
 }
 
+# The world map, one file per version (infra/README.md "World map"). Only the tiles Lambda reads it.
+# Public data that can be downloaded again, so the workflow stores it in the cheapest class, One Zone-IA.
+module "map" {
+  source = "../modules/private-bucket"
+
+  name = "samepins-map"
+}
+
 # Nightly database dumps. Locked for 30 days, then deleted: S3's own clean-up can't
 # remove a locked file, so the lock and the clean-up use the same number of days.
 module "backups" {

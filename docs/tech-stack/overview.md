@@ -33,4 +33,4 @@
 
 ## Lambdas
 
-**Node.js 24, TypeScript, arm64, bundled with esbuild.** They import message schemas/types from `packages/shared`, so the API and the Lambdas can't drift apart. The photo Lambda uses `sharp`. The tiles Lambda is based on Protomaps' open-source Lambda.
+**Node.js 24, TypeScript, arm64, bundled with esbuild.** They import message schemas/types from `packages/shared`, so the API and the Lambdas can't drift apart. The photo Lambda uses `sharp`. The tiles Lambda ~~is based on Protomaps' open-source Lambda~~ → is our own small one, on Protomaps' library `pmtiles` (31 Dec 2026: theirs also handles formats and addresses we don't use).

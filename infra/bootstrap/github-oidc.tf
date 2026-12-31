@@ -10,6 +10,7 @@ locals {
   # `main` = any other job on main; `pull_requests` = jobs of a PR.
   github_roles = {
     gh-deploy   = { environments = ["build"], main = false, pull_requests = false }
+    gh-map      = { environments = ["map"], main = false, pull_requests = false }
     gh-release  = { environments = ["nightly", "release"], main = false, pull_requests = false }
     gh-tf-plan  = { environments = ["nightly"], main = true, pull_requests = true }
     gh-tf-apply = { environments = ["terraform"], main = false, pull_requests = false }
