@@ -48,6 +48,13 @@ spec:
             {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_WEBHOOK_SECRET_TEST" "key" "test-webhook-secret" "optional" true) | nindent 12 }}
             {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_LIVE_SECRET_KEY" "key" "live-secret-key" "optional" true) | nindent 12 }}
             {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_WEBHOOK_SECRET_LIVE" "key" "live-webhook-secret" "optional" true) | nindent 12 }}
+            {{- with .Values.photos }}
+            {{- if .signingKeyId }}
+            - name: CLOUDFRONT_KEY_PAIR_ID
+              value: {{ .signingKeyId }}
+            {{- include "samepins.secretEnv" (dict "secret" .existingSecret "name" "CLOUDFRONT_PRIVATE_KEY" "key" "signing-key" "optional" true) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- include "samepins.awsRoleEnv" .Values.api.awsRole | nindent 12 }}
             {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.api) | nindent 12 }}
           ports:

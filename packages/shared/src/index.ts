@@ -9,6 +9,7 @@ export {
   SELLER_MIN_AGE,
   VERIFICATION_CODE,
 } from './constants/accounts';
+export { EU_COUNTRIES } from './constants/countries';
 export { CURRENCIES, type Currency } from './constants/currencies';
 export { ERROR_CODES, type ErrorCode } from './constants/error-codes';
 export {
@@ -39,4 +40,5 @@ export {
 } from './constants/sellers';
 export * from './contracts';
 export { localizedPath } from './localized-path';
+export { slugOf } from './slug';
 export { problemSchema, type Problem } from './schemas/problem';

@@ -2,8 +2,11 @@ import type { z } from 'zod';
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
-/** Who may call a route (docs/backend/api.md "Conventions"): anyone, or a signed-in user. */
-export type RouteAuth = 'public' | 'user';
+/**
+ * Who may call a route (docs/backend/api.md "Conventions"): anyone, or a signed-in user. `optional`:
+ * anyone, and the answer depends on who is signed in.
+ */
+export type RouteAuth = 'public' | 'user' | 'optional';
 
 /**
  * One endpoint, declared once: the API implements it, the web calls it and the OpenAPI

@@ -31,6 +31,17 @@ const configSchema = z.object({
   STRIPE_WEBHOOK_SECRET_TEST: z.string().optional(),
   STRIPE_LIVE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET_LIVE: z.string().optional(),
+  /**
+   * Signs the links to photos: the private key, and what CloudFront calls its public half. Both or
+   * neither: a laptop has none.
+   */
+  CLOUDFRONT_PRIVATE_KEY: z.string().optional(),
+  CLOUDFRONT_KEY_PAIR_ID: z.string().optional(),
+  /** Where everyone is on a laptop, which has no CloudFront to say so, e.g. `FR`. */
+  DEV_VIEWER_COUNTRY: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .optional(),
   /** How long readiness fails before the server closes, so Traefik stops sending traffic. */
   SHUTDOWN_DELAY_MS: z.coerce.number().int().min(0).default(5000),
 });

@@ -10,6 +10,7 @@ import {
   signUp,
   verifyEmail,
 } from './auth';
+import { getGuidePreview, getGuideViewer } from './guides';
 import { getHealth } from './health';
 import { getLegalText } from './legal';
 import { getMe, setBirthDate } from './profiles';
@@ -17,6 +18,7 @@ import { createOnboardingLink, getSeller, startSelling } from './sellers';
 
 export * from './auth';
 export { defineContract, type HttpMethod, type RouteAuth, type RouteContract } from './contract';
+export * from './guides';
 export { getHealth } from './health';
 export { getLegalText, type LegalText } from './legal';
 export { getMe, setBirthDate, type Me } from './profiles';
@@ -41,4 +43,6 @@ export const allContracts = [
   getSeller,
   startSelling,
   createOnboardingLink,
+  getGuidePreview,
+  getGuideViewer,
 ];
