@@ -20,7 +20,7 @@ export function createSesSender(client = new SESv2Client()): EmailSender {
       });
 
       try {
-        await client.send(command);
+        return (await client.send(command)).MessageId;
       } catch (error) {
         // AWS repeats the address in its message, and errors are logged and kept with the job.
         // eslint-disable-next-line preserve-caught-error -- That is why the cause is left out.

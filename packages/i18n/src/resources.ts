@@ -1,5 +1,6 @@
 import type { Language } from '@samepins/shared';
 import type enAuth from './locales/en/auth.json';
+import type enCheckout from './locales/en/checkout.json';
 import type enCommon from './locales/en/common.json';
 import type enEmails from './locales/en/emails.json';
 import type enErrors from './locales/en/errors.json';
@@ -12,6 +13,7 @@ import type enStatus from './locales/en/status.json';
 /** One namespace per feature, so a page loads only the text it shows. */
 export const NAMESPACES = [
   'auth',
+  'checkout',
   'common',
   'emails',
   'errors',
@@ -27,6 +29,7 @@ export type Namespace = (typeof NAMESPACES)[number];
 /** The text of every namespace, typed from English, the source language. */
 export interface Resources {
   auth: typeof enAuth;
+  checkout: typeof enCheckout;
   common: typeof enCommon;
   emails: typeof enEmails;
   errors: typeof enErrors;
@@ -49,6 +52,7 @@ type Loaders = {
 const LOADERS: Record<Language, Loaders> = {
   en: {
     auth: () => import('./locales/en/auth.json'),
+    checkout: () => import('./locales/en/checkout.json'),
     common: () => import('./locales/en/common.json'),
     emails: () => import('./locales/en/emails.json'),
     errors: () => import('./locales/en/errors.json'),
@@ -60,6 +64,7 @@ const LOADERS: Record<Language, Loaders> = {
   },
   es: {
     auth: () => import('./locales/es/auth.json'),
+    checkout: () => import('./locales/es/checkout.json'),
     common: () => import('./locales/es/common.json'),
     emails: () => import('./locales/es/emails.json'),
     errors: () => import('./locales/es/errors.json'),
@@ -71,6 +76,7 @@ const LOADERS: Record<Language, Loaders> = {
   },
   it: {
     auth: () => import('./locales/it/auth.json'),
+    checkout: () => import('./locales/it/checkout.json'),
     common: () => import('./locales/it/common.json'),
     emails: () => import('./locales/it/emails.json'),
     errors: () => import('./locales/it/errors.json'),
@@ -82,6 +88,7 @@ const LOADERS: Record<Language, Loaders> = {
   },
   fr: {
     auth: () => import('./locales/fr/auth.json'),
+    checkout: () => import('./locales/fr/checkout.json'),
     common: () => import('./locales/fr/common.json'),
     emails: () => import('./locales/fr/emails.json'),
     errors: () => import('./locales/fr/errors.json'),

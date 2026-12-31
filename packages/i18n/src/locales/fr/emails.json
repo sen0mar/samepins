@@ -28,5 +28,22 @@
     "notYou": "Ce n’était pas vous ? Allez sur samepins.com, appuyez sur « Se connecter », puis « Mot de passe oublié ? », et choisissez tout de suite un nouveau mot de passe. Changez aussi celui de votre messagerie.",
     "footer": "Samepins envoie cet e-mail car vous avez un compte sur samepins.com. Personne ne lit les réponses."
   },
+  "purchaseReceipt": {
+    "subject": "Votre reçu : {{guide}}",
+    "heading": "Merci pour votre achat",
+    "test": "Achat de test : aucun argent réel n’a été débité.",
+    "guide": "Guide",
+    "seller": "Vendeur",
+    "date": "Date",
+    "number": "Numéro d’achat",
+    "price": "Total payé",
+    "vat": "Dont TVA",
+    "vatExempt": "TVA non applicable, art. 293 B du CGI.",
+    "button": "Voir le guide",
+    "waiver": "Le {{date}}, vous avez accepté ceci :",
+    "rights": "Cela ne change rien à vos droits légaux si le guide n’est pas conforme à sa description.",
+    "onBehalf": "Vendu par Samepins au nom de {{seller}}. Samepins est géré par {{operator}}, un particulier en France. Questions : {{email}}.",
+    "footer": "Samepins envoie cet e-mail car vous avez acheté un guide sur samepins.com. Gardez-le : c’est votre reçu."
+  },
   "footer": "Samepins envoie cet e-mail car votre adresse a été saisie sur samepins.com. Personne ne lit les réponses."
 }

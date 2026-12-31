@@ -27,6 +27,14 @@ interface NewSellerInput {
 /** Someone who sells, as a guide knows them. */
 type Seller = Pick<Me, 'id' | 'isDemo'>;
 
+/** A seller's own Stripe account, ready for a payment. */
+export interface Till {
+  accountId: string;
+  /** Real money, or Stripe's test mode. */
+  livemode: boolean;
+  gateway: StripeGateway;
+}
+
 export interface SellersService {
   status: (me: Me) => Promise<SellerStatus>;
   /** Keeps the agreement, opens a Stripe account and gives the page to go on with. */
@@ -34,8 +42,10 @@ export interface SellersService {
   continueOnboarding: (me: Me, locale: Language) => Promise<string>;
   /** Private person or business, as EU law makes us tell buyers. */
   typeOf: (seller: Seller) => Promise<SellerType>;
-  /** Whether Stripe lets this seller be paid today. */
-  canBePaid: (seller: Seller) => Promise<boolean>;
+  /** Where buyers pay this seller. Undefined while Stripe doesn't let them be paid. */
+  tillOf: (seller: Seller) => Promise<Till | undefined>;
+  /** Whether a sale is for real money now: the purchases of the other mode don't count. */
+  isLive: (guide: Pick<Me, 'isDemo'>) => boolean;
   /** What Stripe tells us later, in the transaction of the event that said it. */
   applyProgress: (answer: StripeAnswer, tx: DbOrTx) => Promise<void>;
   applyDisconnection: (stripeAccountId: string, tx: DbOrTx) => Promise<void>;
@@ -109,8 +119,21 @@ export function createSellersService(deps: SellersServiceDeps): SellersService {
     },
 
     typeOf: async (seller) => (await find(seller))?.sellerType ?? 'private',
-    canBePaid: async (seller) => (await find(seller))?.chargesEnabled ?? false,
 
+    tillOf: async (seller) => {
+      const {
+        stripeAccountId,
+        chargesEnabled = false,
+        livemode = false,
+      } = (await find(seller)) ?? {};
+      const gateway = stripe[modeOf(seller)];
+
+      return gateway && stripeAccountId && chargesEnabled
+        ? { accountId: stripeAccountId, livemode, gateway }
+        : undefined;
+    },
+
+    isLive: (guide) => modeOf(guide) === 'live',
     applyProgress: repo.saveProgress,
     applyDisconnection: repo.forgetStripeAccount,
   };

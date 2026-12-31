@@ -1,10 +1,12 @@
 import { createDb } from '@samepins/db';
+import type { VatScheme } from '@samepins/shared';
 import { fakeSignUpServices, fakeStripe } from '@samepins/test-utils';
 import pino, { type Logger } from 'pino';
 import type { AppDeps } from '../app';
 import type { LinkSigner } from '../integrations/cloudfront';
 import { createStripeGateway, type StripeMode } from '../integrations/stripe';
 import { createHealthService } from '../modules/health';
+import type { SendJob } from '../modules/notifications';
 import type { Pool } from '../shared/db';
 
 export const SITE_URL = 'http://samepins.test';
@@ -19,11 +21,14 @@ export interface TestAppChange {
   /** Real money is set up too. */
   hasLiveKey?: boolean;
   signLink?: LinkSigner;
+  vatScheme?: VatScheme;
+  sendJob?: SendJob;
 }
 
 /** Everything the app needs on a test database, with fakes for the services outside. */
 export function testAppDeps(pool: Pool, { hasLiveKey, ...change }: TestAppChange = {}) {
-  const services = { ...fakeSignUpServices(), stripe: fakeStripe() };
+  const jobs: { queue: string; data: object }[] = [];
+  const services = { ...fakeSignUpServices(), stripe: fakeStripe(), jobs };
   // The real check of signatures: only what goes over the network is made up.
   const { readEvent } = createStripeGateway({
     secretKey: 'sk_test_nowhere',
@@ -40,6 +45,12 @@ export function testAppDeps(pool: Pool, { hasLiveKey, ...change }: TestAppChange
     ...services,
     stripe: { test: gateway, live: hasLiveKey ? gateway : undefined },
     sellerMode: 'test' as const,
+    vatScheme: 'franchise_en_base' as const,
+    sendJob: (queue: string, data: object) => {
+      jobs.push({ queue, data });
+
+      return Promise.resolve();
+    },
     ...change,
   } satisfies AppDeps;
 

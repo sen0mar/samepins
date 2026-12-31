@@ -12,20 +12,20 @@ sequenceDiagram
     participant API as API (checkout)
     participant DB as Postgres
     participant S as Stripe (seller account)
-    B->>CF: POST /api/v1/checkout {guideCode, waiverTextId, waiverAccepted}
+    B->>CF: POST /api/v1/checkout {guideCode, waiverTextId, waiverAccepted, residenceCountry?, locale}
     CF->>API: + CloudFront-Viewer-Country, -Address
     API->>DB: load buyer, guide, seller, current waiver text
     API->>API: guards (EU x2, 18+, not owned, not own, demo fence, consent)
     API->>API: computeSaleSplit(price, VAT rate, 20%)
-    API->>DB: INSERT pending purchase (money, evidence, consent)
     alt pending purchase already exists
-        API->>S: reuse open session or expire it and continue
+        API->>S: reuse open session (same terms) or expire it and continue
     end
-    API->>S: checkout.sessions.create(application_fee_amount, metadata) [Stripe-Account, idempotency key]
-    S-->>API: session URL
+    API->>S: checkout.sessions.create(application_fee_amount, signed metadata) [Stripe-Account, idempotency key]
+    S-->>API: session id + URL
+    API->>DB: INSERT pending purchase (session id, money, evidence, consent)
     API-->>B: {checkoutUrl}
     B->>S: pays on Stripe Checkout (3-D Secure)
-    S-->>B: redirect to reader ?purchase=id
+    S-->>B: redirect to the guide page ?purchase=id (the reader from step 3.7)
     loop until paid (webhook)
         B->>CF: GET /api/v1/purchases/:id
     end

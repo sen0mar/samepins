@@ -7,7 +7,11 @@ const SCHEMA = 'pgboss';
 /** Emails of the sign-in part (docs/backend/async-and-emails.md "Jobs"). */
 export const AUTH_EMAIL_QUEUE = 'auth.send-email';
 
+/** The emails in `app.email_log`, one job each: it only holds the id of its row. */
+export const EMAIL_QUEUE = 'email.send';
+
 const MINUTE = 60;
+const DAY = 24 * 60 * MINUTE;
 
 const QUEUES: Record<string, QueueOptions> = {
   // A job can hold a code or a reset link (1 hour) that opens an account: so it is deleted about
@@ -19,6 +23,13 @@ const QUEUES: Record<string, QueueOptions> = {
     expireInSeconds: MINUTE,
     retentionSeconds: 10 * MINUTE,
     deleteAfterSeconds: MINUTE,
+  },
+  [EMAIL_QUEUE]: {
+    retryLimit: 5,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: MINUTE,
+    deleteAfterSeconds: 7 * DAY,
   },
 };
 

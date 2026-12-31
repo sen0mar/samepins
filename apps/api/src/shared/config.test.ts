@@ -18,6 +18,7 @@ describe('loadConfig', () => {
       OPS_PORT: 9464,
       LOG_LEVEL: 'info',
       STRIPE_MODE: 'test',
+      VAT_SCHEME: 'franchise_en_base',
       SHUTDOWN_DELAY_MS: 5000,
     });
   });

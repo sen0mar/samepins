@@ -1,5 +1,5 @@
 import { loadResources } from '@samepins/i18n';
-import type { GuidePreview, Language } from '@samepins/shared';
+import { guidePath, type GuidePreview, type Language } from '@samepins/shared';
 import { data, redirect } from 'react-router';
 import { ErrorMessage } from '~/components/layout/error-page';
 import { guidePreviewQuery, GuidePreviewPage } from '~/features/guide-preview';
@@ -30,9 +30,6 @@ const KEEP_A_MINUTE = { 'Cache-Control': 'max-age=0, s-maxage=60' };
 const languageOf = ({ lang }: Route.LoaderArgs['params']): Language =>
   languageFromParam(lang) ?? 'en';
 
-const pathOf = ({ code, slug }: Pick<GuidePreview, 'code' | 'slug'>) =>
-  slug ? `/g/${code}/${slug}` : `/g/${code}`;
-
 /** No such guide, or no longer for sale: the page says so, with the same status. */
 function refuse(error: unknown): never {
   if (!(error instanceof ApiProblem) || ![400, 404, 410].includes(error.status)) throw error;
@@ -52,7 +49,7 @@ async function loadGuide(
 
   if ((params.slug ?? '') !== guide.slug) {
     const { search } = new URL(request.url);
-    throw redirect(localizedPath(language, pathOf(guide)) + search, {
+    throw redirect(localizedPath(language, guidePath(guide)) + search, {
       status: 301,
       headers: KEEP_REDIRECT,
     });
@@ -90,7 +87,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return pageMeta({
     title: `${guide.title} · ${formatMoney(guide.priceCents, 'EUR', language)}`,
     description: guide.summary.slice(0, 160),
-    path: pathOf(guide),
+    path: guidePath(guide),
     language,
     siteUrl,
     imageUrl: guide.shareImageUrl,

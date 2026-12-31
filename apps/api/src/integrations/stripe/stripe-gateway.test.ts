@@ -155,6 +155,7 @@ describe('a message that says it comes from Stripe', () => {
       id: 'evt_1',
       type: 'account.updated',
       accountId: 'acct_1',
+      checkoutSessionId: null,
       livemode: false,
       createdAt: new Date('2026-12-31T00:00:00Z'),
     });

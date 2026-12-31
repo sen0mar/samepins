@@ -14,6 +14,8 @@ export interface ProfilesRepository {
   findLanguage: (email: string) => Promise<Language | undefined>;
   /** False when there was one already. */
   addBirthDate: (userId: string, birthDate: string) => Promise<boolean>;
+  /** Leaves the country alone when there was one already. */
+  addResidence: (userId: string, country: string) => Promise<void>;
   endSessionsBefore: (userId: string, moment: Date) => Promise<void>;
 }
 
@@ -57,6 +59,13 @@ export function createProfilesRepository(db: Db): ProfilesRepository {
         .returning({ userId: profiles.userId });
 
       return changed.length > 0;
+    },
+
+    addResidence: async (userId, residenceCountry) => {
+      await db
+        .update(profiles)
+        .set({ residenceCountry, updatedAt: new Date() })
+        .where(and(eq(profiles.userId, userId), isNull(profiles.residenceCountry)));
     },
 
     endSessionsBefore: async (userId, moment) => {

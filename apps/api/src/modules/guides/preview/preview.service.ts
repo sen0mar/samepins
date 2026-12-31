@@ -13,7 +13,7 @@ import type {
 } from './preview.repository';
 
 /** A guide that is on sale. */
-export type GuideOnSale = GuideRow & { versionId: string; priceCents: number };
+export type GuideOnSale = GuideRow & { versionId: string; priceCents: number; title: string };
 
 export interface GuidePreviews {
   /** What everyone may see of a guide (docs/product/rules.md "Preview"). */
@@ -43,7 +43,7 @@ export function createPreviewService(deps: GuidePreviewsDeps): GuidePreviews {
       throw new AppError(410, 'GUIDE_GONE', 'This guide is not for sale any more');
     }
 
-    return { ...guide, versionId, priceCents };
+    return { ...guide, versionId, priceCents, title: present(guide.title) };
   };
 
   return {

@@ -10,7 +10,7 @@
     "dev": "turbo run dev",
     "db:setup": "pnpm --filter @samepins/db db:setup",
     "db:seed": "pnpm --filter @samepins/db db:seed",
-    "stripe:listen": "stripe listen --events account.updated,account.application.deauthorized --forward-connect-to 127.0.0.1:3000/api/webhooks/stripe/test",
+    "stripe:listen": "stripe listen --events account.updated,account.application.deauthorized,checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired --forward-connect-to 127.0.0.1:3000/api/webhooks/stripe/test",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

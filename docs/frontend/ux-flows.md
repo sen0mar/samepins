@@ -23,7 +23,7 @@
 
 ### Preview → buy (F06, F07, F22)
 - **Page:** see "Guide preview page" in `design/README.md` (and "Visual design" in `overview.md`). The sticky buy bar shows the price, the main button and "Instant access · All sales final · Online only".
-- **"Buy" opens a bottom sheet** (dialog on desktop), driven by `/guides/:code/viewer`:
+- **"Buy" opens a bottom sheet** (dialog on desktop), driven by `/guides/:code/viewer` (built 31 Dec 2026, `features/checkout`; a native `<dialog>`). While no money is real, it says so and shows which card to use:
 
 | Viewer state | Sheet shows |
 |---|---|
@@ -31,12 +31,12 @@
 | `not_eu_location`, `not_eu_residence` | "Not available in your country yet" |
 | `residence_missing` | Country of residence picker (EU countries + "Other") |
 | `age_needed` | Inline birth-date field, "can't be changed later" (`PUT /me/birth-date`) |
-| `owned` / `own_guide` | "Open guide" / "This is your guide" |
+| `owned` / `own_guide` | "Open guide" (until step 3.7: "This guide is yours", reading comes soon) / "This is your guide" |
 | `demo_real_guide` | "Demo accounts can't buy real guides" + link to sample guides |
 | `seller_unavailable`, `suspended` | "This guide can't be bought right now" |
 | `canBuy` | Price; "Online only, no download"; the **unticked, required waiver checkbox** (wording from `legal_texts`); "All sales are final, except if a guide isn't as described"; "Pay securely with Stripe" → `POST /checkout` → redirect to Stripe |
 
-- **After paying:** the reader opens with `?purchase=<id>`: "Confirming your payment…", polling `GET /purchases/:id` every ~1.5 s; after ~30 s "Still processing, we'll email you". Cancel → back to the guide.
+- **After paying:** the reader (until step 3.7: the guide page) opens with `?purchase=<id>`: "Confirming your payment…", polling `GET /purchases/:id` every ~1.5 s; after ~30 s "Still processing, we'll email you". Cancel → back to the guide.
 - **No Stripe.js** on our pages (Checkout is a redirect).
 
 ### Reader (F08)

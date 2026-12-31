@@ -42,7 +42,7 @@ it('sends as no-reply@samepins.com, with our settings, to one person', async () 
     }),
   );
 
-  await sender.send(MESSAGE);
+  await expect(sender.send(MESSAGE)).resolves.toBe('1');
 
   expect(sent).toEqual({
     FromEmailAddress: 'Samepins <no-reply@samepins.com>',

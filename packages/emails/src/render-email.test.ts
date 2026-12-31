@@ -1,5 +1,6 @@
-import { LANGUAGES } from '@samepins/shared';
+import { LANGUAGES, OPERATOR, type Language } from '@samepins/shared';
 import { describe, expect, it } from 'vitest';
+import type { Receipt } from './purchase-receipt';
 import { renderEmail, type EmailContent } from './render-email';
 
 const CODE: EmailContent = { template: 'verification-code', code: '482913' };
@@ -7,7 +8,23 @@ const ATTEMPT: EmailContent = { template: 'sign-up-attempt' };
 const LINK = 'https://samepins.com/es/reset-password#token=abc123';
 const RESET: EmailContent = { template: 'password-reset', link: LINK };
 const CHANGED: EmailContent = { template: 'password-changed' };
-const EVERY = [CODE, ATTEMPT, RESET, CHANGED];
+const GUIDE_LINK = 'https://samepins.com/es/g/SampLeLsbn';
+const RECEIPT: Receipt = {
+  number: '019a0000-0000-7000-8000-00000000000a',
+  guideTitle: 'Lisbon for $& two',
+  guideLink: GUIDE_LINK,
+  sellerName: 'Ana Pérez',
+  priceCents: 800,
+  vatCents: 0,
+  vatRateBp: 0,
+  isVatExempt: true,
+  paidAt: '2026-12-31T23:30:00.000Z',
+  consentAt: '2026-12-31T22:30:00.000Z',
+  waiver: { text: 'Acepto perder mi derecho de desistimiento.', language: 'es' },
+  isTest: false,
+};
+const BOUGHT: EmailContent = { template: 'purchase-receipt', receipt: RECEIPT };
+const EVERY = [CODE, ATTEMPT, RESET, CHANGED, BOUGHT];
 
 describe('every email', () => {
   it.each(LANGUAGES.flatMap((language) => EVERY.map((email) => ({ language, email }))))(
@@ -73,5 +90,57 @@ describe('the changed password', () => {
 
     expect(text).toContain('It wasn’t you?');
     expect(text).toContain('Forgot password?');
+  });
+});
+
+describe('the receipt', () => {
+  const receiptWith = async (change: Partial<Receipt>, language: Language = 'en') =>
+    renderEmail({ template: 'purchase-receipt', receipt: { ...RECEIPT, ...change } }, language);
+
+  it('says what was bought, from whom, when and for how much', async () => {
+    const { subject, text } = await receiptWith({});
+
+    expect(subject).toBe('Your receipt: Lisbon for $& two');
+    expect(text).toContain('Ana Pérez');
+    expect(text).toContain('€8.00');
+    // Paris time: there it is the next day already.
+    expect(text).toContain('January 1, 2027');
+    expect(text).toContain(RECEIPT.number);
+  });
+
+  it('says who runs Samepins, and that it sells for the seller', async () => {
+    const { text } = await receiptWith({});
+
+    expect(text).toContain('on behalf of Ana Pérez');
+    expect(text).toContain(OPERATOR.name);
+    expect(text).toContain(OPERATOR.email);
+  });
+
+  it('says why there is no VAT, or how much there is', async () => {
+    const exempt = await receiptWith({}, 'fr');
+    const taxed = await receiptWith({ isVatExempt: false, vatRateBp: 2550, vatCents: 163 });
+
+    expect(exempt.text).toContain('TVA non applicable, art. 293 B du CGI');
+    expect(taxed.text).toContain('€1.63 (25.5%)');
+    expect(taxed.text).not.toContain('293 B');
+  });
+
+  it('confirms that the right of withdrawal is gone, and what stays', async () => {
+    const { text } = await receiptWith({});
+
+    expect(text).toContain('On December 31, 2026 you agreed to this:');
+    expect(text).toContain(RECEIPT.waiver.text);
+    expect(text).toContain('legal rights if the guide isn’t as described');
+  });
+
+  it('only links to the guide', async () => {
+    const { html } = await receiptWith({});
+
+    expect(html.match(/href="[^"]*"/g)).toEqual([`href="${GUIDE_LINK}"`]);
+  });
+
+  it('says so when no real money moved', async () => {
+    expect((await receiptWith({ isTest: true })).text).toContain('Test purchase: no real money');
+    expect((await receiptWith({})).text).not.toContain('Test purchase');
   });
 });

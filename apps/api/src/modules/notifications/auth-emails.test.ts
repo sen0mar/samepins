@@ -3,36 +3,38 @@ import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
 import pino from 'pino';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { EmailMessage } from '../../integrations/email';
-import { createAuthEmails, type AuthEmails } from './auth-emails';
+import { createAuthEmails } from './auth-emails';
+import { createJobQueue, type JobQueue } from './job-queue';
 
 let database: TestDatabase;
-let emails: AuthEmails;
+let jobs: JobQueue;
+let sendEmail: ReturnType<typeof createAuthEmails>;
 const sent: EmailMessage[] = [];
 const send = vi.fn((message: EmailMessage) => {
   sent.push(message);
 
-  return Promise.resolve();
+  return Promise.resolve(undefined);
 });
 
 beforeAll(async () => {
   database = await createTestDatabase();
-  emails = createAuthEmails({
+  jobs = createJobQueue({
     databaseUrl: database.urlFor(ROLES.app),
-    sender: { send },
     logger: pino({ level: 'silent' }),
   });
-  await emails.start();
+  sendEmail = createAuthEmails({ jobs, sender: { send } });
+  await jobs.start();
 });
 
 afterAll(async () => {
-  await emails.stop();
+  await jobs.stop();
   await database.drop();
 });
 
 it('writes the email in the language of the person, and tries again when sending fails', async () => {
   send.mockRejectedValueOnce(new Error('SES is busy'));
 
-  await emails.send({
+  await sendEmail({
     to: 'ana@example.com',
     language: 'es',
     content: { template: 'verification-code', code: '482913' },

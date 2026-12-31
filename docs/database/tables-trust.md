@@ -51,7 +51,7 @@ Indexes `(affected_user_id, created_at)`; `(action, created_at)` (Trusted badge:
 
 ### Running tables
 
-**`email_log`**: `user_id` FK → profiles `CASCADE`, **nullable** (emails to DSA reporters without an account), `report_id` FK → reports (nullable; CHECK ~~`user_id` or `report_id` set~~ `num_nonnulls(user_id, report_id) = 1`: exactly one is set), `template`, `locale`, `dedupe_key text UNIQUE` (e.g. `receipt:<purchase_id>`), `status CHECK in (queued, sent, failed, suppressed)`, `ses_message_id`, `purchase_id`, `decision_id`, `sent_at`. No address or body stored (re-rendered from data if needed). The receipt row is the proof that the withdrawal-waiver confirmation was sent. Demo accounts get `suppressed`. In-app notifications (V1) get their own table then.
+**`email_log`**: `user_id` FK → profiles `CASCADE`, **nullable** (emails to DSA reporters without an account), `report_id` FK → reports (nullable; CHECK ~~`user_id` or `report_id` set~~ `num_nonnulls(user_id, report_id) = 1`: exactly one is set), `template`, `locale`, `dedupe_key text UNIQUE` (e.g. `receipt:<purchase_id>`), `status CHECK in (queued, sent, failed, suppressed)`, `ses_message_id`, `purchase_id`, `decision_id`, `sent_at`. No address or body stored (re-rendered from data if needed). The receipt row is the proof that the withdrawal-waiver confirmation was sent. Demo accounts get `suppressed`. In-app notifications (V1) get their own table then. Created 31 Dec 2026 (`0008_purchases`) for the receipt only: `user_id` is still required, and `report_id` and `decision_id` join with their tables.
 
 **pg-boss** (`pgboss` schema): queues for emails, publish checks, S3 deletions, takedown refunds. Pool `max: 2` per API pod; completed jobs deleted after 7 days.
 

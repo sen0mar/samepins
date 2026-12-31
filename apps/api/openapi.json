@@ -899,6 +899,20 @@
               "pattern": "^[1-9A-HJ-NP-Za-km-z]{10}$"
             },
             "required": true
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "es",
+                "it",
+                "fr"
+              ]
+            }
           }
         ],
         "responses": {
@@ -908,6 +922,144 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GuideViewer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/checkout": {
+      "post": {
+        "summary": "Start paying for a guide",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guideCode": {
+                    "type": "string",
+                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{10}$"
+                  },
+                  "waiverTextId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "waiverAccepted": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "residenceCountry": {
+                    "type": "string",
+                    "enum": [
+                      "AT",
+                      "BE",
+                      "BG",
+                      "CY",
+                      "CZ",
+                      "DE",
+                      "DK",
+                      "EE",
+                      "ES",
+                      "FI",
+                      "FR",
+                      "GR",
+                      "HR",
+                      "HU",
+                      "IE",
+                      "IT",
+                      "LT",
+                      "LU",
+                      "LV",
+                      "MT",
+                      "NL",
+                      "PL",
+                      "PT",
+                      "RO",
+                      "SE",
+                      "SI",
+                      "SK"
+                    ]
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "it",
+                      "fr"
+                    ]
+                  }
+                },
+                "required": [
+                  "guideCode",
+                  "waiverTextId",
+                  "waiverAccepted",
+                  "locale"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchases/{id}": {
+      "get": {
+        "summary": "Whether your payment has arrived",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseState"
                 }
               }
             }
@@ -981,6 +1133,9 @@
               "AGE_REQUIRED",
               "BUSINESS_NOT_AVAILABLE",
               "AGREEMENT_CHANGED",
+              "CANNOT_BUY",
+              "WAIVER_CHANGED",
+              "PAYMENT_IN_PROGRESS",
               "SERVICE_UNAVAILABLE",
               "INTERNAL"
             ]
@@ -1714,6 +1869,9 @@
       "GuideViewer": {
         "type": "object",
         "properties": {
+          "owned": {
+            "type": "boolean"
+          },
           "isOwnGuide": {
             "type": "boolean"
           },
@@ -1725,27 +1883,82 @@
               {
                 "type": "string",
                 "enum": [
+                  "own_guide",
+                  "owned",
                   "seller_unavailable",
                   "not_eu_location",
                   "suspended",
                   "sign_in",
-                  "own_guide",
                   "demo_real_guide",
+                  "age_needed",
                   "not_eu_residence",
-                  "residence_missing",
-                  "age_needed"
+                  "residence_missing"
                 ]
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "waiverTextId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "waiverText": {
+            "type": "string"
+          },
+          "isTest": {
+            "type": "boolean"
           }
         },
         "required": [
+          "owned",
           "isOwnGuide",
           "canBuy",
-          "blockReason"
+          "blockReason",
+          "waiverTextId",
+          "waiverText",
+          "isTest"
+        ],
+        "additionalProperties": false
+      },
+      "Checkout": {
+        "type": "object",
+        "properties": {
+          "checkoutUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "checkoutUrl"
+        ],
+        "additionalProperties": false
+      },
+      "PurchaseState": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "partially_refunded",
+              "refunded",
+              "charged_back",
+              "expired"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ],
         "additionalProperties": false
       }

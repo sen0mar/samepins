@@ -22,17 +22,17 @@ describe('the first legal texts', () => {
     );
 
     expect(texts.map(({ kind, locale }) => `${kind} ${locale}`).sort()).toEqual(
-      ['privacy', 'seller_agreement', 'terms'].flatMap((kind) =>
+      ['privacy', 'seller_agreement', 'terms', 'withdrawal_waiver'].flatMap((kind) =>
         ['en', 'es', 'fr', 'it'].map((l) => `${kind} ${l}`),
       ),
     );
     for (const { body } of texts) expect(body).not.toMatch(/[{}]/);
   });
 
-  it('say what a seller gives us, and name Stripe, in the newest privacy policy', async () => {
+  it('say what a buyer and a seller give us, and name Stripe, in the newest privacy policy', async () => {
     const texts = await database.query<{ locale: string; body: string }>(
       ROLES.app,
-      "SELECT locale, body FROM app.legal_texts WHERE kind = 'privacy' AND version = 2",
+      "SELECT locale, body FROM app.legal_texts WHERE kind = 'privacy' AND version = 3",
     );
 
     expect(texts.map(({ locale }) => locale).sort()).toEqual(['en', 'es', 'fr', 'it']);
@@ -41,7 +41,9 @@ describe('the first legal texts', () => {
       expect(body).toMatch(
         /country you live in|país en el que vives|pays où vous vivez|paese in cui vivi/,
       );
-      expect(body).toMatch(/\n- Stripe/);
+      expect(body.match(/\n- Stripe/g)).toHaveLength(2);
+      expect(body).toMatch(/\n- (If you buy|Si compras|Se compri|Si vous achetez)/);
+      expect(body).toMatch(/10 (years|años|anni|ans)/);
     }
   });
 });

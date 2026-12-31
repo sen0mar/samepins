@@ -7,7 +7,7 @@ import {
 } from './sellers.service';
 
 export { sellersRoutes } from './sellers.routes';
-export type { SellersService } from './sellers.service';
+export type { SellersService, Till } from './sellers.service';
 
 export const createSellers = (
   deps: Omit<SellersServiceDeps, 'repo'> & { db: Db },

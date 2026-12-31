@@ -1,0 +1,49 @@
+{
+  "title": "Buy this guide",
+  "close": "Close",
+  "loading": "One moment…",
+  "total": "Total, VAT included",
+  "online": "Online only, no download",
+  "test": {
+    "title": "Test mode",
+    "body": "No real money moves. On the next page, use the test card 4242 4242 4242 4242 with any future date and any code. Never your own card."
+  },
+  "signIn": {
+    "body": "Sign in or create an account to buy. You come back here afterwards.",
+    "button": "Sign in to buy"
+  },
+  "notInCountry": "Not available in your country yet. For now, we only sell to people who live in the European Union and are there.",
+  "demo": "Demo accounts can’t buy real guides.",
+  "unavailable": "This guide can’t be bought right now.",
+  "ownGuide": "This is your guide.",
+  "owned": "This guide is yours.",
+  "ownedSoon": "You can’t open the full guide yet: that page is on its way.",
+  "age": {
+    "body": "This guide has places for adults, so we need your date of birth once.",
+    "label": "Your date of birth",
+    "hint": "Only we see it. You can’t change it later.",
+    "invalid": "Check your date of birth.",
+    "button": "Go on",
+    "tooYoung": "You need to be 18 or older to buy this guide."
+  },
+  "country": {
+    "label": "Country you live in",
+    "hint": "We only ask once.",
+    "choose": "Choose a country",
+    "other": "Another country",
+    "missing": "Choose your country."
+  },
+  "agree": {
+    "missing": "Tick the box to go on.",
+    "draft": "Draft text: a lawyer will review it before real sales."
+  },
+  "pay": "Pay securely with Stripe",
+  "paying": "Opening Stripe…",
+  "payment": {
+    "title": "Your payment",
+    "pending": "Confirming your payment…",
+    "slow": "Still processing. We’ll email you as soon as it’s done: you can close this page.",
+    "paid": "Payment confirmed: this guide is yours. We’ve emailed your receipt.",
+    "failed": "The payment didn’t go through. You can try again."
+  }
+}

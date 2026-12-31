@@ -2,6 +2,7 @@ import type { GuidePreview } from '@samepins/shared';
 import { Globe, Info, Zap, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CARD } from '~/components/ui/card';
+import { BuyButton } from '~/features/checkout';
 import { cn } from '~/lib/utils';
 import { formatMoney } from '~/lib/format';
 import { usePageLanguage } from '../use-page-language';
@@ -28,9 +29,7 @@ export function PriceCard({ guide }: { guide: GuidePreview }) {
         <span className="text-muted-foreground">{t('price.vat')}</span>
       </p>
 
-      <p className="rounded-full bg-secondary px-5 py-3 text-center font-semibold text-secondary-foreground">
-        {t('price.soon')}
-      </p>
+      <BuyButton size="xl" />
 
       <ul className="flex flex-col gap-2.5 text-sm">
         {conditions.map(([Icon, text]) => (

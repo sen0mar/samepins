@@ -11,6 +11,7 @@ export {
 } from './constants/accounts';
 export { EU_COUNTRIES } from './constants/countries';
 export { CURRENCIES, type Currency } from './constants/currencies';
+export { EMAIL_LOG_STATUSES, LOGGED_EMAILS, type LoggedEmail } from './constants/emails';
 export { ERROR_CODES, type ErrorCode } from './constants/error-codes';
 export {
   GUIDE_CODE,
@@ -27,8 +28,16 @@ export {
 export { DEFAULT_LANGUAGE, LANGUAGES, languageSchema, type Language } from './constants/languages';
 export { LEGAL_TEXT_KINDS, type LegalTextKind } from './constants/legal-texts';
 export { MAP_ASSETS, MAP_TILES, MAP_VERSION } from './constants/map';
+export { OPERATOR } from './constants/operator';
 export { CACHED_PAGE_PATHS } from './constants/page-paths';
 export { PHOTO_PURPOSES, PHOTO_STATUSES } from './constants/photos';
+export {
+  OWNED_STATUSES,
+  PURCHASE_STATUSES,
+  VAT_SCHEMES,
+  type PurchaseStatus,
+  type VatScheme,
+} from './constants/purchases';
 export { USER_ROLES, type UserRole } from './constants/people';
 export {
   ONBOARDING_STATUSES,
@@ -40,5 +49,11 @@ export {
 } from './constants/sellers';
 export * from './contracts';
 export { localizedPath } from './localized-path';
-export { slugOf } from './slug';
+export {
+  COMMISSION_RATE_BP,
+  computeSaleSplit,
+  type SaleSplit,
+  type SaleTerms,
+} from './money/sale-split';
+export { guidePath, slugOf } from './slug';
 export { problemSchema, type Problem } from './schemas/problem';

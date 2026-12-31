@@ -4,7 +4,7 @@ import { GUIDE_CODE, STOP_CATEGORIES, TRAVEL_STYLES } from '../constants/guides'
 import { SELLER_TYPES } from '../constants/sellers';
 import { defineContract } from './contract';
 
-const guideParams = z.object({ code: z.string().regex(GUIDE_CODE.pattern) });
+export const guideParams = z.object({ code: z.string().regex(GUIDE_CODE.pattern) });
 
 const locationSchema = z.object({ latitude: z.number(), longitude: z.number() });
 
@@ -107,39 +107,4 @@ export const getGuidePreview = defineContract({
   summary: 'What everyone can see of a guide',
   params: guideParams,
   response: guidePreviewSchema,
-});
-
-/** Why someone can't buy a guide. The first one that applies. */
-export const BUY_BLOCK_REASONS = [
-  'seller_unavailable',
-  'not_eu_location',
-  'suspended',
-  'sign_in',
-  'own_guide',
-  'demo_real_guide',
-  'not_eu_residence',
-  'residence_missing',
-  'age_needed',
-] as const;
-
-export type BuyBlockReason = (typeof BUY_BLOCK_REASONS)[number];
-
-const guideViewerSchema = z
-  .object({
-    isOwnGuide: z.boolean(),
-    canBuy: z.boolean(),
-    blockReason: z.enum(BUY_BLOCK_REASONS).nullable(),
-  })
-  .meta({ id: 'GuideViewer' });
-
-export type GuideViewer = z.infer<typeof guideViewerSchema>;
-
-/** Kept apart from the guide, because the page itself is the same for everyone. */
-export const getGuideViewer = defineContract({
-  method: 'get',
-  path: '/api/v1/guides/:code/viewer',
-  auth: 'optional',
-  summary: 'Whether you can buy a guide, and if not why',
-  params: guideParams,
-  response: guideViewerSchema,
 });

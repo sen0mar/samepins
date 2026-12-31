@@ -35,6 +35,8 @@ export interface ProfilesService {
   isSuspended: (userId: string) => Promise<boolean>;
   /** The country someone lives in, if they said so. */
   residenceOf: (userId: string) => Promise<string | null>;
+  /** Keeps where someone says they live, the first time they say it. */
+  addResidence: (userId: string, country: string) => Promise<void>;
   languageOf: (email: string) => Promise<Language>;
   /** Signs the person out of every session that began before `moment`, at once. */
   endSessionsBefore: (userId: string, moment: Date) => Promise<void>;
@@ -101,6 +103,8 @@ export function createProfilesService({ repo }: { repo: ProfilesRepository }): P
 
     residenceOf: async (userId) =>
       (await repo.findWithEmail(userId))?.profile?.residenceCountry ?? null,
+
+    addResidence: repo.addResidence,
 
     languageOf: async (email) => (await repo.findLanguage(email)) ?? DEFAULT_LANGUAGE,
 

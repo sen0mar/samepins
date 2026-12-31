@@ -57,6 +57,20 @@
       "when": 1798743175439,
       "tag": "0007_guide_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798749872265,
+      "tag": "0008_purchases",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798749925345,
+      "tag": "0009_purchase_rights_and_texts",
+      "breakpoints": true
     }
   ]
 }

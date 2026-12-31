@@ -9,7 +9,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | `/` | Home | F04 | SSR; `s-maxage=300, stale-while-revalidate=600, stale-if-error=86400` |
 | `/c/:iso/:slug` | Country page = results pre-filtered by country + intro | F04 | SSR, as home |
 | `/guides?country=&styles=&lengthMin=&lengthMax=&budget=&months=&sort=` | Results | F05 | SSR, as home. **These parameter names are the CloudFront cache-key allowlist** |
-| `/g/:code/:slug` | Guide preview + TikTok landing | F06 | SSR; `max-age=0, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200` (`max-age=0`: browsers keep a 301 or 410 for good otherwise); invalidated on publish/edit/unpublish/removal. Built 31 Dec 2026 (`features/guide-preview`); until the checkout (3.6) it says "Buying opens soon" and doesn't ask `/guides/:code/viewer`; reviews, related guides, Report and the seller's page join with their steps |
+| `/g/:code/:slug` | Guide preview + TikTok landing | F06 | SSR; `max-age=0, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=259200` (`max-age=0`: browsers keep a 301 or 410 for good otherwise); invalidated on publish/edit/unpublish/removal. Built 31 Dec 2026 (`features/guide-preview`); the buy sheet since step 3.6 (`features/checkout`), loaded only when it opens; reviews, related guides, Report and the seller's page join with their steps |
 | `/@handle` | Seller profile ("link in bio") | F17 | SSR, as guide; invalidated on publish and handle change |
 | `/how-its-built`, `/legal/:kind`, `/report` | Recruiter page, legal texts, DSA notice form | F26, F20 | SSR; `s-maxage=86400` |
 | `/sitemap.xml`, `/robots.txt` | | F23 | `web` pod; `s-maxage=3600` |
@@ -26,7 +26,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 - A wrong slug, an uppercase handle or an old handle → **301** to the canonical URL. An unknown guide → 404 (cached 1 min). A guide removed for everyone → **410** "no longer available" (buyers who keep access still read it in their library).
 - `/@handle` is a `/:segment` route that accepts only values starting with `@` (React Router can't match partial segments).
 - **Photo URL validity:** each weekly-rotating signed URL must stay valid longer than the page's `s-maxage + stale-while-revalidate + stale-if-error` (≈ 4 days for guides and profiles).
-- `?buy=1` (reopens the buy sheet after sign-in) is not in the cache key, so the cached page stays the same.
+- `?buy=1` (the buy sheet is open, also after sign-in) and `?purchase=<id>` (back from paying) are not in the cache key, so the cached page stays the same. The sheet follows the address: "back" closes it. CloudFront doesn't pass them on, so a link that carries one needs the guide's slug: the redirect to it would lose them.
 
 ## Layouts
 
@@ -66,7 +66,7 @@ apps/web/app/
 ## Data loading and state
 
 - **Public routes:** `loader` (server) calls `http://api.<ns>.svc:3001/api/v1/public/*`; `clientLoader` calls `/api/v1/public/*` via `queryClient.ensureQueryData`. Both use the same query definition (key + contract). On first load the browser reuses the server data (no double fetch).
-- **Personal parts of public pages:** `/me` (header; only asked in a browser where someone signed in, which `lib/session` notes in localStorage, 30 Dec 2026) and `/guides/:code/viewer` (buy state) load after hydration; placeholders keep the same size (no layout shift).
+- **Personal parts of public pages:** `/me` (header; only asked in a browser where someone signed in, which `lib/session` notes in localStorage, 30 Dec 2026) loads after hydration; `/guides/:code/viewer` (buy state) ~~too~~ → only once the buy sheet opens, so most visitors never ask it (31 Dec 2026); placeholders keep the same size (no layout shift).
 - **App routes:** `clientLoader` checks the session (`/me`) and redirects to `/sign-in?redirect=<same-site path>`; data through TanStack Query hooks; mutations through `useMutation`.
 - **Typed client:** `api(contract, input)` from `packages/shared/src/contracts`; responses are typed (parsed with Zod in dev and tests only, to keep the browser fast).
 - **Pagination:** "Load more" with the API's `nextCursor` (no page numbers; no totals).

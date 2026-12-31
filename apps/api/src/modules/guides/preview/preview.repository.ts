@@ -63,6 +63,7 @@ const photoColumns = {
 const selectGuide = (db: Db, code: string) =>
   db
     .select({
+      id: guides.id,
       code: guides.code,
       status: guides.status,
       isDemo: guides.isDemo,
@@ -70,6 +71,7 @@ const selectGuide = (db: Db, code: string) =>
       language: guides.language,
       priceCents: guides.priceCents,
       versionId: guides.currentVersionId,
+      title: guideVersions.title,
       seller: {
         id: guides.sellerId,
         handle: profiles.handle,
@@ -78,6 +80,7 @@ const selectGuide = (db: Db, code: string) =>
     })
     .from(guides)
     .innerJoin(profiles, eq(profiles.userId, guides.sellerId))
+    .leftJoin(guideVersions, eq(guideVersions.id, guides.currentVersionId))
     .where(eq(guides.code, code));
 
 const selectOpenStops = (db: Db, versionId: string) =>

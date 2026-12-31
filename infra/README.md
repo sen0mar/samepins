@@ -240,7 +240,7 @@ read -rs "value?Paste the sandbox's secret key (sk_test_…), then Enter: "; aws
 read -rs "value?Paste the webhook's signing secret (whsec_…), then Enter: "; aws ssm put-parameter --profile samepins-admin --region eu-west-1 --name /rti/prod/stripe/test-webhook-secret --type SecureString --overwrite --value "$value" --query Version; unset value
 ```
 
-The second belongs to the sandbox's webhook: Stripe dashboard, "Webhooks", events **on connected accounts** (`account.updated`, `account.application.deauthorized`), sent to `https://samepins.com/api/webhooks/stripe/test`. The pods read both when they start, so restart the API after changing one. Without them only selling is off.
+The second belongs to the sandbox's webhook: Stripe dashboard, "Webhooks", events **on connected accounts** (`account.updated`, `account.application.deauthorized`, and since 31 Dec 2026 `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`: without them no sale is ever confirmed), sent to `https://samepins.com/api/webhooks/stripe/test`. The pods read both when they start, so restart the API after changing one. Without them only selling is off.
 
 ### Photo links
 

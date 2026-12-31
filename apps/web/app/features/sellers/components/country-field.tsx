@@ -3,6 +3,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Field } from '~/components/ui/field';
 import { Select } from '~/components/ui/select';
+import { countriesIn } from '~/lib/format';
 
 export interface CountryFieldProps {
   registration: UseFormRegisterReturn;
@@ -24,7 +25,7 @@ export function CountryField({ registration, language, isMissing }: CountryField
       {(field) => (
         <Select autoComplete="country" {...field} {...registration}>
           <option value="">{t('form.countryChoose')}</option>
-          {countriesIn(language).map(({ code, name }) => (
+          {countriesIn(SELLER_COUNTRIES, language).map(({ code, name }) => (
             <option key={code} value={code}>
               {name}
             </option>
@@ -32,13 +33,5 @@ export function CountryField({ registration, language, isMissing }: CountryField
         </Select>
       )}
     </Field>
-  );
-}
-
-function countriesIn(language: Language) {
-  const names = new Intl.DisplayNames(language, { type: 'region' });
-
-  return SELLER_COUNTRIES.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) =>
-    a.name.localeCompare(b.name, language),
   );
 }

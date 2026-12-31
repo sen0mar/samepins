@@ -20,7 +20,7 @@
   "price": {
     "label": "Prix",
     "vat": "TVA comprise",
-    "soon": "L’achat ouvre bientôt",
+    "buy": "Acheter",
     "instant": "Accès immédiat",
     "access": "Accès immédiat : {{days}}, {{stops}}, tous les points de la carte et les photos",
     "online": "En ligne uniquement, sans téléchargement",

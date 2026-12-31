@@ -23,6 +23,9 @@
     "AGE_REQUIRED": "Vous devez avoir 18 ans ou plus pour vendre.",
     "BUSINESS_NOT_AVAILABLE": "Les entreprises ne peuvent pas encore vendre sur Samepins.",
     "AGREEMENT_CHANGED": "Le contrat de vente a changé. Rechargez la page et relisez-le.",
+    "CANNOT_BUY": "Vous ne pouvez pas acheter ce guide pour le moment.",
+    "WAIVER_CHANGED": "Le texte à accepter a changé. Merci de le relire.",
+    "PAYMENT_IN_PROGRESS": "Votre paiement pour ce guide est encore en cours de confirmation. Patientez un instant.",
     "SERVICE_UNAVAILABLE": "Ce n’est pas disponible pour le moment. Réessayez dans quelques minutes.",
     "INTERNAL": "Une erreur s’est produite."
   },

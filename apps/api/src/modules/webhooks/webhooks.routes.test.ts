@@ -1,12 +1,12 @@
 import { ROLES } from '@samepins/db';
 import { captureLines, ONBOARDED } from '@samepins/test-utils';
-import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppError } from '../../shared/errors';
 import { createLogger } from '../../shared/logger';
 import { WEBHOOK_SECRET } from '../../test/app-deps';
 import { newSeller, statusOf } from '../../test/sellers';
+import { newEvent, sendStripeEvent, type SignedHow } from '../../test/stripe-events';
 import { startTestApp, type TestApp } from '../../test/sign-in-app';
 
 const log = captureLines();
@@ -20,31 +20,7 @@ afterAll(async () => {
   await app.stop();
 });
 
-const newEvent = (change: Record<string, unknown> = {}) => ({
-  id: `evt_${randomUUID()}`,
-  object: 'event',
-  type: 'account.updated',
-  account: 'acct_nobody',
-  livemode: false,
-  created: Math.floor(Date.now() / 1000),
-  data: { object: { email: 'secret-person@example.com' } },
-  ...change,
-});
-
-/** As Stripe sends it: signed, from no page of ours. */
-function send(event: object, { mode = 'test', secret = WEBHOOK_SECRET } = {}) {
-  const payload = JSON.stringify(event);
-
-  return app
-    .visitor()
-    .post(`/api/webhooks/stripe/${mode}`)
-    .set({
-      Origin: '',
-      'Content-Type': 'application/json',
-      'Stripe-Signature': Stripe.webhooks.generateTestHeaderString({ payload, secret }),
-    })
-    .send(payload);
-}
+const send = (event: object, how?: SignedHow) => sendStripeEvent(app, event, how);
 
 const stored = (id: string) =>
   app.database.query(ROLES.app, 'SELECT * FROM app.stripe_events WHERE id = $1', [id]);

@@ -6,7 +6,7 @@ export function createConsoleSender(print: (text: string) => void = printLine): 
     send: ({ to, subject, text }) => {
       print(`\n--- Email to ${to}: ${subject}\n${text}\n---\n`);
 
-      return Promise.resolve();
+      return Promise.resolve(undefined);
     },
   };
 }

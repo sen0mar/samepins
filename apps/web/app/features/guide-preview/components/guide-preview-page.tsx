@@ -1,4 +1,6 @@
 import type { GuidePreview } from '@samepins/shared';
+import { BuySheetHost } from '~/features/checkout';
+import { usePageLanguage } from '../use-page-language';
 import { BuyBar } from './buy-bar';
 import { Cover } from './cover';
 import { GuideIntro } from './guide-intro';
@@ -35,6 +37,7 @@ export function GuidePreviewPage({ guide, mapStyleUrl }: GuidePreviewPageProps) 
       </div>
 
       <BuyBar priceCents={guide.priceCents} />
+      <BuySheetHost guide={guide} language={usePageLanguage()} />
     </>
   );
 }

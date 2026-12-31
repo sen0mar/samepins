@@ -1,0 +1,49 @@
+{
+  "title": "Acheter ce guide",
+  "close": "Fermer",
+  "loading": "Un instant…",
+  "total": "Total, TVA comprise",
+  "online": "En ligne uniquement, sans téléchargement",
+  "test": {
+    "title": "Mode test",
+    "body": "Aucun argent réel n’est débité. Sur la page suivante, utilisez la carte de test 4242 4242 4242 4242 avec une date future et un code au choix. Jamais votre propre carte."
+  },
+  "signIn": {
+    "body": "Connectez-vous ou créez un compte pour acheter. Vous revenez ici ensuite.",
+    "button": "Se connecter pour acheter"
+  },
+  "notInCountry": "Pas encore disponible dans votre pays. Pour l’instant, nous ne vendons qu’aux personnes qui vivent dans l’Union européenne et s’y trouvent.",
+  "demo": "Les comptes de démonstration ne peuvent pas acheter de vrais guides.",
+  "unavailable": "Ce guide ne peut pas être acheté pour le moment.",
+  "ownGuide": "C’est votre guide.",
+  "owned": "Ce guide est à vous.",
+  "ownedSoon": "Vous ne pouvez pas encore ouvrir le guide complet : cette page arrive bientôt.",
+  "age": {
+    "body": "Ce guide contient des lieux pour adultes : nous avons besoin de votre date de naissance, une seule fois.",
+    "label": "Votre date de naissance",
+    "hint": "Nous seuls la voyons. Vous ne pourrez plus la modifier.",
+    "invalid": "Vérifiez votre date de naissance.",
+    "button": "Continuer",
+    "tooYoung": "Il faut avoir 18 ans ou plus pour acheter ce guide."
+  },
+  "country": {
+    "label": "Pays où vous vivez",
+    "hint": "Nous ne le demandons qu’une fois.",
+    "choose": "Choisissez un pays",
+    "other": "Un autre pays",
+    "missing": "Choisissez votre pays."
+  },
+  "agree": {
+    "missing": "Cochez la case pour continuer.",
+    "draft": "Texte provisoire : un avocat le relira avant les vraies ventes."
+  },
+  "pay": "Payer en toute sécurité avec Stripe",
+  "paying": "Ouverture de Stripe…",
+  "payment": {
+    "title": "Votre paiement",
+    "pending": "Confirmation de votre paiement…",
+    "slow": "Toujours en cours. Nous vous enverrons un e-mail dès que c’est terminé : vous pouvez fermer cette page.",
+    "paid": "Paiement confirmé : ce guide est à vous. Votre reçu vous a été envoyé par e-mail.",
+    "failed": "Le paiement n’a pas abouti. Vous pouvez réessayer."
+  }
+}
