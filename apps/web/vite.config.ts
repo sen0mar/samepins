@@ -17,6 +17,13 @@ const EVERY_PAGE =
 const OURS =
   /(packages\/i18n\/src\/resources|packages\/shared\/src\/(localized-path|contracts\/contract|constants\/(languages|countries|sellers|accounts))|apps\/web\/app\/(lib\/(i18n|session|theme|api|errors|error-tracking|map-style-on-page|utils)|components\/ui\/(button|badge|card)))\b/;
 
+/**
+ * What the guide page and the reader share. With a name of its own, or it takes the one of a file in
+ * it ("map", like the texts of the map), which the size check leaves out.
+ */
+const TRIP =
+  /apps\/web\/app\/features\/(itinerary|map\/(index|world-map|use-map-canvas|load-map-canvas))\b/;
+
 export default defineConfig({
   plugins: [tailwindcss(), samplePhotos, reactRouter()],
   resolve: { tsconfigPaths: true },
@@ -43,6 +50,7 @@ export default defineConfig({
               groups: [
                 { name: 'libraries', test: EVERY_PAGE },
                 { name: 'every-page', test: OURS },
+                { name: 'trip', test: TRIP },
               ],
             },
           },

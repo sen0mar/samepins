@@ -1,16 +1,10 @@
-import { slugOf, type GuidePreview, type PreviewDay, type PublicPhoto } from '@samepins/shared';
+import type { GuidePreview, PreviewDay } from '@samepins/shared';
 import { AppError } from '../../../shared/errors';
 import type { PhotoLinks } from '../../photos';
 import type { SellersService } from '../../sellers';
+import { present, toFacts, toPhoto, toStops, type ContentRepository } from '../content';
 import { groupHiddenStops } from './hidden-stops';
-import type {
-  GuideRow,
-  OpenStopRow,
-  PhotoRow,
-  PreviewRepository,
-  StopPhotoRow,
-  VersionRow,
-} from './preview.repository';
+import type { GuideRow, PreviewRepository } from './preview.repository';
 
 /** A guide that is on sale. */
 export type GuideOnSale = GuideRow & { versionId: string; priceCents: number; title: string };
@@ -24,12 +18,13 @@ export interface GuidePreviews {
 
 export interface GuidePreviewsDeps {
   repo: PreviewRepository;
+  content: ContentRepository;
   sellers: Pick<SellersService, 'typeOf'>;
   photoLinks: PhotoLinks;
 }
 
 export function createPreviewService(deps: GuidePreviewsDeps): GuidePreviews {
-  const { repo, sellers, photoLinks } = deps;
+  const { repo, content, sellers, photoLinks } = deps;
 
   const findOnSale = async (code: string): Promise<GuideOnSale> => {
     const guide = await repo.findGuide(code);
@@ -51,20 +46,23 @@ export function createPreviewService(deps: GuidePreviewsDeps): GuidePreviews {
 
     preview: async (code) => {
       const guide = await findOnSale(code);
-      const [version, days, sellerType] = await Promise.all([
-        repo.findVersion(guide.versionId),
+      const [[version], days, sellerType] = await Promise.all([
+        content.findVersions([guide.versionId]),
         findDays(guide.versionId, deps),
         sellers.typeOf({ id: guide.seller.id, isDemo: guide.isDemo }),
       ]);
       if (!version) throw new Error('A guide on sale has no content');
 
-      const cover = version.coverPhotoId && (await repo.findPhoto(version.coverPhotoId));
+      const [cover] = await content.findPhotos([present(version.coverPhotoId)]);
 
       return {
         ...guide,
-        ...contentOf(version),
+        ...toFacts(version),
+        styles: version.styles,
+        // The tips are for buyers: only that they exist shows.
+        hasBudgetTips: Boolean(version.budgetTips),
         seller: { ...guide.seller, sellerType },
-        cover: cover ? toPublicPhoto(cover, photoLinks) : null,
+        cover: cover ? toPhoto(cover, photoLinks.open) : null,
         shareImageUrl: cover ? photoLinks.shareImage(cover.id) : null,
         ...days,
       };
@@ -72,55 +70,25 @@ export function createPreviewService(deps: GuidePreviewsDeps): GuidePreviews {
   };
 }
 
-/** The parts of a version that everyone sees. The tips are for buyers: only that they exist shows. */
-function contentOf(version: VersionRow) {
-  const { title, summary, countries, travelMonth, travelYear, lengthDays, styles } = version;
-  const { budgetAmountMinor, budgetCurrency, budgetEurCents, budgetTips } = version;
-
-  return {
-    slug: slugOf(present(title)),
-    title: present(title),
-    summary: present(summary),
-    countries: present(countries),
-    travelMonth: present(travelMonth),
-    travelYear: present(travelYear),
-    lengthDays: present(lengthDays),
-    styles,
-    budget: {
-      amountMinor: present(budgetAmountMinor),
-      currency: present(budgetCurrency),
-      eurCents: budgetEurCents,
-    },
-    hasBudgetTips: Boolean(budgetTips),
-  };
-}
-
-/** Only a draft may miss something: the database checks it when a version is published. */
-function present<Value>(value: Value | null): Value {
-  if (value === null) throw new Error('A published version misses something');
-
-  return value;
-}
-
 async function findDays(
   versionId: string,
-  { repo, photoLinks }: GuidePreviewsDeps,
+  { repo, content, photoLinks }: GuidePreviewsDeps,
 ): Promise<Pick<GuidePreview, 'days' | 'stopCount'>> {
-  const [open, hidden, photos] = await Promise.all([
-    repo.findOpenStops(versionId),
+  const [free, hidden, photos] = await Promise.all([
+    content.findStops(versionId, { onlyFree: true }),
     repo.findHiddenStops(versionId),
-    repo.findStopPhotos(versionId),
+    content.findStopPhotos(versionId),
   ]);
 
-  const photosByStop = Map.groupBy(photos, (photo) => photo.stopId);
-  const photosOf = (stopId: string) => photosByStop.get(stopId) ?? [];
-  const dayNumbers = [...new Set([...open, ...hidden].map(({ day }) => day))].sort((a, b) => a - b);
+  const stops = toStops(free, photos, photoLinks.open);
+  const photosOf = (stopId: string) => photos.filter((photo) => photo.stopId === stopId);
+  const dayNumbers = [...new Set([...stops, ...hidden].map(({ day }) => day))].sort(
+    (a, b) => a - b,
+  );
 
   const days = dayNumbers.map((number): PreviewDay => ({
     number,
-    stops: open.flatMap((row, index) =>
-      row.day === number ? [toStop(row, index + 1, photosOf(row.stop.id), photoLinks)] : [],
-    ),
+    stops: stops.filter(({ day }) => day === number).map(({ stop }) => stop),
     hidden: groupHiddenStops(
       hidden.filter(({ day }) => day === number),
       photosOf,
@@ -128,29 +96,5 @@ async function findDays(
     ),
   }));
 
-  return { days, stopCount: open.length + hidden.length };
+  return { days, stopCount: stops.length + hidden.length };
 }
-
-// eslint-disable-next-line soft/max-params -- One row, its number, and what its photos need.
-function toStop(
-  { stop }: OpenStopRow,
-  number: number,
-  photos: StopPhotoRow[],
-  links: PhotoLinks,
-): PreviewDay['stops'][number] {
-  const { priceAmountMinor: amountMinor, priceCurrency: currency, priceEurCents: eurCents } = stop;
-
-  return {
-    ...stop,
-    number,
-    price: amountMinor === null || !currency ? null : { amountMinor, currency, eurCents },
-    photos: photos.map((photo) => toPublicPhoto(photo, links)),
-  };
-}
-
-const toPublicPhoto = (photo: PhotoRow, links: PhotoLinks): PublicPhoto => ({
-  ...links.open(photo.id),
-  width: present(photo.width),
-  height: present(photo.height),
-  blurData: photo.blurData,
-});

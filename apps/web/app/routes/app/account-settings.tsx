@@ -35,7 +35,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
   const { data: me } = useQuery(meQuery);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-md flex-col gap-6">
       <div>
         <h1 className="text-2xl">{t('account.label')}</h1>
         <p className="wrap-anywhere text-muted-foreground">{me?.email}</p>

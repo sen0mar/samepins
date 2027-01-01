@@ -10,7 +10,7 @@ export interface HiddenStopsRowProps {
 
 /** Stops in one city that only buyers see: how many, and their blurred photos. */
 export function HiddenStopsRow({ group, isWholeDay }: HiddenStopsRowProps) {
-  const { t } = useTranslation('preview');
+  const { t } = useTranslation(['preview', 'itinerary']);
   const { city, count, blurredPhotos } = group;
 
   return (
@@ -30,7 +30,7 @@ export function HiddenStopsRow({ group, isWholeDay }: HiddenStopsRowProps) {
       <p className="flex min-w-0 grow flex-col text-sm">
         <strong className="text-base">
           {isWholeDay
-            ? `${city} · ${t('stops', { count })}`
+            ? `${city} · ${t('itinerary:stops', { count })}`
             : t('itinerary.moreIn', { count, city })}
         </strong>
         <span className="text-muted-foreground">{t('itinerary.unlocks')}</span>

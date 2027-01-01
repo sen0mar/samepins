@@ -1,0 +1,44 @@
+{
+  "title": "Votre bibliothèque",
+  "loading": "Un instant…",
+  "by": "par {{name}}",
+  "bought": "Acheté le {{date}}",
+  "offSale": "N’est plus en vente : il reste à vous",
+  "empty": {
+    "title": "Pas encore de guide",
+    "body": "Les guides que vous achetez sont gardés ici, prêts pour votre voyage."
+  },
+  "notYours": {
+    "title": "Ce guide n’est pas dans votre bibliothèque",
+    "body": "Vous l’avez acheté avec un autre compte ? Connectez-vous avec celui-là.",
+    "link": "Voir la page du guide"
+  },
+  "reader": {
+    "title": "Votre guide",
+    "days": "Jours du voyage",
+    "wholeTrip": "Tout le voyage",
+    "about": "À propos de ce voyage",
+    "generalTips": "Conseils",
+    "budgetTips": "Conseils de budget",
+    "noStops": "Aucune étape ce jour-là.",
+    "map": "Carte du voyage",
+    "hideMap": "Masquer la carte",
+    "showMap": "Afficher la carte",
+    "fullScreen": "Afficher la carte en plein écran",
+    "leaveFullScreen": "Fermer le plein écran",
+    "showOnMap": "Voir sur la carte",
+    "openInMaps": "Ouvrir dans Google Maps"
+  },
+  "photos": {
+    "close": "Fermer",
+    "previous": "Photo précédente",
+    "next": "Photo suivante",
+    "position": "{{number}} sur {{count}}"
+  },
+  "payment": {
+    "pending": "Confirmation de votre paiement…",
+    "slow": "Toujours en cours. Nous vous enverrons un e-mail dès que c’est terminé : vous pouvez fermer cette page.",
+    "paid": "Paiement confirmé : ce guide est à vous. Votre reçu vous a été envoyé par e-mail.",
+    "failed": "Le paiement n’a pas abouti. Vous pouvez réessayer."
+  }
+}

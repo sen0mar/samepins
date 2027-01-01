@@ -1,1 +1,1 @@
-export { createPhotoLinks, type PhotoLinks } from './photo-links';
+export { createPhotoLinks, type PhotoLinks, type PhotoUrls } from './photo-links';

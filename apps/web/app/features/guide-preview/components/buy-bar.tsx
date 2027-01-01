@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { BuyButton } from '~/features/checkout';
 import { formatMoney } from '~/lib/format';
-import { usePageLanguage } from '../use-page-language';
+import { usePageLanguage } from '~/lib/i18n';
 
 /** The price and its conditions on a phone, always in view. Wide screens have the card. */
 export function BuyBar({ priceCents }: { priceCents: number }) {

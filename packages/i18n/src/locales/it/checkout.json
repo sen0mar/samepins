@@ -17,7 +17,7 @@
   "unavailable": "Al momento questa guida non si può comprare.",
   "ownGuide": "Questa è la tua guida.",
   "owned": "Questa guida è tua.",
-  "ownedSoon": "Non puoi ancora aprire la guida completa: quella pagina è in arrivo.",
+  "open": "Apri la tua guida",
   "age": {
     "body": "Questa guida ha luoghi per adulti, quindi ci serve una volta la tua data di nascita.",
     "label": "La tua data di nascita",
@@ -38,12 +38,5 @@
     "draft": "Testo provvisorio: un avvocato lo controllerà prima delle vendite reali."
   },
   "pay": "Paga in sicurezza con Stripe",
-  "paying": "Apertura di Stripe…",
-  "payment": {
-    "title": "Il tuo pagamento",
-    "pending": "Conferma del pagamento in corso…",
-    "slow": "Ancora in elaborazione. Ti scriveremo un’email appena è pronto: puoi chiudere questa pagina.",
-    "paid": "Pagamento confermato: questa guida è tua. Ti abbiamo inviato la ricevuta via email.",
-    "failed": "Il pagamento non è andato a buon fine. Puoi riprovare."
-  }
+  "paying": "Apertura di Stripe…"
 }

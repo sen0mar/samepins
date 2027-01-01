@@ -3,10 +3,10 @@
     "name": "JS, first load of the home page (gzip)",
     "path": [
       "build/client/assets/*.js",
-      "!build/client/assets/{auth,checkout,common,emails,errors,legal,map,preview,sell,status}-*.js",
-      "!build/client/assets/{account-settings,browser-tracker,buy-sheet,input,redirect,reset-password,select,sign-in,signed-in,useQuery}-*.js",
+      "!build/client/assets/{auth,checkout,common,emails,errors,itinerary,legal,library,map,preview,sell,status}-*.js",
+      "!build/client/assets/{account-settings,browser-tracker,buy-sheet,dist,input,reader,redirect,reset-password,select,sign-in,signed-in,useQuery,x}-*.js",
       "!build/client/assets/{map-canvas,maplibre-gl}-*.js",
-      "!build/client/assets/guide-*.js"
+      "!build/client/assets/{guide,trip}-*.js"
     ],
     "gzip": true,
     "limit": "185 kB"
@@ -15,8 +15,8 @@
     "name": "JS, first load of a guide page (gzip)",
     "path": [
       "build/client/assets/*.js",
-      "!build/client/assets/{auth,checkout,common,emails,errors,legal,map,preview,sell,status}-*.js",
-      "!build/client/assets/{account-settings,browser-tracker,buy-sheet,input,redirect,reset-password,select,sign-in,signed-in,useQuery}-*.js",
+      "!build/client/assets/{auth,checkout,common,emails,errors,itinerary,legal,library,map,preview,sell,status}-*.js",
+      "!build/client/assets/{account-settings,browser-tracker,buy-sheet,dist,input,reader,redirect,reset-password,select,sign-in,signed-in,useQuery,x}-*.js",
       "!build/client/assets/{map-canvas,maplibre-gl}-*.js",
       "!build/client/assets/home-*.js"
     ],

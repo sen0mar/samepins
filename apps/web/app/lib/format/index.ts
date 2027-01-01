@@ -1,2 +1,2 @@
 export { countriesIn } from './countries';
-export { formatMoney, formatMonth } from './format';
+export { formatDate, formatMoney, formatMonth } from './format';

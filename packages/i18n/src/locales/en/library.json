@@ -1,0 +1,44 @@
+{
+  "title": "Your library",
+  "loading": "One moment…",
+  "by": "by {{name}}",
+  "bought": "Bought on {{date}}",
+  "offSale": "No longer sold: yours to keep",
+  "empty": {
+    "title": "No guides yet",
+    "body": "The guides you buy are kept here, ready for your trip."
+  },
+  "notYours": {
+    "title": "This guide isn’t in your library",
+    "body": "Did you buy it with another account? Sign in with that one.",
+    "link": "See the guide’s page"
+  },
+  "reader": {
+    "title": "Your guide",
+    "days": "Days of the trip",
+    "wholeTrip": "Whole trip",
+    "about": "About this trip",
+    "generalTips": "Tips",
+    "budgetTips": "Budget tips",
+    "noStops": "No stops on this day.",
+    "map": "Map of the trip",
+    "hideMap": "Hide the map",
+    "showMap": "Show the map",
+    "fullScreen": "Show the map on the full screen",
+    "leaveFullScreen": "Close the full screen",
+    "showOnMap": "Show on the map",
+    "openInMaps": "Open in Google Maps"
+  },
+  "photos": {
+    "close": "Close",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "position": "{{number}} of {{count}}"
+  },
+  "payment": {
+    "pending": "Confirming your payment…",
+    "slow": "Still processing. We’ll email you as soon as it’s done: you can close this page.",
+    "paid": "Payment confirmed: this guide is yours. We’ve emailed your receipt.",
+    "failed": "The payment didn’t go through. You can try again."
+  }
+}

@@ -31,19 +31,20 @@
 | `not_eu_location`, `not_eu_residence` | "Not available in your country yet" |
 | `residence_missing` | Country of residence picker (EU countries + "Other") |
 | `age_needed` | Inline birth-date field, "can't be changed later" (`PUT /me/birth-date`) |
-| `owned` / `own_guide` | "Open guide" (until step 3.7: "This guide is yours", reading comes soon) / "This is your guide" |
+| `owned` / `own_guide` | "Open your guide" → the reader / "This is your guide" |
 | `demo_real_guide` | "Demo accounts can't buy real guides" + link to sample guides |
 | `seller_unavailable`, `suspended` | "This guide can't be bought right now" |
 | `canBuy` | Price; "Online only, no download"; the **unticked, required waiver checkbox** (wording from `legal_texts`); "All sales are final, except if a guide isn't as described"; "Pay securely with Stripe" → `POST /checkout` → redirect to Stripe |
 
-- **After paying:** the reader (until step 3.7: the guide page) opens with `?purchase=<id>`: "Confirming your payment…", polling `GET /purchases/:id` every ~1.5 s; after ~30 s "Still processing, we'll email you". Cancel → back to the guide.
+- **After paying:** the reader opens with `?purchase=<id>`: "Confirming your payment…", polling `GET /purchases/:id` every ~1.5 s, then the guide; after ~30 s "Still processing, we'll email you". Cancel → back to the guide.
 - **No Stripe.js** on our pages (Checkout is a redirect).
 
 ### Reader (F08)
-- Phones: map on top (collapsible, full-screen button), sticky day tabs, stop list. Desktop: list left, map right (sticky).
-- Tapping a stop highlights its pin; tapping a pin scrolls to the stop.
+Built 1 Jan 2027 (`features/reader`), except the last line. The library (`/library`) lists the bought guides with who made them and when they were bought; one that is no longer sold says so and still opens.
+- Phones: map on top (collapsible, full-screen button), sticky day tabs, stop list. The first tab is the whole trip: facts, summary and tips. The open day is in the address (`?day=2`), because a phone forgets the page while Google Maps is open. Desktop: list left, map right (sticky).
+- ~~Tapping a stop~~ "Show on the map" on a stop highlights its pin; tapping a pin opens its day and scrolls to the stop.
 - Each stop: photo carousel + full-screen viewer, notes, price, "Open in Google Maps" (`https://www.google.com/maps/search/?api=1&query=<lat>,<lng>`).
-- **Expired photo URLs (12 h):** if an image fails, the guide query refetches once.
+- **Expired photo URLs (12 h):** if an image fails, the guide query refetches, unless it is younger than a minute (then the photo itself is broken).
 - "Save to my trips", review prompt, Report.
 
 ### Saving a trip (F09)

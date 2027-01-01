@@ -3,6 +3,7 @@ import {
   computeSaleSplit,
   guidePath,
   localizedPath,
+  readerPath,
   slugOf,
   type Language,
   type Me,
@@ -182,9 +183,8 @@ async function open(
 ): Promise<string | undefined> {
   const { accountId, gateway } = till;
   const purchase = { id: uuidv7(), ...facts };
-  // With its readable end: CloudFront keeps the way there without what comes after the `?`.
-  const path = guidePath({ code: guide.code, slug: slugOf(guide.title) });
-  const page = new URL(localizedPath(locale, path), siteUrl).href;
+  const address = { code: guide.code, slug: slugOf(guide.title) };
+  const urlOf = (path: string) => new URL(localizedPath(locale, path), siteUrl).href;
 
   // First the page, then the row: the row needs the page's id. A page without a row closes by
   // itself, and if its seller paid there after all, the notes would make the purchase again.
@@ -197,8 +197,8 @@ async function open(
     buyerEmail: buyer.email,
     language: locale,
     expiresAt: new Date(Date.now() + OPEN_MINUTES * 60_000),
-    successUrl: `${page}?purchase=${purchase.id}`,
-    cancelUrl: page,
+    successUrl: `${urlOf(readerPath(address))}?purchase=${purchase.id}`,
+    cancelUrl: urlOf(guidePath(address)),
     notes: notes.write(purchase, accountId),
   });
   if (!checkout.url) throw new Error('Stripe opened a payment page without an address');

@@ -24,5 +24,11 @@
     "label": "Mentions légales",
     "terms": "Conditions",
     "privacy": "Confidentialité"
+  },
+  "nav": {
+    "label": "Vos pages",
+    "library": "Bibliothèque",
+    "sell": "Vendre",
+    "account": "Compte"
   }
 }

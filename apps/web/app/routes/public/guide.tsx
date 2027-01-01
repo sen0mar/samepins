@@ -44,7 +44,7 @@ async function loadGuide(
   const language = languageOf(params);
   const [guide, i18n] = await Promise.all([
     ask().catch(refuse),
-    loadResources(language, ['preview', 'map']),
+    loadResources(language, ['preview', 'itinerary', 'map']),
   ]);
 
   if ((params.slug ?? '') !== guide.slug) {

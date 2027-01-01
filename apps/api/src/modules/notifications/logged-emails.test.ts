@@ -62,7 +62,9 @@ it('sends the receipt of a purchase, and keeps that it did', async () => {
   expect(message?.text).toContain('Test purchase');
   // Word for word what they ticked.
   expect(message?.text).toContain('I want immediate access to this guide.');
-  expect(message?.html).toContain('http://samepins.test/g/SampLeLsbn');
+  expect(message?.html).toContain(
+    'http://samepins.test/library/g/SampLeLsbn/sample-3-days-in-lisbon-and-sintra',
+  );
   expect(await logOf(id)).toMatchObject({
     ses_message_id: 'ses-1',
     sent_at: expect.any(Date) as Date,

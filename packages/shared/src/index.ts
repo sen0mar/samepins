@@ -55,5 +55,5 @@ export {
   type SaleSplit,
   type SaleTerms,
 } from './money/sale-split';
-export { guidePath, slugOf } from './slug';
+export { guidePath, readerPath, slugOf } from './slug';
 export { problemSchema, type Problem } from './schemas/problem';

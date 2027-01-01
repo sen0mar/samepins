@@ -1,4 +1,4 @@
-import type { GuideViewer, PurchaseStatus } from '@samepins/shared';
+import type { GuideViewer } from '@samepins/shared';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -15,7 +15,6 @@ import { BuyButton, BuySheetHost } from '..';
 const PAGE = '/g/JapanTrip9/9-days-in-japan-on-a-budget';
 const VIEWER = '*/api/v1/guides/:code/viewer';
 const CHECKOUT = '*/api/v1/checkout';
-const PURCHASE_ID = '019a0000-0000-7000-8000-0000000000bb';
 const TICK = /I want immediate access/;
 
 const user = userEvent.setup();
@@ -214,6 +213,16 @@ describe('someone who cannot buy', () => {
     expect(screen.queryByRole('button', { name: /Pay/ })).not.toBeInTheDocument();
   });
 
+  it('opens the guide when it is already theirs', async () => {
+    answerViewer(refusedViewer('owned'));
+    await open();
+
+    expect(await screen.findByRole('link', { name: 'Open your guide' })).toHaveAttribute(
+      'href',
+      '/library/g/JapanTrip9/9-days-in-japan-on-a-budget',
+    );
+  });
+
   it('sees what went wrong when the API is down', async () => {
     server.use(http.get(VIEWER, () => problem(500, 'INTERNAL')));
     await open();
@@ -251,63 +260,5 @@ describe('a guide for adults', () => {
     await open();
 
     expect(await screen.findByText(/You need to be 18 or older/)).toBeVisible();
-  });
-});
-
-describe('back from paying', () => {
-  const answerPurchase = (...statuses: PurchaseStatus[]) => {
-    server.use(
-      http.get('*/api/v1/purchases/:id', ({ params }) => {
-        const status = statuses.length > 1 ? statuses.shift() : statuses[0];
-
-        return HttpResponse.json({ id: params['id'], status });
-      }),
-    );
-  };
-
-  it('waits until the payment is confirmed', async () => {
-    answerPurchase('pending', 'paid');
-    await open(`?purchase=${PURCHASE_ID}`);
-
-    expect(await screen.findByText('Confirming your payment…')).toBeVisible();
-    expect(
-      await screen.findByText(/Payment confirmed: this guide is yours/, {}, { timeout: 3000 }),
-    ).toBeVisible();
-  });
-
-  it('keeps asking after a lost connection', async () => {
-    answerPurchase('paid');
-    server.use(http.get('*/api/v1/purchases/:id', () => HttpResponse.error(), { once: true }));
-    await open(`?purchase=${PURCHASE_ID}`);
-
-    expect(
-      await screen.findByText(/Payment confirmed: this guide is yours/, {}, { timeout: 3000 }),
-    ).toBeVisible();
-  });
-
-  it("doesn't show somebody else's purchase", async () => {
-    server.use(http.get('*/api/v1/purchases/:id', () => problem(404, 'NOT_FOUND')));
-    await open(`?purchase=${PURCHASE_ID}`);
-
-    expect(await screen.findByText(/couldn’t find/)).toBeVisible();
-  });
-
-  it('says when it did not go through', async () => {
-    answerPurchase('expired');
-    await open(`?purchase=${PURCHASE_ID}`);
-
-    expect(await screen.findByText(/didn’t go through/)).toBeVisible();
-  });
-
-  it('promises an email when it takes long', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
-    answerPurchase('pending');
-    await open(`?purchase=${PURCHASE_ID}`);
-    await screen.findByText('Confirming your payment…');
-
-    await vi.advanceTimersByTimeAsync(30_000);
-    vi.useRealTimers();
-
-    expect(await screen.findByText(/Still processing. We’ll email you/)).toBeVisible();
   });
 });

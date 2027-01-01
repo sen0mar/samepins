@@ -23,3 +23,7 @@ export function formatMonth(month: number, year: number, language: Language): st
 
   return format.format(new Date(Date.UTC(year, month - 1)));
 }
+
+/** `2027-01-01T12:00:00Z` → `1 January 2027`, where the visitor is: only for pages made in the browser. */
+export const formatDate = (moment: string, language: Language): string =>
+  new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(moment));

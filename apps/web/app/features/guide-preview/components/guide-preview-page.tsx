@@ -1,6 +1,6 @@
 import type { GuidePreview } from '@samepins/shared';
 import { BuySheetHost } from '~/features/checkout';
-import { usePageLanguage } from '../use-page-language';
+import { usePageLanguage } from '~/lib/i18n';
 import { BuyBar } from './buy-bar';
 import { Cover } from './cover';
 import { GuideIntro } from './guide-intro';

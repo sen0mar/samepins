@@ -1,8 +1,15 @@
-import type { BuyBlockReason, GuidePreview, Language } from '@samepins/shared';
+import {
+  readerPath,
+  type BuyBlockReason,
+  type GuidePreview,
+  type Language,
+} from '@samepins/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Button } from '~/components/ui/button';
 import { FormProblem } from '~/components/ui/form-problem';
 import { describeError } from '~/lib/errors';
+import { localizedPath } from '~/lib/i18n';
 import { viewerQuery } from '../api/viewer-query';
 import { AgeStep } from './age-step';
 import { BuyForm } from './buy-form';
@@ -39,9 +46,11 @@ export function BuySteps({ guide, language, leaveFor }: BuyStepsProps) {
       return <AgeStep />;
     case 'owned':
       return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <p className="text-lg font-semibold">{t('owned')}</p>
-          <p className="text-muted-foreground">{t('ownedSoon')}</p>
+          <Button asChild size="xl">
+            <a href={localizedPath(language, readerPath(guide))}>{t('open')}</a>
+          </Button>
         </div>
       );
     case 'residence_missing':

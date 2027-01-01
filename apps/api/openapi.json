@@ -1076,6 +1076,72 @@
           }
         }
       }
+    },
+    "/api/v1/library": {
+      "get": {
+        "summary": "The guides you bought, newest first",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Library"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/library/guides/{code}": {
+      "get": {
+        "summary": "A guide you bought, in full, as it was when you bought it",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{10}$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullGuide"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1388,14 +1454,6 @@
           "language": {
             "type": "string"
           },
-          "priceCents": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "isAdult": {
-            "type": "boolean"
-          },
           "countries": {
             "type": "array",
             "items": {
@@ -1416,27 +1474,6 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "styles": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "city",
-                "nature",
-                "beach",
-                "adventure",
-                "food",
-                "culture",
-                "nightlife",
-                "road_trip",
-                "backpacking",
-                "solo",
-                "couple",
-                "friends",
-                "family"
-              ]
-            }
           },
           "budget": {
             "type": "object",
@@ -1501,9 +1538,6 @@
             ],
             "additionalProperties": false
           },
-          "hasBudgetTips": {
-            "type": "boolean"
-          },
           "cover": {
             "anyOf": [
               {
@@ -1547,6 +1581,38 @@
                 "type": "null"
               }
             ]
+          },
+          "priceCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "isAdult": {
+            "type": "boolean"
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "city",
+                "nature",
+                "beach",
+                "adventure",
+                "food",
+                "culture",
+                "nightlife",
+                "road_trip",
+                "backpacking",
+                "solo",
+                "couple",
+                "friends",
+                "family"
+              ]
+            }
+          },
+          "hasBudgetTips": {
+            "type": "boolean"
           },
           "shareImageUrl": {
             "anyOf": [
@@ -1849,16 +1915,16 @@
           "title",
           "summary",
           "language",
-          "priceCents",
-          "isAdult",
           "countries",
           "travelMonth",
           "travelYear",
           "lengthDays",
-          "styles",
           "budget",
-          "hasBudgetTips",
           "cover",
+          "priceCents",
+          "isAdult",
+          "styles",
+          "hasBudgetTips",
           "shareImageUrl",
           "seller",
           "stopCount",
@@ -1959,6 +2025,493 @@
         "required": [
           "id",
           "status"
+        ],
+        "additionalProperties": false
+      },
+      "Library": {
+        "type": "object",
+        "properties": {
+          "guides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "lengthDays": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "cover": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "thumbUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "screenUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "width": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "blurData": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "thumbUrl",
+                        "screenUrl",
+                        "width",
+                        "height",
+                        "blurData"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sellerName": {
+                  "type": "string"
+                },
+                "boughtAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "isOnSale": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code",
+                "slug",
+                "title",
+                "language",
+                "lengthDays",
+                "cover",
+                "sellerName",
+                "boughtAt",
+                "isOnSale"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "guides"
+        ],
+        "additionalProperties": false
+      },
+      "FullGuide": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "countries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "travelMonth": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "travelYear": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lengthDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "budget": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "AUD",
+                  "BRL",
+                  "CAD",
+                  "CHF",
+                  "CNY",
+                  "CZK",
+                  "DKK",
+                  "GBP",
+                  "HKD",
+                  "HUF",
+                  "IDR",
+                  "ILS",
+                  "INR",
+                  "ISK",
+                  "JPY",
+                  "KRW",
+                  "MXN",
+                  "MYR",
+                  "NOK",
+                  "NZD",
+                  "PHP",
+                  "PLN",
+                  "RON",
+                  "SEK",
+                  "SGD",
+                  "THB",
+                  "TRY",
+                  "USD",
+                  "ZAR"
+                ]
+              },
+              "eurCents": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency",
+              "eurCents"
+            ],
+            "additionalProperties": false
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "thumbUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "screenUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "blurData": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "thumbUrl",
+                  "screenUrl",
+                  "width",
+                  "height",
+                  "blurData"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sellerName": {
+            "type": "string"
+          },
+          "generalTips": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "budgetTips": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "stops": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "notes": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "sleep",
+                          "eat",
+                          "see",
+                          "do",
+                          "transport",
+                          "other"
+                        ]
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "location": {
+                        "type": "object",
+                        "properties": {
+                          "latitude": {
+                            "type": "number"
+                          },
+                          "longitude": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "latitude",
+                          "longitude"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "price": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "amountMinor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "currency": {
+                                "type": "string",
+                                "enum": [
+                                  "EUR",
+                                  "AUD",
+                                  "BRL",
+                                  "CAD",
+                                  "CHF",
+                                  "CNY",
+                                  "CZK",
+                                  "DKK",
+                                  "GBP",
+                                  "HKD",
+                                  "HUF",
+                                  "IDR",
+                                  "ILS",
+                                  "INR",
+                                  "ISK",
+                                  "JPY",
+                                  "KRW",
+                                  "MXN",
+                                  "MYR",
+                                  "NOK",
+                                  "NZD",
+                                  "PHP",
+                                  "PLN",
+                                  "RON",
+                                  "SEK",
+                                  "SGD",
+                                  "THB",
+                                  "TRY",
+                                  "USD",
+                                  "ZAR"
+                                ]
+                              },
+                              "eurCents": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "amountMinor",
+                              "currency",
+                              "eurCents"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "photos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "thumbUrl": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "screenUrl": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "width": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "height": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "blurData": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "thumbUrl",
+                            "screenUrl",
+                            "width",
+                            "height",
+                            "blurData"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "name",
+                      "notes",
+                      "category",
+                      "city",
+                      "location",
+                      "price",
+                      "photos"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "number",
+                "title",
+                "notes",
+                "stops"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "code",
+          "slug",
+          "title",
+          "summary",
+          "language",
+          "countries",
+          "travelMonth",
+          "travelYear",
+          "lengthDays",
+          "budget",
+          "cover",
+          "sellerName",
+          "generalTips",
+          "budgetTips",
+          "days"
         ],
         "additionalProperties": false
       }

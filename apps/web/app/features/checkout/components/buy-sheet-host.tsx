@@ -10,7 +10,7 @@ export interface BuySheetHostProps {
 
 /** Fetches the buy sheet the first time it opens, and shows it while the address says so. */
 export function BuySheetHost({ guide, language }: BuySheetHostProps) {
-  const { isOpen, purchaseId, close } = useBuySheet();
+  const { isOpen, close } = useBuySheet();
   const [sheet, setSheet] = useState<Awaited<ReturnType<typeof loadBuySheet>>>();
 
   useEffect(() => {
@@ -34,13 +34,5 @@ export function BuySheetHost({ guide, language }: BuySheetHostProps) {
 
   if (!isOpen || !sheet) return null;
 
-  return (
-    <sheet.BuySheet
-      guide={guide}
-      language={language}
-      texts={sheet.texts}
-      purchaseId={purchaseId}
-      onClose={close}
-    />
-  );
+  return <sheet.BuySheet guide={guide} language={language} texts={sheet.texts} onClose={close} />;
 }

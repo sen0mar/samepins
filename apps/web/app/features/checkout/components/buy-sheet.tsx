@@ -6,15 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
 import { useResources } from '~/lib/i18n';
 import { BuySteps } from './buy-steps';
-import { PaymentProgress } from './payment-progress';
 
 export interface BuySheetProps {
   guide: GuidePreview;
   language: Language;
   /** Its own words, which the page didn't bring. */
   texts: Pick<Resources, 'checkout'>;
-  /** Back from paying: wait for that purchase. */
-  purchaseId: string | null;
   onClose: () => void;
   /** Leaves our site for a page of Stripe. */
   leaveFor?: (url: string) => void;
@@ -25,7 +22,7 @@ export interface BuySheetProps {
  * 640 px on. The browser's own `<dialog>` keeps the focus inside and closes with Escape.
  */
 export function BuySheet(props: BuySheetProps) {
-  const { guide, language, texts, purchaseId, onClose, leaveFor = goTo } = props;
+  const { guide, language, texts, onClose, leaveFor = goTo } = props;
   useResources(texts);
   const { t } = useTranslation('checkout');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -45,7 +42,7 @@ export function BuySheet(props: BuySheetProps) {
       <div className="flex flex-col gap-5">
         <header className="flex items-start justify-between gap-3">
           <h2 id="buy-title" className="pt-1.5 text-xl">
-            {t(purchaseId ? 'payment.title' : 'title')}
+            {t('title')}
           </h2>
           <Button
             variant="ghost"
@@ -59,11 +56,7 @@ export function BuySheet(props: BuySheetProps) {
           </Button>
         </header>
 
-        {purchaseId ? (
-          <PaymentProgress purchaseId={purchaseId} />
-        ) : (
-          <BuySteps guide={guide} language={language} leaveFor={leaveFor} />
-        )}
+        <BuySteps guide={guide} language={language} leaveFor={leaveFor} />
       </div>
     </dialog>
   );

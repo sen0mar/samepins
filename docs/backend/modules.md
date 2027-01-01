@@ -43,9 +43,10 @@ A folder with more than ~12 files is split into subfolders, each with its own `i
 | 2 | `decisions` | `moderation_decisions` + statement-of-reasons emails (automated and manual) | 1, notifications |
 | 3 | `guides/editor` | Guides, drafts (copy-on-write), days, stops, stop photos, preview stops, price | ≤ 2 |
 | 3 | `guides/publishing` | Requirements, photo-hash block, publish transaction, flag checks job, invalidation job | ≤ 2, editor |
-| 3 | `guides/preview` | Public preview projection (hidden stops = day + city, city-level areas), "see as visitor" | ≤ 2 |
+| 3 | `guides/content` | A version's days, stops, facts and photos as the API shows them, for the preview and the reader (1 Jan 2027) | ≤ 2 |
+| 3 | `guides/preview` | Public preview projection (hidden stops = day + city, city-level areas), "see as visitor" | ≤ 2, content |
 | 3 | `guides/catalog` | Home, countries, filtered lists (`public_guides`), sitemap data | ≤ 2 |
-| 4 | `purchases` | Access rule, library, reader (bought version), access log, state changes. Since 31 Dec 2026: the rows, their state changes and the signed notes on a payment; the reading parts come in step 3.7 | ≤ 3 |
+| 4 | `purchases` | Access rule, library, reader (bought version), access log (with disputes, step 7.4; decided 1 Jan 2027), state changes. Since 31 Dec 2026: the rows, their state changes and the signed notes on a payment; since 1 Jan 2027 `purchases/library`: the library, the reader and the access rule (`findReadable`) | ≤ 3 |
 | 4 | `checkout` | Eligibility, money split, pending purchase, Checkout Session, viewer state | ≤ 3, purchases |
 | 4 | `saved-trips` | Snapshot copy, editing, own photos (≤ 50) | ≤ 3, purchases |
 | 4 | `reviews` | Create/edit review, rating counters | ≤ 3, purchases |

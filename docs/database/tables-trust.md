@@ -47,7 +47,7 @@ Indexes `(affected_user_id, created_at)`; `(action, created_at)` (Trusted badge:
 
 **`seller_trust_inputs`** (view): per seller → identity verified, account age, distinct paying buyers, review count and average, last moderator removal. The nightly job reads it, grants the badge to unlocked sellers who pass all five rules, and writes each change to the audit log.
 
-**`audit_log`**: append-only. `id bigint GENERATED ALWAYS AS IDENTITY PK`, `at timestamptz`, `actor_id uuid` (no FK, so it survives deletions), `actor_kind CHECK in (user, moderator, admin, system, stripe)`, `action text`, `entity_type text`, `entity_id uuid`, `data jsonb` (ids and changed fields, no personal data), `request_id text`. Indexes `(entity_type, entity_id)`, `(actor_id, at)`. `rti_app` has `INSERT` and `SELECT` only. It also records **guide opens by buyers** (at most one entry per purchase per day), used as dispute evidence.
+**`audit_log`**: append-only. `id bigint GENERATED ALWAYS AS IDENTITY PK`, `at timestamptz`, `actor_id uuid` (no FK, so it survives deletions), `actor_kind CHECK in (user, moderator, admin, system, stripe)`, `action text`, `entity_type text`, `entity_id uuid`, `data jsonb` (ids and changed fields, no personal data), `request_id text`. Indexes `(entity_type, entity_id)`, `(actor_id, at)`. `rti_app` has `INSERT` and `SELECT` only. It also records **guide opens by buyers** (at most one entry per purchase per day), used as dispute evidence: built with disputes, step 7.4, because it also needs a new version of the privacy policy (decided 1 Jan 2027).
 
 ### Running tables
 

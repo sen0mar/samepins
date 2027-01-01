@@ -1,0 +1,44 @@
+{
+  "title": "Tu biblioteca",
+  "loading": "Un momento…",
+  "by": "de {{name}}",
+  "bought": "Comprada el {{date}}",
+  "offSale": "Ya no se vende: sigue siendo tuya",
+  "empty": {
+    "title": "Todavía no hay guías",
+    "body": "Las guías que compres se guardan aquí, listas para tu viaje."
+  },
+  "notYours": {
+    "title": "Esta guía no está en tu biblioteca",
+    "body": "¿La compraste con otra cuenta? Inicia sesión con esa.",
+    "link": "Ver la página de la guía"
+  },
+  "reader": {
+    "title": "Tu guía",
+    "days": "Días del viaje",
+    "wholeTrip": "Todo el viaje",
+    "about": "Sobre este viaje",
+    "generalTips": "Consejos",
+    "budgetTips": "Consejos de presupuesto",
+    "noStops": "Este día no tiene paradas.",
+    "map": "Mapa del viaje",
+    "hideMap": "Ocultar el mapa",
+    "showMap": "Mostrar el mapa",
+    "fullScreen": "Ver el mapa a pantalla completa",
+    "leaveFullScreen": "Cerrar la pantalla completa",
+    "showOnMap": "Ver en el mapa",
+    "openInMaps": "Abrir en Google Maps"
+  },
+  "photos": {
+    "close": "Cerrar",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
+    "position": "{{number}} de {{count}}"
+  },
+  "payment": {
+    "pending": "Confirmando tu pago…",
+    "slow": "Todavía en proceso. Te enviaremos un correo en cuanto termine: puedes cerrar esta página.",
+    "paid": "Pago confirmado: esta guía es tuya. Te hemos enviado el recibo por correo.",
+    "failed": "El pago no se ha completado. Puedes intentarlo de nuevo."
+  }
+}

@@ -1,7 +1,8 @@
 import type { PreviewDay } from '@samepins/shared';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WorldMap, type MapView } from '~/features/map';
+import { boundsOf } from '~/features/itinerary';
+import { WorldMap } from '~/features/map';
 
 /** Half the size of a hidden area: a city, more or less. */
 const AREA_KM = 5;
@@ -63,19 +64,5 @@ function marksOf(days: PreviewDay[]) {
     ...new Map(places.map((place) => [Object.values(place).join(), place])).values(),
   ].map((place) => ({ ...place, radiusKm: AREA_KM }));
 
-  return { pins, areas, view: viewOf([...pins, ...areas]) };
-}
-
-function viewOf(places: { latitude: number; longitude: number }[]): MapView {
-  const latitudes = places.map(({ latitude }) => latitude);
-  const longitudes = places.map(({ longitude }) => longitude);
-
-  return {
-    bounds: [
-      Math.min(...longitudes),
-      Math.min(...latitudes),
-      Math.max(...longitudes),
-      Math.max(...latitudes),
-    ],
-  };
+  return { pins, areas, view: { bounds: boundsOf([...pins, ...areas]) } };
 }

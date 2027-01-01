@@ -39,6 +39,27 @@ describe('links to a photo everyone may see', () => {
   });
 });
 
+describe('links for someone who bought the guide', () => {
+  const at = (time: string) => new Date(`2027-01-01T${time}Z`);
+
+  const hoursLeft = (now: Date) =>
+    (expiryOf(linksOn(now).forBuyer('a').screenUrl).getTime() - now.getTime()) / (DAY_MS / 24);
+
+  it('stop working after 12 hours', () => {
+    for (const time of ['09:00:00', '09:31:00', '09:59:59']) {
+      expect(hoursLeft(at(time))).toBeGreaterThan(11);
+      expect(hoursLeft(at(time))).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it('stay the same for an hour, so browsers keep the photo', () => {
+    const linkAt = (time: string) => linksOn(at(time)).forBuyer('a').thumbUrl;
+
+    expect(linkAt('09:59:59')).toBe(linkAt('09:00:00'));
+    expect(linkAt('10:00:00')).not.toBe(linkAt('09:00:00'));
+  });
+});
+
 it('needs no signature for the blurred copy', () => {
   expect(linksOn(new Date()).blurred('a')).toBe('https://samepins.com/photos/a/blur.webp');
 });

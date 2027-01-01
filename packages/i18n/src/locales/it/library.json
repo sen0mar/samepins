@@ -1,0 +1,44 @@
+{
+  "title": "Le tue guide",
+  "loading": "Un momento…",
+  "by": "di {{name}}",
+  "bought": "Comprata il {{date}}",
+  "offSale": "Non più in vendita: resta tua",
+  "empty": {
+    "title": "Ancora nessuna guida",
+    "body": "Le guide che compri restano qui, pronte per il tuo viaggio."
+  },
+  "notYours": {
+    "title": "Questa guida non è tra le tue",
+    "body": "L’hai comprata con un altro account? Accedi con quello.",
+    "link": "Vedi la pagina della guida"
+  },
+  "reader": {
+    "title": "La tua guida",
+    "days": "Giorni del viaggio",
+    "wholeTrip": "Tutto il viaggio",
+    "about": "Su questo viaggio",
+    "generalTips": "Consigli",
+    "budgetTips": "Consigli per il budget",
+    "noStops": "Nessuna tappa in questo giorno.",
+    "map": "Mappa del viaggio",
+    "hideMap": "Nascondi la mappa",
+    "showMap": "Mostra la mappa",
+    "fullScreen": "Mostra la mappa a schermo intero",
+    "leaveFullScreen": "Chiudi lo schermo intero",
+    "showOnMap": "Mostra sulla mappa",
+    "openInMaps": "Apri in Google Maps"
+  },
+  "photos": {
+    "close": "Chiudi",
+    "previous": "Foto precedente",
+    "next": "Foto successiva",
+    "position": "{{number}} di {{count}}"
+  },
+  "payment": {
+    "pending": "Conferma del pagamento in corso…",
+    "slow": "Ancora in elaborazione. Ti scriveremo un’email appena è pronto: puoi chiudere questa pagina.",
+    "paid": "Pagamento confermato: questa guida è tua. Ti abbiamo inviato la ricevuta via email.",
+    "failed": "Il pagamento non è andato a buon fine. Puoi riprovare."
+  }
+}

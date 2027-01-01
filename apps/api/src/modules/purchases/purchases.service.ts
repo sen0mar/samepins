@@ -1,8 +1,8 @@
 import type { Tx } from '@samepins/db';
 import type { EmailContent } from '@samepins/emails';
 import {
-  guidePath,
   localizedPath,
+  readerPath,
   slugOf,
   type Language,
   type PurchaseStatus,
@@ -80,7 +80,7 @@ export function createPurchasesService(deps: PurchasesServiceDeps): PurchasesSer
 
       const { purchase, guideCode, guideTitle, sellerName, waiver } = found;
       const title = guideTitle ?? '';
-      const path = guidePath({ code: guideCode, slug: slugOf(title) });
+      const path = readerPath({ code: guideCode, slug: slugOf(title) });
       const { id, priceCents, vatCents, vatRateBp, vatScheme, livemode } = purchase;
 
       return {

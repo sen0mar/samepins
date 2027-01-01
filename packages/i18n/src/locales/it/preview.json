@@ -2,18 +2,9 @@
   "cover": {
     "photo": "Foto di copertina di “{{title}}”"
   },
-  "days_one": "{{count}} giorno",
-  "days_other": "{{count}} giorni",
-  "stops_one": "{{count}} tappa",
-  "stops_other": "{{count}} tappe",
   "facts": {
     "label": "Informazioni sulla guida",
     "language": "Lingua della guida",
-    "length": "Durata",
-    "travelled": "Data del viaggio",
-    "budget": "Budget del viaggio",
-    "perPerson": "{{amount}} a persona",
-    "noFlights": "Voli non inclusi",
     "tips": "Consigli sul budget inclusi",
     "adult": "18+"
   },
@@ -39,24 +30,10 @@
     "free_other": "{{count}} tappe gratuite in anteprima",
     "more_one": "{{count}} altra si sblocca con l’acquisto",
     "more_other": "{{count}} altre si sbloccano con l’acquisto",
-    "day": "Giorno {{number}}",
-    "pin": "Punto {{number}} sulla mappa",
     "freeStop": "Anteprima gratuita",
-    "photo": "Foto di {{name}}",
-    "photos": "Foto di {{name}}, scorri di lato",
-    "noCost": "Gratis",
-    "perPerson": "a persona",
     "moreIn_one": "+ {{count}} altra tappa a {{city}}",
     "moreIn_other": "+ {{count}} altre tappe a {{city}}",
     "unlocks": "Si sblocca dopo l’acquisto"
-  },
-  "categories": {
-    "sleep": "Dormire",
-    "eat": "Mangiare",
-    "see": "Vedere",
-    "do": "Fare",
-    "transport": "Trasporti",
-    "other": "Altro"
   },
   "styles": {
     "label": "Stile di viaggio",

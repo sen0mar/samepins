@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { slugOf } from './slug';
+import { guidePath, readerPath, slugOf } from './slug';
 
 it.each([
   ['9 days in Japan: Tōkyō & Ōsaka', '9-days-in-japan-tokyo-osaka'],
@@ -14,4 +14,11 @@ it('cuts a long title between two words', () => {
 
   expect(slug.length).toBeLessThanOrEqual(60);
   expect(slug).toMatch(/-(one|week|along|the|coast)$/);
+});
+
+it('leads buyers to the same address in their library', () => {
+  const guide = { code: 'SampLeLsbn', slug: 'lisbon' };
+
+  expect(guidePath(guide)).toBe('/g/SampLeLsbn/lisbon');
+  expect(readerPath(guide)).toBe('/library/g/SampLeLsbn/lisbon');
 });

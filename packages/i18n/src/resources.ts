@@ -4,7 +4,9 @@ import type enCheckout from './locales/en/checkout.json';
 import type enCommon from './locales/en/common.json';
 import type enEmails from './locales/en/emails.json';
 import type enErrors from './locales/en/errors.json';
+import type enItinerary from './locales/en/itinerary.json';
 import type enLegal from './locales/en/legal.json';
+import type enLibrary from './locales/en/library.json';
 import type enMap from './locales/en/map.json';
 import type enPreview from './locales/en/preview.json';
 import type enSell from './locales/en/sell.json';
@@ -17,7 +19,9 @@ export const NAMESPACES = [
   'common',
   'emails',
   'errors',
+  'itinerary',
   'legal',
+  'library',
   'map',
   'preview',
   'sell',
@@ -33,7 +37,9 @@ export interface Resources {
   common: typeof enCommon;
   emails: typeof enEmails;
   errors: typeof enErrors;
+  itinerary: typeof enItinerary;
   legal: typeof enLegal;
+  library: typeof enLibrary;
   map: typeof enMap;
   preview: typeof enPreview;
   sell: typeof enSell;
@@ -56,7 +62,9 @@ const LOADERS: Record<Language, Loaders> = {
     common: () => import('./locales/en/common.json'),
     emails: () => import('./locales/en/emails.json'),
     errors: () => import('./locales/en/errors.json'),
+    itinerary: () => import('./locales/en/itinerary.json'),
     legal: () => import('./locales/en/legal.json'),
+    library: () => import('./locales/en/library.json'),
     map: () => import('./locales/en/map.json'),
     preview: () => import('./locales/en/preview.json'),
     sell: () => import('./locales/en/sell.json'),
@@ -68,7 +76,9 @@ const LOADERS: Record<Language, Loaders> = {
     common: () => import('./locales/es/common.json'),
     emails: () => import('./locales/es/emails.json'),
     errors: () => import('./locales/es/errors.json'),
+    itinerary: () => import('./locales/es/itinerary.json'),
     legal: () => import('./locales/es/legal.json'),
+    library: () => import('./locales/es/library.json'),
     map: () => import('./locales/es/map.json'),
     preview: () => import('./locales/es/preview.json'),
     sell: () => import('./locales/es/sell.json'),
@@ -80,7 +90,9 @@ const LOADERS: Record<Language, Loaders> = {
     common: () => import('./locales/it/common.json'),
     emails: () => import('./locales/it/emails.json'),
     errors: () => import('./locales/it/errors.json'),
+    itinerary: () => import('./locales/it/itinerary.json'),
     legal: () => import('./locales/it/legal.json'),
+    library: () => import('./locales/it/library.json'),
     map: () => import('./locales/it/map.json'),
     preview: () => import('./locales/it/preview.json'),
     sell: () => import('./locales/it/sell.json'),
@@ -92,7 +104,9 @@ const LOADERS: Record<Language, Loaders> = {
     common: () => import('./locales/fr/common.json'),
     emails: () => import('./locales/fr/emails.json'),
     errors: () => import('./locales/fr/errors.json'),
+    itinerary: () => import('./locales/fr/itinerary.json'),
     legal: () => import('./locales/fr/legal.json'),
+    library: () => import('./locales/fr/library.json'),
     map: () => import('./locales/fr/map.json'),
     preview: () => import('./locales/fr/preview.json'),
     sell: () => import('./locales/fr/sell.json'),
