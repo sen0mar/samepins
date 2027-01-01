@@ -23,30 +23,68 @@ export interface MapArea extends Place {
 export interface MapMarksProps {
   pins?: MapPin[] | undefined;
   areas?: MapArea[] | undefined;
+  /** The pins of the other days step back. */
+  activeDay?: number | undefined;
+  /** The number of the pin that stands out. */
+  selected?: number | undefined;
+  onSelect?: ((number: number) => void) | undefined;
 }
 
 /**
  * Pins and areas on the map (design/README.md "Map style"). Hidden from screen readers: the page
- * says the same in words.
+ * says the same in words, and its list does what pressing a pin does.
  */
-export function MapMarks({ pins = [], areas = [] }: MapMarksProps) {
+export function MapMarks(props: MapMarksProps) {
+  const { pins = [], areas = [], activeDay, selected, onSelect } = props;
+
   return (
     <>
       {areas.length > 0 && <Areas areas={areas} />}
       {pins.map((pin) => (
-        <Marker key={pin.number} latitude={pin.latitude} longitude={pin.longitude}>
-          <span
-            aria-hidden="true"
-            className={cn(
-              'grid size-7 place-items-center rounded-full border-[2.5px] border-white text-xs font-extrabold text-white shadow-md',
-              dayColour(pin.day),
-            )}
-          >
-            {pin.number}
-          </span>
-        </Marker>
+        <Pin
+          key={pin.number}
+          pin={pin}
+          isAside={activeDay !== undefined && pin.day !== activeDay}
+          isSelected={pin.number === selected}
+          onSelect={onSelect}
+        />
       ))}
     </>
+  );
+}
+
+interface PinProps extends Pick<MapMarksProps, 'onSelect'> {
+  pin: MapPin;
+  isAside: boolean;
+  isSelected: boolean;
+}
+
+function Pin({ pin, isAside, isSelected, onSelect }: PinProps) {
+  const { number, day, latitude, longitude } = pin;
+
+  return (
+    <Marker
+      latitude={latitude}
+      longitude={longitude}
+      // Pins that are close together: the one that matters most is on top.
+      style={{ zIndex: isSelected ? 2 : Number(!isAside) }}
+      onClick={() => {
+        onSelect?.(number);
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'grid place-items-center rounded-full border-[2.5px] border-white text-xs font-extrabold text-white shadow-md',
+          isSelected ? 'size-10 text-base ring-3 ring-ring' : 'size-7',
+          isAside && 'opacity-60',
+          onSelect && 'cursor-pointer',
+          dayColour(day),
+        )}
+      >
+        {number}
+      </span>
+    </Marker>
   );
 }
 

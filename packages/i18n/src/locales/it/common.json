@@ -24,5 +24,11 @@
     "label": "Note legali",
     "terms": "Termini",
     "privacy": "Privacy"
+  },
+  "nav": {
+    "label": "Le tue pagine",
+    "library": "Guide",
+    "sell": "Vendi",
+    "account": "Account"
   }
 }

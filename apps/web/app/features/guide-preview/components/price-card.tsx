@@ -5,14 +5,14 @@ import { CARD } from '~/components/ui/card';
 import { BuyButton } from '~/features/checkout';
 import { cn } from '~/lib/utils';
 import { formatMoney } from '~/lib/format';
-import { usePageLanguage } from '../use-page-language';
+import { usePageLanguage } from '~/lib/i18n';
 
 /** The price and its conditions, on a wide screen. Phones have the bar. */
 export function PriceCard({ guide }: { guide: GuidePreview }) {
-  const { t } = useTranslation('preview');
+  const { t } = useTranslation(['preview', 'itinerary']);
   const language = usePageLanguage();
-  const days = t('days', { count: guide.lengthDays });
-  const stops = t('stops', { count: guide.stopCount });
+  const days = t('itinerary:days', { count: guide.lengthDays });
+  const stops = t('itinerary:stops', { count: guide.stopCount });
 
   const conditions: [LucideIcon, string][] = [
     [Zap, t('price.access', { days, stops })],

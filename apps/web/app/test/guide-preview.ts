@@ -1,9 +1,9 @@
-import type { GuidePreview, HiddenStops, PreviewStop, PublicPhoto } from '@samepins/shared';
+import type { GuidePreview, HiddenStops, GuideStop, GuidePhoto } from '@samepins/shared';
 
 /** A grey square, so that stories and tests ask for no file. */
 const GREY = 'data:image/gif;base64,R0lGODlhAQABAIAAAISEhAAAACwAAAAAAQABAAACAkQBADs=';
 
-const photo: PublicPhoto = {
+export const guidePhoto: GuidePhoto = {
   thumbUrl: `${GREY}#thumb`,
   screenUrl: `${GREY}#screen`,
   width: 1600,
@@ -11,7 +11,7 @@ const photo: PublicPhoto = {
   blurData: null,
 };
 
-const stop = (change: Partial<PreviewStop>): PreviewStop => ({
+export const guideStop = (change: Partial<GuideStop>): GuideStop => ({
   number: 1,
   name: 'Senso-ji at 6 am',
   notes: 'Go before 7 and you get the whole temple to yourself.',
@@ -19,7 +19,7 @@ const stop = (change: Partial<PreviewStop>): PreviewStop => ({
   city: 'Tokyo',
   location: { latitude: 35.7148, longitude: 139.7967 },
   price: { amountMinor: 0, currency: 'JPY', eurCents: 0 },
-  photos: [photo, { ...photo, thumbUrl: `${GREY}#second` }],
+  photos: [guidePhoto, { ...guidePhoto, thumbUrl: `${GREY}#second` }],
   ...change,
 });
 
@@ -46,7 +46,7 @@ export const guidePreview = (change: Partial<GuidePreview> = {}): GuidePreview =
   styles: ['food', 'backpacking'],
   budget: { amountMinor: 190_000, currency: 'JPY', eurCents: 120_000 },
   hasBudgetTips: true,
-  cover: photo,
+  cover: guidePhoto,
   shareImageUrl: 'https://samepins.test/og.jpg',
   seller: { handle: 'maya.travels', displayName: 'Maya', sellerType: 'private' },
   stopCount: 8,
@@ -54,8 +54,8 @@ export const guidePreview = (change: Partial<GuidePreview> = {}): GuidePreview =
     {
       number: 1,
       stops: [
-        stop({}),
-        stop({
+        guideStop({}),
+        guideStop({
           number: 2,
           name: 'Omoide Yokocho',
           notes: null,

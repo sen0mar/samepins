@@ -1,10 +1,10 @@
-import type { PublicPhoto } from '@samepins/shared';
+import type { GuidePhoto } from '@samepins/shared';
 import type { ComponentProps } from 'react';
 
 const THUMB_WIDTH = 480;
 
 export interface PhotoProps extends Pick<ComponentProps<'img'>, 'className'> {
-  photo: PublicPhoto;
+  photo: GuidePhoto;
   alt: string;
   /** How wide it is on the page, so the browser takes the right file. */
   sizes: string;

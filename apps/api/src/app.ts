@@ -9,7 +9,7 @@ import type { StripeMode, StripeModes } from './integrations/stripe';
 import type { BotCheck } from './integrations/turnstile';
 import { createAuth } from './modules/auth';
 import { checkoutRoutes, createCheckoutService, createViewerService } from './modules/checkout';
-import { createGuidePreviews, guidePreviewRoutes } from './modules/guides';
+import { createGuideContents, createGuidePreviews, guidePreviewRoutes } from './modules/guides';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
 import { createLegal, legalRoutes } from './modules/legal';
 import {
@@ -20,7 +20,13 @@ import {
 } from './modules/notifications';
 import { createPhotoLinks } from './modules/photos';
 import { createProfiles, profilesRoutes } from './modules/profiles';
-import { createPurchaseNotes, createPurchases, purchasesRoutes } from './modules/purchases';
+import {
+  createLibrary,
+  createPurchaseNotes,
+  createPurchases,
+  libraryRoutes,
+  purchasesRoutes,
+} from './modules/purchases';
 import { createSellers, sellersRoutes } from './modules/sellers';
 import { createWebhooks, webhooksRouter } from './modules/webhooks';
 import { mountRoutes } from './shared/contract';
@@ -104,7 +110,9 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
   const profiles = createProfiles(db);
   const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
   const sellers = createSellers({ ...deps, db, legal });
-  const guides = createGuidePreviews({ db, sellers, photoLinks: createPhotoLinks(deps) });
+  const photoLinks = createPhotoLinks(deps);
+  const guides = createGuidePreviews({ db, sellers, photoLinks });
+  const library = createLibrary({ db, sellers, contents: createGuideContents({ db, photoLinks }) });
   const notes = createPurchaseNotes({ hmacKey: secrets.ipHmac });
   const notify = createNotify({ ...deps, db });
   const purchases = createPurchases({ ...deps, db, notes, notify });
@@ -131,6 +139,7 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
       ...guidePreviewRoutes(guides),
       ...checkoutRoutes({ viewers, checkout }),
       ...purchasesRoutes(purchases),
+      ...libraryRoutes(library),
     ],
     auth.authenticate,
   );

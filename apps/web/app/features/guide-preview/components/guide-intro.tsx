@@ -2,8 +2,8 @@ import type { GuidePreview } from '@samepins/shared';
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '~/components/ui/badge';
-import { usePageLanguage } from '../use-page-language';
-import { GuideFacts } from './guide-facts';
+import { TripFacts } from '~/features/itinerary';
+import { usePageLanguage } from '~/lib/i18n';
 
 /** Who sells it, what it is, and the seller's own summary. */
 export function GuideIntro({ guide }: { guide: GuidePreview }) {
@@ -23,7 +23,7 @@ export function GuideIntro({ guide }: { guide: GuidePreview }) {
         {guide.isAdult && <Badge variant="adult">{t('facts.adult')}</Badge>}
       </div>
 
-      <GuideFacts guide={guide} />
+      <TripFacts trip={guide} budgetNote={guide.hasBudgetTips ? t('facts.tips') : undefined} />
 
       {guide.styles.length > 0 && (
         <ul aria-label={t('styles.label')} className="flex flex-wrap gap-2">

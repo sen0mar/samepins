@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Outlet, redirect, useLocation } from 'react-router';
+import { AppNav } from '~/components/layout/app-nav';
 import { SiteFooter } from '~/components/layout/site-footer';
 import { SiteHeader } from '~/components/layout/site-header';
 import { HeaderAccount } from '~/features/account';
@@ -46,7 +47,7 @@ export function HydrateFallback() {
   );
 }
 
-/** The layout of the pages for signed-in people. Its tabs come with the pages they lead to. */
+/** The layout of the pages for signed-in people. Each page says how wide it is. */
 export default function AppLayout({ params }: Route.ComponentProps) {
   const { pathname, search } = useLocation();
 
@@ -61,10 +62,15 @@ export default function AppLayout({ params }: Route.ComponentProps) {
       <SiteHeader>
         <HeaderAccount />
       </SiteHeader>
-      <main id="main" className="mx-auto w-full max-w-md px-4 py-10">
-        <Outlet />
-      </main>
-      <SiteFooter />
+      <div className="lg:flex lg:items-start">
+        <AppNav />
+        <div className="min-w-0 grow max-lg:pb-20">
+          <main id="main" className="min-h-svh px-4 py-10 sm:px-5">
+            <Outlet />
+          </main>
+          <SiteFooter />
+        </div>
+      </div>
     </>
   );
 }

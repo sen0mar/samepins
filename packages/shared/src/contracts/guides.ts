@@ -8,8 +8,8 @@ export const guideParams = z.object({ code: z.string().regex(GUIDE_CODE.pattern)
 
 const locationSchema = z.object({ latitude: z.number(), longitude: z.number() });
 
-/** A photo everyone may see. Its links work for one to two weeks. */
-const publicPhotoSchema = z.object({
+/** A photo, and the signed links that open it for a while (docs/backend/overview.md "Photo access"). */
+const guidePhotoSchema = z.object({
   thumbUrl: z.url(),
   screenUrl: z.url(),
   width: z.number().int(),
@@ -18,7 +18,7 @@ const publicPhotoSchema = z.object({
   blurData: z.string().nullable(),
 });
 
-export type PublicPhoto = z.infer<typeof publicPhotoSchema>;
+export type GuidePhoto = z.infer<typeof guidePhotoSchema>;
 
 /** A price as it was paid, and about how much that is in euros. */
 const moneySchema = z.object({
@@ -29,8 +29,9 @@ const moneySchema = z.object({
 
 export type Money = z.infer<typeof moneySchema>;
 
-const previewStopSchema = z.object({
-  /** Its number on the map and in the list: 1 to 5. */
+/** A stop in full: a free one, or any stop for a buyer. */
+export const guideStopSchema = z.object({
+  /** Its number on the map and in the list, from 1 on. */
   number: z.number().int(),
   name: z.string(),
   notes: z.string().nullable(),
@@ -38,10 +39,10 @@ const previewStopSchema = z.object({
   city: z.string(),
   location: locationSchema,
   price: moneySchema.nullable(),
-  photos: z.array(publicPhotoSchema),
+  photos: z.array(guidePhotoSchema),
 });
 
-export type PreviewStop = z.infer<typeof previewStopSchema>;
+export type GuideStop = z.infer<typeof guideStopSchema>;
 
 /**
  * All that people who haven't bought the guide learn about its other stops (docs/product/rules.md
@@ -59,32 +60,38 @@ export type HiddenStops = z.infer<typeof hiddenStopsSchema>;
 
 const previewDaySchema = z.object({
   number: z.number().int(),
-  stops: z.array(previewStopSchema),
+  stops: z.array(guideStopSchema),
   hidden: z.array(hiddenStopsSchema),
 });
 
 export type PreviewDay = z.infer<typeof previewDaySchema>;
 
-const guidePreviewSchema = z
-  .object({
-    code: z.string(),
-    /** The readable end of its address. */
-    slug: z.string(),
-    title: z.string(),
-    summary: z.string(),
-    /** Of the guide's own texts, e.g. `en`. */
-    language: z.string(),
+/** The facts of a trip, which everyone sees and a buyer keeps. */
+export const guideFactsSchema = z.object({
+  code: z.string(),
+  /** The readable end of its address. */
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  /** Of the guide's own texts, e.g. `en`. */
+  language: z.string(),
+  countries: z.array(z.string()),
+  travelMonth: z.number().int(),
+  travelYear: z.number().int(),
+  lengthDays: z.number().int(),
+  /** Per person, flights not included. */
+  budget: moneySchema,
+  cover: guidePhotoSchema.nullable(),
+});
+
+export type GuideFacts = z.infer<typeof guideFactsSchema>;
+
+const guidePreviewSchema = guideFactsSchema
+  .extend({
     priceCents: z.number().int(),
     isAdult: z.boolean(),
-    countries: z.array(z.string()),
-    travelMonth: z.number().int(),
-    travelYear: z.number().int(),
-    lengthDays: z.number().int(),
     styles: z.array(z.enum(TRAVEL_STYLES)),
-    /** Per person, flights not included. */
-    budget: moneySchema,
     hasBudgetTips: z.boolean(),
-    cover: publicPhotoSchema.nullable(),
     /** The cover for link previews on other sites. */
     shareImageUrl: z.url().nullable(),
     seller: z.object({

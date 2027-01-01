@@ -24,5 +24,11 @@
     "label": "Legal",
     "terms": "Terms",
     "privacy": "Privacy"
+  },
+  "nav": {
+    "label": "Your pages",
+    "library": "Library",
+    "sell": "Sell",
+    "account": "Account"
   }
 }

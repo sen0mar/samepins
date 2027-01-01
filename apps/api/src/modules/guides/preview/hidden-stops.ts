@@ -1,6 +1,7 @@
 import type { HiddenStops } from '@samepins/shared';
 import type { PhotoLinks } from '../../photos';
-import type { HiddenStopRow, StopPhotoRow } from './preview.repository';
+import type { StopPhotoRow } from '../content';
+import type { HiddenStopRow } from './preview.repository';
 
 /** About 5 km between two lines of this grid. */
 const GRID_DEGREES = 0.05;

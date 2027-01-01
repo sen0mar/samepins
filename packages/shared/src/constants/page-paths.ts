@@ -15,6 +15,7 @@ const ENGLISH_PAGE_PATHS = [
   '/reset-password*',
   '/account*',
   '/sell*',
+  '/library*',
 ];
 
 /**

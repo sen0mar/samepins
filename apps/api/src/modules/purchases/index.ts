@@ -6,6 +6,7 @@ import {
   type PurchasesServiceDeps,
 } from './purchases.service';
 
+export { createLibrary, libraryRoutes } from './library';
 export { createPurchaseNotes, type PurchaseFacts, type PurchaseNotes } from './purchase-notes';
 export type { PurchaseRow } from './purchases.repository';
 export { purchasesRoutes } from './purchases.routes';

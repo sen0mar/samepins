@@ -14,5 +14,7 @@ export default [
   route(':lang?', 'routes/app/signed-in-layout.tsx', { id: 'app' }, [
     route('account', 'routes/app/account-settings.tsx'),
     route('sell', 'routes/app/sell.tsx'),
+    route('library', 'routes/app/library.tsx'),
+    route('library/g/:code/:slug?', 'routes/app/reader.tsx'),
   ]),
 ] satisfies RouteConfig;

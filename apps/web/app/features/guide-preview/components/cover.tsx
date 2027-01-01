@@ -1,12 +1,12 @@
-import type { PublicPhoto } from '@samepins/shared';
+import type { GuidePhoto } from '@samepins/shared';
 import { useTranslation } from 'react-i18next';
-import { Photo } from './photo';
+import { Photo } from '~/features/itinerary';
 
 export interface CoverProps {
   title: string;
   /** Of the title. */
   language: string;
-  photo: PublicPhoto | null;
+  photo: GuidePhoto | null;
 }
 
 /** The cover photo with the title on it, from edge to edge on a phone. */

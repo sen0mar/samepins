@@ -39,7 +39,7 @@ describe('going to pay', () => {
     const response = await buy(visitor, { locale: 'es' });
 
     const [purchase] = await purchasesOf(app, id);
-    const page = `http://samepins.test/es/g/${SAMPLE_CODE}/${slugOf(SAMPLE_GUIDE.title)}`;
+    const path = `g/${SAMPLE_CODE}/${slugOf(SAMPLE_GUIDE.title)}`;
     expect(response.status).toBe(200);
     expect(urlOf(response)).toContain(purchase?.stripe_checkout_session_id);
     expect(askedOf(purchase?.id)).toMatchObject({
@@ -47,8 +47,8 @@ describe('going to pay', () => {
       priceCents: 800,
       applicationFeeCents: 160,
       buyerEmail: email,
-      cancelUrl: page,
-      successUrl: `${page}?purchase=${purchase?.id ?? ''}`,
+      cancelUrl: `http://samepins.test/es/${path}`,
+      successUrl: `http://samepins.test/es/library/${path}?purchase=${purchase?.id ?? ''}`,
     });
   });
 

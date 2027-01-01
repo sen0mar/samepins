@@ -1,3 +1,4 @@
+export { createGuideContents, type GuideContents } from './content';
 export {
   createGuidePreviews,
   guidePreviewRoutes,

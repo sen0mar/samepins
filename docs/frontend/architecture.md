@@ -15,7 +15,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | `/sitemap.xml`, `/robots.txt` | | F23 | `web` pod; `s-maxage=3600` |
 | `/sign-in` | Sign-in and create account (`?redirect=`) | F01 | Browser: the server sends the page without the form, because a form that works before its code would put the password in the address; `private, no-store`, `noindex` (built 30 Dec 2026) |
 | `/reset-password#token=` | New password from the emailed link (21 Dec 2026) | F01 | Browser; `private, no-store`, `noindex`; token rules in `platform.md` "Security in the browser" (built 30 Dec 2026) |
-| `/library`, `/library/g/:code` | Library, reader (`?purchase=` after Stripe) | F08, F09 | Browser |
+| `/library`, `/library/g/:code/:slug?` | Library, reader (`?purchase=` after Stripe, `?day=2` for the open day) | F08, F09 | Browser; `private, no-store`, `noindex`. Built 1 Jan 2027 (`features/reader`): the server sends the page without the guide, which only the buyer's browser asks for. The slug is there to be read: a wrong or missing one works too. Saved trips join with their step |
 | `/trips/:id` | Saved trip | F09 | Browser |
 | `/account` | Settings, password, delete account | F02 | Browser; `private, no-store`, `noindex`. Built so far (30 Dec 2026): the password section, reached by clicking your name in the header |
 | `/sell` | Onboarding or dashboard (by seller status) | F10, F16 | Browser; `private, no-store`, `noindex`. Built so far (30 Dec 2026): onboarding, reached from `/account` |
@@ -37,7 +37,7 @@ English has no prefix; Spanish, Italian and French use `/es/…`, `/it/…`, `/f
 | Landing | guide preview | Minimal header, sticky buy bar |
 | Link-in-bio | `/@handle` | Profile header first, large guide cards, share button |
 | Auth | sign-in, finish sign-up | Centred card |
-| App | library, trips, account, sell | Bottom tabs on phones (Discover · Library · Sell · Account), side nav on desktop; requires sign-in. Built so far (30 Dec 2026, `routes/app/signed-in-layout.tsx`): the public header and footer, and the way to sign-in for a visitor or when the session ends; the tabs come with the pages they lead to |
+| App | library, trips, account, sell | Bottom tabs on phones (Discover · Library · Sell · Account), side nav on desktop; requires sign-in. Built so far (30 Dec 2026, `routes/app/signed-in-layout.tsx`): the public header and footer, and the way to sign-in for a visitor or when the session ends; ~~the tabs come with the pages they lead to~~ → since 1 Jan 2027 the tabs (`components/layout/app-nav.tsx`), without Discover until that page exists. Each page sets its own width |
 | Editor | `/sell/guides/:id/*` | Full screen, steps, save status, publish checklist |
 | Admin | `/admin/*` | Desktop-first tables; role guard |
 
@@ -49,8 +49,8 @@ apps/web/app/
   features/
     level 1 (building blocks)
       map/               MapLibre wrapper, styles, pin and area layers (lazy)
-      photos/            upload pipeline (HEIC, presigned POST, progress, polling), photo viewer
-      itinerary/         day and stop display, sortable list (used by preview, reader, editor, saved trips)
+      photos/            upload pipeline (HEIC, presigned POST, progress, polling); the photo viewer is in reader/
+      itinerary/         photo, stop card and trip facts (built 1 Jan 2027), sortable list (used by preview, reader, editor, saved trips)
     level 2 (domains)
       auth/ account/ catalog/ guide-preview/ checkout/ reader/ saved-trips/
       guide-editor/ seller/ seller-profile/ reviews/ reports/ admin/ demo/

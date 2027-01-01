@@ -25,7 +25,7 @@ sequenceDiagram
     API->>DB: INSERT pending purchase (session id, money, evidence, consent)
     API-->>B: {checkoutUrl}
     B->>S: pays on Stripe Checkout (3-D Secure)
-    S-->>B: redirect to the guide page ?purchase=id (the reader from step 3.7)
+    S-->>B: redirect to the reader ?purchase=id
     loop until paid (webhook)
         B->>CF: GET /api/v1/purchases/:id
     end

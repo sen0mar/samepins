@@ -1,0 +1,28 @@
+{
+  "days_one": "{{count}} jour",
+  "days_other": "{{count}} jours",
+  "stops_one": "{{count}} étape",
+  "stops_other": "{{count}} étapes",
+  "day": "Jour {{number}}",
+  "pin": "Point {{number}} sur la carte",
+  "photo": "Photo de {{name}}",
+  "photos": "Photos de {{name}}, faites défiler sur le côté",
+  "openPhoto": "Agrandir la photo {{number}} de {{name}}",
+  "noCost": "Gratuit",
+  "perPerson": "par personne",
+  "facts": {
+    "length": "Durée",
+    "travelled": "Date du voyage",
+    "budget": "Budget du voyage",
+    "perPerson": "{{amount}} par personne",
+    "noFlights": "Vols non compris"
+  },
+  "categories": {
+    "sleep": "Dormir",
+    "eat": "Manger",
+    "see": "Voir",
+    "do": "Faire",
+    "transport": "Transport",
+    "other": "Autre"
+  }
+}

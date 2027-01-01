@@ -26,5 +26,9 @@ export default function Sell({ loaderData }: Route.ComponentProps) {
   const { language, i18n } = loaderData;
   useResources(i18n);
 
-  return <SellPage language={language} />;
+  return (
+    <div className="mx-auto max-w-md">
+      <SellPage language={language} />
+    </div>
+  );
 }

@@ -2,18 +2,9 @@
   "cover": {
     "photo": "Foto de portada de «{{title}}»"
   },
-  "days_one": "{{count}} día",
-  "days_other": "{{count}} días",
-  "stops_one": "{{count}} parada",
-  "stops_other": "{{count}} paradas",
   "facts": {
     "label": "Sobre esta guía",
     "language": "Idioma de la guía",
-    "length": "Duración",
-    "travelled": "Fecha del viaje",
-    "budget": "Presupuesto del viaje",
-    "perPerson": "{{amount}} por persona",
-    "noFlights": "Vuelos no incluidos",
     "tips": "Incluye consejos de presupuesto",
     "adult": "18+"
   },
@@ -39,24 +30,10 @@
     "free_other": "{{count}} paradas gratis de muestra",
     "more_one": "{{count}} más se desbloquea al comprar",
     "more_other": "{{count}} más se desbloquean al comprar",
-    "day": "Día {{number}}",
-    "pin": "Punto {{number}} del mapa",
     "freeStop": "Muestra gratis",
-    "photo": "Foto de {{name}}",
-    "photos": "Fotos de {{name}}, desliza hacia los lados",
-    "noCost": "Gratis",
-    "perPerson": "por persona",
     "moreIn_one": "+ {{count}} parada más en {{city}}",
     "moreIn_other": "+ {{count}} paradas más en {{city}}",
     "unlocks": "Se desbloquea al comprar"
-  },
-  "categories": {
-    "sleep": "Dormir",
-    "eat": "Comer",
-    "see": "Ver",
-    "do": "Hacer",
-    "transport": "Transporte",
-    "other": "Otros"
   },
   "styles": {
     "label": "Estilo de viaje",

@@ -1,0 +1,28 @@
+{
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days",
+  "stops_one": "{{count}} stop",
+  "stops_other": "{{count}} stops",
+  "day": "Day {{number}}",
+  "pin": "Map pin {{number}}",
+  "photo": "Photo of {{name}}",
+  "photos": "Photos of {{name}}, scroll sideways",
+  "openPhoto": "Enlarge photo {{number}} of {{name}}",
+  "noCost": "Free",
+  "perPerson": "per person",
+  "facts": {
+    "length": "Length",
+    "travelled": "Travelled",
+    "budget": "Trip budget",
+    "perPerson": "{{amount}} per person",
+    "noFlights": "Flights not included"
+  },
+  "categories": {
+    "sleep": "Sleep",
+    "eat": "Eat",
+    "see": "See",
+    "do": "Do",
+    "transport": "Transport",
+    "other": "Other"
+  }
+}
