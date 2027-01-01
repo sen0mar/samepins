@@ -1,3 +1,4 @@
+import { OPERATOR } from '@samepins/shared';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import Stripe from 'stripe';
@@ -20,7 +21,7 @@ afterAll(() => {
 });
 
 describe('a new seller', () => {
-  it('gets an account of their own: they pay the fees, Stripe carries the losses', async () => {
+  it('gets an account of their own, where buyers see our details instead of theirs', async () => {
     let asked: unknown;
     stripe.use(
       http.post('https://api.stripe.com/v2/core/accounts', async ({ request }) => {
@@ -36,8 +37,17 @@ describe('a new seller', () => {
     expect(asked).toEqual({
       dashboard: 'full',
       identity: { country: 'ES' },
-      defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
-      configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+      defaults: {
+        responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
+        profile: { doing_business_as: 'Samepins', business_url: 'https://samepins.com' },
+      },
+      configuration: {
+        merchant: {
+          capabilities: { card_payments: { requested: true } },
+          statement_descriptor: { descriptor: 'SAMEPINS' },
+          support: { email: OPERATOR.email, url: 'https://samepins.com' },
+        },
+      },
       metadata: { userId: 'user-1' },
     });
   });

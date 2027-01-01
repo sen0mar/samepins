@@ -5,8 +5,9 @@ import { FormProblem } from '~/components/ui/form-problem';
 import { describeError } from '~/lib/errors';
 import { meQuery } from '~/lib/session';
 import { sellerQuery } from '../api/seller-query';
+import { PublicDetailsNote } from './public-details-note';
 import { SellIntro } from './sell-intro';
-import { SellerProgress } from './seller-progress';
+import { SellerProgress, type SellerProgressProps } from './seller-progress';
 import { StartSellingForm } from './start-selling-form';
 import { TestModeNotice } from './test-mode-notice';
 
@@ -41,7 +42,16 @@ function Selling({ seller: { isTest, account }, ...page }: SellingProps) {
   return (
     <>
       {isTest && <TestModeNotice />}
-      {account ? <SellerProgress account={account} {...page} /> : <NotSelling {...page} />}
+      {account ? <AtStripe account={account} {...page} /> : <NotSelling {...page} />}
+    </>
+  );
+}
+
+function AtStripe(progress: SellerProgressProps) {
+  return (
+    <>
+      <SellerProgress {...progress} />
+      <PublicDetailsNote />
     </>
   );
 }
@@ -54,7 +64,12 @@ function NotSelling(page: Required<SellPageProps>) {
     <>
       <SellIntro />
       {me?.isAdult === false && <p className="font-semibold">{t('tooYoung')}</p>}
-      {me && me.isAdult !== false && <StartSellingForm me={me} {...page} />}
+      {me && me.isAdult !== false && (
+        <>
+          <PublicDetailsNote />
+          <StartSellingForm me={me} {...page} />
+        </>
+      )}
     </>
   );
 }
