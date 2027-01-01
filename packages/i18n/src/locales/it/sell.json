@@ -11,6 +11,12 @@
     "stripe": "Vieni pagato tramite Stripe. Verifica chi sei e manda il denaro sul tuo conto bancario.",
     "final": "Le vendite sono definitive, tranne se una guida non corrisponde alla descrizione."
   },
+  "publicDetails": {
+    "title": "Che cosa vedono di te i compratori",
+    "ours": "La pagina di pagamento e le ricevute di Stripe mostrano il nome di Samepins al posto del tuo, e le ricevute indicano la nostra email e il nostro sito. Chiediamo il nostro nome anche sugli estratti conto, ma è la banca a decidere che cosa scrive. Lascia questi dati come sono quando Stripe te li mostra.",
+    "phone": "Stripe chiede un numero di telefono per l’assistenza e inserisce il tuo. Disattiva la sua visualizzazione su ricevute e fatture. Stripe dice che gli estratti conto lo mostrano sempre: dai un altro numero se non vuoi condividere il tuo.",
+    "private": "Non aggiungere il tuo indirizzo o la tua email personale ai dati pubblici su Stripe: i compratori potrebbero vederli."
+  },
   "tooYoung": "Devi avere almeno 18 anni per vendere. Puoi comunque usare tutto il resto.",
   "form": {
     "title": "Inizia a vendere",

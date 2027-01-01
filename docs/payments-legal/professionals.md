@@ -18,6 +18,7 @@
 **Lawyer**
 - [ ] Terms of service, seller agreement, privacy policy, legal notice (EN/FR/ES/IT)
 - [ ] Contract structure: are we the seller to the buyer or an intermediary for consumer law? Wording when the seller is a private individual
+- [ ] What must buyers be told about a private seller (name, contact), and where? Stripe's page and receipts show Samepins instead of the seller, and bank statements should too (1 Jan 2027)
 - [ ] Withdrawal-waiver checkbox and receipt wording in all four languages
 - [ ] Hosting-liability position given we are the VAT supplier (stolen photos, copyright)
 - [ ] DAC7 out of scope for digital guides
@@ -33,6 +34,7 @@
 - [ ] Legal-notice address: home address at launch. At registration, check whether INSEE can hide it in the public SIRENE database (the legal notice still shows it)
 - [ ] Buy `samepins.com` at Namecheap (auto-renew + free domain privacy on)
 - [ ] Optional, once revenue: register the Samepins trademark (INPI ~€190 for one class, EUIPO ~€850). TMview showed no conflicting mark on 20 Dec 2026
+- [ ] Ask Stripe, before live mode: may private sellers' accounts use "SAMEPINS" as their statement name and "Samepins" as their business name?
 - [ ] Accept Stripe's Connect platform agreement in live mode and sign data-processing terms (AWS, Sentry, Grafana, Cloudflare)
 
 ## Sources

@@ -76,6 +76,13 @@ describe('someone who wants to sell', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('learns what buyers see about them, and how to keep their phone number private', async () => {
+    await open();
+
+    expect(await screen.findByText('What buyers see about you')).toBeInTheDocument();
+    expect(screen.getByText(/Turn off showing it on receipts and invoices/)).toBeInTheDocument();
+  });
+
   it('accepts the agreement and goes on at Stripe', async () => {
     const { leaveFor } = await open();
     await acceptAsPrivate();
@@ -190,6 +197,7 @@ describe('the birth date', () => {
 
     expect(await screen.findByText(/You need to be 18 or older to sell/)).toBeInTheDocument();
     expect(screen.queryByText('Start selling')).not.toBeInTheDocument();
+    expect(screen.queryByText('What buyers see about you')).not.toBeInTheDocument();
   });
 });
 
@@ -226,6 +234,7 @@ describe('a seller coming back from Stripe', () => {
       answerSeller({ onboardingStatus, chargesEnabled: false, payoutsEnabled: false });
       const { leaveFor } = await open();
       expect(await screen.findByText('Action needed')).toBeInTheDocument();
+      expect(screen.getByText('What buyers see about you')).toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: 'Continue setup' }));
 

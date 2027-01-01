@@ -11,6 +11,12 @@
     "stripe": "You get paid through Stripe. It checks who you are and sends the money to your bank account.",
     "final": "Sales are final, except if a guide isn’t as described."
   },
+  "publicDetails": {
+    "title": "What buyers see about you",
+    "ours": "Stripe’s payment page and receipts show Samepins’ name instead of yours, and receipts give our email and website. We also ask for our name on bank statements, but the bank decides what it prints. Keep these details as they are when Stripe shows them to you.",
+    "phone": "Stripe asks for a support phone number and fills in your own. Turn off showing it on receipts and invoices. Stripe says bank statements always show it, so give a different number if you don’t want to share yours.",
+    "private": "Don’t add your home address or your own email to the public details in Stripe: buyers could see them."
+  },
   "tooYoung": "You need to be 18 or older to sell. You can still use everything else.",
   "form": {
     "title": "Start selling",

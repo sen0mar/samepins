@@ -2,4 +2,5 @@
 export const OPERATOR = {
   name: 'Omar Senhaji Malih',
   email: 'sen0mar@outlook.com',
+  website: 'https://samepins.com',
 } as const;

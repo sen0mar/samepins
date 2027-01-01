@@ -1,4 +1,4 @@
-import type { SellerCountry } from '@samepins/shared';
+import { OPERATOR, type SellerCountry } from '@samepins/shared';
 import { Stripe } from 'stripe';
 import { AppError } from '../../shared/errors';
 import { ask, hasCode, unavailable } from './ask';
@@ -6,6 +6,19 @@ import { createCheckoutGateway, type CheckoutGateway } from './checkouts';
 import { progressOf, type SellerProgress } from './seller-progress';
 
 const TIMEOUT_MS = 10_000;
+
+/**
+ * What buyers see on Stripe's page, its receipts and their bank statement. Without it Stripe shows
+ * the seller's own name and email. After the sign-up, Stripe lets only the seller change the
+ * statement name and the support details.
+ */
+const PUBLIC_DETAILS = {
+  profile: { doing_business_as: 'Samepins', business_url: OPERATOR.website },
+  merchant: {
+    statement_descriptor: { descriptor: 'SAMEPINS' },
+    support: { email: OPERATOR.email, url: OPERATOR.website },
+  },
+};
 
 /** A message from Stripe that something happened, without its contents. */
 export interface StripeEvent {
@@ -55,8 +68,16 @@ export function createStripeGateway(settings: StripeGatewaySettings): StripeGate
         stripe.v2.core.accounts.create({
           dashboard: 'full',
           identity: { country },
-          defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
-          configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+          defaults: {
+            responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
+            profile: PUBLIC_DETAILS.profile,
+          },
+          configuration: {
+            merchant: {
+              capabilities: { card_payments: { requested: true } },
+              ...PUBLIC_DETAILS.merchant,
+            },
+          },
           metadata: { userId },
         }),
       );

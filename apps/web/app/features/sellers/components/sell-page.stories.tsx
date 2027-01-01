@@ -1,6 +1,7 @@
 import type { SellerStatus } from '@samepins/shared';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
+import { PublicDetailsNote } from './public-details-note';
 import { SellIntro } from './sell-intro';
 import { SellerProgress } from './seller-progress';
 import { TestModeNotice } from './test-mode-notice';
@@ -34,6 +35,7 @@ export const Introduction: Story = {
     <div className="flex flex-col gap-6">
       <TestModeNotice />
       <SellIntro />
+      <PublicDetailsNote />
     </div>
   ),
 };

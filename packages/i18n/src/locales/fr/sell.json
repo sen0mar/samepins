@@ -11,6 +11,12 @@
     "stripe": "Stripe s’occupe des paiements : il vérifie votre identité et envoie l’argent sur votre compte bancaire.",
     "final": "Les ventes sont définitives, sauf si un guide ne correspond pas à sa description."
   },
+  "publicDetails": {
+    "title": "Ce que les acheteurs voient de vous",
+    "ours": "La page de paiement et les reçus de Stripe affichent le nom de Samepins à la place du vôtre, et les reçus donnent notre e-mail et notre site. Nous demandons aussi notre nom sur les relevés bancaires, mais c’est la banque qui décide de ce qu’elle y écrit. Gardez ces informations telles quelles quand Stripe vous les montre.",
+    "phone": "Stripe demande un numéro de téléphone d’assistance et propose le vôtre. Désactivez son affichage sur les reçus et les factures. Stripe précise que les relevés bancaires l’affichent toujours : donnez un autre numéro si vous ne voulez pas partager le vôtre.",
+    "private": "N’ajoutez ni votre adresse ni votre e-mail personnel aux informations publiques dans Stripe : les acheteurs pourraient les voir."
+  },
   "tooYoung": "Vous devez avoir 18 ans ou plus pour vendre. Vous pouvez utiliser tout le reste.",
   "form": {
     "title": "Commencer à vendre",
