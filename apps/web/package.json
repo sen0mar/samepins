@@ -14,7 +14,8 @@
     "build-storybook": "storybook build --quiet",
     "size": "size-limit",
     "lighthouse": "lhci autorun",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:journeys": "playwright test --config playwright.journeys.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "catalog:",

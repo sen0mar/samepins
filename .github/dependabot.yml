@@ -59,11 +59,15 @@ updates:
       prefix: build
 
   - package-ecosystem: docker-compose
-    directory: /
+    directories: ['/', '/deploy/e2e']
     schedule:
       interval: weekly
     cooldown:
       default-days: 3
+    ignore:
+      # Like the app images above: a Node major is a planned upgrade.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
     groups:
       compose:
         patterns: ['*']

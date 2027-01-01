@@ -10,6 +10,9 @@
         "deploy/k3d/*.mjs"
       ]
     },
+    "packages/test-utils": {
+      "entry": ["src/stripe/server/main.ts"]
+    },
     "packages/config": {
       "ignore": ["test/fixtures/**"],
       "ignoreDependencies": ["@commitlint/config-conventional"]

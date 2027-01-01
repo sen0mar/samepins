@@ -1,0 +1,27 @@
+# A Stripe of our own (packages/test-utils/src/stripe/server), on every PR. Inside this network it is
+# what `api.stripe.com` leads to, with a certificate that only this API trusts. The app has no setting
+# to choose a Stripe, so prod has nothing to switch on.
+services:
+  stripe:
+    image: node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+    command: ['node', '/fake/server/main.ts']
+    user: '1000:1000'
+    environment:
+      PAGES_URL: http://127.0.0.1:8082
+      WEBHOOK_URL: http://api:3000/api/webhooks/stripe/test
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      TLS_KEY_FILE: /certificate/stripe.key
+      TLS_CERT_FILE: /certificate/stripe.pem
+    volumes:
+      - ../../packages/test-utils/src/stripe:/fake:ro
+      - ${CERTIFICATE_FOLDER}:/certificate:ro
+    ports:
+      - 127.0.0.1:8082:80
+    networks:
+      default: { aliases: [api.stripe.com] }
+
+  api:
+    environment:
+      NODE_EXTRA_CA_CERTS: /certificate/stripe.pem
+    volumes:
+      - ${CERTIFICATE_FOLDER}:/certificate:ro

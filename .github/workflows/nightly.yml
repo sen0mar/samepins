@@ -1,5 +1,6 @@
-# Checks that run every night (docs/infra/ci-cd.md "Workflows"). For now two: does AWS still match
-# the Terraform code, and is the server due for an update? The others join with what they check.
+# Checks that run every night (docs/infra/ci-cd.md "Workflows"). For now three: does AWS still match
+# the Terraform code, is the server due for an update, and can a visitor still buy a guide with the
+# real Stripe? The others join with what they check.
 name: Nightly
 
 on:
@@ -82,3 +83,24 @@ jobs:
       - run: node scripts/server-image/report-server-image.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # The journey of ci.yml, with the real Stripe in test mode instead of our stand-in
+  # (docs/infra/ci-cd.md "The browser journey"). One purchase: Stripe's limits are tighter for tests.
+  journey:
+    name: journey with Stripe
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    environment: nightly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web exec playwright install --with-deps chromium
+      - run: deploy/e2e/up.sh real
+        env:
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+      - run: pnpm --filter @samepins/web e2e:journeys --project phone
+      - if: failure()
+        name: What the app and Stripe's tool said
+        run: docker compose --project-name samepins-e2e logs api web stripe

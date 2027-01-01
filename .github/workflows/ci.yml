@@ -1,7 +1,7 @@
 # Checks on every PR and on main (docs/infra/ci-cd.md "Workflows", "Speed and cost"). On a PR, only
 # what it can break: Turborepo limits work to the packages it changes (--affected), and
 # scripts/ci/what-to-check.mjs says which cluster checks run. On main, everything. Main's required
-# checks are the jobs here, with `k3d` standing for all the cluster jobs before it. Every job has a
+# checks are the jobs here, with `k3d` standing for the cluster jobs and the journey before it. Every job has a
 # time limit (GitHub's default is 6 hours).
 name: CI
 
@@ -381,19 +381,54 @@ jobs:
           path: apps/web/playwright-report
           retention-days: 7
 
+  # A visitor signs up, buys and reads in a real browser, on Docker Compose with a stand-in for Stripe
+  # (docs/infra/ci-cd.md "The browser journey"). No secrets here: every night the real Stripe has its
+  # turn (nightly.yml).
+  journey:
+    name: journey
+    needs: [changes, images, postgres]
+    if: needs.changes.outputs.images != 'false'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.sha }}
+      SKIP_BUILD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+      - run: for image in api web postgres; do docker load < "image-$image/image.tar.gz"; done
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @samepins/web exec playwright install --with-deps chromium
+      - run: deploy/e2e/up.sh fake
+      - run: pnpm --filter @samepins/web e2e:journeys
+      - if: failure()
+        name: What the app and the fake Stripe said
+        run: docker compose --project-name samepins-e2e logs api web stripe
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-journey
+          path: apps/web/playwright-report
+          retention-days: 7
+
   # The required check for the jobs above: their number changes, and a skipped one must not count as
   # passed when it had to run.
   k3d:
     name: k3d
-    needs: [changes, images, postgres, release-file, cluster]
+    needs: [changes, images, postgres, release-file, cluster, journey]
     if: always()
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
       - if: >-
           contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-          || (needs.changes.outputs.images != 'false' && needs.cluster.result != 'success')
-        run: echo "::error::A cluster job failed or didn't run." && exit 1
+          || (needs.changes.outputs.images != 'false'
+            && (needs.cluster.result != 'success' || needs.journey.result != 'success'))
+        run: echo "::error::A cluster job or the journey failed or didn't run." && exit 1
 
   docs-map:
     name: docs-map

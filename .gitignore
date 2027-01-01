@@ -42,3 +42,6 @@ test-results/
 !.vscode/extensions.json
 *.log
 .lighthouseci/
+
+# The browser tests make a certificate for their fake Stripe (deploy/e2e/up.sh)
+deploy/e2e/.certificate/

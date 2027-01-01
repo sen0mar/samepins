@@ -11,6 +11,6 @@
 | Adapters | Vitest + **MSW** | The real Stripe, SES, S3, SQS, CloudFront, Photon, ECB adapters send the right HTTP calls and map errors | No real network |
 | Jobs | Vitest + Testcontainers | Each pg-boss handler and CronJob service called directly; retry safety | |
 | Contract | CI | OpenAPI regenerated and diffed; web client typechecks against the contracts | |
-| E2E | Playwright on Docker Compose | Sign up, publish, buy, read: **fake Stripe gateway on PRs**, **real Stripe test mode nightly** | |
+| E2E | Playwright on Docker Compose | Sign up, publish, buy, read: **fake Stripe gateway on PRs**, **real Stripe test mode nightly** | `infra/ci-cd.md` "The browser journey" |
 
 **Local stack:** `pnpm dev` + Docker Compose: PostGIS, **MinIO** (S3; bucket notification → small local runner that calls the photo Lambda handler), **ElasticMQ** (SQS), Stripe CLI `stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe/test`, emails printed to the console (or a local SMTP viewer).

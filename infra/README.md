@@ -242,6 +242,8 @@ read -rs "value?Paste the webhook's signing secret (whsec_…), then Enter: "; a
 
 The second belongs to the sandbox's webhook: Stripe dashboard, "Webhooks", events **on connected accounts** (`account.updated`, `account.application.deauthorized`, and since 31 Dec 2026 `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`: without them no sale is ever confirmed), sent to `https://samepins.com/api/webhooks/stripe/test`. The pods read both when they start, so restart the API after changing one. Without them only selling is off.
 
+**The nightly journey has a key of its own** (1 Jan 2027, `docs/infra/ci-cd.md` "The browser journey"): a restricted test key, `rk_test_…`, in the GitHub Environment `nightly` as `STRIPE_TEST_SECRET_KEY`. Make it in the sandbox, "API keys", with custom permissions: write for Checkout Sessions, PaymentMethods and Stripe CLI; read for PaymentIntents, Charges and Application fees. If the night fails because a right is missing, add it to the same key in Stripe. The log names the right when Stripe's own tool was refused. When our API was, it only gives a request number (`req_…`): look it up in the sandbox, "Workbench" → "Logs".
+
 ### Photo links
 
 CloudFront opens a photo only with a link that the API signed (`infra/platform/photo-links.tf`, 31 Dec 2026). The key has two halves:

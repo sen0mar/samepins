@@ -1,0 +1,97 @@
+# The app as a buyer meets it, for the browser journeys (docs/infra/ci-cd.md "The browser journey"):
+# the same images as in prod, on Docker Compose, with one of two Stripes next to them
+# (compose.fake-stripe.yaml or compose.real-stripe.yaml). Start it with deploy/e2e/up.sh, which makes the passwords.
+name: samepins-e2e
+
+# The same database Jobs as in the cluster (the app chart's db-jobs.yaml), in the same order.
+x-database-job: &database-job
+  image: samepins/api:${TAG}
+  restart: 'no'
+
+services:
+  postgres:
+    build: ../postgres
+    image: samepins/postgres:${TAG}
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    shm_size: 64m
+    healthcheck:
+      # Over the network: while Postgres sets itself up, it only answers inside its container.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 1s
+      retries: 60
+
+  bootstrap:
+    <<: *database-job
+    command: ['node', 'dist/bootstrap.js']
+    environment:
+      DATABASE_SUPERUSER_URL: postgres://postgres:${DB_PASSWORD}@postgres:5432/postgres
+      DATABASE_NAME: samepins
+      RTI_OWNER_PASSWORD: ${DB_PASSWORD}
+      RTI_APP_PASSWORD: ${DB_PASSWORD}
+      RTI_BACKUP_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  migrate:
+    <<: *database-job
+    command: ['node', 'dist/migrate.js']
+    environment: &owner
+      DATABASE_OWNER_URL: postgres://rti_owner:${DB_PASSWORD}@postgres:5432/samepins
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+
+  sample-guide:
+    <<: *database-job
+    command: ['node', 'dist/sample-guide.js']
+    environment:
+      <<: *owner
+      SAMPLE_SELLER_STRIPE_ACCOUNT: ${SELLER_ACCOUNT}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    build: { context: ../.., dockerfile: apps/api/Dockerfile }
+    image: samepins/api:${TAG}
+    environment:
+      # Prints emails instead of sending them: the robot reads its code in the log.
+      NODE_ENV: development
+      DATABASE_URL: postgres://rti_app:${DB_PASSWORD}@postgres:5432/samepins
+      SITE_URL: &site http://127.0.0.1:8081
+      BETTER_AUTH_SECRET: ${SESSION_SECRET}
+      IP_HMAC_KEY: ${IP_HASH_KEY}
+      # Cloudflare's public keys for tests, here and in web: they let everybody through.
+      TURNSTILE_SECRET: 1x0000000000000000000000000000000AA
+      STRIPE_TEST_SECRET_KEY: ${STRIPE_KEY}
+      STRIPE_WEBHOOK_SECRET_TEST: ${WEBHOOK_SECRET}
+      # There is no CloudFront here to say where a visitor is, and only the EU may buy.
+      DEV_VIEWER_COUNTRY: FR
+    healthcheck: &healthcheck
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:9464/health/ready']
+      interval: 1s
+      retries: 60
+    depends_on:
+      sample-guide: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ../.., dockerfile: apps/web/Dockerfile }
+    image: samepins/web:${TAG}
+    environment:
+      SITE_URL: *site
+      API_INTERNAL_URL: http://api:3000
+      TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+    healthcheck:
+      <<: *healthcheck
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4173/health/live']
+
+  # /api goes to the API and the rest to web, like the cluster's ingress.
+  front:
+    image: traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
+    command: ['--entrypoints.web.address=:80', '--providers.file.filename=/routes.yaml']
+    volumes:
+      - ./routes.yaml:/routes.yaml:ro
+    ports:
+      - 127.0.0.1:8081:80
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }

@@ -12,7 +12,7 @@ interface FakeNewAccount {
 }
 
 /** A payment page the app asked for. */
-interface FakeNewCheckout {
+export interface FakeNewCheckout {
   accountId: string;
   purchaseId: string;
   title: string;
@@ -34,7 +34,7 @@ interface FakePayment {
   cardCountry: string | null;
 }
 
-interface FakeCheckout extends FakeCheckoutKey, FakePayment {
+export interface FakeCheckout extends FakeCheckoutKey, FakePayment {
   url: string | null;
   status: 'open' | 'complete' | 'expired';
   totalCents: number | null;
