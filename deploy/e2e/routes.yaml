@@ -1,0 +1,8 @@
+# Traefik's routes in the browser tests' stack (compose.yaml).
+http:
+  routers:
+    api: { rule: 'PathPrefix(`/api`)', service: api }
+    web: { rule: 'PathPrefix(`/`)', service: web }
+  services:
+    api: { loadBalancer: { servers: [{ url: 'http://api:3000' }] } }
+    web: { loadBalancer: { servers: [{ url: 'http://web:4173' }] } }

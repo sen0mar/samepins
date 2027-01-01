@@ -1,0 +1,12 @@
+# The real Stripe, in test mode, every night. Its own tool passes its messages on to the API, which has
+# no public address, and pays with a test card (apps/web/e2e/journeys/payment.ts).
+services:
+  stripe:
+    image: stripe/stripe-cli:v1.57.0@sha256:06cd14c5758daa6f7b5155b911a8d7b6c0499d069fdad5f3a05a6e4d11779585
+    command:
+      - listen
+      - --events=checkout.session.completed
+      - --forward-connect-to=http://api:3000/api/webhooks/stripe/test
+    environment:
+      STRIPE_API_KEY: ${STRIPE_KEY}
+      SELLER_ACCOUNT: ${SELLER_ACCOUNT}
