@@ -2,7 +2,7 @@
 # Our own image because postgis/postgis ships amd64 only (decided 22 Dec 2026). The official
 # postgres image already has the apt.postgresql.org repository, which builds PostGIS for arm64.
 # The same image runs in Docker Compose, in the Testcontainers tests and in the cluster.
-FROM postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+FROM postgres:18.7-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
 
 # Debian's security fixes land before a new base image does. Postgres itself stays at the version
 # above: a new one is a reviewed change of the FROM line. If "create extension postgis" fails with an
