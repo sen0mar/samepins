@@ -20,9 +20,9 @@ allowBuilds:
 
 # One version per tool for the whole repo; packages refer to it as "catalog:".
 catalog:
-  '@aws-sdk/client-cloudfront': 3.1197.0
-  '@aws-sdk/client-s3': 3.1197.0
-  '@aws-sdk/client-sesv2': 3.1197.0
+  '@aws-sdk/client-cloudfront': 3.1198.0
+  '@aws-sdk/client-s3': 3.1198.0
+  '@aws-sdk/client-sesv2': 3.1198.0
   '@commitlint/cli': 21.3.0
   '@commitlint/config-conventional': 21.3.0
   '@commitlint/lint': 21.3.0
@@ -30,8 +30,8 @@ catalog:
   '@commitlint/types': 21.3.0
   '@eslint-community/eslint-plugin-eslint-comments': 4.8.1
   '@eslint/js': 10.0.1
-  '@fontsource-variable/bricolage-grotesque': 5.3.2
-  '@hookform/resolvers': 7.0.29
+  '@fontsource-variable/bricolage-grotesque': 6.0.2
+  '@hookform/resolvers': 7.1.0
   '@lhci/cli': 0.18.0
   '@playwright/test': 1.66.1
   '@protomaps/basemaps': 5.7.2
@@ -43,11 +43,11 @@ catalog:
   '@sentry/cli': 4.9.0
   '@sentry/core': 11.29.0
   '@size-limit/file': 14.3.0
-  '@storybook/addon-a11y': 11.1.0
-  '@storybook/addon-themes': 11.1.0
-  '@storybook/react-vite': 11.1.0
+  '@storybook/addon-a11y': 11.1.2
+  '@storybook/addon-themes': 11.1.2
+  '@storybook/react-vite': 11.1.2
   '@tailwindcss/vite': 4.3.5
-  '@tanstack/react-query': 5.108.9
+  '@tanstack/react-query': 5.109.0
   '@testing-library/jest-dom': 8.0.0
   '@testing-library/react': 16.3.3
   '@testing-library/user-event': 14.6.15
@@ -71,10 +71,10 @@ catalog:
   eslint-plugin-react-hooks: 7.1.1
   express: 5.3.0
   i18next: 27.2.17
-  isbot: 5.2.7
-  jscpd: 5.4.4
+  isbot: 5.2.10
+  jscpd: 5.5.0
   jsdom: 31.3.0
-  knip: 6.58.0
+  knip: 6.59.0
   lefthook: 2.3.3
   lucide-react: 1.96.0
   maplibre-gl: 6.23.1
@@ -86,7 +86,7 @@ catalog:
   pino-pretty: 13.2.0
   pmtiles: 4.5.0
   prettier: 3.10.3
-  radix-ui: 1.9.1
+  radix-ui: 1.10.1
   react: 19.3.1
   react-dom: 19.3.1
   react-email: 6.11.23
@@ -95,16 +95,16 @@ catalog:
   react-map-gl: 8.2.0
   react-router: 8.5.5
   size-limit: 14.3.0
-  storybook: 11.1.0
+  storybook: 11.1.2
   stripe: 23.4.0
   supertest: 7.3.2
   tailwindcss: 4.3.5
-  testcontainers: 12.2.3
+  testcontainers: 12.2.4
   tsup: 9.0.0
-  tsx: 4.23.16
-  turbo: 2.11.17
+  tsx: 4.23.17
+  turbo: 2.11.18
   typescript: 6.0.3
-  typescript-eslint: 8.77.0
+  typescript-eslint: 8.79.0
   uuid: 14.0.3
   vite: 8.4.6
   vitest: 5.1.2
