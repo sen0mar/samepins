@@ -4,7 +4,7 @@ import { stack } from './stack';
 
 const REAL_STRIPE = 'https://checkout.stripe.com';
 
-const errorSchema = z.object({ error: z.object({ message: z.string() }) });
+const errorSchema = z.object({ error: z.looseObject({ message: z.string() }) });
 
 interface Payment {
   priceCents: number;
@@ -41,11 +41,15 @@ async function payWithStripesTool(pageUrl: string, priceCents: number): Promise<
   const sessionId = /cs_test_\w+/.exec(pageUrl)?.[0];
   if (!sessionId) throw new Error('Stripe opened a page that is not for a test payment');
 
+  const path = `/v1/checkout/sessions/${sessionId}`;
+  const { customer_email: email } = await askStripe(z.object({ customer_email: z.email() }), path);
+
   const card = await askStripe(z.object({ id: z.string() }), '/v1/payment_methods', {
     type: 'card',
     'card[token]': 'tok_visa',
     'billing_details[name]': 'Robot',
-    'billing_details[email]': 'robot@example.com',
+    // Stripe refuses a card with another email than the buyer's.
+    'billing_details[email]': email,
     'billing_details[address][country]': 'FR',
   });
   await askStripe(z.object({}), `/v1/payment_pages/${sessionId}/confirm`, {
@@ -55,7 +59,7 @@ async function payWithStripesTool(pageUrl: string, priceCents: number): Promise<
 
   const session = z.object({ payment_status: z.literal('paid'), success_url: z.url() });
 
-  return (await askStripe(session, `/v1/checkout/sessions/${sessionId}`)).success_url;
+  return (await askStripe(session, path)).success_url;
 }
 
 /**
@@ -78,7 +82,9 @@ async function askStripe<Schema extends z.ZodType>(
 
   // The tool ends well whatever Stripe says, for example that the key may not do this.
   const refusal = errorSchema.safeParse(answer);
-  if (refusal.success) throw new Error(`Stripe refused ${path}: ${refusal.data.error.message}`);
+  if (refusal.success) {
+    throw new Error(`Stripe refused ${path}: ${JSON.stringify(refusal.data.error)}`);
+  }
 
   return schema.parse(answer);
 }

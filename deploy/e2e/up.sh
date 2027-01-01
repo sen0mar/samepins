@@ -43,7 +43,9 @@ fi
 
 compose() { docker compose --file "$here/compose.yaml" --file "$here/compose.$stripe-stripe.yaml" "$@"; }
 
+[ "${SKIP_BUILD:-}" = 1 ] || compose build
+
 compose down --volumes --remove-orphans
-compose up --detach --wait $([ "${SKIP_BUILD:-}" = 1 ] || echo --build)
+compose up --detach --wait
 
 echo "Samepins is up on http://127.0.0.1:8081, with the $stripe Stripe"
