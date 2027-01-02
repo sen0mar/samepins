@@ -1,4 +1,4 @@
-import { startCheckout, type GuideViewer, type Language } from '@samepins/shared';
+import type { GuideViewer, Language } from '@samepins/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiProblem, browserApi } from '~/lib/api';
 import { useSubmit } from '~/lib/submit';
@@ -18,7 +18,7 @@ export function useStartCheckout({ code, viewer, language, leaveFor }: StartChec
 
   return useSubmit(async ({ country }: BuyValues) => {
     try {
-      const { checkoutUrl } = await browserApi(startCheckout, {
+      const { checkoutUrl } = await browserApi('post', '/api/v1/checkout', {
         body: {
           guideCode: code,
           waiverTextId: viewer.waiverTextId,

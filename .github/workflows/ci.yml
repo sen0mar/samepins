@@ -159,7 +159,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter @samepins/web build-storybook
 
-  # Budgets: docs/frontend/quality.md "Performance budgets"; limits in apps/web/.size-limit.json.
+  # Budgets: docs/frontend/quality.md "Performance budgets"; limits in apps/web/.size-limit.js.
   bundle-size:
     name: bundle-size
     needs: changes

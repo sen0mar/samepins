@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../zod';
 
 /** A point on the globe. */
 export const locationSchema = z.object({

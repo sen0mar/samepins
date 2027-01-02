@@ -1,10 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { createApiClient } from '~/lib/api';
+import { checkAnswer, createApiClient } from '~/lib/api';
 import { server } from '~/test/msw';
 import { loadApiStatus } from './load-api-status';
 
-const api = createApiClient({ baseUrl: 'http://api.test', validateResponses: true });
+const api = createApiClient({ baseUrl: 'http://api.test', checkAnswer });
 const health = 'http://api.test/api/health';
 
 describe('loadApiStatus', () => {

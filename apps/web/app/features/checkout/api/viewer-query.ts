@@ -1,4 +1,4 @@
-import { getGuideViewer, type Language } from '@samepins/shared';
+import type { Language } from '@samepins/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { browserApi } from '~/lib/api';
 
@@ -6,7 +6,8 @@ import { browserApi } from '~/lib/api';
 export const viewerQuery = (code: string, locale: Language) =>
   queryOptions({
     queryKey: ['guide', code, 'viewer', locale],
-    queryFn: () => browserApi(getGuideViewer, { params: { code }, query: { locale } }),
+    queryFn: () =>
+      browserApi('get', '/api/v1/guides/:code/viewer', { params: { code }, query: { locale } }),
     staleTime: 0,
     retry: false,
   });

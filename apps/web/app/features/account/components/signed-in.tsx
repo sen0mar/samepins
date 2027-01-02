@@ -1,4 +1,3 @@
-import { signOut } from '@samepins/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +14,7 @@ export default function SignedIn() {
   const hasEnded = error instanceof ApiProblem && error.status === 401;
 
   const leave = useMutation({
-    mutationFn: () => browserApi(signOut),
+    mutationFn: () => browserApi('post', '/api/auth/sign-out'),
     onSuccess: forgetSignedIn,
   });
 

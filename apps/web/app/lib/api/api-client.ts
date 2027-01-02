@@ -1,52 +1,67 @@
-import { problemSchema, type RouteContract } from '@samepins/shared';
+import type { ApiContract } from '@samepins/shared';
 import type { z } from 'zod';
 import { ApiProblem } from './api-problem';
+import type { AnswerCheck } from './check-answer';
+import { readProblem } from './read-problem';
+
+type Method = ApiContract['method'];
+
+type PathOf<M extends Method> = Extract<ApiContract, { method: M }>['path'];
+
+type ContractAt<M extends Method, Path> = Extract<ApiContract, { method: M; path: Path }>;
 
 type Parsed<Schema> = Schema extends z.ZodType ? z.input<Schema> : never;
 
 /** What a call sends: the contract's params, query and body, each only if the contract has it. */
-type CallInput<Contract extends RouteContract> = {
-  [Key in 'params' | 'query' | 'body' as Contract[Key] extends z.ZodType ? Key : never]: Parsed<
-    Contract[Key]
-  >;
+type CallInput<Contract> = {
+  [
+    Key in 'params' | 'query' | 'body' as Contract extends Record<Key, z.ZodType> ? Key : never
+  ]: Contract extends Record<Key, z.ZodType> ? Parsed<Contract[Key]> : never;
 };
 
-export type ApiClient = <Contract extends RouteContract>(
-  contract: Contract,
-  ...input: keyof CallInput<Contract> extends never ? [] : [CallInput<Contract>]
-) => Promise<z.output<Contract['response']>>;
+/** `api('get', '/api/v1/me')`: both together name a contract, which gives the types of the rest. */
+export type ApiClient = <const M extends Method, const Path extends PathOf<M>>(
+  method: M,
+  path: Path,
+  ...input: keyof CallInput<ContractAt<M, Path>> extends never
+    ? []
+    : [CallInput<ContractAt<M, Path>>]
+) => Promise<z.output<ContractAt<M, Path>['response']>>;
 
 export interface ApiClientOptions {
   /** `''` in the browser (same site, through CloudFront), the API's in-cluster URL on the server. */
   baseUrl: string;
-  /** Check responses against the contract (dev and tests only, to keep the browser fast). */
-  validateResponses: boolean;
+  /** Without one the answer is trusted, to keep the browser fast. */
+  checkAnswer?: AnswerCheck | undefined;
 }
 
 /**
- * The only way the web app calls the API (docs/frontend/architecture.md "Data loading"): the
- * contract gives the method, path and types; a failure becomes an `ApiProblem`.
+ * The only way the web app calls the API (docs/frontend/architecture.md "Data loading"). It takes
+ * the contracts' types only, never the contracts: they would bring Zod into every page. A failure
+ * becomes an `ApiProblem`.
  */
-export function createApiClient({ baseUrl, validateResponses }: ApiClientOptions): ApiClient {
-  return async <Contract extends RouteContract>(
-    contract: Contract,
-    input?: CallInput<Contract>,
-  ) => {
-    const parts = (input ?? {}) as { params?: object; query?: object; body?: unknown };
-    const response = await send(baseUrl + urlOf(contract.path, parts), contract.method, parts.body);
+export function createApiClient({ baseUrl, checkAnswer }: ApiClientOptions): ApiClient {
+  const call = async (method: string, path: string, input: CallParts = {}): Promise<unknown> => {
+    const response = await send(baseUrl + urlOf(path, input), method, input.body);
 
     if (!response.ok) throw await problemFrom(response);
 
-    const body: unknown = await response.json();
+    const answer: unknown = await response.json();
 
-    return (validateResponses ? contract.response.parse(body) : body) as z.output<
-      Contract['response']
-    >;
+    return checkAnswer ? checkAnswer(method, path, answer) : answer;
   };
+
+  return call as ApiClient;
+}
+
+interface CallParts {
+  params?: object;
+  query?: object;
+  body?: unknown;
 }
 
 /** `/guides/:code` + `{ code: 'x' }` + query → `/guides/x?…`. */
-function urlOf(path: string, { params = {}, query = {} }: { params?: object; query?: object }) {
+function urlOf(path: string, { params = {}, query = {} }: CallParts) {
   const filled = path.replace(/:(\w+)/g, (_, name: string) =>
     encodeURIComponent(String((params as Record<string, unknown>)[name])),
   );
@@ -73,7 +88,7 @@ async function send(url: string, method: string, body: unknown): Promise<Respons
 
 /** A problem+json body becomes the ApiProblem's details; any other body keeps just the status. */
 async function problemFrom(response: Response): Promise<ApiProblem> {
-  const parsed = problemSchema.safeParse(await response.json().catch(() => null));
+  const body: unknown = await response.json().catch(() => null);
 
-  return new ApiProblem(response.status, parsed.success ? parsed.data : undefined);
+  return new ApiProblem(response.status, readProblem(body));
 }

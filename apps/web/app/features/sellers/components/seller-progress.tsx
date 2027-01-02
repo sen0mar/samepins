@@ -1,4 +1,4 @@
-import { createOnboardingLink, type Language, type SellerStatus } from '@samepins/shared';
+import type { Language, SellerStatus } from '@samepins/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
@@ -91,7 +91,7 @@ function CheckAgain() {
 function ContinueSetup({ language, leaveFor }: Pick<SellerProgressProps, 'language' | 'leaveFor'>) {
   const { t } = useTranslation('sell');
   const { submit, submitting, problem } = useSubmit(async () => {
-    const { onboardingUrl } = await browserApi(createOnboardingLink, {
+    const { onboardingUrl } = await browserApi('post', '/api/v1/seller/onboarding-link', {
       body: { locale: language },
     });
     leaveFor(onboardingUrl);

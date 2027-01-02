@@ -1,19 +1,10 @@
 import type { ErrorTracker } from '@samepins/error-tracking/server';
 import { isRouteErrorResponse } from 'react-router';
-import { z } from 'zod';
 import { ApiProblem } from '~/lib/api';
-import { ERROR_ALLOWANCE_PATH } from './error-allowance';
 import type { ErrorSettings } from './error-settings';
+import { maySend } from './may-send';
 
 type Report = ErrorTracker['report'];
-
-/** Our web server counts the errors of all visitors. */
-async function maySend(name: string): Promise<boolean> {
-  const response = await fetch(`${ERROR_ALLOWANCE_PATH}${name}`);
-  const answer: unknown = await response.json();
-
-  return z.object({ maySend: z.boolean() }).parse(answer).maySend;
-}
 
 /** Its own file, which most visits never need. */
 async function loadTracker({ dsn, release }: ErrorSettings): Promise<Report> {

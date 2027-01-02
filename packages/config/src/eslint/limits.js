@@ -16,7 +16,7 @@ export const LIMITS = {
 };
 
 /** Tool config files (eslint.config.js, vitest.config.ts…). */
-export const CONFIG_FILES = ['**/*.config.{js,ts,mjs,cjs}'];
+export const CONFIG_FILES = ['**/*.config.{js,ts,mjs,cjs}', '**/.size-limit.js'];
 
 export const TEST_FILES = ['**/*.test.{ts,tsx}'];
 

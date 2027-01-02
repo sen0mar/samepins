@@ -1,5 +1,4 @@
 // Zod schemas, types, constants and pure helpers shared by every app (route contracts in src/contracts).
-import './zod-config';
 
 export {
   ACCOUNT_MIN_AGE,
@@ -25,7 +24,7 @@ export {
   type StopCategory,
   type TravelStyle,
 } from './constants/guides';
-export { DEFAULT_LANGUAGE, LANGUAGES, languageSchema, type Language } from './constants/languages';
+export { DEFAULT_LANGUAGE, LANGUAGES, type Language } from './constants/languages';
 export { LEGAL_TEXT_KINDS, type LegalTextKind } from './constants/legal-texts';
 export { MAP_ASSETS, MAP_TILES, MAP_VERSION } from './constants/map';
 export { OPERATOR } from './constants/operator';
@@ -70,6 +69,7 @@ export {
   type SaleTerms,
 } from './money/sale-split';
 export { guidePath, readerPath, slugOf } from './slug';
+export { languageSchema } from './schemas/language';
 export { locationSchema } from './schemas/location';
 export { photoReadySchema, type PhotoReady } from './schemas/photo-ready';
 export { problemSchema, type Problem } from './schemas/problem';

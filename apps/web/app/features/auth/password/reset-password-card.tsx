@@ -1,4 +1,4 @@
-import { RESET_LINK_MINUTES, resetPassword } from '@samepins/shared';
+import { RESET_LINK_MINUTES } from '@samepins/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
@@ -49,7 +49,7 @@ export function ResetPasswordCard({ token, signInPath, forgotPath }: ResetPasswo
 
   const choose = async (newPassword: string) => {
     try {
-      await browserApi(resetPassword, { body: { token, newPassword } });
+      await browserApi('post', '/api/auth/reset-password', { body: { token, newPassword } });
     } catch (error) {
       if (!(error instanceof ApiProblem) || error.code !== 'INVALID_RESET_LINK') throw error;
 

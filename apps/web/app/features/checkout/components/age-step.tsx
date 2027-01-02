@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { setBirthDate } from '@samepins/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +22,10 @@ export function AgeStep() {
   });
 
   const { submit, submitting, problem } = useSubmit(async (body: { birthDate: string }) => {
-    queryClient.setQueryData(meQuery.queryKey, await browserApi(setBirthDate, { body }));
+    queryClient.setQueryData(
+      meQuery.queryKey,
+      await browserApi('put', '/api/v1/me/birth-date', { body }),
+    );
     await queryClient.invalidateQueries({ queryKey: ['guide'] });
   });
 

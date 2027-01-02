@@ -30,7 +30,7 @@ export * from './photos';
 export { getMe, setBirthDate, type Me } from './profiles';
 export * from './sellers';
 
-/** Every route contract, for the OpenAPI document. */
+/** Every route contract: the OpenAPI document and the web's API client know only these. */
 export const allContracts = [
   getHealth,
   giveSignUpConsent,
@@ -59,3 +59,5 @@ export const allContracts = [
   getPhotos,
   deletePhoto,
 ];
+
+export type ApiContract = (typeof allContracts)[number];

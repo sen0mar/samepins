@@ -1,6 +1,6 @@
-import { z } from 'zod';
-import { languageSchema } from '../constants/languages';
 import { USER_ROLES } from '../constants/people';
+import { languageSchema } from '../schemas/language';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 /** The signed-in person, as they see themselves. */

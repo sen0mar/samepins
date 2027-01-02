@@ -1,4 +1,4 @@
-import { getPhotos, PHOTO_IDS_MAX, type PhotoStatus } from '@samepins/shared';
+import { PHOTO_IDS_MAX, type PhotoStatus } from '@samepins/shared';
 import { browserApi } from '~/lib/api';
 import { PhotoProblem } from './photo-problem';
 
@@ -36,7 +36,7 @@ export function createPhotoWatch({ onReady, onFailed }: WatchCallbacks) {
 
     try {
       const ids = asked.map(([, { photoId }]) => photoId).join(',');
-      const { photos } = await browserApi(getPhotos, { query: { ids } });
+      const { photos } = await browserApi('get', '/api/v1/photos', { query: { ids } });
 
       for (const [key, watching] of asked) {
         const photo = photos.find(({ id }) => id === watching.photoId);

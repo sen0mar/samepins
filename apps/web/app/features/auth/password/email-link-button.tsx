@@ -1,4 +1,4 @@
-import { RESET_LINK_MINUTES, requestPasswordReset, type Language } from '@samepins/shared';
+import { RESET_LINK_MINUTES, type Language } from '@samepins/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
@@ -22,7 +22,7 @@ export function EmailLinkButton({ email, language, siteKey, label }: EmailLinkBu
   const [isSent, setIsSent] = useState(false);
   const { submit, submitting, problem } = useSubmit(async () => {
     const captchaToken = await getToken();
-    await browserApi(requestPasswordReset, { body: { email, captchaToken } });
+    await browserApi('post', '/api/auth/request-password-reset', { body: { email, captchaToken } });
     setIsSent(true);
   });
 

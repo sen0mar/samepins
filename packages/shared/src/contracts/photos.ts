@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import {
   PHOTO_CONTENT_TYPES,
   PHOTO_IDS_MAX,
@@ -8,6 +7,7 @@ import {
 } from '../constants/photos';
 import { doneSchema } from '../schemas/done';
 import { locationSchema } from '../schemas/location';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 /** Where to send the file, and the form fields that allow it, for 5 minutes. Only the first file counts. */

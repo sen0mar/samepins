@@ -1,12 +1,4 @@
-import {
-  getMe,
-  giveSignUpConsent,
-  sendVerificationCode,
-  signIn,
-  signUp,
-  verifyEmail,
-  type Language,
-} from '@samepins/shared';
+import type { Language } from '@samepins/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiProblem, browserApi } from '~/lib/api';
@@ -50,7 +42,7 @@ export function useSignInFlow({ language, getToken }: SignInFlowOptions): SignIn
 
   const enter = async () => {
     try {
-      queryClient.setQueryData(meQuery.queryKey, await browserApi(getMe));
+      queryClient.setQueryData(meQuery.queryKey, await browserApi('get', '/api/v1/me'));
     } catch (error) {
       if (!hasCode(error, 'PROFILE_INCOMPLETE')) throw error;
 
@@ -63,7 +55,7 @@ export function useSignInFlow({ language, getToken }: SignInFlowOptions): SignIn
 
   const giveConsent = async () => {
     const terms = await queryClient.query({ ...termsQuery(language), staleTime: 0 });
-    await browserApi(giveSignUpConsent, {
+    await browserApi('post', '/api/v1/auth/signup-consent', {
       body: { termsTextId: terms.id, ageConfirmed: true, locale: language },
     });
   };
@@ -75,7 +67,9 @@ export function useSignInFlow({ language, getToken }: SignInFlowOptions): SignIn
     signIn: async ({ email, password }) => {
       try {
         const captchaToken = await getToken();
-        await browserApi(signIn, { body: { email, password, captchaToken } });
+        await browserApi('post', '/api/auth/sign-in/email', {
+          body: { email, password, captchaToken },
+        });
       } catch (error) {
         if (!hasCode(error, 'EMAIL_NOT_VERIFIED')) throw error;
 
@@ -88,7 +82,9 @@ export function useSignInFlow({ language, getToken }: SignInFlowOptions): SignIn
 
     createAccount: async ({ name, email, password }) => {
       const captchaToken = await getToken();
-      await browserApi(signUp, { body: { name, email, password, captchaToken } });
+      await browserApi('post', '/api/auth/sign-up/email', {
+        body: { name, email, password, captchaToken },
+      });
 
       setStep({ name: 'code', email, password });
     },
@@ -97,7 +93,9 @@ export function useSignInFlow({ language, getToken }: SignInFlowOptions): SignIn
       if (step.name !== 'code') return;
 
       const { email, password } = step;
-      await browserApi(verifyEmail, { body: { email, password, code } });
+      await browserApi('post', '/api/auth/email-otp/verify-email', {
+        body: { email, password, code },
+      });
       await enter();
     },
 
@@ -105,7 +103,9 @@ export function useSignInFlow({ language, getToken }: SignInFlowOptions): SignIn
       if (step.name !== 'code') return;
 
       const captchaToken = await getToken();
-      await browserApi(sendVerificationCode, { body: { email: step.email, captchaToken } });
+      await browserApi('post', '/api/auth/email-otp/send-verification-otp', {
+        body: { email: step.email, captchaToken },
+      });
     },
 
     finishAccount: enter,

@@ -1,53 +1,70 @@
-import { defineContract, getHealth } from '@samepins/shared';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
 import { server } from '~/test/msw';
 import { createApiClient } from './api-client';
 import { ApiProblem } from './api-problem';
+import { checkAnswer } from './check-answer';
 
 const BASE = 'http://api.test';
 
-const api = createApiClient({ baseUrl: BASE, validateResponses: true });
+const api = createApiClient({ baseUrl: BASE, checkAnswer });
 
-const renameGuide = defineContract({
-  method: 'patch',
-  path: '/api/v1/guides/:code',
-  auth: 'public',
-  summary: 'test contract',
-  params: z.object({ code: z.string() }),
-  query: z.object({ lang: z.string() }),
-  body: z.object({ title: z.string() }),
-  response: z.object({ title: z.string() }),
-});
+const trusting = createApiClient({ baseUrl: BASE });
 
 const problem = (status: number, body: object) =>
   HttpResponse.json(body, { status, headers: { 'Content-Type': 'application/problem+json' } });
 
 describe('createApiClient', () => {
-  it('calls the contract path and returns the parsed body', async () => {
+  it('calls the path of a contract and returns the parsed body', async () => {
     server.use(http.get(`${BASE}/api/health`, () => HttpResponse.json({ status: 'ok' })));
 
-    await expect(api(getHealth)).resolves.toEqual({ status: 'ok' });
+    await expect(api('get', '/api/health')).resolves.toEqual({ status: 'ok' });
   });
 
-  it('fills path params, the query string and a JSON body', async () => {
+  it('fills path params and the query string', async () => {
     server.use(
-      http.patch(`${BASE}/api/v1/guides/:code`, async ({ params, request }) => {
-        const { title } = (await request.json()) as { title: string };
-        const lang = new URL(request.url).searchParams.get('lang') ?? '';
-
-        return HttpResponse.json({ title: `${String(params['code'])} ${lang} ${title}` });
-      }),
+      http.get(`${BASE}/api/v1/guides/:code/viewer`, ({ params, request }) =>
+        HttpResponse.json({ code: params['code'], search: new URL(request.url).search }),
+      ),
     );
 
-    const result = await api(renameGuide, {
+    const result = await trusting('get', '/api/v1/guides/:code/viewer', {
       params: { code: 'a b' },
-      query: { lang: 'es' },
-      body: { title: 'Kyoto' },
+      query: { locale: 'es' },
     });
 
-    expect(result).toEqual({ title: 'a b es Kyoto' });
+    expect(result).toEqual({ code: 'a b', search: '?locale=es' });
+  });
+
+  it('sends a JSON body', async () => {
+    server.use(
+      http.put(`${BASE}/api/v1/me/birth-date`, async ({ request }) =>
+        HttpResponse.json({
+          type: request.headers.get('Content-Type'),
+          sent: await request.json(),
+        }),
+      ),
+    );
+
+    const body = { birthDate: '1990-01-31' };
+
+    await expect(trusting('put', '/api/v1/me/birth-date', { body })).resolves.toEqual({
+      type: 'application/json',
+      sent: body,
+    });
+  });
+
+  it('only knows the addresses and the input of the contracts', () => {
+    const mistakes = () => [
+      // @ts-expect-error -- no contract has this address
+      api('get', '/api/v1/nowhere'),
+      // @ts-expect-error -- the contract of this address has another method
+      api('post', '/api/health'),
+      // @ts-expect-error -- its contract asks for a body
+      api('put', '/api/v1/me/birth-date'),
+    ];
+
+    expect(mistakes).toBeTypeOf('function');
   });
 
   it('turns a problem response into an ApiProblem', async () => {
@@ -63,7 +80,7 @@ describe('createApiClient', () => {
       ),
     );
 
-    const failure = await api(getHealth).catch((error: unknown) => error);
+    const failure = await api('get', '/api/health').catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(ApiProblem);
     expect(failure).toMatchObject({ status: 503, code: 'SERVICE_UNAVAILABLE', requestId: 'req-1' });
@@ -74,25 +91,27 @@ describe('createApiClient', () => {
       http.get(`${BASE}/api/health`, () => new HttpResponse('Bad gateway', { status: 502 })),
     );
 
-    await expect(api(getHealth)).rejects.toMatchObject({ status: 502, code: undefined });
+    await expect(api('get', '/api/health')).rejects.toMatchObject({ status: 502, code: undefined });
   });
 
   it('reports status 0 when the API cannot be reached', async () => {
     server.use(http.get(`${BASE}/api/health`, () => HttpResponse.error()));
 
-    await expect(api(getHealth)).rejects.toMatchObject({ name: 'ApiProblem', status: 0 });
+    await expect(api('get', '/api/health')).rejects.toMatchObject({
+      name: 'ApiProblem',
+      status: 0,
+    });
   });
 
   it('rejects a response that breaks the contract when validating', async () => {
     server.use(http.get(`${BASE}/api/health`, () => HttpResponse.json({ status: 'maybe' })));
 
-    await expect(api(getHealth)).rejects.toThrow();
+    await expect(api('get', '/api/health')).rejects.toThrow();
   });
 
   it('trusts the response when not validating', async () => {
-    const fast = createApiClient({ baseUrl: BASE, validateResponses: false });
     server.use(http.get(`${BASE}/api/health`, () => HttpResponse.json({ status: 'maybe' })));
 
-    await expect(fast(getHealth)).resolves.toEqual({ status: 'maybe' });
+    await expect(trusting('get', '/api/health')).resolves.toEqual({ status: 'maybe' });
   });
 });

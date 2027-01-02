@@ -1,5 +1,3 @@
-import { z } from 'zod';
-import { languageSchema } from '../constants/languages';
 import {
   captchaTokenSchema,
   displayNameSchema,
@@ -10,6 +8,8 @@ import {
   verificationCodeSchema,
 } from '../schemas/accounts';
 import { doneSchema } from '../schemas/done';
+import { languageSchema } from '../schemas/language';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 /** "I'm 15 or older and accept the Terms", kept in a signed cookie until the account exists. */

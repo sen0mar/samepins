@@ -11,11 +11,17 @@ const API_URL = process.env['API_URL'] ?? 'http://127.0.0.1:3000';
  * across releases that don't change it. A library only some pages use must not be listed here.
  */
 const EVERY_PAGE =
-  /node_modules\/(react|react-dom|scheduler|react-router|zod|i18next|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
+  /node_modules\/(react|react-dom|scheduler|react-router|i18next|clsx|class-variance-authority|@radix-ui\/react-slot)\//;
 
-/** The same for our own small files: one instead of ten, each with its own header. */
+/**
+ * For forms and contracts, never for public pages. In a file of its own, or it joins one that they may
+ * need one day, like the text field's.
+ */
+const ZOD = /node_modules\/zod\//;
+
+/** Our own small files that every page needs: one instead of ten, each with its own header. */
 const OURS =
-  /(packages\/i18n\/src\/resources|packages\/shared\/src\/(localized-path|contracts\/contract|constants\/(languages|countries|sellers|accounts))|apps\/web\/app\/(lib\/(i18n|session|theme|api|errors|error-tracking|map-style-on-page|utils)|components\/ui\/(button|badge|card)))\b/;
+  /(packages\/i18n\/src\/resources|packages\/shared\/src\/(localized-path|constants\/(languages|countries|sellers|accounts))|apps\/web\/app\/(lib\/(i18n|session|theme|api|errors|error-tracking|map-style-on-page|utils)|components\/ui\/(button|badge|card)))\b/;
 
 /**
  * What the guide page and the reader share. With a name of its own, or it takes the one of a file in
@@ -50,6 +56,7 @@ export default defineConfig({
               groups: [
                 { name: 'libraries', test: EVERY_PAGE },
                 { name: 'every-page', test: OURS },
+                { name: 'zod', test: ZOD },
                 { name: 'trip', test: TRIP },
               ],
             },

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { requestPasswordReset, type Language } from '@samepins/shared';
+import type { Language } from '@samepins/shared';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,7 @@ export function ForgotPasswordCard({ language, siteKey, signInPath }: ForgotPass
   const [sentTo, setSentTo] = useState<string>();
   const { submit, submitting, problem } = useSubmit(async ({ email }: { email: string }) => {
     const captchaToken = await getToken();
-    await browserApi(requestPasswordReset, { body: { email, captchaToken } });
+    await browserApi('post', '/api/auth/request-password-reset', { body: { email, captchaToken } });
     setSentTo(email);
   });
   const { register, handleSubmit, formState } = useForm({

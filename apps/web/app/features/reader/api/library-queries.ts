@@ -1,4 +1,3 @@
-import { getLibrary, getLibraryGuide, getPurchase } from '@samepins/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { ApiProblem, browserApi } from '~/lib/api';
 
@@ -14,7 +13,7 @@ const retry = (failures: number, error: Error) => !isRefused(error) && failures 
 
 export const libraryQuery = queryOptions({
   queryKey: ['library'],
-  queryFn: () => browserApi(getLibrary),
+  queryFn: () => browserApi('get', '/api/v1/library'),
   retry,
 });
 
@@ -22,7 +21,7 @@ export const libraryQuery = queryOptions({
 export const libraryGuideQuery = (code: string) =>
   queryOptions({
     queryKey: ['library', code],
-    queryFn: () => browserApi(getLibraryGuide, { params: { code } }),
+    queryFn: () => browserApi('get', '/api/v1/library/guides/:code', { params: { code } }),
     staleTime: HOUR_MS,
     retry,
   });
@@ -30,7 +29,7 @@ export const libraryGuideQuery = (code: string) =>
 export const purchaseQuery = (id: string) =>
   queryOptions({
     queryKey: ['purchase', id],
-    queryFn: () => browserApi(getPurchase, { params: { id } }),
+    queryFn: () => browserApi('get', '/api/v1/purchases/:id', { params: { id } }),
     staleTime: 0,
     // It is asked again and again anyway.
     retry: false,

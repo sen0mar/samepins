@@ -1,4 +1,3 @@
-import { getHealth } from '@samepins/shared';
 import { ApiProblem, type ApiClient } from '~/lib/api';
 import { describeProblem, type ErrorDescription } from '~/lib/errors';
 
@@ -8,7 +7,7 @@ export type ApiHealth = { status: 'up' } | { status: 'down'; error: ErrorDescrip
 /** Asks `/api/health`; any failure (problem response or unreachable) means "down". */
 export async function loadApiStatus(api: ApiClient): Promise<ApiHealth> {
   try {
-    await api(getHealth);
+    await api('get', '/api/health');
 
     return { status: 'up' };
   } catch (error) {

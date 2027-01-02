@@ -1,4 +1,4 @@
-import { createPhotoUpload, deletePhoto, type PHOTO_PURPOSES } from '@samepins/shared';
+import type { PHOTO_PURPOSES } from '@samepins/shared';
 import { browserApi } from '~/lib/api';
 import { postFile } from './post-file';
 import { preparePhoto } from './prepare-photo';
@@ -32,7 +32,7 @@ export async function sendPhoto(
   signal.throwIfAborted();
 
   onState({ step: 'uploading', percent: 0 });
-  const upload = await browserApi(createPhotoUpload, {
+  const upload = await browserApi('post', '/api/v1/photos/uploads', {
     body: { purpose, contentType, bytes: file.size },
   });
   job.photoId = upload.photoId;
@@ -54,5 +54,7 @@ export async function discard(job: Job): Promise<void> {
   if (!photoId) return;
 
   delete job.photoId;
-  await browserApi(deletePhoto, { params: { id: photoId } }).catch(() => undefined);
+  await browserApi('delete', '/api/v1/photos/:id', { params: { id: photoId } }).catch(
+    () => undefined,
+  );
 }
