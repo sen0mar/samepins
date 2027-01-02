@@ -6,13 +6,13 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
-  name: release-dca132c39922bfce5074770dcfa352e9de5d1de1
+  name: release-3c1578ccd89dccd8d28070d419f840bfc06e190b
   namespace: flux-system
 spec:
   url: https://github.com/sen0mar/samepins
   ref:
     branch: main
-    commit: dca132c39922bfce5074770dcfa352e9de5d1de1
+    commit: 3c1578ccd89dccd8d28070d419f840bfc06e190b
   interval: 1h
   ignore: |
     /*
@@ -34,15 +34,16 @@ spec:
     - name: database
   sourceRef:
     kind: GitRepository
-    name: release-dca132c39922bfce5074770dcfa352e9de5d1de1
+    name: release-3c1578ccd89dccd8d28070d419f840bfc06e190b
   path: ./deploy/app
   postBuild:
     substitute:
-      RELEASE_COMMIT: dca132c39922bfce5074770dcfa352e9de5d1de1
-      API_IMAGE_TAG: dca132c39922bfce5074770dcfa352e9de5d1de1@sha256:1340049bbe42b8a559e03d7c265d1c305d2687559bb7d7b65e1ea4d32997019d
-      WEB_IMAGE_TAG: dca132c39922bfce5074770dcfa352e9de5d1de1@sha256:17f4e17eff0460f4d956a3609c0033f139c80e2a3dfbe7542c6bb2b0e2fe2f40
+      RELEASE_COMMIT: 3c1578ccd89dccd8d28070d419f840bfc06e190b
+      API_IMAGE_TAG: 3c1578ccd89dccd8d28070d419f840bfc06e190b@sha256:b472377586212d14c20dd75c1ab59933e792b80873770d73bfa427bdb0842f31
+      WEB_IMAGE_TAG: 3c1578ccd89dccd8d28070d419f840bfc06e190b@sha256:094d84661f41164f446a0e4887f93e88d0d0dbcb70592175b837504eb57a855a
       # Not for Flux: release.yml moves the Lambda's `live` to this version.
-      TILES_LAMBDA_VERSION: '10'
+      TILES_LAMBDA_VERSION: '12'
+      PHOTO_LAMBDA_VERSION: '2'
   interval: 10m
   retryInterval: 1m
   timeout: 20m
