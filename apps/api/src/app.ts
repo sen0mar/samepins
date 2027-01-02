@@ -6,11 +6,19 @@ import express, { Router, type Express } from 'express';
 import type { LeakedPasswords } from './integrations/pwned-passwords';
 import type { LinkSigner } from './integrations/cloudfront';
 import type { PhotoStorage } from './integrations/photos';
+import type { PlaceSearch } from './integrations/photon';
 import type { StripeMode, StripeModes } from './integrations/stripe';
 import type { BotCheck } from './integrations/turnstile';
 import { createAuth } from './modules/auth';
 import { checkoutRoutes, createCheckoutService, createViewerService } from './modules/checkout';
-import { createGuideContents, createGuidePreviews, guidePreviewRoutes } from './modules/guides';
+import { createFx, fxRoutes } from './modules/fx';
+import {
+  createEditor,
+  createGuideContents,
+  createGuidePreviews,
+  editorRoutes,
+  guidePreviewRoutes,
+} from './modules/guides';
 import { healthRoutes, probeRouter, type HealthService } from './modules/health';
 import { createLegal, legalRoutes } from './modules/legal';
 import {
@@ -19,7 +27,15 @@ import {
   type SendJob,
   type WaitingEmail,
 } from './modules/notifications';
-import { createPhotoLinks, createPhotos, photosRoutes, type Photos } from './modules/photos';
+import {
+  createPhotoLinks,
+  type PhotoLinks,
+  createPhotos,
+  photosInUse,
+  photosRoutes,
+  type Photos,
+} from './modules/photos';
+import { createPlaces, placesRoutes } from './modules/places';
 import { createProfiles, profilesRoutes } from './modules/profiles';
 import {
   createLibrary,
@@ -30,10 +46,10 @@ import {
 } from './modules/purchases';
 import { createSellers, sellersRoutes } from './modules/sellers';
 import { createWebhooks, webhooksRouter } from './modules/webhooks';
-import { mountRoutes } from './shared/contract';
+import { mountRoutes, type ImplementedRoute } from './shared/contract';
 import { notFound, problemHandler, type ProblemHandlerDeps } from './shared/errors';
 import { buildOpenApiDocument } from './shared/openapi';
-import { createRateLimiter } from './shared/rate-limit';
+import { createRateLimiter, type RateLimiter } from './shared/rate-limit';
 import { requestLogger } from './shared/request-logger';
 import { onlyFromOurSite } from './shared/same-site';
 
@@ -56,6 +72,7 @@ export interface AppDeps extends ProblemHandlerDeps {
   signLink?: LinkSigner | undefined;
   /** Undefined where photos can't be sent. */
   photoStorage?: PhotoStorage | undefined;
+  placeSearch: PlaceSearch;
   /** Where everyone is on a laptop, which has no CloudFront. */
   devViewerCountry?: string | undefined;
 }
@@ -147,6 +164,7 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
       ...purchasesRoutes(purchases),
       ...libraryRoutes(library),
       ...photosRoutes(photos),
+      ...buildEditor({ ...deps, db, limiter, photoLinks }),
     ],
     auth.authenticate,
   );
@@ -164,4 +182,20 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
     contentOf,
     readPhotoResult: photos.readResult,
   };
+}
+
+interface EditorParts extends Pick<AppDeps, 'db' | 'placeSearch'> {
+  limiter: RateLimiter;
+  photoLinks: PhotoLinks;
+}
+
+/** What a seller makes a guide with. */
+function buildEditor({ db, placeSearch, limiter, photoLinks }: EditorParts): ImplementedRoute[] {
+  const fx = createFx(db);
+
+  return [
+    ...editorRoutes(createEditor({ db, photos: photosInUse, photoLinks, toEuros: fx.inEuros })),
+    ...fxRoutes(fx),
+    ...placesRoutes(createPlaces({ placeSearch, limiter })),
+  ];
 }

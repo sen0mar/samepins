@@ -14,8 +14,8 @@ apps/api/src/
   integrations/          stripe/ s3/ sqs/ email/ (SES) cloudfront/ photon/ ecb/ turnstile/ pwned-passwords/
                          each = interface + real adapter (+ in-memory fake in packages/test-utils)
   modules/<name>/        <name>.routes.ts → <name>.service.ts → <name>.repository.ts,
-                         *.job.ts / *.consumer.ts / *.cron.ts, index.ts (the only public file)
-  jobs/                  runners only: SQS loop, pg-boss registration, cron registry
+                         *.job.ts / *.consumer.ts ~~/ *.cron.ts~~, index.ts (the only public file)
+  jobs/                  runners only: ~~SQS loop, pg-boss registration,~~ the CronJobs that `cli.ts` knows
 packages/shared/src/
   contracts/<module>.ts  route contracts (Zod)
   schemas/               shared Zod objects (guide, stop, money, problem, photo-ready message…)
@@ -36,7 +36,7 @@ A folder with more than ~12 files is split into subfolders, each with its own `i
 | 1 | `fx` | ECB rates, conversion to EUR; ~~nightly fetch~~ → fetch on weekdays at 17:00 | 0 |
 | 1 | `profiles` | Profile, handles + `handle_history`, birth date, country, suspension state | 0, audit |
 | 1 | `photos` | Presigned uploads, photo-ready consumer, status, signed URLs, erasure, orphan cleanup | 0, audit |
-| 1 | `places` | Place search proxy (Photon → Amazon Location fallback), in-memory cache | 0 |
+| 1 | `places` | Place search proxy (Photon → Amazon Location fallback, not built), in-memory cache. Built (2 Jan 2027): Photon gets the text, the language and a rough area (about 10 km), nothing about who asks. It has no Spanish or Italian names: those searches get the English ones |
 | 2 | `auth` | Better Auth instance, hooks (profile creation, consent, suspension), `requireUser/Role` guards | 1 |
 | 2 | `notifications` | `enqueue()` into `email_log` + pg-boss, rendering, SES send | 1 |
 | 2 | `sellers` | Seller account, Stripe onboarding/status, dashboard, yearly summary, Trusted badge job | 1, notifications |

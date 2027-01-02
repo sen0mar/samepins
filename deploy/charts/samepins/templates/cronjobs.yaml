@@ -1,0 +1,40 @@
+{{- /*
+What runs on a schedule (docs/backend/async-and-emails.md "CronJobs"): `node dist/cli.js <job>` of the API
+image. The server has little memory left, so they never start together, nor with the backup
+(02:15 UTC, in the postgres chart).
+*/ -}}
+{{- $databaseEnv := include "samepins.dbSecretEnv" (dict "root" $ "name" "DATABASE_URL" "key" "app-url") }}
+{{- $databaseLabel := dict .Values.database.clientLabel "true" }}
+{{- range $name, $job := .Values.cronJobs }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $name }}
+  labels: {{- include "samepins.labels" (dict "root" $ "component" $name) | nindent 4 }}
+spec:
+  schedule: {{ $job.schedule | quote }}
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  # The server was off, or busy, at that time: still run it up to this much later.
+  startingDeadlineSeconds: {{ $job.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template: {{- include "samepins.jobPod" (dict "root" $ "name" $name "entry" "cli.js" "argument" $name "env" $databaseEnv "podLabels" $databaseLabel "resources" $job.resources) | nindent 8 }}
+---
+{{- end }}
+# They accept nothing. All reach Postgres (its own chart); only this one goes out, to the European
+# Central Bank.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fx-rates
+  labels: {{- include "samepins.labels" (dict "root" $ "component" "fx-rates") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "samepins.selector" (dict "root" $ "component" "fx-rates") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  egress: {{- include "samepins.internetEgress" . | nindent 4 }}

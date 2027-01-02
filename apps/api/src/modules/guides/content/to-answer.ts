@@ -60,7 +60,7 @@ export function toStops(rows: StopRow[], photos: StopPhotoRow[], linksOf: LinksO
   }));
 }
 
-function priceOf(stop: StopRow['stop']): GuideStop['price'] {
+export function priceOf(stop: StopRow['stop']): GuideStop['price'] {
   const { priceAmountMinor: amountMinor, priceCurrency: currency, priceEurCents: eurCents } = stop;
 
   return amountMinor === null || !currency ? null : { amountMinor, currency, eurCents };

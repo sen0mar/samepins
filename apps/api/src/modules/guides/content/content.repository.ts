@@ -4,7 +4,7 @@ import {
   guideStops,
   guideVersions,
   photos,
-  type Db,
+  type DbOrTx,
 } from '@samepins/db';
 import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm';
 
@@ -25,14 +25,19 @@ const photoColumns = {
 };
 
 /** The content of a version. Who may see how much of it is up to whoever asks. */
-export function createContentRepository(db: Db) {
+export function createContentRepository(db: DbOrTx) {
   return {
     findVersions: (ids: string[]) =>
       db.select().from(guideVersions).where(inArray(guideVersions.id, ids)),
 
     findDays: (versionId: string) =>
       db
-        .select({ number: guideDays.dayNumber, title: guideDays.title, notes: guideDays.notes })
+        .select({
+          id: guideDays.id,
+          number: guideDays.dayNumber,
+          title: guideDays.title,
+          notes: guideDays.notes,
+        })
         .from(guideDays)
         .where(eq(guideDays.versionId, versionId))
         .orderBy(asc(guideDays.dayNumber)),
@@ -51,13 +56,20 @@ export function createContentRepository(db: Db) {
         )
         .orderBy(asc(guideDays.dayNumber), asc(guideStops.position)),
 
-    findStopPhotos: (versionId: string) =>
+    /** Of every stop, or of one. */
+    findStopPhotos: (versionId: string, stopId?: string) =>
       db
         .select({ stopId: guideStopPhotos.stopId, ...photoColumns })
         .from(guideStopPhotos)
         .innerJoin(guideStops, eq(guideStops.id, guideStopPhotos.stopId))
         .innerJoin(photos, eq(photos.id, guideStopPhotos.photoId))
-        .where(and(eq(guideStops.versionId, versionId), eq(photos.status, 'ready')))
+        .where(
+          and(
+            eq(guideStops.versionId, versionId),
+            stopId ? eq(guideStops.id, stopId) : undefined,
+            eq(photos.status, 'ready'),
+          ),
+        )
         .orderBy(asc(guideStopPhotos.position)),
 
     findPhotos: (ids: string[]) =>

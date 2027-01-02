@@ -35,6 +35,22 @@ describe('runJob', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
+  it.each([
+    ['inside another error', () => new TypeError('fetch failed', { cause: refused() }), 2],
+    ['not at all', () => new Error('wrong', { cause: new Error('really wrong') }), 1],
+  ])('looks for the reason: %s', async (_where, error, expected) => {
+    let calls = 0;
+    const job = () => {
+      calls += 1;
+
+      return calls === 1 ? Promise.reject(error()) : Promise.resolve();
+    };
+
+    await runJob('test', job, { env: {}, logger, retryDelayMs: 1 });
+
+    expect(calls).toBe(expected);
+  });
+
   it('gives up after the last retry', async () => {
     let calls = 0;
     const job = () => {

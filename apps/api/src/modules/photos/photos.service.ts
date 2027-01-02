@@ -24,8 +24,6 @@ export interface PhotosService {
   /** How someone's own photos are doing. Ids that aren't theirs are left out. */
   statusOf: (ownerId: string, ids: string[]) => Promise<PhotoStatus[]>;
   delete: (key: PhotoKey) => Promise<void>;
-  /** For photos whose stop has its pin: call it in the transaction that places them. */
-  forgetGps: (ids: string[], tx: Tx) => Promise<void>;
 }
 
 export interface PhotosDeps {
@@ -75,8 +73,6 @@ export function createPhotosService(deps: PhotosDeps): PhotosService {
 
       throw new AppError(404, 'NOT_FOUND', 'No such photo');
     },
-
-    forgetGps: repo.forgetGps,
   };
 }
 

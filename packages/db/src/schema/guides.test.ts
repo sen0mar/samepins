@@ -74,15 +74,64 @@ describe('a guide', () => {
       ]),
     ).rejects.toThrow(/guides_current_version_fk/);
   });
+});
 
-  it('can only be read by the app for now', async () => {
-    await expect(database.query(ROLES.app, 'SELECT * FROM app.guides')).resolves.toBeDefined();
+describe('the app', () => {
+  const asApp = (sql: string, params: unknown[] = []) => database.query(ROLES.app, sql, params);
 
-    for (const table of ['guides', 'guide_versions', 'guide_days', 'guide_stops']) {
-      await expect(database.query(ROLES.app, `DELETE FROM app.${table}`)).rejects.toThrow(
-        /permission denied/,
-      );
-    }
+  /** The same helpers, but with only the app's rights. */
+  const appOnly: Pick<typeof database, 'query'> = {
+    query: (_role, sql, params) => database.query(ROLES.app, sql, params),
+  };
+
+  it('writes and deletes a draft, with its days, stops and photos', async () => {
+    const sellerId = await addProfile(database);
+    const photoId = await addPhoto(database, sellerId);
+    const guideId = await addGuide(appOnly, sellerId);
+    const ids = { sellerId, guideId };
+    const versionId = await addVersion(appOnly, ids);
+    const dayId = await addDay(appOnly, versionId);
+    const stopId = await addStop(appOnly, { ...ids, versionId, dayId });
+
+    await asApp(
+      `INSERT INTO app.guide_stop_photos (stop_id, seller_id, photo_id, position)
+       VALUES ($1, $2, $3, 1)`,
+      [stopId, sellerId, photoId],
+    );
+    await asApp('UPDATE app.guides SET price_cents = 1500 WHERE id = $1', [guideId]);
+    await asApp(`UPDATE app.guide_versions SET title = 'Three days' WHERE id = $1`, [versionId]);
+    await asApp(`UPDATE app.guide_days SET title = 'Arrival' WHERE id = $1`, [dayId]);
+    await asApp(`UPDATE app.guide_stops SET notes = 'Go early' WHERE id = $1`, [stopId]);
+    await asApp('DELETE FROM app.guides WHERE id = $1', [guideId]);
+
+    await expect(
+      asApp('SELECT id FROM app.guide_stops WHERE id = $1', [stopId]),
+    ).resolves.toHaveLength(0);
+  });
+
+  it.each([
+    ['guides', 'seller_id'],
+    ['guides', 'code'],
+    ['guides', 'is_demo'],
+    ['guide_versions', 'guide_id'],
+    ['guide_versions', 'seller_id'],
+    ['guide_versions', 'state'],
+    ['guide_days', 'version_id'],
+    ['guide_stops', 'version_id'],
+    ['guide_stops', 'seller_id'],
+    ['guide_stop_photos', 'photo_id'],
+  ])('never changes a row of %s in its column %s', async (table, column) => {
+    await expect(asApp(`UPDATE app.${table} SET ${column} = ${column}`)).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
+  it('never changes a published version', async () => {
+    const { versionId } = await addPublished();
+
+    await expect(
+      asApp(`UPDATE app.guide_versions SET title = 'Another' WHERE id = $1`, [versionId]),
+    ).rejects.toThrow(/frozen/);
   });
 });
 
@@ -107,6 +156,9 @@ describe('a version', () => {
       'guide_versions_styles_check',
     ],
     ['currency', { budget_currency: 'XXX' }, 'guide_versions_budget_currency_check'],
+    ['summary', { summary: 'x'.repeat(601) }, 'guide_versions_summary_check'],
+    ['general tips', { general_tips: 'x'.repeat(3001) }, 'guide_versions_general_tips_check'],
+    ['budget tips', { budget_tips: 'x'.repeat(1501) }, 'guide_versions_budget_tips_check'],
   ])('refuses a wrong %s', async (_what, change, constraint) => {
     await expect(fillVersion(database, await addDraft(database), change)).rejects.toThrow(
       constraint,
@@ -141,6 +193,19 @@ describe('a version', () => {
   });
 });
 
+describe('a day', () => {
+  it.each([
+    ['title', { title: 'x'.repeat(101) }, 'guide_days_title_check'],
+    ['notes', { notes: 'x'.repeat(1001) }, 'guide_days_notes_check'],
+  ])('refuses %s that are too long', async (_what, change, constraint) => {
+    const { versionId } = await addDraft(database);
+
+    await expect(addDay(database, versionId, { day_number: 2, ...change })).rejects.toThrow(
+      constraint,
+    );
+  });
+});
+
 describe('a stop', () => {
   it.each([
     [
@@ -152,6 +217,9 @@ describe('a stop', () => {
     ['price without a currency', { price_amount_minor: 500 }, 'guide_stops_price_check'],
     ['category', { category: 'shop' }, 'guide_stops_category_check'],
     ['missing pin', { location: null }, 'location'],
+    ['notes', { notes: 'x'.repeat(2001) }, 'guide_stops_notes_check'],
+    ['city', { city: 'x'.repeat(101) }, 'guide_stops_city_check'],
+    ['place reference', { place_ref: 'x'.repeat(41) }, 'guide_stops_place_ref_check'],
   ])('refuses a wrong %s', async (_what, change, constraint) => {
     await expect(addStop(database, await addDraft(database), change)).rejects.toThrow(constraint);
   });

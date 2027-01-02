@@ -13,6 +13,10 @@ export const createdAt = () => moment().notNull().defaultNow();
 
 export const updatedAt = () => moment().notNull().defaultNow();
 
+/** `char_length(column) <= 600`, for a CHECK. */
+export const isAtMost = (column: AnyPgColumn, characters: number): SQL =>
+  sql`char_length(${column}) <= ${sql.raw(String(characters))}`;
+
 /** `column IN ('a', 'b')`, for a CHECK. The values are ours, never a visitor's. */
 export function isOneOf(column: AnyPgColumn, values: readonly string[]): SQL {
   const list = values.map((value) => `'${value}'`).join(', ');

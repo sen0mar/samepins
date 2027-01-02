@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Proves that prod's network is closed (docs/infra/security.md "Kubernetes"): only web and the
-# ingress reach the API, only the API and the backup reach Postgres, only they and the Jobs after a
-# release go out, and weak pods are refused. Run after deploy/k3d/up.sh (CI: the job `k3d (platform)`). The smoke test covers what must work.
+# ingress reach the API, only the API, its jobs and the backup reach Postgres, only they and the Jobs
+# after a release go out, and weak pods are refused. Run after deploy/k3d/up.sh (CI: the job `k3d (platform)`). The smoke test covers what must work.
 set -euo pipefail
 
 NAMESPACE=prod

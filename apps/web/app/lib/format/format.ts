@@ -1,14 +1,16 @@
-import type { Currency, Language } from '@samepins/shared';
+import { decimalsOf, type Currency, type Language } from '@samepins/shared';
 
 /** `800`, `EUR` → `€8`. Amounts are in the currency's smallest unit; yen has no smaller one. */
 export function formatMoney(amountMinor: number, currency: Currency, language: Language): string {
+  const decimals = decimalsOf(currency);
   const format = new Intl.NumberFormat(language, {
     style: 'currency',
     currency,
     currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
     trailingZeroDisplay: 'stripIfInteger',
   });
-  const decimals = format.resolvedOptions().maximumFractionDigits ?? 2;
 
   return format.format(amountMinor / 10 ** decimals);
 }

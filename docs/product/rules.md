@@ -8,6 +8,9 @@
 - **Stops:** day, name, **pin (mandatory)**, category (sleep, eat, see, do, transport, other), notes, photos, **optional price** (encouraged), **"18+ place" tick box** (see **18+ guides**).
 - **Budget filter ranges** (per person, flights not included): under €300, €300–600, €600–1,000, €1,000–2,000, over €2,000. Cards also show ≈ €/day. A per-day filter (under €50, €50–100, €100–200, over €200) comes in V1.
 
+### Text limits
+Decided 2 Jan 2027: every text of a guide has a maximum length. The numbers: `GUIDE_LIMITS` in `packages/shared/src/constants/guides.ts`. The API and the database both check them. The same list holds technical limits nobody should ever meet (stops a day, the length of a city's name, the highest amount), chosen while building the editor.
+
 ### Photo limits
 | Limit | Value |
 |---|---|

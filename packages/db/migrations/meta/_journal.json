@@ -85,6 +85,20 @@
       "when": 1798881349383,
       "tag": "0011_photo_rights_and_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798891379158,
+      "tag": "0012_editor_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798891379527,
+      "tag": "0013_editor_rights_and_rates",
+      "breakpoints": true
     }
   ]
 }

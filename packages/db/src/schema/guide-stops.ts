@@ -15,7 +15,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { appSchema } from './app-schema';
-import { createdAt, id, isOneOf, updatedAt } from './columns';
+import { createdAt, id, isAtMost, isOneOf, updatedAt } from './columns';
 import { guideVersions } from './guide-versions';
 import { location } from './location';
 
@@ -36,6 +36,8 @@ export const guideDays = appSchema.table(
   (table) => [
     unique('guide_days_id_version_id_unique').on(table.id, table.versionId),
     check('guide_days_day_number_check', sql`${table.dayNumber} >= 1`),
+    check('guide_days_title_check', isAtMost(table.title, GUIDE_LIMITS.dayTitle)),
+    check('guide_days_notes_check', isAtMost(table.notes, GUIDE_LIMITS.dayNotes)),
   ],
 );
 
@@ -55,6 +57,8 @@ export const guideStops = appSchema.table(
     /** All that people who haven't bought the guide learn about a hidden stop, with its day. */
     city: text().notNull(),
     country: char({ length: 2 }).notNull(),
+    /** What the place search calls it. */
+    placeRef: text(),
 
     priceAmountMinor: bigint({ mode: 'number' }),
     priceCurrency: char({ length: 3, enum: CURRENCIES }),
@@ -84,6 +88,9 @@ export const guideStops = appSchema.table(
       'guide_stops_name_check',
       sql`char_length(${table.name}) BETWEEN 1 AND ${sql.raw(String(GUIDE_LIMITS.stopName))}`,
     ),
+    check('guide_stops_notes_check', isAtMost(table.notes, GUIDE_LIMITS.stopNotes)),
+    check('guide_stops_city_check', isAtMost(table.city, GUIDE_LIMITS.city)),
+    check('guide_stops_place_ref_check', isAtMost(table.placeRef, GUIDE_LIMITS.placeRef)),
     check('guide_stops_category_check', isOneOf(table.category, STOP_CATEGORIES)),
     check('guide_stops_country_check', sql`${table.country} ~ '^[A-Z]{2}$'`),
     check(

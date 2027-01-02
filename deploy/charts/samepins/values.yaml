@@ -96,6 +96,26 @@ jobs:
     limits:
       memory: 192Mi
 
+# What runs on a schedule, in Paris time (docs/backend/async-and-emails.md "CronJobs"). The name is the
+# one `cli.js` knows. Hourly at :40: away from the backup (02:15 UTC) and from the exchange rates.
+# The most memory they used on k3d (2 Jan 2027): 51 MiB for housekeeping, also with 500 photos to
+# delete, and 79 MiB for the rates. Each runs for about a second.
+cronJobs:
+  fx-rates:
+    schedule: '0 17 * * 1-5'
+    # Yesterday's rates do until tomorrow.
+    startingDeadlineSeconds: 21600
+    resources: &smallJob
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+  housekeeping:
+    schedule: '40 * * * *'
+    startingDeadlineSeconds: 1200
+    resources: *smallJob
+
 # The sample guide, until real ones exist (docs/database/operations.md "Seed data"). `awsRole` and
 # `photosBucket`: to upload its pictures. `stripeAccount`: its seller's, in Stripe's test mode. Without
 # it nobody can buy the guide.

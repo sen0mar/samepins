@@ -20,7 +20,7 @@ const guidePhotoSchema = z.object({
 export type GuidePhoto = z.infer<typeof guidePhotoSchema>;
 
 /** A price as it was paid, and about how much that is in euros. */
-const moneySchema = z.object({
+export const moneySchema = z.object({
   amountMinor: z.number().int(),
   currency: z.enum(CURRENCIES),
   eurCents: z.number().int().nullable(),

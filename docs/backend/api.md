@@ -64,7 +64,7 @@
 | GET | `/seller/dashboard` | Sel | → per guide: sales, gross, commission, earnings; `earnPerSaleEstimate` |
 | GET | `/seller/yearly-summary?year=` | Sel | → art. 242 bis summary (gross sales, count, commission) |
 
-**Guide editor** (any user can draft; publishing needs a complete seller account)
+**Guide editor** (any user can draft; publishing needs a complete seller account). Built (2 Jan 2027, step 4.2): every row below except `requirements`, `preview`, `publish`, `unpublish` and the deletion of a guide. The exact shapes: `packages/shared/src/contracts/editor/`.
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
@@ -72,13 +72,13 @@
 | POST | `/guides` | U | `{ title? }` → `GuideDraft` (guide + version 1 draft) |
 | GET | `/guides/:id/editor` | S | → `GuideDraft` (the draft if any, else the live version read-only) |
 | POST | `/guides/:id/draft` | S | → `GuideDraft` (copy-on-write from the live version; returns the existing draft if there is one) |
-| DELETE | `/guides/:id/draft` | S | Discard the draft |
-| PATCH | `/guides/:id/draft` | S | `GuideFieldsPatch` (title, summary, tips, countries, month/year, styles, budget, cover) → `GuideDraft` |
+| DELETE | `/guides/:id/draft` | S | Discard the draft; a guide that was never published goes with it |
+| PATCH | `/guides/:id/draft` | S | `GuideFieldsPatch` (title, summary, tips, countries, month/year, styles, budget, cover) → ~~`GuideDraft`~~ → `DraftFacts`, the same without its days: signing the links of 150 photos at every save would be slow (2 Jan 2027) |
 | POST / PATCH / DELETE | `/guides/:id/draft/days[/:dayId]` | S | Day CRUD |
-| PUT | `/guides/:id/draft/days/order` | S | `{ dayIds[] }` |
+| PUT | `/guides/:id/draft/days/order` | S | `{ dayIds[] }`, every day once; 409 `DRAFT_CHANGED` if the draft has other days by now |
 | POST / PATCH / DELETE | `/guides/:id/draft/days/:dayId/stops[/:stopId]` | S | Stop CRUD (`StopInput`: name, pin, city, country, category, notes, price, 18+); PATCH can move a stop (`dayId`, `position`) |
-| PUT | `/guides/:id/draft/stops/:stopId/photos` | S | `{ photoIds[] }` (ordered, ≤ 10, own `ready` photos) |
-| PUT | `/guides/:id/draft/preview-stops` | S | `{ stopIds[] }` (1–5, no 18+ stop) |
+| PUT | `/guides/:id/draft/stops/:stopId/photos` | S | `{ photoIds[] }` (ordered, ≤ 10, own `ready` photos, else 409 `PHOTO_NOT_USABLE`) → `EditorStop` |
+| PUT | `/guides/:id/draft/preview-stops` | S | `{ stopIds[] }` (~~1–5~~ → 0–5: a draft may have none yet, publishing asks for one; no 18+ stop, else 422 `ADULT_STOP_IN_PREVIEW`) |
 | GET | `/guides/:id/draft/requirements` | S | → `PublishChecklist` (missing items) |
 | GET | `/guides/:id/draft/preview` | S | → `GuidePreview` of the draft ("see as a visitor") |
 | POST | `/guides/:id/publish` | S, Sel complete | → `GuideSummary`; 422 `PUBLISH_REQUIREMENTS` / `PHOTO_MATCHES_OTHER_SELLER` |
@@ -86,14 +86,16 @@
 | PUT | `/guides/:id/price` | S | `{ priceCents }` (500–5000, whole euros) → applies to new buyers |
 | DELETE | `/guides/:id` | S | Hard delete if never sold; 409 `GUIDE_HAS_SALES` → unpublish instead |
 
-Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP.
+Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP. What a PATCH leaves out stays as it is; `null` empties a field. A change answers only what it changed, never the whole draft.
+
+On every draft route: 404 for someone else's guide, 409 `NO_DRAFT` for a live guide without a draft (`POST /guides/:id/draft` first), 409 `GUIDE_FULL` over a limit (`product/rules.md` "Text limits", "Photo limits").
 
 **Photos and places**
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
 | POST, GET, DELETE | `/photos/uploads`, `/photos?ids=`, `/photos/:id` | U, then only the owner | Built (2 Jan 2027): `packages/shared/src/contracts/photos.ts`, limits in `apps/api/src/modules/photos/limits.ts`. Someone else's id is left out of the list, and 404 when deleted. 503 where no bucket is set up |
-| GET | `/places/search?q=&lang=&near=` | U (rate-limited) | → `Place[]` (name, city, country, point, `placeRef`) |
+| GET | `/places/search?q=&lang=&near=` | U (rate-limited) | → `Place[]` (name, city, country, point, `placeRef`). Only when someone presses Search or Enter, never at each letter. 503 when the service behind it is down: the pin is then placed by hand (2 Jan 2027) |
 | GET | `/fx/latest` | U | → latest ECB rates (editor shows "≈ €X") |
 
 **Public catalog (P, I)**

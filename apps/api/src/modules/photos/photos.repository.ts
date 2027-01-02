@@ -24,8 +24,6 @@ export interface PhotosRepository {
   /** Only if it is still on its way, so hearing it twice changes nothing. False if it wasn't. */
   markReady: (photo: CleanedPhoto) => Promise<boolean>;
   markFailed: (id: string) => Promise<boolean>;
-  /** Once a pin is on the map, where its photos were taken is of no more use. */
-  forgetGps: (ids: string[], tx: Tx) => Promise<void>;
   /** False if there is no such photo. `andThen` only counts if the photo really goes. */
   delete: (key: PhotoKey, andThen: (tx: Tx) => Promise<void>) => Promise<boolean>;
 }
@@ -35,6 +33,9 @@ const isGpsFresh = sql<boolean>`${photos.createdAt} > now() - make_interval(hour
 
 const ifGpsFresh = (gps: NonNullable<CleanedPhoto['gps']>) =>
   sql`CASE WHEN ${isGpsFresh} THEN ${sql.param(gps, photos.gpsSuggestion)}::geography END`;
+
+export const isOwn = ({ id, ownerId }: PhotoKey) =>
+  and(eq(photos.id, id), eq(photos.ownerId, ownerId));
 
 const isOnItsWay = (id: string) => and(eq(photos.id, id), eq(photos.status, 'uploading'));
 
@@ -109,19 +110,9 @@ export function createPhotosRepository(db: Db): PhotosRepository {
       return changed.length > 0;
     },
 
-    forgetGps: async (ids, tx) => {
-      await tx
-        .update(photos)
-        .set({ gpsSuggestion: null, updatedAt: new Date() })
-        .where(inArray(photos.id, ids));
-    },
-
-    delete: ({ id, ownerId }, andThen) =>
+    delete: (key, andThen) =>
       db.transaction(async (tx) => {
-        const deleted = await tx
-          .delete(photos)
-          .where(and(eq(photos.id, id), eq(photos.ownerId, ownerId)))
-          .returning({ id: photos.id });
+        const deleted = await tx.delete(photos).where(isOwn(key)).returning({ id: photos.id });
         if (deleted.length > 0) await andThen(tx);
 
         return deleted.length > 0;

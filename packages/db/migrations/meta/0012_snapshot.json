@@ -1,0 +1,2655 @@
+{
+  "id": "b5619fc1-1900-4570-9cb7-b97fa77411c5",
+  "prevId": "ce3e41cb-eaa1-4cd2-9d46-81ed482123b0",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "auth.account": {
+      "name": "account",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "account_user_id_index": {
+          "name": "account_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "account_user_id_user_id_fk": {
+          "name": "account_user_id_user_id_fk",
+          "tableFrom": "account",
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "app.email_log": {
+      "name": "email_log",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "template": {
+          "name": "template",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dedupe_key": {
+          "name": "dedupe_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'queued'"
+        },
+        "ses_message_id": {
+          "name": "ses_message_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "purchase_id": {
+          "name": "purchase_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "email_log_user_id_index": {
+          "name": "email_log_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "email_log_purchase_id_index": {
+          "name": "email_log_purchase_id_index",
+          "columns": [
+            {
+              "expression": "purchase_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "email_log_user_id_profiles_user_id_fk": {
+          "name": "email_log_user_id_profiles_user_id_fk",
+          "tableFrom": "email_log",
+          "tableTo": "profiles",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["user_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "email_log_purchase_id_purchases_id_fk": {
+          "name": "email_log_purchase_id_purchases_id_fk",
+          "tableFrom": "email_log",
+          "tableTo": "purchases",
+          "schemaTo": "app",
+          "columnsFrom": ["purchase_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "email_log_dedupe_key_unique": {
+          "name": "email_log_dedupe_key_unique",
+          "nullsNotDistinct": false,
+          "columns": ["dedupe_key"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "email_log_template_check": {
+          "name": "email_log_template_check",
+          "value": "\"app\".\"email_log\".\"template\" IN ('purchase-receipt')"
+        },
+        "email_log_locale_check": {
+          "name": "email_log_locale_check",
+          "value": "\"app\".\"email_log\".\"locale\" IN ('en', 'es', 'it', 'fr')"
+        },
+        "email_log_status_check": {
+          "name": "email_log_status_check",
+          "value": "\"app\".\"email_log\".\"status\" IN ('queued', 'sent', 'failed', 'suppressed')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.exchange_rates": {
+      "name": "exchange_rates",
+      "schema": "app",
+      "columns": {
+        "rate_date": {
+          "name": "rate_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "per_eur": {
+          "name": "per_eur",
+          "type": "numeric(18, 6)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "exchange_rates_pkey": {
+          "name": "exchange_rates_pkey",
+          "columns": ["currency", "rate_date"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exchange_rates_currency_check": {
+          "name": "exchange_rates_currency_check",
+          "value": "\"app\".\"exchange_rates\".\"currency\" IN ('EUR', 'AUD', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'GBP', 'HKD', 'HUF', 'IDR', 'ILS', 'INR', 'ISK', 'JPY', 'KRW', 'MXN', 'MYR', 'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'USD', 'ZAR')"
+        },
+        "exchange_rates_per_eur_check": {
+          "name": "exchange_rates_per_eur_check",
+          "value": "\"app\".\"exchange_rates\".\"per_eur\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.guide_days": {
+      "name": "guide_days",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day_number": {
+          "name": "day_number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "guide_days_version_id_guide_versions_id_fk": {
+          "name": "guide_days_version_id_guide_versions_id_fk",
+          "tableFrom": "guide_days",
+          "tableTo": "guide_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["version_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "guide_days_id_version_id_unique": {
+          "name": "guide_days_id_version_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "version_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "guide_days_day_number_check": {
+          "name": "guide_days_day_number_check",
+          "value": "\"app\".\"guide_days\".\"day_number\" >= 1"
+        },
+        "guide_days_title_check": {
+          "name": "guide_days_title_check",
+          "value": "char_length(\"app\".\"guide_days\".\"title\") <= 100"
+        },
+        "guide_days_notes_check": {
+          "name": "guide_days_notes_check",
+          "value": "char_length(\"app\".\"guide_days\".\"notes\") <= 1000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.guide_stop_photos": {
+      "name": "guide_stop_photos",
+      "schema": "app",
+      "columns": {
+        "stop_id": {
+          "name": "stop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_id": {
+          "name": "seller_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo_id": {
+          "name": "photo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "guide_stop_photos_photo_id_index": {
+          "name": "guide_stop_photos_photo_id_index",
+          "columns": [
+            {
+              "expression": "photo_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "guide_stop_photos_stop_fk": {
+          "name": "guide_stop_photos_stop_fk",
+          "tableFrom": "guide_stop_photos",
+          "tableTo": "guide_stops",
+          "schemaTo": "app",
+          "columnsFrom": ["stop_id", "seller_id"],
+          "columnsTo": ["id", "seller_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "guide_stop_photos_pkey": {
+          "name": "guide_stop_photos_pkey",
+          "columns": ["stop_id", "position"]
+        }
+      },
+      "uniqueConstraints": {
+        "guide_stop_photos_stop_id_photo_id_unique": {
+          "name": "guide_stop_photos_stop_id_photo_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["stop_id", "photo_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "guide_stop_photos_position_check": {
+          "name": "guide_stop_photos_position_check",
+          "value": "\"app\".\"guide_stop_photos\".\"position\" BETWEEN 1 AND 10"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.guide_stops": {
+      "name": "guide_stops",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_id": {
+          "name": "seller_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day_id": {
+          "name": "day_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "geography(Point, 4326)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country": {
+          "name": "country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "place_ref": {
+          "name": "place_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_amount_minor": {
+          "name": "price_amount_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_currency": {
+          "name": "price_currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_eur_cents": {
+          "name": "price_eur_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_adult": {
+          "name": "is_adult",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "preview_position": {
+          "name": "preview_position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "guide_stops_version_fk": {
+          "name": "guide_stops_version_fk",
+          "tableFrom": "guide_stops",
+          "tableTo": "guide_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["version_id", "seller_id"],
+          "columnsTo": ["id", "seller_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "guide_stops_day_fk": {
+          "name": "guide_stops_day_fk",
+          "tableFrom": "guide_stops",
+          "tableTo": "guide_days",
+          "schemaTo": "app",
+          "columnsFrom": ["day_id", "version_id"],
+          "columnsTo": ["id", "version_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "guide_stops_id_seller_id_unique": {
+          "name": "guide_stops_id_seller_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "seller_id"]
+        },
+        "guide_stops_preview_unique": {
+          "name": "guide_stops_preview_unique",
+          "nullsNotDistinct": false,
+          "columns": ["version_id", "preview_position"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "guide_stops_name_check": {
+          "name": "guide_stops_name_check",
+          "value": "char_length(\"app\".\"guide_stops\".\"name\") BETWEEN 1 AND 120"
+        },
+        "guide_stops_notes_check": {
+          "name": "guide_stops_notes_check",
+          "value": "char_length(\"app\".\"guide_stops\".\"notes\") <= 2000"
+        },
+        "guide_stops_city_check": {
+          "name": "guide_stops_city_check",
+          "value": "char_length(\"app\".\"guide_stops\".\"city\") <= 100"
+        },
+        "guide_stops_place_ref_check": {
+          "name": "guide_stops_place_ref_check",
+          "value": "char_length(\"app\".\"guide_stops\".\"place_ref\") <= 40"
+        },
+        "guide_stops_category_check": {
+          "name": "guide_stops_category_check",
+          "value": "\"app\".\"guide_stops\".\"category\" IN ('sleep', 'eat', 'see', 'do', 'transport', 'other')"
+        },
+        "guide_stops_country_check": {
+          "name": "guide_stops_country_check",
+          "value": "\"app\".\"guide_stops\".\"country\" ~ '^[A-Z]{2}$'"
+        },
+        "guide_stops_price_check": {
+          "name": "guide_stops_price_check",
+          "value": "num_nulls(\"app\".\"guide_stops\".\"price_amount_minor\", \"app\".\"guide_stops\".\"price_currency\") IN (0, 2)\n        AND \"app\".\"guide_stops\".\"price_amount_minor\" >= 0"
+        },
+        "guide_stops_price_currency_check": {
+          "name": "guide_stops_price_currency_check",
+          "value": "\"app\".\"guide_stops\".\"price_currency\" IN ('EUR', 'AUD', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'GBP', 'HKD', 'HUF', 'IDR', 'ILS', 'INR', 'ISK', 'JPY', 'KRW', 'MXN', 'MYR', 'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'USD', 'ZAR')"
+        },
+        "guide_stops_preview_position_check": {
+          "name": "guide_stops_preview_position_check",
+          "value": "\"app\".\"guide_stops\".\"preview_position\" BETWEEN 1 AND 5"
+        },
+        "guide_stops_adult_check": {
+          "name": "guide_stops_adult_check",
+          "value": "NOT (\"app\".\"guide_stops\".\"is_adult\" AND \"app\".\"guide_stops\".\"preview_position\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.guide_versions": {
+      "name": "guide_versions",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "guide_id": {
+          "name": "guide_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_id": {
+          "name": "seller_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "general_tips": {
+          "name": "general_tips",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "budget_tips": {
+          "name": "budget_tips",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cover_photo_id": {
+          "name": "cover_photo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "countries": {
+          "name": "countries",
+          "type": "char(2)[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "travel_month": {
+          "name": "travel_month",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "travel_year": {
+          "name": "travel_year",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "length_days": {
+          "name": "length_days",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "styles": {
+          "name": "styles",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "budget_amount_minor": {
+          "name": "budget_amount_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "budget_currency": {
+          "name": "budget_currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "budget_eur_cents": {
+          "name": "budget_eur_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fx_rate_date": {
+          "name": "fx_rate_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "guide_versions_one_draft": {
+          "name": "guide_versions_one_draft",
+          "columns": [
+            {
+              "expression": "guide_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"app\".\"guide_versions\".\"state\" = 'draft'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "guide_versions_one_published": {
+          "name": "guide_versions_one_published",
+          "columns": [
+            {
+              "expression": "guide_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"app\".\"guide_versions\".\"state\" = 'published'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "guide_versions_guide_fk": {
+          "name": "guide_versions_guide_fk",
+          "tableFrom": "guide_versions",
+          "tableTo": "guides",
+          "schemaTo": "app",
+          "columnsFrom": ["guide_id", "seller_id"],
+          "columnsTo": ["id", "seller_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "guide_versions_guide_id_number_unique": {
+          "name": "guide_versions_guide_id_number_unique",
+          "nullsNotDistinct": false,
+          "columns": ["guide_id", "number"]
+        },
+        "guide_versions_id_seller_id_unique": {
+          "name": "guide_versions_id_seller_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "seller_id"]
+        },
+        "guide_versions_id_guide_id_unique": {
+          "name": "guide_versions_id_guide_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "guide_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "guide_versions_state_check": {
+          "name": "guide_versions_state_check",
+          "value": "\"app\".\"guide_versions\".\"state\" IN ('draft', 'published', 'superseded')"
+        },
+        "guide_versions_title_check": {
+          "name": "guide_versions_title_check",
+          "value": "char_length(\"app\".\"guide_versions\".\"title\") BETWEEN 5 AND 100"
+        },
+        "guide_versions_summary_check": {
+          "name": "guide_versions_summary_check",
+          "value": "char_length(\"app\".\"guide_versions\".\"summary\") <= 600"
+        },
+        "guide_versions_general_tips_check": {
+          "name": "guide_versions_general_tips_check",
+          "value": "char_length(\"app\".\"guide_versions\".\"general_tips\") <= 3000"
+        },
+        "guide_versions_budget_tips_check": {
+          "name": "guide_versions_budget_tips_check",
+          "value": "char_length(\"app\".\"guide_versions\".\"budget_tips\") <= 1500"
+        },
+        "guide_versions_countries_check": {
+          "name": "guide_versions_countries_check",
+          "value": "cardinality(\"app\".\"guide_versions\".\"countries\") BETWEEN 1 AND 10"
+        },
+        "guide_versions_travel_month_check": {
+          "name": "guide_versions_travel_month_check",
+          "value": "\"app\".\"guide_versions\".\"travel_month\" BETWEEN 1 AND 12"
+        },
+        "guide_versions_travel_year_check": {
+          "name": "guide_versions_travel_year_check",
+          "value": "\"app\".\"guide_versions\".\"travel_year\" BETWEEN 2000 AND 2100"
+        },
+        "guide_versions_length_days_check": {
+          "name": "guide_versions_length_days_check",
+          "value": "\"app\".\"guide_versions\".\"length_days\" BETWEEN 1 AND 90"
+        },
+        "guide_versions_styles_check": {
+          "name": "guide_versions_styles_check",
+          "value": "cardinality(\"app\".\"guide_versions\".\"styles\") <= 3\n        AND \"app\".\"guide_versions\".\"styles\" <@ ARRAY['city', 'nature', 'beach', 'adventure', 'food', 'culture', 'nightlife', 'road_trip', 'backpacking', 'solo', 'couple', 'friends', 'family']"
+        },
+        "guide_versions_budget_check": {
+          "name": "guide_versions_budget_check",
+          "value": "\"app\".\"guide_versions\".\"budget_amount_minor\" > 0"
+        },
+        "guide_versions_budget_currency_check": {
+          "name": "guide_versions_budget_currency_check",
+          "value": "\"app\".\"guide_versions\".\"budget_currency\" IN ('EUR', 'AUD', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'GBP', 'HKD', 'HUF', 'IDR', 'ILS', 'INR', 'ISK', 'JPY', 'KRW', 'MXN', 'MYR', 'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'USD', 'ZAR')"
+        },
+        "guide_versions_complete_check": {
+          "name": "guide_versions_complete_check",
+          "value": "\"app\".\"guide_versions\".\"state\" = 'draft' OR num_nulls(\"app\".\"guide_versions\".\"title\", \"app\".\"guide_versions\".\"summary\",\n        \"app\".\"guide_versions\".\"cover_photo_id\", \"app\".\"guide_versions\".\"countries\", \"app\".\"guide_versions\".\"travel_month\", \"app\".\"guide_versions\".\"travel_year\",\n        \"app\".\"guide_versions\".\"length_days\", \"app\".\"guide_versions\".\"budget_amount_minor\", \"app\".\"guide_versions\".\"budget_currency\",\n        \"app\".\"guide_versions\".\"budget_eur_cents\") = 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.guides": {
+      "name": "guides",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_id": {
+          "name": "seller_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "current_version_id": {
+          "name": "current_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "language": {
+          "name": "language",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_adult": {
+          "name": "is_adult",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "guides_seller_id_index": {
+          "name": "guides_seller_id_index",
+          "columns": [
+            {
+              "expression": "seller_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "guides_seller_fk": {
+          "name": "guides_seller_fk",
+          "tableFrom": "guides",
+          "tableTo": "profiles",
+          "schemaTo": "app",
+          "columnsFrom": ["seller_id", "is_demo"],
+          "columnsTo": ["user_id", "is_demo"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "guides_code_unique": {
+          "name": "guides_code_unique",
+          "nullsNotDistinct": false,
+          "columns": ["code"]
+        },
+        "guides_id_seller_id_unique": {
+          "name": "guides_id_seller_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "seller_id"]
+        },
+        "guides_id_is_demo_unique": {
+          "name": "guides_id_is_demo_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "is_demo"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "guides_code_check": {
+          "name": "guides_code_check",
+          "value": "\"app\".\"guides\".\"code\" ~ '^[1-9A-HJ-NP-Za-km-z]{10}$'"
+        },
+        "guides_status_check": {
+          "name": "guides_status_check",
+          "value": "\"app\".\"guides\".\"status\" IN ('draft', 'published', 'unpublished', 'removed', 'taken_down')"
+        },
+        "guides_language_check": {
+          "name": "guides_language_check",
+          "value": "\"app\".\"guides\".\"language\" ~ '^[a-z]{2}$'"
+        },
+        "guides_price_cents_check": {
+          "name": "guides_price_cents_check",
+          "value": "\"app\".\"guides\".\"price_cents\" BETWEEN 500 AND 5000 AND \"app\".\"guides\".\"price_cents\" % 100 = 0"
+        },
+        "guides_live_check": {
+          "name": "guides_live_check",
+          "value": "\"app\".\"guides\".\"status\" = 'draft'\n        OR (\"app\".\"guides\".\"current_version_id\" IS NOT NULL AND \"app\".\"guides\".\"price_cents\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.legal_texts": {
+      "name": "legal_texts",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "legal_texts_kind_version_locale_unique": {
+          "name": "legal_texts_kind_version_locale_unique",
+          "nullsNotDistinct": false,
+          "columns": ["kind", "version", "locale"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "legal_texts_kind_check": {
+          "name": "legal_texts_kind_check",
+          "value": "\"app\".\"legal_texts\".\"kind\" IN ('withdrawal_waiver', 'terms', 'seller_agreement', 'privacy')"
+        },
+        "legal_texts_locale_check": {
+          "name": "legal_texts_locale_check",
+          "value": "\"app\".\"legal_texts\".\"locale\" IN ('en', 'es', 'it', 'fr')"
+        },
+        "legal_texts_version_check": {
+          "name": "legal_texts_version_check",
+          "value": "\"app\".\"legal_texts\".\"version\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.photos": {
+      "name": "photos",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'uploading'"
+        },
+        "width": {
+          "name": "width",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height": {
+          "name": "height",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "blur_data": {
+          "name": "blur_data",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phash": {
+          "name": "phash",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phash_q1": {
+          "name": "phash_q1",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "as": "((phash >> 48) & 65535)::integer",
+            "type": "stored"
+          }
+        },
+        "phash_q2": {
+          "name": "phash_q2",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "as": "((phash >> 32) & 65535)::integer",
+            "type": "stored"
+          }
+        },
+        "phash_q3": {
+          "name": "phash_q3",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "as": "((phash >> 16) & 65535)::integer",
+            "type": "stored"
+          }
+        },
+        "phash_q4": {
+          "name": "phash_q4",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "as": "((phash >> 0) & 65535)::integer",
+            "type": "stored"
+          }
+        },
+        "has_camera_exif": {
+          "name": "has_camera_exif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gps_suggestion": {
+          "name": "gps_suggestion",
+          "type": "geography(Point, 4326)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ready_at": {
+          "name": "ready_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "erased_at": {
+          "name": "erased_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "photos_owner_id_index": {
+          "name": "photos_owner_id_index",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "photos_phash_q1_index": {
+          "name": "photos_phash_q1_index",
+          "columns": [
+            {
+              "expression": "phash_q1",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'ready' AND purpose = 'guide'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "photos_phash_q2_index": {
+          "name": "photos_phash_q2_index",
+          "columns": [
+            {
+              "expression": "phash_q2",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'ready' AND purpose = 'guide'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "photos_phash_q3_index": {
+          "name": "photos_phash_q3_index",
+          "columns": [
+            {
+              "expression": "phash_q3",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'ready' AND purpose = 'guide'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "photos_phash_q4_index": {
+          "name": "photos_phash_q4_index",
+          "columns": [
+            {
+              "expression": "phash_q4",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'ready' AND purpose = 'guide'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "photos_uploading_index": {
+          "name": "photos_uploading_index",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'uploading'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "photos_owner_id_profiles_user_id_fk": {
+          "name": "photos_owner_id_profiles_user_id_fk",
+          "tableFrom": "photos",
+          "tableTo": "profiles",
+          "schemaTo": "app",
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["user_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "photos_id_owner_id_unique": {
+          "name": "photos_id_owner_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "owner_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "photos_purpose_check": {
+          "name": "photos_purpose_check",
+          "value": "\"app\".\"photos\".\"purpose\" IN ('guide', 'saved_trip', 'avatar')"
+        },
+        "photos_status_check": {
+          "name": "photos_status_check",
+          "value": "\"app\".\"photos\".\"status\" IN ('uploading', 'ready', 'failed', 'erased')"
+        },
+        "photos_blur_data_check": {
+          "name": "photos_blur_data_check",
+          "value": "length(\"app\".\"photos\".\"blur_data\") <= 1024"
+        },
+        "photos_erased_at_check": {
+          "name": "photos_erased_at_check",
+          "value": "(\"app\".\"photos\".\"status\" = 'erased') = (\"app\".\"photos\".\"erased_at\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.profiles": {
+      "name": "profiles",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "handle": {
+          "name": "handle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "handle_changed_at": {
+          "name": "handle_changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bio": {
+          "name": "bio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "social_links": {
+          "name": "social_links",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
+        },
+        "residence_country": {
+          "name": "residence_country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "birth_date": {
+          "name": "birth_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_age_confirmed_at": {
+          "name": "min_age_confirmed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_text_id": {
+          "name": "terms_text_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_accepted_at": {
+          "name": "terms_accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
+        "suspended_at": {
+          "name": "suspended_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "suspended_until": {
+          "name": "suspended_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sessions_valid_after": {
+          "name": "sessions_valid_after",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "demo_expires_at": {
+          "name": "demo_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "profiles_demo_expires_at_index": {
+          "name": "profiles_demo_expires_at_index",
+          "columns": [
+            {
+              "expression": "demo_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"profiles\".\"is_demo\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "profiles_user_id_user_id_fk": {
+          "name": "profiles_user_id_user_id_fk",
+          "tableFrom": "profiles",
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "profiles_terms_text_id_legal_texts_id_fk": {
+          "name": "profiles_terms_text_id_legal_texts_id_fk",
+          "tableFrom": "profiles",
+          "tableTo": "legal_texts",
+          "schemaTo": "app",
+          "columnsFrom": ["terms_text_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "profiles_handle_unique": {
+          "name": "profiles_handle_unique",
+          "nullsNotDistinct": false,
+          "columns": ["handle"]
+        },
+        "profiles_user_id_is_demo_unique": {
+          "name": "profiles_user_id_is_demo_unique",
+          "nullsNotDistinct": false,
+          "columns": ["user_id", "is_demo"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "profiles_handle_check": {
+          "name": "profiles_handle_check",
+          "value": "\"app\".\"profiles\".\"handle\" ~ '^[a-z0-9_]{3,30}$'"
+        },
+        "profiles_display_name_check": {
+          "name": "profiles_display_name_check",
+          "value": "char_length(\"app\".\"profiles\".\"display_name\") BETWEEN 1 AND 60"
+        },
+        "profiles_bio_check": {
+          "name": "profiles_bio_check",
+          "value": "char_length(\"app\".\"profiles\".\"bio\") <= 500"
+        },
+        "profiles_social_links_check": {
+          "name": "profiles_social_links_check",
+          "value": "jsonb_typeof(\"app\".\"profiles\".\"social_links\") = 'object'"
+        },
+        "profiles_locale_check": {
+          "name": "profiles_locale_check",
+          "value": "\"app\".\"profiles\".\"locale\" IN ('en', 'es', 'it', 'fr')"
+        },
+        "profiles_residence_country_check": {
+          "name": "profiles_residence_country_check",
+          "value": "\"app\".\"profiles\".\"residence_country\" ~ '^[A-Z]{2}$'"
+        },
+        "profiles_role_check": {
+          "name": "profiles_role_check",
+          "value": "\"app\".\"profiles\".\"role\" IN ('user', 'moderator', 'admin')"
+        },
+        "profiles_demo_expires_at_check": {
+          "name": "profiles_demo_expires_at_check",
+          "value": "\"app\".\"profiles\".\"is_demo\" OR \"app\".\"profiles\".\"demo_expires_at\" IS NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.purchases": {
+      "name": "purchases",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "buyer_id": {
+          "name": "buyer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guide_id": {
+          "name": "guide_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_id": {
+          "name": "seller_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "guide_version_id": {
+          "name": "guide_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "livemode": {
+          "name": "livemode",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'EUR'"
+        },
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vat_country": {
+          "name": "vat_country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vat_scheme": {
+          "name": "vat_scheme",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vat_rate_bp": {
+          "name": "vat_rate_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vat_cents": {
+          "name": "vat_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "net_cents": {
+          "name": "net_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commission_rate_bp": {
+          "name": "commission_rate_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commission_cents": {
+          "name": "commission_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "application_fee_cents": {
+          "name": "application_fee_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "declared_country": {
+          "name": "declared_country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "viewer_country": {
+          "name": "viewer_country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_country": {
+          "name": "card_country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consent_text_id": {
+          "name": "consent_text_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consent_at": {
+          "name": "consent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_account_id": {
+          "name": "stripe_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_checkout_session_id": {
+          "name": "stripe_checkout_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_payment_intent_id": {
+          "name": "stripe_payment_intent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stripe_charge_id": {
+          "name": "stripe_charge_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refunded_cents": {
+          "name": "refunded_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "paid_at": {
+          "name": "paid_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "purchases_one_per_guide": {
+          "name": "purchases_one_per_guide",
+          "columns": [
+            {
+              "expression": "buyer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "guide_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "livemode",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"app\".\"purchases\".\"status\" IN ('pending', 'paid', 'partially_refunded')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "purchases_buyer_id_index": {
+          "name": "purchases_buyer_id_index",
+          "columns": [
+            {
+              "expression": "buyer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "purchases_seller_id_paid_at_index": {
+          "name": "purchases_seller_id_paid_at_index",
+          "columns": [
+            {
+              "expression": "seller_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "paid_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "purchases_guide_id_owned_index": {
+          "name": "purchases_guide_id_owned_index",
+          "columns": [
+            {
+              "expression": "guide_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"purchases\".\"status\" IN ('paid', 'partially_refunded')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "purchases_expires_at_pending_index": {
+          "name": "purchases_expires_at_pending_index",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"purchases\".\"status\" = 'pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "purchases_consent_text_id_legal_texts_id_fk": {
+          "name": "purchases_consent_text_id_legal_texts_id_fk",
+          "tableFrom": "purchases",
+          "tableTo": "legal_texts",
+          "schemaTo": "app",
+          "columnsFrom": ["consent_text_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "purchases_buyer_fk": {
+          "name": "purchases_buyer_fk",
+          "tableFrom": "purchases",
+          "tableTo": "profiles",
+          "schemaTo": "app",
+          "columnsFrom": ["buyer_id", "is_demo"],
+          "columnsTo": ["user_id", "is_demo"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "purchases_guide_fk": {
+          "name": "purchases_guide_fk",
+          "tableFrom": "purchases",
+          "tableTo": "guides",
+          "schemaTo": "app",
+          "columnsFrom": ["guide_id", "is_demo"],
+          "columnsTo": ["id", "is_demo"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "purchases_seller_fk": {
+          "name": "purchases_seller_fk",
+          "tableFrom": "purchases",
+          "tableTo": "guides",
+          "schemaTo": "app",
+          "columnsFrom": ["guide_id", "seller_id"],
+          "columnsTo": ["id", "seller_id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "purchases_version_fk": {
+          "name": "purchases_version_fk",
+          "tableFrom": "purchases",
+          "tableTo": "guide_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["guide_version_id", "guide_id"],
+          "columnsTo": ["id", "guide_id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "purchases_checkout_session_unique": {
+          "name": "purchases_checkout_session_unique",
+          "nullsNotDistinct": false,
+          "columns": ["stripe_checkout_session_id"]
+        },
+        "purchases_payment_intent_unique": {
+          "name": "purchases_payment_intent_unique",
+          "nullsNotDistinct": false,
+          "columns": ["stripe_payment_intent_id"]
+        },
+        "purchases_id_buyer_id_guide_id_unique": {
+          "name": "purchases_id_buyer_id_guide_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["id", "buyer_id", "guide_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "purchases_status_check": {
+          "name": "purchases_status_check",
+          "value": "\"app\".\"purchases\".\"status\" IN ('pending', 'paid', 'partially_refunded', 'refunded', 'charged_back', 'expired')"
+        },
+        "purchases_buyer_check": {
+          "name": "purchases_buyer_check",
+          "value": "\"app\".\"purchases\".\"buyer_id\" <> \"app\".\"purchases\".\"seller_id\""
+        },
+        "purchases_demo_check": {
+          "name": "purchases_demo_check",
+          "value": "NOT (\"app\".\"purchases\".\"is_demo\" AND \"app\".\"purchases\".\"livemode\")"
+        },
+        "purchases_currency_check": {
+          "name": "purchases_currency_check",
+          "value": "\"app\".\"purchases\".\"currency\" = 'EUR'"
+        },
+        "purchases_price_cents_check": {
+          "name": "purchases_price_cents_check",
+          "value": "\"app\".\"purchases\".\"price_cents\" BETWEEN 500 AND 5000"
+        },
+        "purchases_vat_scheme_check": {
+          "name": "purchases_vat_scheme_check",
+          "value": "\"app\".\"purchases\".\"vat_scheme\" IN ('franchise_en_base', 'standard')"
+        },
+        "purchases_vat_rate_bp_check": {
+          "name": "purchases_vat_rate_bp_check",
+          "value": "\"app\".\"purchases\".\"vat_rate_bp\" BETWEEN 0 AND 3000\n        AND (\"app\".\"purchases\".\"vat_scheme\" = 'standard' OR \"app\".\"purchases\".\"vat_rate_bp\" = 0)"
+        },
+        "purchases_money_check": {
+          "name": "purchases_money_check",
+          "value": "\"app\".\"purchases\".\"price_cents\" = \"app\".\"purchases\".\"net_cents\" + \"app\".\"purchases\".\"vat_cents\"\n        AND \"app\".\"purchases\".\"application_fee_cents\" = \"app\".\"purchases\".\"commission_cents\" + \"app\".\"purchases\".\"vat_cents\"\n        AND least(\"app\".\"purchases\".\"vat_cents\", \"app\".\"purchases\".\"net_cents\", \"app\".\"purchases\".\"commission_cents\") >= 0\n        AND \"app\".\"purchases\".\"application_fee_cents\" <= \"app\".\"purchases\".\"price_cents\""
+        },
+        "purchases_refunded_cents_check": {
+          "name": "purchases_refunded_cents_check",
+          "value": "\"app\".\"purchases\".\"refunded_cents\" BETWEEN 0 AND \"app\".\"purchases\".\"price_cents\""
+        },
+        "purchases_countries_check": {
+          "name": "purchases_countries_check",
+          "value": "\"app\".\"purchases\".\"vat_country\" ~ '^[A-Z]{2}$' AND \"app\".\"purchases\".\"declared_country\" ~ '^[A-Z]{2}$'\n        AND \"app\".\"purchases\".\"viewer_country\" ~ '^[A-Z]{2}$' AND \"app\".\"purchases\".\"card_country\" ~ '^[A-Z]{2}$'"
+        },
+        "purchases_paid_at_check": {
+          "name": "purchases_paid_at_check",
+          "value": "\"app\".\"purchases\".\"status\" IN ('pending', 'expired') OR \"app\".\"purchases\".\"paid_at\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "rate_limit.counters": {
+      "name": "counters",
+      "schema": "rate_limit",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "hits": {
+          "name": "hits",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resets_at": {
+          "name": "resets_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "counters_resets_at_index": {
+          "name": "counters_resets_at_index",
+          "columns": [
+            {
+              "expression": "resets_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "app.seller_accounts": {
+      "name": "seller_accounts",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "livemode": {
+          "name": "livemode",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_type": {
+          "name": "seller_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "business_name": {
+          "name": "business_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "country": {
+          "name": "country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agreement_text_id": {
+          "name": "agreement_text_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agreement_accepted_at": {
+          "name": "agreement_accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_account_id": {
+          "name": "stripe_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "onboarding_status": {
+          "name": "onboarding_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'not_started'"
+        },
+        "charges_enabled": {
+          "name": "charges_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "payouts_enabled": {
+          "name": "payouts_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "stripe_checked_at": {
+          "name": "stripe_checked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "seller_accounts_user_id_profiles_user_id_fk": {
+          "name": "seller_accounts_user_id_profiles_user_id_fk",
+          "tableFrom": "seller_accounts",
+          "tableTo": "profiles",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["user_id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "seller_accounts_agreement_text_id_legal_texts_id_fk": {
+          "name": "seller_accounts_agreement_text_id_legal_texts_id_fk",
+          "tableFrom": "seller_accounts",
+          "tableTo": "legal_texts",
+          "schemaTo": "app",
+          "columnsFrom": ["agreement_text_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "seller_accounts_pkey": {
+          "name": "seller_accounts_pkey",
+          "columns": ["user_id", "livemode"]
+        }
+      },
+      "uniqueConstraints": {
+        "seller_accounts_stripe_account_id_unique": {
+          "name": "seller_accounts_stripe_account_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["stripe_account_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "seller_accounts_seller_type_check": {
+          "name": "seller_accounts_seller_type_check",
+          "value": "\"app\".\"seller_accounts\".\"seller_type\" IN ('private', 'business')"
+        },
+        "seller_accounts_business_name_check": {
+          "name": "seller_accounts_business_name_check",
+          "value": "\"app\".\"seller_accounts\".\"seller_type\" = 'business' OR \"app\".\"seller_accounts\".\"business_name\" IS NULL"
+        },
+        "seller_accounts_country_check": {
+          "name": "seller_accounts_country_check",
+          "value": "\"app\".\"seller_accounts\".\"country\" ~ '^[A-Z]{2}$'"
+        },
+        "seller_accounts_onboarding_status_check": {
+          "name": "seller_accounts_onboarding_status_check",
+          "value": "\"app\".\"seller_accounts\".\"onboarding_status\" IN ('not_started', 'pending', 'action_needed', 'complete')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "auth.session": {
+      "name": "session",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "session_user_id_index": {
+          "name": "session_user_id_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "session_user_id_user_id_fk": {
+          "name": "session_user_id_user_id_fk",
+          "tableFrom": "session",
+          "tableTo": "user",
+          "schemaTo": "auth",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "session_token_unique": {
+          "name": "session_token_unique",
+          "nullsNotDistinct": false,
+          "columns": ["token"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "app.stripe_events": {
+      "name": "stripe_events",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "livemode": {
+          "name": "livemode",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stripe_created_at": {
+          "name": "stripe_created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "received_at": {
+          "name": "received_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "auth.user": {
+      "name": "user",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": ["email"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "app.vat_rates": {
+      "name": "vat_rates",
+      "schema": "app",
+      "columns": {
+        "country": {
+          "name": "country",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valid_from": {
+          "name": "valid_from",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rate_bp": {
+          "name": "rate_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "vat_rates_pkey": {
+          "name": "vat_rates_pkey",
+          "columns": ["country", "valid_from"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "vat_rates_country_check": {
+          "name": "vat_rates_country_check",
+          "value": "\"app\".\"vat_rates\".\"country\" ~ '^[A-Z]{2}$'"
+        },
+        "vat_rates_rate_bp_check": {
+          "name": "vat_rates_rate_bp_check",
+          "value": "\"app\".\"vat_rates\".\"rate_bp\" BETWEEN 0 AND 3000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "auth.verification": {
+      "name": "verification",
+      "schema": "auth",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "verification_identifier_index": {
+          "name": "verification_identifier_index",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "app": "app",
+    "auth": "auth",
+    "rate_limit": "rate_limit"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

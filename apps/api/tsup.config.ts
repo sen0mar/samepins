@@ -3,7 +3,7 @@ import { defineConfig } from 'tsup';
 // The production build (docs/tech-stack/practices.md "Docker & local dev"): each entry and every
 // dependency in one file, so the image needs no node_modules.
 export default defineConfig({
-  // The server, then one per Kubernetes Job.
+  // The server, then one per Kubernetes Job around a release, then all CronJobs.
   entry: [
     'src/server.ts',
     'src/migrate.ts',
@@ -11,6 +11,7 @@ export default defineConfig({
     'src/clear-pages.ts',
     'src/smoke-test.ts',
     'src/sample-guide.ts',
+    'src/cli.ts',
   ],
   format: 'esm',
   platform: 'node',

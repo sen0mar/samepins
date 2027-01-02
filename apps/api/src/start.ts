@@ -6,6 +6,7 @@ import { createApp } from './app';
 import { createLinkSigner } from './integrations/cloudfront';
 import { createConsoleSender, createSesSender } from './integrations/email';
 import { connectPhotos } from './integrations/photos';
+import { createPhoton } from './integrations/photon';
 import { createPwnedPasswords } from './integrations/pwned-passwords';
 import { createStripeModes } from './integrations/stripe';
 import { createTurnstile } from './integrations/turnstile';
@@ -48,6 +49,7 @@ export async function startApi(config: Config): Promise<RunningApi> {
     sendJob: jobs.send,
     signLink: linkSigner(config),
     photoStorage,
+    placeSearch: createPhoton(),
     devViewerCountry: config.DEV_VIEWER_COUNTRY,
   });
 

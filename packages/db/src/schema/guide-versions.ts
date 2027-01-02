@@ -10,6 +10,7 @@ import {
   bigint,
   char,
   check,
+  date,
   foreignKey,
   integer,
   smallint,
@@ -20,7 +21,7 @@ import {
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { appSchema } from './app-schema';
-import { createdAt, id, isOneOf, moment, updatedAt } from './columns';
+import { createdAt, id, isAtMost, isOneOf, moment, updatedAt } from './columns';
 import { guides } from './guides';
 
 /** `column BETWEEN 1 AND 12`, for a CHECK. */
@@ -57,6 +58,8 @@ export const guideVersions = appSchema.table(
     budgetAmountMinor: bigint({ mode: 'number' }),
     budgetCurrency: char({ length: 3, enum: CURRENCIES }),
     budgetEurCents: integer(),
+    /** The day of the exchange rate behind it. None for euros. */
+    fxRateDate: date(),
 
     publishedAt: moment(),
     createdAt: createdAt(),
@@ -83,12 +86,21 @@ export const guideVersions = appSchema.table(
       'guide_versions_title_check',
       isBetween(sql`char_length(${table.title})`, GUIDE_LIMITS.title.min, GUIDE_LIMITS.title.max),
     ),
+    check('guide_versions_summary_check', isAtMost(table.summary, GUIDE_LIMITS.summary)),
+    check(
+      'guide_versions_general_tips_check',
+      isAtMost(table.generalTips, GUIDE_LIMITS.generalTips),
+    ),
+    check('guide_versions_budget_tips_check', isAtMost(table.budgetTips, GUIDE_LIMITS.budgetTips)),
     check(
       'guide_versions_countries_check',
       isBetween(sql`cardinality(${table.countries})`, 1, GUIDE_LIMITS.countries),
     ),
     check('guide_versions_travel_month_check', isBetween(table.travelMonth, 1, 12)),
-    check('guide_versions_travel_year_check', isBetween(table.travelYear, 2000, 2100)),
+    check(
+      'guide_versions_travel_year_check',
+      isBetween(table.travelYear, GUIDE_LIMITS.travelYear.min, GUIDE_LIMITS.travelYear.max),
+    ),
     check('guide_versions_length_days_check', isBetween(table.lengthDays, 1, GUIDE_LIMITS.days)),
     check(
       'guide_versions_styles_check',

@@ -36,6 +36,7 @@ const APPS = {
       'dist/clear-pages.js',
       'dist/smoke-test.js',
       'dist/sample-guide.js',
+      'dist/cli.js',
       'migrations/0000_extensions.sql',
       'sample-photos/019a0000-0000-7000-8000-0000000000a1/og.jpg',
     ],

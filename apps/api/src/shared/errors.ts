@@ -53,6 +53,11 @@ const TITLES: Record<ErrorCode, string> = {
   PAYMENT_IN_PROGRESS: 'A payment for this guide is being confirmed',
   PHOTO_LIMIT_REACHED: 'No more photos for this account',
   PHOTO_IN_USE: 'A guide or a trip uses this photo',
+  PHOTO_NOT_USABLE: 'A photo is not there, or not ready',
+  NO_DRAFT: 'The guide has no draft',
+  DRAFT_CHANGED: 'The guide was changed somewhere else',
+  GUIDE_FULL: 'The guide is full',
+  ADULT_STOP_IN_PREVIEW: 'An 18+ place cannot be a preview stop',
   SERVICE_UNAVAILABLE: 'The service is unavailable',
   INTERNAL: 'Something went wrong',
 };

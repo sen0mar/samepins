@@ -28,6 +28,11 @@
     "PAYMENT_IN_PROGRESS": "Votre paiement pour ce guide est encore en cours de confirmation. Patientez un instant.",
     "PHOTO_LIMIT_REACHED": "Vous avez déjà ajouté toutes les photos qu’un compte de démonstration peut contenir.",
     "PHOTO_IN_USE": "Cette photo est dans un guide ou un voyage enregistré. Retirez-la d’abord de là.",
+    "PHOTO_NOT_USABLE": "L’une de ces photos ne peut pas être utilisée. Attendez qu’elle soit prête ou ajoutez-la à nouveau.",
+    "NO_DRAFT": "Le guide en ligne ne peut pas être modifié directement. Commencez d’abord à le modifier.",
+    "DRAFT_CHANGED": "Ce guide a été modifié ailleurs. Rechargez la page.",
+    "GUIDE_FULL": "Ce guide est plein. Retirez d’abord quelque chose.",
+    "ADULT_STOP_IN_PREVIEW": "Un lieu réservé aux plus de 18 ans ne peut pas être une étape de l’aperçu.",
     "SERVICE_UNAVAILABLE": "Ce n’est pas disponible pour le moment. Réessayez dans quelques minutes.",
     "INTERNAL": "Une erreur s’est produite."
   },
