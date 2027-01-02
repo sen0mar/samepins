@@ -26,6 +26,8 @@
     "CANNOT_BUY": "No puedes comprar esta guía ahora mismo.",
     "WAIVER_CHANGED": "El texto que aceptas ha cambiado. Léelo de nuevo, por favor.",
     "PAYMENT_IN_PROGRESS": "Todavía estamos confirmando tu pago de esta guía. Espera un momento.",
+    "PHOTO_LIMIT_REACHED": "Ya has añadido todas las fotos que admite una cuenta de demostración.",
+    "PHOTO_IN_USE": "Esta foto está en una guía o en un viaje guardado. Quítala primero de allí.",
     "SERVICE_UNAVAILABLE": "No está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
     "INTERNAL": "Algo ha salido mal."
   },

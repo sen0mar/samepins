@@ -12,7 +12,10 @@ const PICTURES = fileURLToPath(new URL('../../packages/db/sample-photos', import
 /** `/photos/<id>/<size>`: nothing else can be asked for. */
 const PICTURE = /^\/photos\/([\da-f-]{36}\/[a-z]+\.(?:webp|jpg))(?:\?|$)/;
 
-/** The sample guide's pictures in `pnpm dev`. In prod they come from CloudFront. */
+/** Where MinIO keeps the photos that were sent on this laptop (.env.example). */
+const SENT = 'http://127.0.0.1:9000/samepins-photos/photos';
+
+/** The pictures of `pnpm dev`: the sample guide's, and those sent here. In prod CloudFront has them. */
 export const samplePhotos: Plugin = {
   name: 'samepins:sample-photos',
   apply: 'serve',
@@ -25,7 +28,7 @@ export const samplePhotos: Plugin = {
       }
 
       createReadStream(`${PICTURES}/${file}`)
-        .on('error', () => response.writeHead(404).end())
+        .on('error', () => response.writeHead(302, { Location: `${SENT}/${file}` }).end())
         .pipe(response);
     });
   },

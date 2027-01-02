@@ -31,6 +31,11 @@ spec:
             - name: MAP_STYLE_URL
               value: {{ . | quote }}
             {{- end }}
+            {{- with .Values.photos.bucket }}
+            # The browser may send files there: only with a form that the API signed.
+            - name: PHOTO_UPLOAD_URL
+              value: https://{{ . }}.s3.eu-west-1.amazonaws.com
+            {{- end }}
             {{- include "samepins.sentryEnv" (dict "root" $ "image" .Values.images.web) | nindent 12 }}
           ports:
             - name: http

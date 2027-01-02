@@ -32,6 +32,12 @@ variable "delete_files" {
   default     = null
 }
 
+variable "upload_origins" {
+  description = "Web pages that may send files straight here, with a form that someone signed for them. It gives no right by itself: the signature does."
+  type        = list(string)
+  default     = []
+}
+
 variable "announce_files" {
   description = "Tell EventBridge about each new file, so other things can react to it."
   type        = bool

@@ -1,5 +1,6 @@
 // Test data builders, fakes and the Testcontainers setup shared by every package's tests.
 export { startFakeAws, type FakeAws, type FakeAwsRequest } from './aws/fake-aws';
+export { LOCAL_KEYS, startQueues, startStorage, type LocalService } from './aws/local-services';
 export { captureLines, type CapturedLines } from './captured-lines';
 export { startOwnPostgres, type OwnPostgres } from './database/own-postgres';
 export { templateDatabaseSetup, type TemplateContext } from './database/template-database';

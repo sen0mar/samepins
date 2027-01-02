@@ -13,10 +13,25 @@ const IMAGE_TAG = /^([0-9a-f]{40})(-\d+)?@sha256:[0-9a-f]{64}$/;
 const LAMBDA_VERSION = /^\d+$/;
 
 /**
- * `tiles`: the version of the map's Lambda. Releases from before it existed have none, and stay
- * valid: a rollback may go back to one.
+ * Our Lambdas: what a release calls each, its line in the file, and its name at AWS. Releases from
+ * before one existed have no version of it, and stay valid: a rollback may go back to one.
  */
-export function formatRelease({ commit, api, web, tiles }) {
+export const LAMBDAS = {
+  tiles: { setting: 'TILES_LAMBDA_VERSION', functionName: 'samepins-map-tiles' },
+  photo: { setting: 'PHOTO_LAMBDA_VERSION', functionName: 'samepins-photo-processor' },
+};
+
+function formatLambdas(versions) {
+  const lines = Object.entries(LAMBDAS)
+    .filter(([lambda]) => versions[lambda])
+    .map(([lambda, { setting }]) => `      ${setting}: '${versions[lambda]}'\n`);
+  const why = "      # Not for Flux: release.yml moves the Lambda's `live` to this version.\n";
+
+  return lines.length > 0 ? `${why}${lines.join('')}` : '';
+}
+
+/** `lambdas`: a version for each Lambda the release knows, e.g. `{ tiles: '12', photo: '3' }`. */
+export function formatRelease({ commit, api, web, ...lambdas }) {
   return `# What runs in prod. The release bot writes this file (scripts/release/propose-release.mjs):
 # merging its PR deploys the app, reverting that PR rolls it back. Don't edit it by hand.
 
@@ -60,7 +75,7 @@ spec:
       RELEASE_COMMIT: ${commit}
       API_IMAGE_TAG: ${api}
       WEB_IMAGE_TAG: ${web}
-${tiles ? `      # Not for Flux: release.yml moves the Lambda's \`live\` to this version.\n      TILES_LAMBDA_VERSION: '${tiles}'\n` : ''}  interval: 10m
+${formatLambdas(lambdas)}  interval: 10m
   retryInterval: 1m
   timeout: 20m
   prune: true
@@ -72,13 +87,15 @@ ${tiles ? `      # Not for Flux: release.yml moves the Lambda's \`live\` to this
 /** The release in a file, whatever else it holds. */
 export function readRelease(text) {
   const read = (key) => new RegExp(`^ +${key}: '?(.*?)'?$`, 'm').exec(text)?.[1] ?? '';
-  const tiles = read('TILES_LAMBDA_VERSION');
+  const lambdas = Object.entries(LAMBDAS)
+    .map(([lambda, { setting }]) => [lambda, read(setting)])
+    .filter(([, version]) => version);
 
   const release = {
     commit: read('RELEASE_COMMIT'),
     api: read('API_IMAGE_TAG'),
     web: read('WEB_IMAGE_TAG'),
-    ...(tiles && { tiles }),
+    ...Object.fromEntries(lambdas),
   };
 
   if (!COMMIT.test(release.commit)) throw new Error('RELEASE_COMMIT is not a full commit ID');
@@ -88,8 +105,10 @@ export function readRelease(text) {
       throw new Error(`the ${app} image is not a build of RELEASE_COMMIT, with its digest`);
   }
 
-  if (tiles && !LAMBDA_VERSION.test(tiles))
-    throw new Error('TILES_LAMBDA_VERSION is not the number of a version');
+  for (const [lambda, version] of lambdas) {
+    if (!LAMBDA_VERSION.test(version))
+      throw new Error(`${LAMBDAS[lambda].setting} is not the number of a version`);
+  }
 
   return release;
 }

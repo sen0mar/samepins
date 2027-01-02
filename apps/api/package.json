@@ -14,6 +14,8 @@
     "@aws-sdk/client-cloudfront": "catalog:",
     "@aws-sdk/client-s3": "catalog:",
     "@aws-sdk/client-sesv2": "catalog:",
+    "@aws-sdk/client-sqs": "catalog:",
+    "@aws-sdk/s3-presigned-post": "catalog:",
     "@samepins/db": "workspace:*",
     "@samepins/emails": "workspace:*",
     "@samepins/error-tracking": "workspace:*",

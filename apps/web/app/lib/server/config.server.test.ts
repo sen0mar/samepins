@@ -48,6 +48,13 @@ describe('loadWebConfig', () => {
     );
   });
 
+  it('knows where photos are sent only when it is told', () => {
+    const address = 'https://photos.example.test';
+
+    expect(loadWebConfig({}).PHOTO_UPLOAD_URL).toBeUndefined();
+    expect(loadWebConfig({ PHOTO_UPLOAD_URL: address }).PHOTO_UPLOAD_URL).toBe(address);
+  });
+
   it('refuses a URL that is not http(s)', () => {
     expect(() => loadWebConfig({ API_INTERNAL_URL: 'ftp://api' })).toThrow(/API_INTERNAL_URL/);
   });

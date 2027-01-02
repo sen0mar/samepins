@@ -43,6 +43,9 @@ smokeTest:
 sentry:
   dsn: https://e6023b6c86021dbed617c8b4c0c9ca6d@o4511582215602176.ingest.de.sentry.io/4512678791544912
 
-# Which key signs links to photos: output `cdn.photo_key_id` of infra/platform (infra/README.md "Photo links").
+# Which key signs links to photos: output `cdn.photo_key_id` of infra/platform (infra/README.md "Photo
+# links"). The bucket: infra/data. The queue: infra/platform/photos.tf.
 photos:
+  bucket: samepins-photos
+  queueUrl: https://sqs.eu-west-1.amazonaws.com/226618802506/samepins-photo-ready
   signingKeyId: K2P3FSQRYG0ZQF

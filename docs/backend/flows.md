@@ -105,8 +105,9 @@ sequenceDiagram
     U->>S3: upload
     S3->>L: object created event
     L->>L: rotate, sizes, blur, phash, EXIF flag, GPS, strip EXIF
-    L->>S3: write photos/<id>/{thumb,screen,blur}.webp + og.jpg, delete original
+    L->>S3: write photos/<id>/{thumb,screen,blur}.webp + og.jpg
     L->>SQS: PhotoReady {id, phash, gps?, …}
+    L->>S3: delete original (last, so a crash before it is tried again)
     SQS->>API: long-poll consumer (either pod)
     API->>DB: UPDATE photo SET ready … WHERE status = 'uploading'
     API->>SQS: delete message

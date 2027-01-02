@@ -14,8 +14,8 @@ interface EmailJob {
   emailId: string;
 }
 
-/** Puts a job in a queue, in the same transaction as what it is about. */
-export type SendJob = (queue: string, data: object, tx: Tx) => Promise<void>;
+/** Puts a job in a queue. With `tx`, in the same transaction as what it is about. */
+export type SendJob = (queue: string, data: object, tx?: Tx) => Promise<void>;
 
 /**
  * Logs an email and queues it, in the transaction of what it is about: either both happen or

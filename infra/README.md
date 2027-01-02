@@ -431,6 +431,16 @@ aws lambda update-alias --profile samepins-admin --region eu-west-1 --function-n
 
 **Squares stay empty?** Try one: `curl -I https://samepins.com/tiles/20261231/0/0/0` with the day of `MAP_VERSION`. 404: that map isn't in the bucket. 503: the Lambda still has its first placeholder. 429: too many tiles at once. 502: it failed; it writes no logs, so see its errors in the AWS console (Lambda → `samepins-map-tiles` → Monitor).
 
+## Photos that fail
+
+The email "samepins-photos-failed" means that something waits in the queue `samepins-photo-failed`: a photo that the Lambda gave up on after 3 tries, or a message that the API couldn't read 3 times. What waits there is gone after a day. Read it only with `AdminRole`, and only if you must: it can hold an IP address, or the place of a photo.
+
+1. **Right after the Lambda was made** (`platform` built from zero): it is the placeholder. Move `live` by hand, as for the map ("World map"), with the function `samepins-photo-processor`.
+2. **The Lambda:** AWS console → Lambda → `samepins-photo-processor` → Monitor: errors, or calls that were refused because 10 run at once? It writes no logs, so try the same kind of photo on the laptop (`docs/backend/testing.md` "Photos on the laptop").
+3. **The API:** `kubectl logs --namespace prod deployment/api | grep -i photo`.
+
+The person sees "This takes too long" after 10 minutes and can send the photo again. An original that stays behind is deleted after a day. A second email says when the queue is empty.
+
 ## A security finding
 
 The email "Someone outside our AWS account can reach …" comes from IAM Access Analyzer. Open the finding in the AWS console (IAM → Access Analyzer, Ireland).

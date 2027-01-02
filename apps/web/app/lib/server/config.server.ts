@@ -18,6 +18,8 @@ const configSchema = z.object({
   TURNSTILE_SITE_KEY: z.string().min(1).optional(),
   /** The emergency switch of the map (docs/frontend/platform.md "Maps"): another service's style. */
   MAP_STYLE_URL: z.url({ protocol: /^https$/ }).optional(),
+  /** Where browsers send photos: our bucket at S3. Without it they can't. */
+  PHOTO_UPLOAD_URL: z.url({ protocol: /^https?$/ }).optional(),
 });
 
 export type WebConfig = z.infer<typeof configSchema> & {

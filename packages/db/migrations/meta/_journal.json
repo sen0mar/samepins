@@ -71,6 +71,20 @@
       "when": 1798749925345,
       "tag": "0009_purchase_rights_and_texts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798881306924,
+      "tag": "0010_photo_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798881349383,
+      "tag": "0011_photo_rights_and_policy",
+      "breakpoints": true
     }
   ]
 }

@@ -43,7 +43,7 @@ describe('links for someone who bought the guide', () => {
   const at = (time: string) => new Date(`2027-01-01T${time}Z`);
 
   const hoursLeft = (now: Date) =>
-    (expiryOf(linksOn(now).forBuyer('a').screenUrl).getTime() - now.getTime()) / (DAY_MS / 24);
+    (expiryOf(linksOn(now).personal('a').screenUrl).getTime() - now.getTime()) / (DAY_MS / 24);
 
   it('stop working after 12 hours', () => {
     for (const time of ['09:00:00', '09:31:00', '09:59:59']) {
@@ -53,7 +53,7 @@ describe('links for someone who bought the guide', () => {
   });
 
   it('stay the same for an hour, so browsers keep the photo', () => {
-    const linkAt = (time: string) => linksOn(at(time)).forBuyer('a').thumbUrl;
+    const linkAt = (time: string) => linksOn(at(time)).personal('a').thumbUrl;
 
     expect(linkAt('09:59:59')).toBe(linkAt('09:00:00'));
     expect(linkAt('10:00:00')).not.toBe(linkAt('09:00:00'));

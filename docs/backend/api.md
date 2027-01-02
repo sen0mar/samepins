@@ -92,9 +92,7 @@ Autosave sends PATCH requests (debounced in the browser). Last write wins at MVP
 
 | Method | Path | Auth | Request → Response |
 |---|---|---|---|
-| POST | `/photos/uploads` | U (rate-limited; demo ≤ 10 total) | `{ purpose, contentType, bytes }` → `{ photoId, url, fields }` (presigned POST, 5 min) |
-| GET | `/photos?ids=` | S | → `PhotoStatus[]` (status, size, signed thumb URL, GPS suggestion for the owner) |
-| DELETE | `/photos/:id` | S | Only if not used; 409 `PHOTO_IN_USE` |
+| POST, GET, DELETE | `/photos/uploads`, `/photos?ids=`, `/photos/:id` | U, then only the owner | Built (2 Jan 2027): `packages/shared/src/contracts/photos.ts`, limits in `apps/api/src/modules/photos/limits.ts`. Someone else's id is left out of the list, and 404 when deleted. 503 where no bucket is set up |
 | GET | `/places/search?q=&lang=&near=` | U (rate-limited) | → `Place[]` (name, city, country, point, `placeRef`) |
 | GET | `/fx/latest` | U | → latest ECB rates (editor shows "≈ €X") |
 

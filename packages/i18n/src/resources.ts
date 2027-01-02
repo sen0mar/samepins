@@ -8,6 +8,7 @@ import type enItinerary from './locales/en/itinerary.json';
 import type enLegal from './locales/en/legal.json';
 import type enLibrary from './locales/en/library.json';
 import type enMap from './locales/en/map.json';
+import type enPhotos from './locales/en/photos.json';
 import type enPreview from './locales/en/preview.json';
 import type enSell from './locales/en/sell.json';
 import type enStatus from './locales/en/status.json';
@@ -23,6 +24,7 @@ export const NAMESPACES = [
   'legal',
   'library',
   'map',
+  'photos',
   'preview',
   'sell',
   'status',
@@ -41,6 +43,7 @@ export interface Resources {
   legal: typeof enLegal;
   library: typeof enLibrary;
   map: typeof enMap;
+  photos: typeof enPhotos;
   preview: typeof enPreview;
   sell: typeof enSell;
   status: typeof enStatus;
@@ -66,6 +69,7 @@ const LOADERS: Record<Language, Loaders> = {
     legal: () => import('./locales/en/legal.json'),
     library: () => import('./locales/en/library.json'),
     map: () => import('./locales/en/map.json'),
+    photos: () => import('./locales/en/photos.json'),
     preview: () => import('./locales/en/preview.json'),
     sell: () => import('./locales/en/sell.json'),
     status: () => import('./locales/en/status.json'),
@@ -80,6 +84,7 @@ const LOADERS: Record<Language, Loaders> = {
     legal: () => import('./locales/es/legal.json'),
     library: () => import('./locales/es/library.json'),
     map: () => import('./locales/es/map.json'),
+    photos: () => import('./locales/es/photos.json'),
     preview: () => import('./locales/es/preview.json'),
     sell: () => import('./locales/es/sell.json'),
     status: () => import('./locales/es/status.json'),
@@ -94,6 +99,7 @@ const LOADERS: Record<Language, Loaders> = {
     legal: () => import('./locales/it/legal.json'),
     library: () => import('./locales/it/library.json'),
     map: () => import('./locales/it/map.json'),
+    photos: () => import('./locales/it/photos.json'),
     preview: () => import('./locales/it/preview.json'),
     sell: () => import('./locales/it/sell.json'),
     status: () => import('./locales/it/status.json'),
@@ -108,6 +114,7 @@ const LOADERS: Record<Language, Loaders> = {
     legal: () => import('./locales/fr/legal.json'),
     library: () => import('./locales/fr/library.json'),
     map: () => import('./locales/fr/map.json'),
+    photos: () => import('./locales/fr/photos.json'),
     preview: () => import('./locales/fr/preview.json'),
     sell: () => import('./locales/fr/sell.json'),
     status: () => import('./locales/fr/status.json'),

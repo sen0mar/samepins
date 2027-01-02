@@ -51,6 +51,8 @@ const TITLES: Record<ErrorCode, string> = {
   CANNOT_BUY: 'You cannot buy this guide',
   WAIVER_CHANGED: 'There is a newer text to accept',
   PAYMENT_IN_PROGRESS: 'A payment for this guide is being confirmed',
+  PHOTO_LIMIT_REACHED: 'No more photos for this account',
+  PHOTO_IN_USE: 'A guide or a trip uses this photo',
   SERVICE_UNAVAILABLE: 'The service is unavailable',
   INTERNAL: 'Something went wrong',
 };

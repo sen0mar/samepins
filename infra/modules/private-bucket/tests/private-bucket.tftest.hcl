@@ -51,6 +51,27 @@ run "versioned_bucket_drops_old_versions" {
   }
 }
 
+run "takes_forms_only_from_the_pages_that_are_named" {
+  variables {
+    upload_origins = ["https://samepins.com"]
+  }
+
+  assert {
+    condition = (
+      one(aws_s3_bucket_cors_configuration.this[0].cors_rule).allowed_methods == toset(["POST"])
+      && one(aws_s3_bucket_cors_configuration.this[0].cors_rule).allowed_origins == toset(["https://samepins.com"])
+    )
+    error_message = "A page may send a file, and read or delete none."
+  }
+}
+
+run "takes_no_forms_by_default" {
+  assert {
+    condition     = length(aws_s3_bucket_cors_configuration.this) == 0
+    error_message = "Only the photos come straight from browsers."
+  }
+}
+
 run "adds_the_callers_policy_statements" {
   variables {
     policy_statements = [{ Sid = "Extra", Effect = "Deny" }]

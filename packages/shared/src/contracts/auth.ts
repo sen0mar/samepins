@@ -9,10 +9,8 @@ import {
   typedPasswordSchema,
   verificationCodeSchema,
 } from '../schemas/accounts';
+import { doneSchema } from '../schemas/done';
 import { defineContract } from './contract';
-
-/** Nothing to tell: what matters is the cookie, or an email on its way. */
-const doneSchema = z.object({ status: z.literal('ok') }).meta({ id: 'Done' });
 
 /** "I'm 15 or older and accept the Terms", kept in a signed cookie until the account exists. */
 export const giveSignUpConsent = defineContract({

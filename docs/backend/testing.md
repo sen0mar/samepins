@@ -13,4 +13,6 @@
 | Contract | CI | OpenAPI regenerated and diffed; web client typechecks against the contracts | |
 | E2E | Playwright on Docker Compose | Sign up, publish, buy, read: **fake Stripe gateway on PRs**, **real Stripe test mode nightly** | `infra/ci-cd.md` "The browser journey" |
 
-**Local stack:** `pnpm dev` + Docker Compose: PostGIS, **MinIO** (S3; bucket notification → small local runner that calls the photo Lambda handler), **ElasticMQ** (SQS), Stripe CLI `stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe/test`, emails printed to the console (or a local SMTP viewer).
+**Local stack:** `pnpm dev` + Docker Compose: PostGIS, **MinIO** (S3), **ElasticMQ** (SQS), Stripe CLI `stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe/test`, emails printed to the console (or a local SMTP viewer).
+
+**Photos on the laptop** (built 2 Jan 2027): with the three photo lines of `.env.example` filled in, `pnpm dev` also starts `lambdas/photo/src/local/main.ts`. It makes the bucket and the queue, looks for new files in `incoming/` twice a second (~~MinIO's bucket notification~~: that needs MinIO to reach a program on the laptop) and cleans them with the Lambda's real code. The web app's dev server shows the cleaned photos straight from MinIO. Without those lines, sending a photo answers 503 and the rest works.

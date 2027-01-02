@@ -3,10 +3,10 @@
 ## Photos and async work
 
 **Upload (F11):**
-- `POST /photos/uploads` checks the user's quota (demo ≤ 10 total; hourly limit), inserts `photos` (`uploading`) and returns a **presigned POST** with conditions: key = `incoming/<photoId>`, `content-length-range` 1 B–20 MB, `Content-Type` in JPEG/PNG/WebP, 5-minute expiry.
-- The photo Lambda processes it and sends the `PhotoReady` message (Zod schema in `packages/shared`): `{ photoId, status, width, height, bytes, phash, hasCameraExif, blurData, gps?, error? }` (`blurData` = tiny inline blur placeholder, stored in `photos.blur_data`).
-- The **SQS consumer** (long polling, 20 s, both pods) validates the message, updates the photo **only if it is still `uploading`** (repeats are harmless), stores the GPS suggestion and deletes the message. An unknown id (draft deleted, demo purged) → S3 delete job, message acknowledged. Bad messages go to the DLQ after 3 tries.
-- The browser polls `GET /photos?ids=` every 2 s while processing. The GPS suggestion is shown to the owner only ("Use photo location") and cleared once used or after 24 h.
+- `POST /photos/uploads` checks the user's quota (demo ≤ 10 total; hourly limit), inserts `photos` (`uploading`) and returns a **presigned POST** with conditions: key = `incoming/<photoId>`, `content-length-range` 1 B–20 MB, `Content-Type` ~~in JPEG/PNG/WebP~~ → exactly the one asked for, 5-minute expiry. Built 2 Jan 2027 (`apps/api/src/modules/photos`).
+- The photo Lambda processes it and sends the `PhotoReady` message (`packages/shared/src/schemas/photo-ready.ts`; `blurData` = tiny inline blur placeholder, stored in `photos.blur_data`). S3 may announce a file twice, and a form can be sent again within its 5 minutes. So the Lambda never replaces a file: the first cleaned `screen.webp` wins, and a different picture under the same id is thrown away.
+- The **SQS consumer** (long polling, 20 s, both pods) validates the message, updates the photo **only if it is still `uploading`** (repeats are harmless), stores the GPS suggestion and deletes the message. An unknown id (draft deleted, demo purged) → S3 delete job, message acknowledged. Bad messages go to the DLQ after 3 tries. The log names the photo, never the message: it may hold a position.
+- The browser polls `GET /photos?ids=` every 2 s while processing. The GPS suggestion is shown to the owner only ("Use photo location") and cleared once used or after 24 h. The API never returns an older one; the clean-up that deletes it comes with step 4.2.
 - Per-stop (10), per-guide (150, ≥ 5 to publish) and per-saved-trip (50) limits are checked when photos are attached and at publish.
 
 **Publish (F14/F15):**

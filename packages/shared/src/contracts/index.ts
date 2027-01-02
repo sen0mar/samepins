@@ -15,6 +15,7 @@ import { getGuidePreview } from './guides';
 import { getHealth } from './health';
 import { getLegalText } from './legal';
 import { getLibrary, getLibraryGuide } from './library';
+import { createPhotoUpload, deletePhoto, getPhotos } from './photos';
 import { getMe, setBirthDate } from './profiles';
 import { createOnboardingLink, getSeller, startSelling } from './sellers';
 
@@ -25,6 +26,7 @@ export * from './guides';
 export { getHealth } from './health';
 export { getLegalText, type LegalText } from './legal';
 export * from './library';
+export * from './photos';
 export { getMe, setBirthDate, type Me } from './profiles';
 export * from './sellers';
 
@@ -53,4 +55,7 @@ export const allContracts = [
   getPurchase,
   getLibrary,
   getLibraryGuide,
+  createPhotoUpload,
+  getPhotos,
+  deletePhoto,
 ];

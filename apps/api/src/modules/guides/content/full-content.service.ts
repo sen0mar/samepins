@@ -19,12 +19,12 @@ export interface GuideContents {
 
 export interface GuideContentsDeps {
   repo: ContentRepository;
-  photoLinks: Pick<PhotoLinks, 'forBuyer'>;
+  photoLinks: Pick<PhotoLinks, 'personal'>;
 }
 
 export function createGuideContentsService(deps: GuideContentsDeps): GuideContents {
   const { repo, photoLinks } = deps;
-  const { forBuyer } = photoLinks;
+  const { personal } = photoLinks;
 
   const withCovers = async (versions: VersionRow[]) => {
     const coverIds = versions.flatMap(({ coverPhotoId }) => coverPhotoId ?? []);
@@ -33,7 +33,7 @@ export function createGuideContentsService(deps: GuideContentsDeps): GuideConten
     return versions.map((version) => {
       const cover = covers.get(version.coverPhotoId ?? '');
 
-      return { ...version, ...toFacts(version), cover: cover ? toPhoto(cover, forBuyer) : null };
+      return { ...version, ...toFacts(version), cover: cover ? toPhoto(cover, personal) : null };
     });
   };
 
@@ -48,7 +48,7 @@ export function createGuideContentsService(deps: GuideContentsDeps): GuideConten
       const [version] = versions;
       if (!version) throw new Error(`No version ${versionId}`);
 
-      const stops = toStops(rows, photos, forBuyer);
+      const stops = toStops(rows, photos, personal);
 
       return {
         ...version,
