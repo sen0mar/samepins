@@ -36,3 +36,10 @@ export const CURRENCIES = [
 ] as const;
 
 export type Currency = (typeof CURRENCIES)[number];
+
+/**
+ * Paid without coins smaller than one: their amounts are whole. A list of ours, because browsers and
+ * Node don't agree on it, and an amount must mean the same everywhere. Never change it: saved amounts
+ * would change with it.
+ */
+export const WHOLE_CURRENCIES: readonly Currency[] = ['HUF', 'IDR', 'ISK', 'JPY', 'KRW'];

@@ -54,7 +54,7 @@ Constraints and indexes:
 
 **`vat_rates`**: `country char(2)`, `valid_from date`, `rate_bp integer CHECK 0–3000`, PK `(country, valid_from)`. The 27 EU standard rates, seeded and updated by migrations. The EU country list itself is a constant in `packages/shared`.
 
-**`exchange_rates`**: `rate_date date`, `currency char(3)`, `per_eur numeric(18,6) CHECK > 0`, PK `(rate_date, currency)`. Filled by the ECB CronJob (~~nightly~~ **weekdays at 17:00**).
+**`exchange_rates`**: `rate_date date`, `currency char(3)`, `per_eur numeric(18,6) CHECK > 0`, PK ~~`(rate_date, currency)`~~ → `(currency, rate_date)`, because we look for the newest rate of a currency. Filled by the ECB CronJob (~~nightly~~ **weekdays at 17:00**). Built (2 Jan 2027, migrations 0012 and 0013): the second one brings the rates of 31 Dec 2026, so the list is never empty. Saving uses the newest rate there is, however old; without any, the amount has no value in euros and is still saved.
 
 ### Buyers' copies
 

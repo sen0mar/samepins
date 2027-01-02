@@ -359,6 +359,8 @@ jobs:
       - if: matrix.part == 'platform'
         run: deploy/k3d/check-backup.sh
       - if: matrix.part == 'platform'
+        run: deploy/k3d/check-jobs.sh
+      - if: matrix.part == 'platform'
         run: deploy/k3d/check-database.sh
       - if: matrix.part != 'app'
         run: deploy/k3d/check-flux.sh

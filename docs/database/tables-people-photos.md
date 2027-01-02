@@ -74,7 +74,7 @@ Constraints and indexes: UNIQUE `(user_id, is_demo)` (target of the demo composi
 | gps_suggestion | geography(Point, 4326) | private pin suggestion; cleared when used or after 24 h (privacy policy) |
 | ready_at, erased_at | timestamptz | CHECK `(status = 'erased') = (erased_at IS NOT NULL)` |
 
-**Built:** ~~the table without the hash, EXIF and GPS columns and their indexes, which come with the uploads (4.1)~~ → everything (31 Dec 2026 and 2 Jan 2027): `packages/db/src/schema/photos.ts`. The app may add and delete photos, and change only what the Lambda found out.
+**Built:** ~~the table without the hash, EXIF and GPS columns and their indexes, which come with the uploads (4.1)~~ → everything (31 Dec 2026 and 2 Jan 2027): `packages/db/src/schema/photos.ts`. The app may add and delete photos, and change only what the Lambda found out. `updated_at` also changes when a guide starts or stops showing a photo: the clean-up counts its 7 days without use from there (2 Jan 2027).
 
 Constraints and indexes: UNIQUE `(id, owner_id)`; `(owner_id)`; four partial indexes `(phash_qN) WHERE status = 'ready' AND purpose = 'guide'`; `(created_at) WHERE status = 'uploading'` (cleanup of abandoned uploads).
 

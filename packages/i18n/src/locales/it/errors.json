@@ -28,6 +28,11 @@
     "PAYMENT_IN_PROGRESS": "Stiamo ancora confermando il tuo pagamento per questa guida. Attendi un momento.",
     "PHOTO_LIMIT_REACHED": "Hai già aggiunto tutte le foto che un account demo può avere.",
     "PHOTO_IN_USE": "Questa foto è in una guida o in un viaggio salvato. Prima toglila da lì.",
+    "PHOTO_NOT_USABLE": "Una di queste foto non si può usare. Aspetta che sia pronta o aggiungila di nuovo.",
+    "NO_DRAFT": "La guida pubblicata non si può cambiare direttamente. Prima inizia a modificarla.",
+    "DRAFT_CHANGED": "Questa guida è stata cambiata altrove. Ricarica la pagina.",
+    "GUIDE_FULL": "Questa guida è piena. Prima togli qualcosa.",
+    "ADULT_STOP_IN_PREVIEW": "Un posto per maggiorenni non può essere una tappa di anteprima.",
     "SERVICE_UNAVAILABLE": "Non è disponibile al momento. Riprova tra qualche minuto.",
     "INTERNAL": "Qualcosa è andato storto."
   },

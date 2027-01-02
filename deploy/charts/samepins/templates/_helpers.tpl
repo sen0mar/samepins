@@ -99,36 +99,43 @@ metadata:
 spec:
   backoffLimit: {{ hasKey . "retries" | ternary .retries 2 }}
   activeDeadlineSeconds: 300
-  template:
-    metadata:
-      labels:
-        {{- include "samepins.labels" $job | nindent 8 }}
-        {{- with .podLabels }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
-    spec:
-      {{- include "samepins.podSecurity" . | nindent 6 }}
+  template: {{- include "samepins.jobPod" . | nindent 4 }}
+{{- end }}
+
+{{/*
+The pod of a Job: one program of the API image. Of the same dict as "samepins.job": "name", "entry", "env",
+"podLabels", "awsRole", and: "argument", for a program that does several jobs; "resources", if not those of `jobs`.
+*/}}
+{{- define "samepins.jobPod" -}}
+metadata:
+  labels:
+    {{- include "samepins.labels" (dict "root" .root "component" .name) | nindent 4 }}
+    {{- with .podLabels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- include "samepins.podSecurity" . | nindent 2 }}
+  {{- if .awsRole }}
+  serviceAccountName: {{ .name }}
+  {{- end }}
+  restartPolicy: Never
+  containers:
+    - name: {{ .name }}
+      {{- include "samepins.image" (dict "root" .root "image" .root.Values.images.api) | nindent 6 }}
+      {{- include "samepins.containerSecurity" . | nindent 6 }}
+      command: [node, --enable-source-maps, dist/{{ .entry }}{{ with .argument }}, {{ . }}{{ end }}]
+      env:
+        {{- .env | nindent 8 }}
+        {{- include "samepins.awsRoleEnv" .awsRole | nindent 8 }}
+      resources: {{- toYaml (.resources | default .root.Values.jobs.resources) | nindent 8 }}
       {{- if .awsRole }}
-      serviceAccountName: {{ .name }}
+      volumeMounts:
+        - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
       {{- end }}
-      restartPolicy: Never
-      containers:
-        - name: {{ .name }}
-          {{- include "samepins.image" (dict "root" .root "image" .root.Values.images.api) | nindent 10 }}
-          {{- include "samepins.containerSecurity" . | nindent 10 }}
-          command: [node, --enable-source-maps, dist/{{ .entry }}]
-          env:
-            {{- .env | nindent 12 }}
-            {{- include "samepins.awsRoleEnv" .awsRole | nindent 12 }}
-          resources: {{- toYaml .root.Values.jobs.resources | nindent 12 }}
-          {{- if .awsRole }}
-          volumeMounts:
-            - { name: aws-token, mountPath: /var/run/secrets/aws, readOnly: true }
-          {{- end }}
-      {{- if .awsRole }}
-      volumes:
-        {{- include "samepins.awsRoleVolume" . | nindent 8 }}
-      {{- end }}
+  {{- if .awsRole }}
+  volumes:
+    {{- include "samepins.awsRoleVolume" . | nindent 4 }}
+  {{- end }}
 {{- end }}
 
 {{/* Out to the internet on 443, never to a private address (the cluster's controls, the server). */}}

@@ -8,7 +8,10 @@
 | 1–5 preview stops, never 18+ | max 5 + 18+ rule | at least 1 |
 | ≤ 10 photos per stop | PK on position 1–10 | |
 | ≥ 5 own photos, ≤ 150 per guide, ≤ 50 own photos per saved trip, ≤ 10 for demo | | ✔ |
-| Only the seller's own photos in a guide | composite FK | |
+| Only the seller's own photos in a guide | composite FK | and only `ready` ones |
+| Texts not too long | CHECK | the same limits, `GUIDE_LIMITS` |
+| Only the owner changes a draft | the app can't change whose guide it is | ✔ (404) |
+| Only a draft changes | trigger; the app can't change a version's state. It could still add a version that is already live, or delete one nobody bought | ✔ (409) |
 | Frozen versions never change | trigger | |
 | One draft / one current version | partial unique | |
 | Price €5–50 whole euros | CHECK | |
@@ -39,8 +42,10 @@
 | Other `email_log` rows | 2 years |
 | Stripe event payloads | 90 days |
 | Reporter IP HMAC | 30 days |
-| Photo GPS suggestion | 24 hours |
+| Photo GPS suggestion | 24 hours at most (deleted after 22 to 23, 2 Jan 2027) |
 | Abandoned uploads, expired checkouts | 1 day / 30 days |
+| Photos that could not be read | 1 day (2 Jan 2027) |
+| Guide photos that no guide shows | 7 days |
 | Sessions, verification codes, password-reset tokens | until expiry |
 | Accounts whose email was never verified | 7 days (21 Dec 2026) |
 | pg-boss completed jobs | 7 days |

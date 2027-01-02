@@ -71,7 +71,7 @@ export const photos = appSchema.table(
     samePartIndex('photos_phash_q2_index', table.phashQ2),
     samePartIndex('photos_phash_q3_index', table.phashQ3),
     samePartIndex('photos_phash_q4_index', table.phashQ4),
-    // Uploads that never finished, for the nightly clean-up.
+    // Uploads that never finished, for the hourly clean-up.
     index('photos_uploading_index')
       .on(table.createdAt)
       .where(sql`status = 'uploading'`),

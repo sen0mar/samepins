@@ -6,7 +6,7 @@ import { addProfile, insertOf } from './people';
 type Database = Pick<TestDatabase, 'query'>;
 type Row = Record<string, unknown>;
 
-/** Adds a row as the owner of the tables: the app only reads them for now. */
+/** Adds a row as the owner of the tables, who may do everything. */
 async function add(database: Database, table: string, row: Row): Promise<string> {
   const [sql, params] = insertOf(table, row);
   const [added] = await database.query<{ id: string }>(ROLES.owner, `${sql} RETURNING id`, params);

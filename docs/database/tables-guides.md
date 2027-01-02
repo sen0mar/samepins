@@ -4,7 +4,7 @@
 
 ### Guides
 
-> **Built (31 Dec 2026, step 3.5, migrations 0006 and 0007):** the six tables with what the guide page and its sample guide need. The rest comes with the step that uses it: on `guides` the reason for unpublishing, `adult_by_moderator`, the copied fields of cards and filters, ratings, sales and `first_published_at` / `removed_at`; the listing indexes and `public_guides`; `fx_rate_date`; `place_ref`; the length limits of the texts; the GiST and trigram indexes of the copy checks. Until the editor exists (4.2) the app only has SELECT.
+> **Built (31 Dec 2026, step 3.5, migrations 0006 and 0007):** the six tables with what the guide page and its sample guide need. **Since 2 Jan 2027 (step 4.2, migrations 0012 and 0013):** `fx_rate_date`, `place_ref`, the length limits of the texts (`../product/rules.md` "Text limits"), and the app's rights to write drafts. The rest comes with the step that uses it: on `guides` the reason for unpublishing, `adult_by_moderator`, the copied fields of cards and filters, ratings, sales and `first_published_at` / `removed_at`; the listing indexes and `public_guides`; the GiST and trigram indexes of the copy checks. ~~Until the editor exists (4.2) the app only has SELECT.~~ → The app may also add, change and delete, but not change whose guide it is, a version's `state`, or which version a day or a stop belongs to; publishing (4.4) adds the rights it needs. That only the owner does this, and only to a draft, is checked by the service.
 
 **`guides`**: the stable identity of a guide plus the copied fields that cards and filters need.
 
@@ -46,7 +46,7 @@ Indexes (all partial `WHERE status = 'published' AND NOT is_demo`, so only liste
 | cover_photo_id | uuid | FK `(cover_photo_id, seller_id)` → photos `(id, owner_id)`, deferred like the one of `guide_stop_photos` |
 | countries | char(2)[] | CHECK `cardinality BETWEEN 1 AND 10` |
 | travel_month, travel_year | smallint | 1–12; 2000–2100 |
-| length_days | smallint | 1–90; must equal the number of days (publish service) |
+| length_days | smallint | 1–90; ~~must equal the number of days (publish service)~~ → the editor sets it to the number of days, each time one is added or deleted (2 Jan 2027) |
 | styles | text[] | CHECK `cardinality <= 3 AND styles <@ ARRAY[…]` (~~list still open~~ → city, nature, beach, adventure, food, culture, nightlife, road_trip, backpacking, solo, couple, friends, family) |
 | budget_amount_minor | bigint | > 0, per person, flights not included |
 | budget_currency | char(3) | |
@@ -87,4 +87,4 @@ Constraints and indexes: UNIQUE `(id, seller_id)`; `(version_id)`; **GiST `(loca
 
 The preview map's "city-level area" for hidden stops is computed by the API at read time (centroid of that day's hidden stops in a city, rounded to ~5 km); exact pins never leave the server.
 
-**`guide_stop_photos`**: `stop_id`, `seller_id`, `photo_id`, `position smallint CHECK 1–10`. PK `(stop_id, position)` → **at most 10 photos per stop**; UNIQUE `(stop_id, photo_id)`; FK `(stop_id, seller_id)` → guide_stops `(id, seller_id)` `CASCADE`; FK `(photo_id, seller_id)` → photos `(id, owner_id)` ~~`RESTRICT`~~ → `DEFERRABLE INITIALLY DEFERRED`: a used photo still can't be deleted, but a demo account can go with its photos and guides in one transaction, which `RESTRICT` refused (31 Dec 2026) → **only the seller's own photos**. Index `(photo_id)`. The 150-per-guide and 5-minimum rules are checked by the publish service.
+**`guide_stop_photos`**: `stop_id`, `seller_id`, `photo_id`, `position smallint CHECK 1–10`. PK `(stop_id, position)` → **at most 10 photos per stop**; UNIQUE `(stop_id, photo_id)`; FK `(stop_id, seller_id)` → guide_stops `(id, seller_id)` `CASCADE`; FK `(photo_id, seller_id)` → photos `(id, owner_id)` ~~`RESTRICT`~~ → `DEFERRABLE INITIALLY DEFERRED`: a used photo still can't be deleted, but a demo account can go with its photos and guides in one transaction, which `RESTRICT` refused (31 Dec 2026) → **only the seller's own photos**. Index `(photo_id)`. ~~The 150-per-guide and 5-minimum rules are checked by the publish service.~~ → The editor checks the 150 per guide (2 Jan 2027), the publish service the minimum of 5.

@@ -7,9 +7,9 @@ import {
 } from './full-content.service';
 
 export { createContentRepository, type ContentRepository } from './content.repository';
-export type { StopPhotoRow } from './content.repository';
+export type { PhotoRow, StopPhotoRow } from './content.repository';
 export type { GuideContents } from './full-content.service';
-export { present, toFacts, toPhoto, toStops } from './to-answer';
+export { present, priceOf, toFacts, toPhoto, toStops } from './to-answer';
 
 export const createGuideContents = ({
   db,

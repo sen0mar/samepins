@@ -2,6 +2,7 @@
 export { appSchema } from './app-schema';
 export { account, authSchema, session, user, verification } from './auth';
 export { emailLog } from './email-log';
+export { exchangeRates } from './exchange-rates';
 export { guideDays, guideStopPhotos, guideStops } from './guide-stops';
 export { guideVersions } from './guide-versions';
 export { guides } from './guides';

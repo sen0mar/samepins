@@ -45,14 +45,20 @@ export async function runJob(
         return;
       }
 
-      logger.warn({ attempt, code: (error as { code: string }).code }, 'not reachable yet');
+      logger.warn({ attempt, code: codeOf(error) }, 'not reachable yet');
       await sleep(retryDelayMs);
     }
   }
 }
 
+/** Also when it is the cause of another error: Drizzle's and `fetch`'s hold the real one inside. */
 function isNotReachable(error: unknown): boolean {
-  const code = (error as { code?: unknown } | null)?.code;
+  return NOT_REACHABLE.has(codeOf(error) ?? '');
+}
 
-  return typeof code === 'string' && NOT_REACHABLE.has(code);
+function codeOf(error: unknown): string | undefined {
+  const { code, cause } = (error ?? {}) as { code?: unknown; cause?: unknown };
+  if (typeof code === 'string') return code;
+
+  return cause === undefined ? undefined : codeOf(cause);
 }

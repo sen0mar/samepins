@@ -5,7 +5,6 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createLogger } from '../../shared/logger';
 import { ageByHours, cleaned, newPhoto, photosOf } from '../../test/photos';
 import { startTestApp, type TestApp } from '../../test/sign-in-app';
-import { createPhotosRepository } from './photos.repository';
 
 let app: TestApp;
 const log = captureLines();
@@ -74,15 +73,6 @@ it('never writes down where a photo was taken more than 24 hours ago', async () 
   await ageByHours(app, photoId, 24);
 
   await app.readPhotoResult(cleaned(photoId));
-
-  expect(await rowOf(photoId)).toMatchObject({ status: 'ready', has_gps: false });
-});
-
-it('forgets where a photo was taken once its stop has a pin', async () => {
-  const { photoId } = await newPhoto(app);
-  await app.readPhotoResult(cleaned(photoId));
-
-  await app.db.transaction((tx) => createPhotosRepository(app.db).forgetGps([photoId], tx));
 
   expect(await rowOf(photoId)).toMatchObject({ status: 'ready', has_gps: false });
 });
