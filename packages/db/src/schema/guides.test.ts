@@ -78,7 +78,7 @@ describe('a guide', () => {
   it('can only be read by the app for now', async () => {
     await expect(database.query(ROLES.app, 'SELECT * FROM app.guides')).resolves.toBeDefined();
 
-    for (const table of ['guides', 'guide_versions', 'guide_days', 'guide_stops', 'photos']) {
+    for (const table of ['guides', 'guide_versions', 'guide_days', 'guide_stops']) {
       await expect(database.query(ROLES.app, `DELETE FROM app.${table}`)).rejects.toThrow(
         /permission denied/,
       );

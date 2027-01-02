@@ -99,18 +99,35 @@ run "the_page_clearing_job_only_clears_pages_of_our_cdn" {
   }
 }
 
-run "the_api_only_sends_emails_as_no_reply" {
+run "the_api_only_sends_emails_as_no_reply_and_handles_photos" {
   assert {
-    condition = module.pod_role["api"].access.statements == [{
-      Effect = "Allow"
-      Action = "ses:SendEmail"
-      Resource = [
-        "arn:aws:ses:eu-west-1:123456789012:identity/*",
-        "arn:aws:ses:eu-west-1:123456789012:configuration-set/samepins",
-      ]
-      Condition = { StringEquals = { "ses:FromAddress" = "no-reply@samepins.com" } }
-    }]
-    error_message = "It sends from one address of ours, with our settings, and changes nothing in SES."
+    condition = jsonencode(module.pod_role["api"].access.statements) == jsonencode([
+      {
+        Effect = "Allow"
+        Action = "ses:SendEmail"
+        Resource = [
+          "arn:aws:ses:eu-west-1:123456789012:identity/*",
+          "arn:aws:ses:eu-west-1:123456789012:configuration-set/samepins",
+        ]
+        Condition = { StringEquals = { "ses:FromAddress" = "no-reply@samepins.com" } }
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:PutObject"
+        Resource = "arn:aws:s3:::samepins-photos/incoming/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:DeleteObject"
+        Resource = ["arn:aws:s3:::samepins-photos/incoming/*", "arn:aws:s3:::samepins-photos/photos/*"]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:DeleteMessage", "sqs:ReceiveMessage"]
+        Resource = aws_sqs_queue.photos["ready"].arn
+      },
+    ])
+    error_message = "It sends from one address of ours, lets a browser send a photo, deletes photos and reads one queue. It reads no photo and writes no cleaned one."
   }
 
   assert {

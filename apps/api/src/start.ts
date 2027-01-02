@@ -5,11 +5,13 @@ import { createDb } from '@samepins/db';
 import { createApp } from './app';
 import { createLinkSigner } from './integrations/cloudfront';
 import { createConsoleSender, createSesSender } from './integrations/email';
+import { connectPhotos } from './integrations/photos';
 import { createPwnedPasswords } from './integrations/pwned-passwords';
 import { createStripeModes } from './integrations/stripe';
 import { createTurnstile } from './integrations/turnstile';
 import { createHealthService } from './modules/health';
 import { createAuthEmails, createJobQueue, sendLoggedEmails } from './modules/notifications';
+import { createResultsReader, deletePhotoFiles } from './modules/photos';
 import type { Config } from './shared/config';
 import { createPool, pingDatabase } from './shared/db';
 import { errorTracker } from './shared/error-tracker';
@@ -29,7 +31,8 @@ export async function startApi(config: Config): Promise<RunningApi> {
   const db = createDb(pool);
   const jobs = createJobQueue({ databaseUrl: config.DATABASE_URL, logger });
   const sender = config.NODE_ENV === 'production' ? createSesSender() : createConsoleSender();
-  const { app, opsApp, settled, contentOf } = createApp({
+  const { storage: photoStorage, queue: photoQueue } = connectPhotos(config);
+  const { app, opsApp, settled, contentOf, readPhotoResult } = createApp({
     logger,
     health,
     reportError: errorTracker?.report,
@@ -44,10 +47,12 @@ export async function startApi(config: Config): Promise<RunningApi> {
     sendEmail: createAuthEmails({ jobs, sender }),
     sendJob: jobs.send,
     signLink: linkSigner(config),
+    photoStorage,
     devViewerCountry: config.DEV_VIEWER_COUNTRY,
   });
 
   sendLoggedEmails({ db, jobs, sender, contentOf });
+  if (photoStorage) deletePhotoFiles(jobs, photoStorage);
 
   // Not awaited: without its database the API still starts, and says so on its readiness probe.
   void jobs.start();
@@ -56,13 +61,16 @@ export async function startApi(config: Config): Promise<RunningApi> {
   const ops = await listen(opsApp.listen(config.OPS_PORT));
   logger.info({ port: port(http), opsPort: port(ops) }, 'api listening');
 
+  const photoResults =
+    photoQueue && createResultsReader({ queue: photoQueue, readResult: readPhotoResult, logger });
+
   const stop = async () => {
     // Fail readiness first and wait, so Traefik stops sending new requests.
     health.beginShutdown();
     await sleep(config.SHUTDOWN_DELAY_MS);
 
     await Promise.all([close(http), close(ops)]);
-    await settled();
+    await Promise.all([settled(), photoResults?.stop()]);
     await jobs.stop();
     await pool.end();
     logger.info('api stopped');

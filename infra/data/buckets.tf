@@ -6,6 +6,7 @@ module "photos" {
 
   name              = local.photos_bucket
   delete_files      = { after_days = 1, folder = "incoming/" }
+  upload_origins    = ["https://samepins.com", "http://localhost:*"]
   policy_statements = local.photos_policy
 }
 

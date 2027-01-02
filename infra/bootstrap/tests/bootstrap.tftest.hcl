@@ -344,7 +344,7 @@ run "lambda_code_is_published_by_the_build_and_released_by_the_release" {
     condition = (
       aws_iam_role_policy.publish_lambdas.role == "gh-deploy"
       && jsonencode([for s in jsondecode(aws_iam_role_policy.publish_lambdas.policy).Statement : [s.Effect, s.Action, s.Resource]]) == jsonencode([
-        ["Allow", ["lambda:PublishVersion", "lambda:UpdateFunctionCode"], ["arn:aws:lambda:eu-west-1:123456789012:function:samepins-map-tiles"]],
+        ["Allow", ["lambda:PublishVersion", "lambda:UpdateFunctionCode"], ["arn:aws:lambda:eu-west-1:123456789012:function:samepins-map-tiles", "arn:aws:lambda:eu-west-1:123456789012:function:samepins-photo-processor"]],
       ])
     )
     error_message = "A build adds versions of our Lambdas. Moving `live` to one is for the release, after the user's approval."
@@ -354,7 +354,7 @@ run "lambda_code_is_published_by_the_build_and_released_by_the_release" {
     condition = (
       aws_iam_role_policy.release_lambdas.role == "gh-release"
       && jsonencode([for s in jsondecode(aws_iam_role_policy.release_lambdas.policy).Statement : [s.Effect, s.Action, s.Resource]]) == jsonencode([
-        ["Allow", "lambda:UpdateAlias", ["arn:aws:lambda:eu-west-1:123456789012:function:samepins-map-tiles"]],
+        ["Allow", "lambda:UpdateAlias", ["arn:aws:lambda:eu-west-1:123456789012:function:samepins-map-tiles", "arn:aws:lambda:eu-west-1:123456789012:function:samepins-photo-processor"]],
       ])
     )
     error_message = "A release only moves `live`: it can't change the code."

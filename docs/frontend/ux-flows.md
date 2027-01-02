@@ -55,9 +55,9 @@ Built 1 Jan 2027 (`features/reader`), except the last line. The library (`/libra
 - **Stop sheet:** place search (sets pin, city, country), draggable pin or tap on the map, "Use photo location" chip when a photo has GPS, category, notes, price + currency, "18+ place".
 - **Photos:**
   - The picker accepts JPEG/PNG/WebP, so iPhones convert HEIC themselves.
-  - Desktop `.heic` (dragged in) → `heic-to` in a Web Worker (lazy), then **the EXIF is copied into the JPEG** (`exifr` + `piexifjs`) so camera EXIF and GPS survive.
+  - Desktop `.heic` (dragged in) → `heic-to` in a Web Worker (lazy; its `csp` build, the one our Content-Security-Policy lets run), then **the EXIF is copied into the JPEG** (`exifr` + `piexifjs`) so camera EXIF and GPS survive: only the camera's name and the place, all that the Lambda reads.
   - **No resizing in the browser** (the Lambda needs the original EXIF).
-  - Presigned POST to S3 with XHR for **% progress**; 3 at a time; states: converting → uploading % → processing (poll `GET /photos?ids=` every 2 s) → ready / failed (retry); paused offline.
+  - Presigned POST to S3 with XHR for **% progress**; 3 at a time; states: converting → uploading % → processing (poll `GET /photos?ids=` every 2 s) → ready / failed (retry); paused offline. Built 2 Jan 2027 (`features/photos`): one queue per page, a place on the page for each photo, and after 10 minutes of processing it counts as failed.
   - Limits shown up front: 20 MB, 10 per stop, 150 per guide, ≥ 5 to publish.
 - **Preview stops:** a ★ toggle on each stop with a "3/5" counter; 18+ stops disabled with a reason. "See as a visitor" renders the real preview components with `GET /guides/:id/draft/preview`.
 - **Budget:** amount + currency, live "≈ €1,180 · ≈ €131/day" (`/fx/latest`), "prices from <month year>", budget tips.

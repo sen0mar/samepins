@@ -1,0 +1,32 @@
+{
+  "add": "Aggiungi foto",
+  "drop": "o trascinale qui",
+  "limits": "JPEG, PNG o WebP, fino a {{megabytes}} MB ciascuna. Da un computer puoi trascinare qui anche le foto dell’iPhone (HEIC).",
+  "place": "Se una foto dice dove è stata scattata, suggeriamo quel luogo per il tuo pin, solo a te. Poi togliamo tutto ciò che il file dice di te e del tuo telefono.",
+  "noRoom_one": "Qui ce ne sta solo {{count}} in più, quindi abbiamo lasciato fuori le altre.",
+  "noRoom_other": "Qui ce ne stanno solo {{count}} in più, quindi abbiamo lasciato fuori le altre.",
+  "full": "Qui non ci stanno altre foto.",
+  "summary": "{{ready}} foto pronte su {{total}}",
+  "summaryFailed": "{{ready}} foto pronte su {{total}}, {{failed}} non riuscite",
+  "offline": "Sei offline. Riprendiamo quando torna la connessione.",
+  "list": "Le tue foto",
+  "states": {
+    "waiting": "In attesa",
+    "converting": "Conversione",
+    "uploading": "Invio, {{percent}}%",
+    "processing": "La stiamo preparando",
+    "ready": "Pronta"
+  },
+  "problems": {
+    "not_a_photo": "Non possiamo usare questo tipo di file.",
+    "too_big": "Questa foto supera i {{megabytes}} MB.",
+    "conversion": "Non siamo riusciti a convertire questa foto. Salvala come JPEG e aggiungila di nuovo.",
+    "rejected": "Non siamo riusciti ad aprire questa foto. Prova con un’altra copia.",
+    "sending": "La foto non è arrivata. Riprova.",
+    "slow": "Ci sta mettendo troppo. Riprova."
+  },
+  "retry": "Riprova",
+  "retryNamed": "Riprova {{name}}",
+  "remove": "Togli {{name}}",
+  "progress": "Invio di {{name}}"
+}

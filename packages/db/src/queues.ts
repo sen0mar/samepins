@@ -10,6 +10,9 @@ export const AUTH_EMAIL_QUEUE = 'auth.send-email';
 /** The emails in `app.email_log`, one job each: it only holds the id of its row. */
 export const EMAIL_QUEUE = 'email.send';
 
+/** The files of photos that no longer exist here. */
+export const DELETE_FILES_QUEUE = 's3.delete-objects';
+
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
 
@@ -25,6 +28,13 @@ const QUEUES: Record<string, QueueOptions> = {
     deleteAfterSeconds: MINUTE,
   },
   [EMAIL_QUEUE]: {
+    retryLimit: 5,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: MINUTE,
+    deleteAfterSeconds: 7 * DAY,
+  },
+  [DELETE_FILES_QUEUE]: {
     retryLimit: 5,
     retryDelay: 30,
     retryBackoff: true,

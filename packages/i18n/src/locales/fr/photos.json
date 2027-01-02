@@ -1,0 +1,32 @@
+{
+  "add": "Ajouter des photos",
+  "drop": "ou déposez-les ici",
+  "limits": "JPEG, PNG ou WebP, {{megabytes}} Mo maximum par photo. Sur un ordinateur, déposez aussi ici les photos d’iPhone (HEIC).",
+  "place": "Si une photo dit où elle a été prise, nous vous suggérons ce lieu pour votre pin, et uniquement à vous. Ensuite, nous retirons tout ce que le fichier dit de vous et de votre téléphone.",
+  "noRoom_one": "Il n’y a plus de place que pour {{count}} photo ici, nous avons laissé les autres de côté.",
+  "noRoom_other": "Il n’y a plus de place que pour {{count}} photos ici, nous avons laissé les autres de côté.",
+  "full": "Il n’y a plus de place pour d’autres photos ici.",
+  "summary": "{{ready}} photos prêtes sur {{total}}",
+  "summaryFailed": "{{ready}} photos prêtes sur {{total}}, {{failed}} en échec",
+  "offline": "Vous êtes hors ligne. Nous reprendrons à votre retour.",
+  "list": "Vos photos",
+  "states": {
+    "waiting": "En attente",
+    "converting": "Conversion",
+    "uploading": "Envoi, {{percent}} %",
+    "processing": "En préparation",
+    "ready": "Prête"
+  },
+  "problems": {
+    "not_a_photo": "Nous ne pouvons pas utiliser ce type de fichier.",
+    "too_big": "Cette photo dépasse {{megabytes}} Mo.",
+    "conversion": "Nous n’avons pas pu convertir cette photo. Enregistrez-la en JPEG et ajoutez-la à nouveau.",
+    "rejected": "Nous n’avons pas pu ouvrir cette photo. Essayez une autre copie.",
+    "sending": "La photo n’est pas arrivée. Réessayez.",
+    "slow": "Cela prend trop de temps. Réessayez."
+  },
+  "retry": "Réessayer",
+  "retryNamed": "Réessayer {{name}}",
+  "remove": "Retirer {{name}}",
+  "progress": "Envoi de {{name}}"
+}

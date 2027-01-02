@@ -16,6 +16,7 @@ export interface TestApp {
   db: Db;
   services: ReturnType<typeof testAppDeps>['services'];
   contentOf: BuiltApp['contentOf'];
+  readPhotoResult: BuiltApp['readPhotoResult'];
   /** The current Terms in English. */
   termsTextId: string;
   /** A browser that keeps its cookies, on a network of its own. */
@@ -30,7 +31,7 @@ export async function startTestApp(change: TestAppChange = {}): Promise<TestApp>
   const database = await createTestDatabase();
   const pool = createPool(database.urlFor(ROLES.app), pino({ level: 'silent' }));
   const { deps, services } = testAppDeps(pool, change);
-  const { app, settled, contentOf } = createApp(deps);
+  const { app, settled, contentOf, readPhotoResult } = createApp(deps);
   const { db, siteUrl } = deps;
 
   return {
@@ -38,6 +39,7 @@ export async function startTestApp(change: TestAppChange = {}): Promise<TestApp>
     db,
     services,
     contentOf,
+    readPhotoResult,
     termsTextId: await publishTerms(database),
     visitor: (ip = randomIp()) =>
       request.agent(app).set({ Origin: siteUrl, 'CloudFront-Viewer-Address': `${ip}:443` }),

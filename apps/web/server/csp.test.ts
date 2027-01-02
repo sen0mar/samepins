@@ -45,6 +45,15 @@ describe('contentSecurityPolicy', () => {
     expect(switched.get('script-src')).not.toContain('https://tiles.example.test');
   });
 
+  it('lets the browser send photos to our bucket, and nowhere else', () => {
+    const withPhotos = directives(
+      contentSecurityPolicy('x', { photosTo: 'https://photos.example.test' }),
+    );
+
+    expect(withPhotos.get('connect-src')).toEqual(["'self'", 'https://photos.example.test']);
+    expect(withPhotos.get('img-src')).not.toContain('https://photos.example.test');
+  });
+
   it('allows images from data and blob URLs, and workers from our files and blob URLs', () => {
     expect(policy.get('img-src')).toEqual(["'self'", 'data:', 'blob:']);
     expect(policy.get('worker-src')).toEqual(["'self'", 'blob:']);

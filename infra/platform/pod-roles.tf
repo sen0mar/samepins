@@ -11,20 +11,40 @@ locals {
 
   # Role name => the pod it is for (namespace/service account), and what it may do.
   pod_roles = {
-    # Emails, from one address of ours (deploy/charts/samepins). `identity/*`: until AWS lifts its
-    # limits for new accounts, SES also asks for this right on the address that receives the email.
+    # Emails, photos, and what the photo Lambda says (deploy/charts/samepins).
     api = {
       pod = "prod/api"
 
-      statements = [{
-        Effect = "Allow"
-        Action = "ses:SendEmail"
-        Resource = [
-          "${local.ses_arn}:identity/*",
-          "${local.ses_arn}:configuration-set/${aws_sesv2_configuration_set.main.configuration_set_name}",
-        ]
-        Condition = { StringEquals = { "ses:FromAddress" = "no-reply@${local.domain}" } }
-      }]
+      statements = [
+        {
+          # Emails, from one address of ours. `identity/*`: until AWS lifts its limits for new accounts,
+          # SES also asks for this right on the address that receives the email.
+          Effect = "Allow"
+          Action = "ses:SendEmail"
+          Resource = [
+            "${local.ses_arn}:identity/*",
+            "${local.ses_arn}:configuration-set/${aws_sesv2_configuration_set.main.configuration_set_name}",
+          ]
+          Condition = { StringEquals = { "ses:FromAddress" = "no-reply@${local.domain}" } }
+        },
+        {
+          # It signs the form with which a browser sends a photo, so it needs the right itself.
+          Effect   = "Allow"
+          Action   = "s3:PutObject"
+          Resource = "${local.photos_arn}/incoming/*"
+        },
+        {
+          # The files of photos that someone deleted. Reading one isn't its business.
+          Effect   = "Allow"
+          Action   = "s3:DeleteObject"
+          Resource = ["${local.photos_arn}/incoming/*", "${local.photos_arn}/photos/*"]
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["sqs:DeleteMessage", "sqs:ReceiveMessage"]
+          Resource = aws_sqs_queue.photos["ready"].arn
+        },
+      ]
     }
 
     # The nightly dump (deploy/charts/postgres). It can't read, delete or unlock one, not even its own.
@@ -88,7 +108,7 @@ locals {
       statements = [{
         Effect   = "Allow"
         Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::samepins-photos/photos/019a0000-0000-7000-8000-*"
+        Resource = "${local.photos_arn}/photos/019a0000-0000-7000-8000-*"
       }]
     }
 

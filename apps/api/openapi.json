@@ -1142,6 +1142,147 @@
           }
         }
       }
+    },
+    "/api/v1/photos/uploads": {
+      "post": {
+        "summary": "Ask to send a photo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "guide",
+                      "saved_trip",
+                      "avatar"
+                    ]
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp"
+                    ]
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20971520
+                  }
+                },
+                "required": [
+                  "purpose",
+                  "contentType",
+                  "bytes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoUpload"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/photos": {
+      "get": {
+        "summary": "How your photos are doing",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoStatuses"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/photos/{id}": {
+      "delete": {
+        "summary": "Delete a photo that no guide or trip uses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1202,6 +1343,8 @@
               "CANNOT_BUY",
               "WAIVER_CHANGED",
               "PAYMENT_IN_PROGRESS",
+              "PHOTO_LIMIT_REACHED",
+              "PHOTO_IN_USE",
               "SERVICE_UNAVAILABLE",
               "INTERNAL"
             ]
@@ -1701,10 +1844,14 @@
                         "type": "object",
                         "properties": {
                           "latitude": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
                           },
                           "longitude": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
                           }
                         },
                         "required": [
@@ -1854,10 +2001,14 @@
                         "type": "object",
                         "properties": {
                           "latitude": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
                           },
                           "longitude": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
                           }
                         },
                         "required": [
@@ -2349,10 +2500,14 @@
                         "type": "object",
                         "properties": {
                           "latitude": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
                           },
                           "longitude": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
                           }
                         },
                         "required": [
@@ -2512,6 +2667,135 @@
           "generalTips",
           "budgetTips",
           "days"
+        ],
+        "additionalProperties": false
+      },
+      "PhotoUpload": {
+        "type": "object",
+        "properties": {
+          "photoId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "photoId",
+          "url",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "PhotoStatuses": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoStatus"
+            }
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "additionalProperties": false
+      },
+      "PhotoStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "ready",
+              "failed",
+              "erased"
+            ]
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "thumbUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "thumbUrl",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gps": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "latitude",
+                  "longitude"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "picture",
+          "gps"
         ],
         "additionalProperties": false
       }

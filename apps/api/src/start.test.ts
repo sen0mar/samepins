@@ -1,5 +1,11 @@
+import { CreateQueueCommand, SQSClient } from '@aws-sdk/client-sqs';
 import { ROLES } from '@samepins/db';
-import { createTestDatabase, type TestDatabase } from '@samepins/test-utils';
+import {
+  createTestDatabase,
+  LOCAL_KEYS,
+  startQueues,
+  type TestDatabase,
+} from '@samepins/test-utils';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as apps from './app';
 import type { Config } from './shared/config';
@@ -48,6 +54,31 @@ describe('startApi', () => {
     await api.stop();
 
     await expect(fetch(`http://127.0.0.1:${String(api.ports.http)}/api/health`)).rejects.toThrow();
+  });
+
+  it('stops in the middle of waiting for the photo Lambda', async () => {
+    const queues = await startQueues();
+    const client = new SQSClient({
+      endpoint: queues.endpoint,
+      region: 'eu-west-1',
+      credentials: LOCAL_KEYS,
+    });
+    const { QueueUrl } = await client.send(new CreateQueueCommand({ QueueName: 'photo-ready' }));
+
+    const api = await startApi({
+      ...configFor(database.urlFor(ROLES.app)),
+      PHOTO_QUEUE_URL: QueueUrl,
+      S3_ENDPOINT: 'http://127.0.0.1:9',
+      MINIO_ROOT_USER: LOCAL_KEYS.accessKeyId,
+      MINIO_ROOT_PASSWORD: LOCAL_KEYS.secretAccessKey,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    const before = Date.now();
+    await api.stop();
+    await queues.stop();
+
+    expect(Date.now() - before).toBeLessThan(5000);
   });
 
   it('starts, and stops, while the database is down', async () => {

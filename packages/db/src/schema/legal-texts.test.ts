@@ -29,7 +29,7 @@ describe('the first legal texts', () => {
     for (const { body } of texts) expect(body).not.toMatch(/[{}]/);
   });
 
-  it('say what a buyer and a seller give us, and name Stripe, in the newest privacy policy', async () => {
+  it('say what a buyer and a seller give us, and name Stripe, in the privacy policy', async () => {
     const texts = await database.query<{ locale: string; body: string }>(
       ROLES.app,
       "SELECT locale, body FROM app.legal_texts WHERE kind = 'privacy' AND version = 3",
@@ -44,6 +44,31 @@ describe('the first legal texts', () => {
       expect(body.match(/\n- Stripe/g)).toHaveLength(2);
       expect(body).toMatch(/\n- (If you buy|Si compras|Se compri|Si vous achetez)/);
       expect(body).toMatch(/10 (years|años|anni|ans)/);
+    }
+  });
+});
+
+describe('the newest privacy policy', () => {
+  it('says what happens to photos and to where they were taken, and the rest as before', async () => {
+    const texts = await database.query<{ version: number; locale: string; body: string }>(
+      ROLES.app,
+      `SELECT version, locale, body FROM app.legal_texts
+       WHERE kind = 'privacy' AND version IN (3, 4) ORDER BY version, locale`,
+    );
+    const [before, now] = [texts.slice(0, 4), texts.slice(4)];
+
+    expect(now.map(({ locale }) => locale)).toEqual(['en', 'es', 'fr', 'it']);
+
+    for (const [index, { body }] of now.entries()) {
+      const added = body.split('\n').length - (before[index]?.body.split('\n').length ?? 0);
+
+      expect(body).toMatch(/24 (hours|horas|heures|ore)/);
+      // It is in the dumps too, where nothing can take it out.
+      expect(body).toMatch(
+        /pin\. [^\n]*(our backups|copias de seguridad|nostri backup|nos sauvegardes)/,
+      );
+      expect(body).toMatch(/fingerprint|huella|empreinte|impronta/);
+      expect(added).toBe(4);
     }
   });
 });

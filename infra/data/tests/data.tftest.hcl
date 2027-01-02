@@ -121,6 +121,16 @@ run "zone_is_the_product_domain" {
   }
 }
 
+run "only_our_pages_send_photos" {
+  assert {
+    condition = (
+      module.photos.upload_origins == tolist(["https://samepins.com", "http://localhost:*"])
+      && length(concat(module.site.upload_origins, module.map.upload_origins, module.backups.upload_origins)) == 0
+    )
+    error_message = "Browsers send photos from our site, or from a laptop in development, and nothing to the other buckets."
+  }
+}
+
 run "read_only_roles_never_see_original_photos" {
   assert {
     condition = anytrue([

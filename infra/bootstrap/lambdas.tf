@@ -3,7 +3,7 @@
 # (infra/platform); "back soon" isn't here, because its code comes with them.
 locals {
   lambdas = [
-    for name in ["map-tiles"] :
+    for name in ["map-tiles", "photo-processor"] :
     "arn:aws:lambda:eu-west-1:${data.aws_caller_identity.current.account_id}:function:samepins-${name}"
   ]
 }

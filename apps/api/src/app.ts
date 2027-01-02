@@ -5,6 +5,7 @@ import { Scalar } from '@scalar/express-api-reference';
 import express, { Router, type Express } from 'express';
 import type { LeakedPasswords } from './integrations/pwned-passwords';
 import type { LinkSigner } from './integrations/cloudfront';
+import type { PhotoStorage } from './integrations/photos';
 import type { StripeMode, StripeModes } from './integrations/stripe';
 import type { BotCheck } from './integrations/turnstile';
 import { createAuth } from './modules/auth';
@@ -18,7 +19,7 @@ import {
   type SendJob,
   type WaitingEmail,
 } from './modules/notifications';
-import { createPhotoLinks } from './modules/photos';
+import { createPhotoLinks, createPhotos, photosRoutes, type Photos } from './modules/photos';
 import { createProfiles, profilesRoutes } from './modules/profiles';
 import {
   createLibrary,
@@ -53,6 +54,8 @@ export interface AppDeps extends ProblemHandlerDeps {
   vatScheme: VatScheme;
   /** Signs the links to photos. Undefined on a laptop, where nobody checks them. */
   signLink?: LinkSigner | undefined;
+  /** Undefined where photos can't be sent. */
+  photoStorage?: PhotoStorage | undefined;
   /** Where everyone is on a laptop, which has no CloudFront. */
   devViewerCountry?: string | undefined;
 }
@@ -62,6 +65,8 @@ export interface BuiltApp {
   opsApp: Express;
   /** Waits for the work that goes on after an answer. */
   settled: () => Promise<void>;
+  /** Writes down what the photo Lambda says. */
+  readPhotoResult: Photos['readResult'];
   /** What an email of `email_log` says, when it is time to send it. */
   contentOf: (email: WaitingEmail) => Promise<EmailContent>;
 }
@@ -73,7 +78,7 @@ export interface BuiltApp {
  */
 export function createApp(deps: AppDeps): BuiltApp {
   const { logger, health, reportError, siteUrl } = deps;
-  const { routes, webhooks, settled, contentOf } = buildRoutes(deps);
+  const { routes, webhooks, ...work } = buildRoutes(deps);
 
   const app = express();
   app.disable('x-powered-by');
@@ -100,7 +105,7 @@ export function createApp(deps: AppDeps): BuiltApp {
   opsApp.disable('x-powered-by');
   opsApp.use(probeRouter(health));
 
-  return { app, opsApp, settled, contentOf };
+  return { app, opsApp, ...work };
 }
 
 /** The modules, each given what it needs. */
@@ -111,6 +116,7 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
   const auth = createAuth({ ...deps, db, secret: secrets.auth, limiter, legal, profiles });
   const sellers = createSellers({ ...deps, db, legal });
   const photoLinks = createPhotoLinks(deps);
+  const photos = createPhotos({ ...deps, db, limiter, photoLinks });
   const guides = createGuidePreviews({ db, sellers, photoLinks });
   const library = createLibrary({ db, sellers, contents: createGuideContents({ db, photoLinks }) });
   const notes = createPurchaseNotes({ hmacKey: secrets.ipHmac });
@@ -140,6 +146,7 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
       ...checkoutRoutes({ viewers, checkout }),
       ...purchasesRoutes(purchases),
       ...libraryRoutes(library),
+      ...photosRoutes(photos),
     ],
     auth.authenticate,
   );
@@ -150,5 +157,11 @@ function buildRoutes({ db, secrets, health, ...deps }: AppDeps) {
   const contentOf = ({ purchaseId, language }: WaitingEmail) =>
     purchases.receiptOf(purchaseId, language);
 
-  return { routes, webhooks, settled: auth.settled, contentOf };
+  return {
+    routes,
+    webhooks,
+    settled: auth.settled,
+    contentOf,
+    readPhotoResult: photos.readResult,
+  };
 }

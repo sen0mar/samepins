@@ -68,14 +68,14 @@ export async function proposeRelease({ release, builtAt, repository }, github) {
 }
 
 if (import.meta.main) {
-  const { GITHUB_REPOSITORY, GH_TOKEN, RELEASE_COMMIT, BUILT_AT, API_TAG, WEB_TAG, TILES_VERSION } =
-    process.env;
+  const { GITHUB_REPOSITORY, GH_TOKEN, RELEASE_COMMIT, BUILT_AT, API_TAG, WEB_TAG } = process.env;
+  const { TILES_VERSION: tiles, PHOTO_VERSION: photo } = process.env;
 
-  if (!TILES_VERSION) throw new Error('TILES_VERSION is missing');
+  if (!tiles || !photo) throw new Error('TILES_VERSION or PHOTO_VERSION is missing');
 
   const result = await proposeRelease(
     {
-      release: { commit: RELEASE_COMMIT, api: API_TAG, web: WEB_TAG, tiles: TILES_VERSION },
+      release: { commit: RELEASE_COMMIT, api: API_TAG, web: WEB_TAG, tiles, photo },
       builtAt: new Date(BUILT_AT),
       repository: GITHUB_REPOSITORY,
     },

@@ -40,6 +40,16 @@ const configSchema = z.object({
    */
   CLOUDFRONT_PRIVATE_KEY: z.string().optional(),
   CLOUDFRONT_KEY_PAIR_ID: z.string().optional(),
+  /**
+   * Where photos are sent, and the queue that says they are cleaned. Without them sending a photo
+   * answers 503 and the rest of the app works.
+   */
+  PHOTOS_BUCKET: z.string().min(1).optional(),
+  PHOTO_QUEUE_URL: z.url().optional(),
+  /** Only on a laptop: the address of MinIO, which plays S3, and its login. */
+  S3_ENDPOINT: z.url().optional(),
+  MINIO_ROOT_USER: z.string().min(1).optional(),
+  MINIO_ROOT_PASSWORD: z.string().min(1).optional(),
   /** Where everyone is on a laptop, which has no CloudFront to say so, e.g. `FR`. */
   DEV_VIEWER_COUNTRY: z
     .string()

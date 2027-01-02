@@ -38,7 +38,11 @@ stripe:
 # What signs the links to photos (docs/backend/overview.md "Photo access"): the name CloudFront gave the
 # public key, and the Secret with the private one (deploy/secrets/photos.yaml in prod). Empty = plain
 # links, for a place without CloudFront.
+# `bucket` and `queueUrl`: where photos are sent, and where the photo Lambda says how it went. Empty =
+# nobody can send a photo.
 photos:
+  bucket: ''
+  queueUrl: ''
   signingKeyId: ''
   existingSecret: samepins-photos
 
@@ -56,7 +60,7 @@ api:
   # Two replicas: a rollout or a crash never takes the API down (docs/infra/decisions-platform.md).
   replicas: 2
   logLevel: info
-  # Its AWS role, to send emails. Empty = none can leave: only prod has one (values-prod.yaml).
+  # Its AWS role, for emails and photos. Empty = neither: only prod has one (values-prod.yaml).
   awsRole: ''
   # Starting values until prod is measured (docs/infra/open-questions.md "Is 2 GB RAM enough").
   resources:

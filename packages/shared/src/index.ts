@@ -30,7 +30,21 @@ export { LEGAL_TEXT_KINDS, type LegalTextKind } from './constants/legal-texts';
 export { MAP_ASSETS, MAP_TILES, MAP_VERSION } from './constants/map';
 export { OPERATOR } from './constants/operator';
 export { CACHED_PAGE_PATHS } from './constants/page-paths';
-export { PHOTO_PURPOSES, PHOTO_STATUSES } from './constants/photos';
+export {
+  BLUR_DATA_MAX,
+  DEMO_PHOTOS_MAX,
+  PHOTO_CONTENT_TYPES,
+  PHOTO_FILES,
+  PHOTO_IDS_MAX,
+  PHOTO_MAX_BYTES,
+  PHOTO_PURPOSES,
+  PHOTO_STATUSES,
+  photoKey,
+  photoOriginalKey,
+  GPS_HOURS,
+  type PhotoContentType,
+  type PhotoFile,
+} from './constants/photos';
 export {
   OWNED_STATUSES,
   PURCHASE_STATUSES,
@@ -56,4 +70,6 @@ export {
   type SaleTerms,
 } from './money/sale-split';
 export { guidePath, readerPath, slugOf } from './slug';
+export { locationSchema } from './schemas/location';
+export { photoReadySchema, type PhotoReady } from './schemas/photo-ready';
 export { problemSchema, type Problem } from './schemas/problem';

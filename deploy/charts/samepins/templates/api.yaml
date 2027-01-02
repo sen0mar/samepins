@@ -49,6 +49,12 @@ spec:
             {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_LIVE_SECRET_KEY" "key" "live-secret-key" "optional" true) | nindent 12 }}
             {{- include "samepins.secretEnv" (dict "secret" $stripe "name" "STRIPE_WEBHOOK_SECRET_LIVE" "key" "live-webhook-secret" "optional" true) | nindent 12 }}
             {{- with .Values.photos }}
+            {{- if .bucket }}
+            - name: PHOTOS_BUCKET
+              value: {{ .bucket }}
+            - name: PHOTO_QUEUE_URL
+              value: {{ required "photos.queueUrl goes with photos.bucket" .queueUrl }}
+            {{- end }}
             {{- if .signingKeyId }}
             - name: CLOUDFRONT_KEY_PAIR_ID
               value: {{ .signingKeyId }}

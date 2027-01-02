@@ -4,6 +4,7 @@ import { fakeSignUpServices, fakeStripe } from '@samepins/test-utils';
 import pino, { type Logger } from 'pino';
 import type { AppDeps } from '../app';
 import type { LinkSigner } from '../integrations/cloudfront';
+import type { PhotoStorage } from '../integrations/photos';
 import { createStripeGateway, type StripeMode } from '../integrations/stripe';
 import { createHealthService } from '../modules/health';
 import type { SendJob } from '../modules/notifications';
@@ -23,6 +24,7 @@ export interface TestAppChange {
   signLink?: LinkSigner;
   vatScheme?: VatScheme;
   sendJob?: SendJob;
+  photoStorage?: PhotoStorage | undefined;
 }
 
 /** Everything the app needs on a test database, with fakes for the services outside. */
@@ -46,6 +48,11 @@ export function testAppDeps(pool: Pool, { hasLiveKey, ...change }: TestAppChange
     stripe: { test: gateway, live: hasLiveKey ? gateway : undefined },
     sellerMode: 'test' as const,
     vatScheme: 'franchise_en_base' as const,
+    photoStorage: {
+      allowUpload: (photoId: string) =>
+        Promise.resolve({ url: 'https://photos.test/', fields: { key: photoId } }),
+      deleteFiles: () => Promise.resolve(),
+    },
     sendJob: (queue: string, data: object) => {
       jobs.push({ queue, data });
 

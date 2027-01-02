@@ -101,3 +101,16 @@ mock_resource "aws_sesv2_email_identity" {
     }
   }
 }
+
+mock_resource "aws_sqs_queue" {
+  defaults = {
+    arn = "arn:aws:sqs:eu-west-1:123456789012:example"
+    url = "https://sqs.eu-west-1.amazonaws.com/123456789012/example"
+  }
+}
+
+mock_resource "aws_lambda_alias" {
+  defaults = {
+    arn = "arn:aws:lambda:eu-west-1:123456789012:function:example:live"
+  }
+}

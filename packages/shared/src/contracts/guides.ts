@@ -2,11 +2,10 @@ import { z } from 'zod';
 import { CURRENCIES } from '../constants/currencies';
 import { GUIDE_CODE, STOP_CATEGORIES, TRAVEL_STYLES } from '../constants/guides';
 import { SELLER_TYPES } from '../constants/sellers';
+import { locationSchema } from '../schemas/location';
 import { defineContract } from './contract';
 
 export const guideParams = z.object({ code: z.string().regex(GUIDE_CODE.pattern) });
-
-const locationSchema = z.object({ latitude: z.number(), longitude: z.number() });
 
 /** A photo, and the signed links that open it for a while (docs/backend/overview.md "Photo access"). */
 const guidePhotoSchema = z.object({

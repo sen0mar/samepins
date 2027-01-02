@@ -1,4 +1,4 @@
-# After a release PR (or the revert of one) is merged: our Lambda switches to the released version,
+# After a release PR (or the revert of one) is merged: our Lambdas switch to the released versions,
 # ECR must keep the released images, and GitHub gets a Release with what changed (docs/infra/ci-cd.md "Workflows"). Flux does the deploy itself.
 # If this fails, run it again soon: ECR deletes images without the label 14 days after their build,
 # even while they run.
@@ -16,7 +16,7 @@ concurrency: release
 
 jobs:
   lambdas:
-    name: switch the Lambda
+    name: switch the Lambdas
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     # Only main may use it, and only its jobs get the role gh-release.

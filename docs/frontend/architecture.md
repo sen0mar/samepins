@@ -49,7 +49,7 @@ apps/web/app/
   features/
     level 1 (building blocks)
       map/               MapLibre wrapper, styles, pin and area layers (lazy)
-      photos/            upload pipeline (HEIC, presigned POST, progress, polling); the photo viewer is in reader/
+      photos/            upload pipeline (HEIC, presigned POST, progress, polling; built 2 Jan 2027); the photo viewer is in reader/
       itinerary/         photo, stop card and trip facts (built 1 Jan 2027), sortable list (used by preview, reader, editor, saved trips)
     level 2 (domains)
       auth/ account/ catalog/ guide-preview/ checkout/ reader/ saved-trips/

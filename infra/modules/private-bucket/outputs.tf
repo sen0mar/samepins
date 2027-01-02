@@ -26,3 +26,7 @@ output "policy_statements" {
 output "announces_files" {
   value = length(aws_s3_bucket_notification.this) > 0
 }
+
+output "upload_origins" {
+  value = var.upload_origins
+}

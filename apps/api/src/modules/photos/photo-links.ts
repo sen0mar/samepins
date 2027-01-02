@@ -1,9 +1,10 @@
+import { photoKey, type PhotoFile } from '@samepins/shared';
 import type { LinkSigner } from '../../integrations/cloudfront';
 
 const HOUR_MS = 60 * 60 * 1000;
 const WEEK_MS = 7 * 24 * HOUR_MS;
 
-const BUYER_HOURS = 12;
+const PERSONAL_HOURS = 12;
 
 export interface PhotoUrls {
   thumbUrl: string;
@@ -14,8 +15,8 @@ export interface PhotoUrls {
 export interface PhotoLinks {
   /** For everyone: a cover, or a photo of a free stop. */
   open: (photoId: string) => PhotoUrls;
-  /** Any photo of a guide, for someone who bought it. */
-  forBuyer: (photoId: string) => PhotoUrls;
+  /** For one person, who is signed in: any photo of a guide they bought, or one of their own. */
+  personal: (photoId: string) => PhotoUrls;
   /** The cover as other sites show it in a link preview. */
   shareImage: (photoId: string) => string;
   /** The blurred copy, which needs no signature. */
@@ -34,21 +35,21 @@ export function createPhotoLinks({
   signLink = (url) => url,
   now = () => new Date(),
 }: PhotoLinksDeps): PhotoLinks {
-  const urlOf = (photoId: string, file: string) =>
-    new URL(`/photos/${photoId}/${file}`, siteUrl).href;
-  const signed = (photoId: string, file: string, expiresAt: Date) =>
+  const urlOf = (photoId: string, file: PhotoFile) =>
+    new URL(photoKey(photoId, file), siteUrl).href;
+  const signed = (photoId: string, file: PhotoFile, expiresAt: Date) =>
     signLink(urlOf(photoId, file), expiresAt);
 
   const both = (photoId: string, expiresAt: Date): PhotoUrls => ({
-    thumbUrl: signed(photoId, 'thumb.webp', expiresAt),
-    screenUrl: signed(photoId, 'screen.webp', expiresAt),
+    thumbUrl: signed(photoId, 'thumb', expiresAt),
+    screenUrl: signed(photoId, 'screen', expiresAt),
   });
 
   return {
     open: (photoId) => both(photoId, endOfNextWeek(now())),
-    forBuyer: (photoId) => both(photoId, hoursAfterThisOne(now())),
-    shareImage: (photoId) => signed(photoId, 'og.jpg', endOfNextWeek(now())),
-    blurred: (photoId) => urlOf(photoId, 'blur.webp'),
+    personal: (photoId) => both(photoId, hoursAfterThisOne(now())),
+    shareImage: (photoId) => signed(photoId, 'share', endOfNextWeek(now())),
+    blurred: (photoId) => urlOf(photoId, 'blur'),
   };
 }
 
@@ -65,5 +66,5 @@ function endOfNextWeek(now: Date): Date {
  * and again on a trip then doesn't download its photos each time.
  */
 function hoursAfterThisOne(now: Date): Date {
-  return new Date((Math.floor(now.getTime() / HOUR_MS) + BUYER_HOURS) * HOUR_MS);
+  return new Date((Math.floor(now.getTime() / HOUR_MS) + PERSONAL_HOURS) * HOUR_MS);
 }

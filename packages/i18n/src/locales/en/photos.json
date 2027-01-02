@@ -1,0 +1,32 @@
+{
+  "add": "Add photos",
+  "drop": "or drop them here",
+  "limits": "JPEG, PNG or WebP, up to {{megabytes}} MB each. On a computer, drop iPhone photos (HEIC) here too.",
+  "place": "If a photo says where it was taken, we suggest that place for your pin, to you only. Then we remove everything the file says about you and your phone.",
+  "noRoom_one": "Only {{count}} more fits here, so we left out the rest.",
+  "noRoom_other": "Only {{count}} more fit here, so we left out the rest.",
+  "full": "No more photos fit here.",
+  "summary": "{{ready}} of {{total}} photos ready",
+  "summaryFailed": "{{ready}} of {{total}} photos ready, {{failed}} didn’t work",
+  "offline": "You’re offline. We’ll go on when you’re back.",
+  "list": "Your photos",
+  "states": {
+    "waiting": "Waiting",
+    "converting": "Converting",
+    "uploading": "Sending, {{percent}}%",
+    "processing": "Getting it ready",
+    "ready": "Ready"
+  },
+  "problems": {
+    "not_a_photo": "We can’t use this kind of file.",
+    "too_big": "This photo is bigger than {{megabytes}} MB.",
+    "conversion": "We couldn’t convert this photo. Save it as JPEG and add it again.",
+    "rejected": "We couldn’t open this photo. Try another copy of it.",
+    "sending": "The photo didn’t arrive. Please try again.",
+    "slow": "This takes too long. Please try again."
+  },
+  "retry": "Try again",
+  "retryNamed": "Try {{name}} again",
+  "remove": "Remove {{name}}",
+  "progress": "Sending {{name}}"
+}

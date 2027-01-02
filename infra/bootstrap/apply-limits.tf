@@ -12,7 +12,7 @@ locals {
   # What the stacks data and platform are made of: also the rights of gh-tf-apply (apply-rights.tf).
   managed_actions = concat(
     [
-      for service in ["access-analyzer", "acm", "cloudfront", "cloudwatch", "ecr", "events", "lambda", "logs", "route53", "sns", "wafv2"] :
+      for service in ["access-analyzer", "acm", "cloudfront", "cloudwatch", "ecr", "events", "lambda", "logs", "route53", "sns", "sqs", "wafv2"] :
       "${service}:*"
     ],
     [for action in local.server_actions : "ec2:${action}"],

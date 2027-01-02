@@ -34,7 +34,7 @@
 | TLS certificate | expires < 14 days (27 Dec 2026) | warning |
 | No numbers, no logs | two alerts: one of Alloy's four sources of numbers, or all logs, silent for 10 min. The other Grafana alerts are then partly blind (27 Dec 2026) | warning |
 | Nightly check missing | GitHub didn't run `nightly.yml` for ~~30 h~~ → 36 h: each run tells Grafana "I ran" (decided 27 Dec 2026; its first scheduled night started 6½ hours late, and 30 h would call that missing) | warning |
-| Photo processing failing | message in the photo failed-queue (DLQ) | warning |
+| Photo processing failing | message in the photo failed-queue (DLQ). Built (2 Jan 2027, `infra/platform/photos.tf`) as a CloudWatch alarm that emails. What to do: `infra/README.md` "Photos that fail" | warning |
 | Emails bouncing | SES bounce rate rising | warning |
 | Leaked-password check down | sign-ups and password changes refused for > 15 min because Have I Been Pwned can't be reached (21 Dec 2026, `backend/auth.md` "Passwords") | warning |
 | Cost | ~~forecast > $20~~ → budget `samepins-monthly`, credits not counted: ~~$10 spent, $20 spent, or forecast > $20 (25 Dec 2026)~~ → forecast > $28, $28 spent, or $40 spent (decided 28 Dec 2026: the budget counts VAT, and a normal month is about $24 with it, $26.75 once the world map is there, so the old amounts would have written every month) | warning |

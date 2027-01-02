@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatRelease, parseRelease, readRelease } from './release-file.mjs';
+import { formatRelease, parseRelease, readRelease, RELEASE_FILE } from './release-file.mjs';
 
 const commit = 'a'.repeat(40);
 const digest = `sha256:${'1'.repeat(64)}`;
@@ -24,8 +25,24 @@ describe('release file', () => {
     expect(formatRelease(release)).not.toContain('LAMBDA');
   });
 
+  it('holds the version of the photo Lambda too, and still reads a release with only the first', () => {
+    const withBoth = { ...release, tiles: '12', photo: '3' };
+
+    expect(formatRelease(withBoth)).toContain(
+      "      TILES_LAMBDA_VERSION: '12'\n      PHOTO_LAMBDA_VERSION: '3'\n  interval:",
+    );
+    expect(parseRelease(formatRelease(withBoth))).toEqual(withBoth);
+  });
+
+  it('still takes the release that is in prod, as it was written', () => {
+    const file = readFileSync(RELEASE_FILE, 'utf8');
+
+    expect(formatRelease(parseRelease(file))).toBe(file);
+  });
+
   it.each([
     ['a Lambda version that is no number', { ...release, tiles: '$LATEST' }],
+    ['a photo Lambda version that is no number', { ...release, tiles: '12', photo: 'x' }],
     ['a short commit ID', { ...release, commit: 'aaaaaaa' }],
     ['an image without its digest', { ...release, web: commit }],
     ['an image of another commit', { ...release, api: `${'b'.repeat(40)}@${digest}` }],
