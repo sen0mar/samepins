@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { DISPLAY_NAME_MAX, PASSWORD_LENGTH, VERIFICATION_CODE } from '../constants/accounts';
+import { z } from '../zod';
 
 /** Stored in lower case, so one address is one account. */
 export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());

@@ -1,4 +1,4 @@
-import { type Language, type Me, setBirthDate, startSelling } from '@samepins/shared';
+import type { Language, Me } from '@samepins/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { legalTextQuery } from '~/features/legal';
 import { browserApi } from '~/lib/api';
@@ -19,7 +19,7 @@ export function useStartSelling({ me, language, leaveFor }: StartSellingOptions)
   const agreement = useQuery(legalTextQuery(browserApi, 'seller_agreement', language));
 
   const saveAge = async (birthDate: string) => {
-    const updated = await browserApi(setBirthDate, { body: { birthDate } });
+    const updated = await browserApi('put', '/api/v1/me/birth-date', { body: { birthDate } });
     queryClient.setQueryData(meQuery.queryKey, updated);
 
     return updated.isAdult;
@@ -30,7 +30,7 @@ export function useStartSelling({ me, language, leaveFor }: StartSellingOptions)
     const isAdult = me.isAdult ?? (await saveAge(birthDate));
     if (!isAdult || !agreement.data) return;
 
-    const { onboardingUrl } = await browserApi(startSelling, {
+    const { onboardingUrl } = await browserApi('post', '/api/v1/seller', {
       body: { sellerType, country, agreementTextId: agreement.data.id, locale: language },
     });
     leaveFor(onboardingUrl);

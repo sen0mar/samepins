@@ -1,4 +1,4 @@
-import { getSignInMethods, type Language } from '@samepins/shared';
+import type { Language } from '@samepins/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CARD } from '~/components/ui/card';
@@ -20,7 +20,7 @@ export function PasswordSection(props: PasswordSectionProps) {
   const { t } = useTranslation('auth');
   const { data: methods, error } = useQuery({
     queryKey: ['me', 'sign-in-methods'],
-    queryFn: () => browserApi(getSignInMethods),
+    queryFn: () => browserApi('get', '/api/v1/me/sign-in-methods'),
     retry: false,
   });
 

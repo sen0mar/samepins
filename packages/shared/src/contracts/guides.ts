@@ -1,8 +1,8 @@
-import { z } from 'zod';
 import { CURRENCIES } from '../constants/currencies';
 import { GUIDE_CODE, STOP_CATEGORIES, TRAVEL_STYLES } from '../constants/guides';
 import { SELLER_TYPES } from '../constants/sellers';
 import { locationSchema } from '../schemas/location';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 export const guideParams = z.object({ code: z.string().regex(GUIDE_CODE.pattern) });

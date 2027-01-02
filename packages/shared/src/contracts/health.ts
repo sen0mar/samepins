@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 /** Public uptime check through CloudFront: the process answers and the database is reachable. */

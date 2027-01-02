@@ -1,6 +1,6 @@
-import { z } from 'zod';
-import { languageSchema } from '../constants/languages';
 import { ONBOARDING_STATUSES, SELLER_COUNTRIES, SELLER_TYPES } from '../constants/sellers';
+import { languageSchema } from '../schemas/language';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 const sellerStatusSchema = z

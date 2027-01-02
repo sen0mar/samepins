@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { changePassword } from '@samepins/shared';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +26,9 @@ export function ChangePasswordForm() {
   const change = async (typed: z.infer<typeof changePasswordSchema>) => {
     const { currentPassword, password: newPassword } = typed;
     setIsChanged(false);
-    await browserApi(changePassword, { body: { currentPassword, newPassword } });
+    await browserApi('post', '/api/auth/change-password', {
+      body: { currentPassword, newPassword },
+    });
     reset(EMPTY);
     setIsChanged(true);
   };

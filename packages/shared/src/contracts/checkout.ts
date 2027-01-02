@@ -1,8 +1,9 @@
-import { z } from 'zod';
 import { EU_COUNTRIES } from '../constants/countries';
 import { GUIDE_CODE } from '../constants/guides';
-import { DEFAULT_LANGUAGE, languageSchema } from '../constants/languages';
+import { DEFAULT_LANGUAGE } from '../constants/languages';
 import { PURCHASE_STATUSES } from '../constants/purchases';
+import { languageSchema } from '../schemas/language';
+import { z } from '../zod';
 import { defineContract } from './contract';
 import { guideParams } from './guides';
 

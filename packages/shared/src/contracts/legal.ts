@@ -1,6 +1,7 @@
-import { z } from 'zod';
-import { DEFAULT_LANGUAGE, languageSchema } from '../constants/languages';
+import { DEFAULT_LANGUAGE } from '../constants/languages';
 import { LEGAL_TEXT_KINDS } from '../constants/legal-texts';
+import { languageSchema } from '../schemas/language';
+import { z } from '../zod';
 import { defineContract } from './contract';
 
 const legalTextSchema = z

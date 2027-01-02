@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { BLUR_DATA_MAX, PHOTO_ERRORS } from '../constants/photos';
+import { z } from '../zod';
 import { locationSchema } from './location';
 
 /** Fits a Postgres `bigint`. As text, because JSON's numbers lose the last digits. */

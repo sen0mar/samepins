@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { ERROR_CODES } from '../constants/error-codes';
+import { z } from '../zod';
 
 /** RFC 9457 problem details, the body of every error response (`application/problem+json`). */
 export const problemSchema = z

@@ -1,4 +1,4 @@
-import { getLegalText, type Language } from '@samepins/shared';
+import type { Language } from '@samepins/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { browserApi } from '~/lib/api';
 
@@ -6,5 +6,9 @@ import { browserApi } from '~/lib/api';
 export const termsQuery = (locale: Language) =>
   queryOptions({
     queryKey: ['legal', 'terms', locale],
-    queryFn: () => browserApi(getLegalText, { params: { kind: 'terms' }, query: { locale } }),
+    queryFn: () =>
+      browserApi('get', '/api/v1/public/legal/:kind', {
+        params: { kind: 'terms' },
+        query: { locale },
+      }),
   });
